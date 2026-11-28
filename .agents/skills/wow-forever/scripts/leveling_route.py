@@ -174,7 +174,8 @@ def build_parser():
     parser.add_argument("--save-route", action="store_true",
                         help="write this route to --route for auction_brief.py (the old file is kept as route-<time>.json)")
     parser.add_argument("--market-json", help="read prices from the market page's data.json instead of the Auctionator save")
-    parser.add_argument("--root", default="/Applications/World of Warcraft")
+    parser.add_argument("--root", help="WoW install root for Syndicator and the scan "
+                                       "(default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--file", type=Path, help="a specific Auctionator.lua")
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wowamobi-cache")
     parser.add_argument("--max-age", type=float, default=24, help="hours Amobi pages stay cached")
@@ -187,6 +188,7 @@ def resolve_options(argv=None):
     range resolved, the range defaulting to the character's skill and cap (--me: to 300)."""
     parser = build_parser()
     args = parser.parse_args(argv)
+    args.root = auction_changes.ap.resolve_wow_root(args.root)
     if args.me:
         args.character = args.character or local_slug(args.local)
         if not args.character:
@@ -289,6 +291,9 @@ def gated_vendor_notes(recipes, pool, pricer, level):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # zhTW output; Windows consoles default to cp950
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     args, state = resolve_options()
     holdings, bags_saved = (None, None)
     if args.bags:

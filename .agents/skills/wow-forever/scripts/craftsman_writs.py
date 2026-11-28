@@ -98,8 +98,10 @@ def saved_rep(root):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root holding _forever_")
+    parser.add_argument("--root", help="WoW install root holding _forever_ (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--api", action="store_true", help="price from one live official snapshot instead of Auctionator")
     parser.add_argument("--owned", action="store_true", help="count every character's writs and wanted items (Syndicator)")
     parser.add_argument("--max", type=float, help="only writs at or under this many gold per 100 reputation")
@@ -108,6 +110,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wowamobi-cache")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    args.root = ac.ap.resolve_wow_root(args.root)
 
     writs = parse_writs(addon_data(args.root).read_text(encoding="utf-8"), saved_rep(args.root))
     if args.api:

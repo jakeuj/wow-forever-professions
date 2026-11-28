@@ -15,7 +15,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from auctionator_prices import LuaReader  # noqa: E402
+from auctionator_prices import LuaReader, resolve_wow_root  # noqa: E402
 
 PARTS = ("bags", "bankTabs", "bank", "mail")
 LINK_NAME = re.compile(r"\[(.*?)\]")
@@ -82,15 +82,17 @@ def summarise(character):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root or its _forever_ folder")
+    parser.add_argument("--root", help="WoW install root or its _forever_ folder (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--file", type=Path, help="a specific Syndicator.lua (overrides --root)")
     parser.add_argument("--character", help="only characters whose 'Name Surname-Realm' key contains this")
     parser.add_argument("--item", help="only items whose name contains this")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    files = [args.file] if args.file else find_saved_files(args.root)
+    files = [args.file] if args.file else find_saved_files(resolve_wow_root(args.root))
     if not files or not files[0].is_file():
         sys.exit("Syndicator.lua not found; check --root or pass --file")
     data = load_data(files[0])

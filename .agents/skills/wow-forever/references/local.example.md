@@ -29,7 +29,7 @@
 
 ## 安裝與帳號目錄
 
-- 安裝根目錄：待設定（含 `_forever_` 的資料夾）。客戶端版本與插件清單用 `scripts/inspect_install.py` 查，不記在這裡
+- 安裝根目錄：`<WoW 安裝根目錄>`（換成這台電腦上含 `_forever_` 的資料夾絕對路徑）。客戶端版本與插件清單用 `scripts/inspect_install.py` 查，不記在這裡
 - WTF 帳號資料夾：待設定（`_forever_/WTF/Account/<帳號>`）
 
 ## Battle.net API 憑證位置（只記位置，不記值）

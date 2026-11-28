@@ -113,7 +113,7 @@ def add_source_options(parser, root=True):
     parser.add_argument("--source", choices=("auto", "api", "scan"), default="auto",
                         help="current prices: the newer of API and Auctionator scan (auto, default), or only one")
     if root:
-        parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root, for the scan")
+        parser.add_argument("--root", help="WoW install root, for the scan (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
 
 
 def current_levels(root, source="auto"):
@@ -208,6 +208,8 @@ def line(row, levels, history):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="*", help="exact in-game item names")
     parser.add_argument("--from-html", nargs="+", type=Path, default=[], metavar="FILE",
@@ -240,7 +242,7 @@ def main():
     now = hours[-1]
     since = args.since if args.since is not None else now - 24
     meta = load_market(args.cache, args.max_age)["meta"]
-    levels, source = current_levels(args.root, args.source) if args.live else (None, None)
+    levels, source = current_levels(ap.resolve_wow_root(args.root), args.source) if args.live else (None, None)
     name_count = {}
     for info in meta.values():
         name_count[info[0]] = name_count.get(info[0], 0) + 1

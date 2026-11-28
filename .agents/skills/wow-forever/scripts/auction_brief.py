@@ -40,6 +40,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import auction_changes as ac  # noqa: E402
+from auctionator_prices import resolve_wow_root  # noqa: E402,F401
 
 REALM = "CAMWOW TW4 Realm 2 PvP"
 PAGES = {"endgame": "鍛造清單", "alchemy": "煉金清單", "speculation": "配方期貨"}
@@ -453,10 +454,12 @@ def render(result, extra, source, record_time, bags_note, route=None, route_rows
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="repo root holding the personal pages (default: cwd)")
     parser.add_argument("--pages", nargs="+", default=list(PAGES), help="page folders to read (default: endgame alchemy speculation)")
-    parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root, for Syndicator's bags and the scan")
+    parser.add_argument("--root", help="WoW install root for Syndicator and the scan (overrides ~/.config/wow-forever/local.md)")
     ac.add_source_options(parser, root=False)
     parser.add_argument("--no-bags", action="store_true", help="skip the sell check")
     parser.add_argument("--max-now", type=int, default=5, help="most items under 現在處理 (default 5)")
@@ -473,6 +476,7 @@ def main():
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
         sys.exit("pages not found (run from the repo root or pass --repo): " + ", ".join(missing))
+    root = resolve_wow_root(args.root)
     items = page_items(paths)
     data = ac.load_record(args.auctions)
     market = ac.load_market(args.cache, args.max_age)
@@ -480,13 +484,13 @@ def main():
     group = next((g for g in market["groups"] if g["realm"] == REALM), {"items": []})
     realm_rows = {row[0]: row for row in group["items"]}
     ids = ac.resolve(list(items), meta, data["items"])
-    levels, source = ac.current_levels(args.root, args.source)
+    levels, source = ac.current_levels(root, args.source)
 
     bags, bags_note, bags_saved = None, None, None
     if not args.no_bags:
-        bags, bags_saved = read_bags(args.root)
+        bags, bags_saved = read_bags(root)
         if bags is None:
-            bags_note = "背包：這台電腦找不到 Syndicator 存檔，沒有列賣出建議，也沒扣掉已有的東西。"
+            bags_note = "背包：在 WoW 安裝目錄下找不到 Syndicator 存檔，庫存未納入建議。"
     result = classify(items, ids, levels, data["items"], data["hours"], realm_rows, meta, bags, args.max_now)
     page_ids = {i for v in ids.values() for i in v}
     extra = off_page(page_ids, levels, realm_rows, data["items"], data["hours"], meta, args.top)

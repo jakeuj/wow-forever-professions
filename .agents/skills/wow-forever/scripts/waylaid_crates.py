@@ -349,8 +349,10 @@ def gold(copper):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root holding _forever_")
+    parser.add_argument("--root", help="WoW install root holding _forever_ (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--goal", type=int, default=300, help="Merchant's Favor to reach (default 300)")
     parser.add_argument("--level", type=int, help="character level; leaves out crates that need more")
     parser.add_argument("--top", type=int, default=10, help="overview rows to print (0 hides it)")
@@ -366,6 +368,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wowamobi-cache")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    args.root = ac.ap.resolve_wow_root(args.root)
 
     data = addon_data(args.root)
     if not data.exists():

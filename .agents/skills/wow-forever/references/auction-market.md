@@ -153,6 +153,8 @@ python3 '<skill-dir>/scripts/auction_brief.py'
 
 在 repo 根目錄執行（或加 `--repo`）。腳本讀鍛造清單、煉金清單、配方期貨三頁的所有 `data-ah` 物品，取較新的部落現價（見[現價用哪個來源](#現價用哪個來源)），再拿 `auctions.json` 的 7 天紀錄和阿莫比的全服中位數當行情，有 Syndicator 存檔時也讀背包。
 
+拍賣快訊從家目錄的 [`.config/wow-forever/local.md`](local.example.md) 讀取 `安裝根目錄`，用同一路徑找完整掃描和庫存。`--root` 優先於設定值。未填時會嘗試系統預設路徑，Windows 用 `ProgramFiles(x86)` 底下的 `World of Warcraft`，macOS 用 `/Applications/World of Warcraft`。
+
 - **現在處理**（預設最多 5 項，`--max-now` 調整）：到了頁面的觸發價（`data-ah-buy-below`），而且那個價位以下只剩 3 件以內；沒有觸發價的頁面物品，價格在行情的四分之一以下也算。背包裡已經有的不推薦買，改列在「可以等」的「到價但你已經有」。背包裡的東西掛價到 7 天常見價 1.5 倍以上、總值 5g 以上、又沒超過行情 3 倍時列為「賣」，並寫出在哪個角色的背包、銀行或信箱。
 - **可以等**：到價但貨還多、離觸發價 30% 以內、有觸發價但沒貨、可以試賣（總值不到 5g，或掛價超過行情 3 倍、不一定賣得掉；超過 3 倍又不到 5g 的不列），以及頁面外遠低於行情的配方（`--top` 筆）。
 - **背包**：讀 Syndicator 存檔（`scripts/syndicator_inventory.py` 同一份，站主 `/reload` 或登出才更新），合計存檔所含角色的背包、銀行和信箱。缺少存檔時，快訊會註明庫存未扣除。買到的東西還在信箱時，回答最後提醒去領（見 [Syndicator](syndicator-inventory.md)）。

@@ -14,6 +14,7 @@ import datetime
 import html
 import json
 import math
+import os
 from pathlib import Path
 import re
 import struct
@@ -176,6 +177,28 @@ def find_saved_files(root):
     return sorted(forever.glob("WTF/Account/*/SavedVariables/Auctionator.lua"), key=lambda p: p.stat().st_mtime, reverse=True)
 
 
+def resolve_wow_root(override=None):
+    """Use --root, the install path in local.md, or the platform default."""
+    if override is not None:
+        return Path(override).expanduser()
+
+    local_notes = Path.home() / ".config" / "wow-forever" / "local.md"
+    try:
+        settings = local_notes.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        settings = ""
+    match = re.search(r"^[ \t]*-[ \t]+安裝根目錄[ \t]*[：:][ \t]*(`[^`\n]+`|[^`\n]+)", settings, re.MULTILINE)
+    if match:
+        root = Path(os.path.expanduser(match[1].strip().strip("`")))
+        if root.is_absolute():
+            return root
+
+    if sys.platform == "win32":
+        program_files = os.environ.get("ProgramFiles(x86)") or r"C:\Program Files (x86)"
+        return Path(program_files) / "World of Warcraft"
+    return Path("/Applications/World of Warcraft")
+
+
 def load_price_db(path):
     text = path.read_bytes().decode("latin-1")
     m = re.search(r"^AUCTIONATOR_PRICE_DATABASE\s*=\s*", text, re.M)
@@ -273,11 +296,13 @@ def day_label(day):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="*", help="exact in-game item names to show")
     parser.add_argument("--from-html", nargs="+", type=Path, default=[], metavar="FILE",
                         help="also show every data-ah name in these HTML files")
-    parser.add_argument("--root", default="/Applications/World of Warcraft", help="WoW install root or its _forever_ folder")
+    parser.add_argument("--root", help="WoW install root or its _forever_ folder (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--file", type=Path, help="a specific Auctionator.lua (overrides --root)")
     parser.add_argument("--realm", help="Auctionator database key; default: the one with most items")
     parser.add_argument("--all", action="store_true", help="list every item in the scan")
@@ -285,7 +310,7 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    path = args.file or next(iter(find_saved_files(args.root)), None)
+    path = args.file or next(iter(find_saved_files(resolve_wow_root(args.root))), None)
     if path is None or not path.is_file():
         sys.exit("Auctionator.lua not found; type /reload in game (or log out) so the scan is written to disk")
     realms = load_price_db(path)

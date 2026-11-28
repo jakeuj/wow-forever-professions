@@ -2,9 +2,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".agents/skills/wow-forever/scripts"))
-from auction_brief import buy_cost, classify, off_page, page_items, reference, route_checks, route_import, route_lines, search_term  # noqa: E402
+from auction_brief import (  # noqa: E402
+    buy_cost, classify, off_page, page_items, reference, resolve_wow_root,
+    route_checks, route_import, route_lines, search_term,
+)
 
 PAGE = """<!doctype html><html><body>
 <table data-ah-list="期貨-C觀望"><tbody>
@@ -20,6 +24,28 @@ G = 10000
 
 def item(below=None, skip=False):
     return {"below": below, "pages": ["配方期貨"], "lists": [], "skip": skip}
+
+
+class WowRootTest(unittest.TestCase):
+    def test_reads_local_install_path_and_honors_explicit_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            notes = home / ".config" / "wow-forever" / "local.md"
+            notes.parent.mkdir(parents=True)
+            install = home / "Games (test)" / "World of Warcraft"
+            override = home / "other" / "_forever_"
+            notes.write_text(f"- 安裝根目錄：`{install}`（含 `_forever_`）\n", encoding="utf-8-sig")
+            with patch.object(Path, "home", return_value=home):
+                self.assertEqual(resolve_wow_root(), install)
+                self.assertEqual(resolve_wow_root(str(override)), override)
+
+    def test_uses_platform_default_when_local_notes_are_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            program_files = home / "Program Files (x86)"
+            with patch.object(Path, "home", return_value=home), patch.dict("os.environ", {"ProgramFiles(x86)": str(program_files)}):
+                expected = program_files / "World of Warcraft" if sys.platform == "win32" else Path("/Applications/World of Warcraft")
+                self.assertEqual(resolve_wow_root(), expected)
 
 
 class PageItemsTest(unittest.TestCase):
