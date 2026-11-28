@@ -319,7 +319,10 @@ class Pricer:
                     one = self.quote_recipe(r, 1 / r["qty"], skill, stock, depth + 1)
                     if one is not None:
                         options.append((one[0], None, f"自製（{r['name']}）", "craft", r))
-        options.sort(key=lambda o: o[0])
+        # Held units of the item itself go first. Making it can quote cheaper per unit (held ore under held
+        # bars), but that price lasts only while its held reagents do: past them the craft buys ore while the
+        # bars sit unused. Using what is already made also saves the crafting time.
+        options.sort(key=lambda o: (o[3] != "held", o[0]))
         need, cost, parts = qty, 0, []
         for unit, left, label, kind, r in options:
             if need <= 1e-9:

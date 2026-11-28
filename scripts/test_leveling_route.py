@@ -128,19 +128,34 @@ class HoldingsTest(unittest.TestCase):
 
 
 class HeldReagentTest(unittest.TestCase):
-    def test_smelts_what_held_ore_allows_and_buys_the_rest(self):
-        # 2026-11-28: mithril ore sold out, 209 held; 239 bars needed used to crash in --goal cash.
+    @staticmethod
+    def smelt_pricer(listed):
         pricer = Pricer.__new__(Pricer)
         pricer.held_weight = HELD_WEIGHT
         pricer.producers = {3860: [{"name": "熔煉秘銀", "item_id": 3860, "qty": 1, "orange": 0,
                                     "mats": [(3858, "秘銀礦石", 1)]}]}
-        listed = {3860: [(1400, 1362, "部落拍賣場", "ah")]}
         pricer.sources = lambda item_id, plan=False: listed.get(item_id, [])
+        return pricer
+
+    @staticmethod
+    def taken(parts, item_id, kind):
+        return sum(q for i, _, k, q, _, _ in parts if i == item_id and k == kind)
+
+    def test_smelts_what_held_ore_allows_and_buys_the_rest(self):
+        # 2026-11-28: mithril ore sold out, 209 held; 239 bars needed used to crash in --goal cash.
+        pricer = self.smelt_pricer({3860: [(1400, 1362, "部落拍賣場", "ah")]})
         cost, parts = pricer.quote(3860, 239, 255, {("held", 3858): 209})
-        bought = sum(q for i, _, kind, q, _, _ in parts if i == 3860 and kind == "ah")
-        smelted = sum(q for i, _, kind, q, _, _ in parts if i == 3860 and kind == "made")
-        self.assertEqual((smelted, bought), (209, 30))
+        self.assertEqual((self.taken(parts, 3860, "made"), self.taken(parts, 3860, "ah")), (209, 30))
         self.assertEqual(cost, 30 * 1400)
+
+    def test_uses_held_bars_before_smelting(self):
+        # 2026-11-29: 11 thorium bars and 313 ore held for 324 bars; the route smelted 324 and bought
+        # 11 ore, because smelting held ore (cheaper per unit) came before the held bars.
+        pricer = self.smelt_pricer({3860: [(1400, 1362, "部落拍賣場", "ah")], 3858: [(1000, 500, "部落拍賣場", "ah")]})
+        _, parts = pricer.quote(3860, 15, 255, {("held", 3860): 5, ("held", 3858): 10})
+        self.assertEqual(self.taken(parts, 3860, "held"), 5)
+        self.assertEqual((self.taken(parts, 3860, "made"), self.taken(parts, 3858, "held")), (10, 10))
+        self.assertEqual(self.taken(parts, 3858, "ah") + self.taken(parts, 3860, "ah"), 0)
 
 
 class MinChanceTest(unittest.TestCase):
