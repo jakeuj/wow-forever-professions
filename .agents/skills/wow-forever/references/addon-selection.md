@@ -25,6 +25,7 @@
 | 動作列、提示框、小地圖 | 整合 UI 已接管該功能時，再評估 Bartender4、PrettyTooltip、SexyMap 或按鈕收納是否仍有必要；距離染色由同一來源負責。 |
 | 熱鍵與配置搬移 | Myslot 處理動作列內容、巨集與按鍵配置，與單純動作列造型不同；若整合 UI 已含 Action Profiles，先比較匯出範圍。套用前保留現有配置並確認匯入項目。 |
 | 姓名板 | Plater、Threat Plates、Platynator 或整合 UI 的姓名板選一個主要來源；整合 UI 能關閉對應模組時，可改由專用插件接管。 |
+| 仇恨顯示 | 仇恨表與內建 CVar 見[職業巨集與仇恨顯示](class-macros-and-threat.md#仇恨顯示)；仇恨染色的姓名板照上一列擇一。 |
 | 任務 | 區分 Questie 的任務位置資料、追蹤清單、Polestar／RestedXP 的任務路線，以及 Immersion 的任務對話。調整字型不需要因此更換任務資料插件；重複追蹤清單與自動接交由一套負責。 |
 | 交通與導航 | Shortest Path Forever 規劃跨區交通，並在全圖畫出[船與飛船的跨海弧線](addon-feature-guide.md#跨海航線弧線推薦)，Waypoint UI 顯示世界空間標記；前者已有箭頭與地圖路線，後者按視覺需求選用。Leatrix Maps 側重地圖資訊與視窗；地圖迷霧顯示和實際探索進度分開判斷。相依插件與整合條件見功能指南。 |
 | 裝備與地城 | 分開看 BiS 推薦、物品權重評分、掉落資料、地城任務前置、首領戰鬥警告。地城指南與 DBM 計時屬於不同能力。 |

@@ -30,6 +30,14 @@ DungeonsForever 2.1.119 專業總覽的「傳承」區列出三項專業加成�
 
 由九項主要專業與每人兩格推導：若希望同時保留全部主要專業，至少五隻角色。僅覆蓋六項製造則三隻雙製造已足夠，但需要另行供應材料。分階段先讓六製造各到 150／225，分別累計 6／12 點；全部到 300 才是 18 點。
 
+## 採礦 235 到 250
+
+2026-11-26 核對永恆客戶端配方資料與 DungeonsForeverProf 的 `Core/Data/Data_ProfMining.lua`。熔煉秘銀（`10097`）、真銀（`10098`）、黑鐵（`14891`）分別在 175、230、230 學會，學會時已是灰色。採礦 235→250 靠挖礦升點。小型瑟銀礦脈 245 可挖，熔煉瑟銀（`16153`）要到 250 才能向訓練師學。熔煉瑟銀學會時也是灰色，在熔爐一礦熔一錠。 [永恆客戶端熔煉資料](https://endgametools.com/zh-TW/wow-forever/leveling/mining#mining-smelting)
+
+- **挖礦優先順序**。開啟「尋找礦物」，遇到真銀先挖，230～254 都是橘色。永恆的秘銀礦脈 240 起轉綠，仍可挖到 250。245 之後遇到小型瑟銀就挖，已在有真銀和秘銀的地圖時可以繼續跑原路線。 [礦脈變色門檻](https://www.wowhead.com/forever/guide/professions/mining/overview-leveling)
+- **部落約 35～40 級**。有葬影村飛點時，可從淒涼之地西側和南側山壁開始，參考礦點 `(31.5, 70.5)`、`(50.8, 79.2)`、`(29.1, 58.3)`。已在東部王國且開了卡加斯飛點，可跑荒蕪之地南側和東側山壁。已在辛特蘭時，245 起可順挖小型瑟銀。依已開飛點與當下競爭選一張圖，這些點是圖資標示的可能刷新位置。 [淒涼之地座標](https://wowfdb.com/professions/mining/route/) · [荒蕪之地](https://azeroth.wiki/forever/map/badlands) · [辛特蘭](https://azeroth.wiki/forever/map/the-hinterlands)
+- **銜接鍛造**。採礦 250 後可到奧格瑪榮譽谷找馬卡魯（約 `73, 27`）學熔煉瑟銀。已有瑟銀礦石時，先併入可熔成的錠數，再算[鍛造採買缺口](auction-market.md#大宗材料分批採買)。 [部落採礦訓練師](https://www.method.gg/wow-forever/mining-in-wow-forever-leveling-guide-mining-items-enchants-trainers)
+
 ## 釣魚的有效技能
 
 判斷能不能拋竿、會不會脫鉤，用「有效技能 ＝ 專業點數 ＋ 魚竿 ＋ 魚餌 ＋ 漁線、料理與裝備」，不要只看專業點數。API 的專業點數不含加成；魚竿用 `forever_api.py character <角色> --part equipment` 看主手，加成查物品 API。

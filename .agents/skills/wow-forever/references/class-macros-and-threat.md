@@ -1,0 +1,54 @@
+# 職業巨集與仇恨顯示
+
+查證日：2026-11-28（台灣）。技能數值與插件版本是當日快照，回答前以遊戲內提示或作者發佈頁重查。
+
+## 巨集裡的台服名稱
+
+巨集比對的是台服用戶端的字串，名稱、等級文字或物品類型差一個字就會靜默失效：按了沒反應、不耗藍，也不會改走分號後面的選項。
+
+- **技能名稱**：以 [Wowhead 永恆繁中](public-data-sources.md#wowhead-永恆繁中)的法術頁標題為準。插件資料的中文常是簡中轉繁（例：插件寫「聖殿騎士壁壘」，台服是「聖殿騎士之壁壘」），只能當線索。叫玩家驗證時，請他在巨集編輯中 Shift＋點技能書，讓遊戲貼上正確名稱。
+- **指定等級**：括號內要跟技能書顯示的等級小字一致，台服是 `奉獻(等級 1)`。GearInsight 用全域字串 `RANK` 組成 `(級別 N)`，台服用戶端放不出來（2026-11-28 玩家實測）。可用 `/dump GetSpellSubtext("技能名")` 查格式。
+- **裝備條件**：`[equipped:]` 吃本地化的物品子類名稱，台服盾牌寫 `[equipped:盾牌]`，英文的 `Shields` 永遠不成立。可用 `/dump GetItemSubClassInfo(4, 6)` 查。GearInsight 範本「有盾憤怒聖印」寫死 `Shields`，重新套用範本會蓋回英文。
+- **修飾鍵**：預設 Shift＋數字是快捷列翻頁，巨集放在數字鍵時 `[mod:shift]` 會被翻頁吃掉。改用滑鼠點、清掉翻頁熱鍵，或改用 `[mod:alt]`。
+- **聊天指令**：`/p`、`/y` 這類指令不吃條件，技能放失敗也會照樣送出。喊話巨集提醒玩家這點，副本用 `/p`。
+
+## 防護聖騎士
+
+Forever 和舊經典版不同的坦克要點（GearInsight 技能資料與 [Warcraft Tavern](https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/)）：
+
+- **嘲諷**：掛憤怒聖印時審判會嘲諷 4 秒（RankedBoost 寫 3 秒），10 碼，冷卻 10 秒。審判不消耗聖印，也不佔公共冷卻，所以能跟其他技能寫在同一巨集。
+- **正義之怒**：坦克必開，神聖傷害的仇恨加成靠它。
+- **神聖打擊**：基本技能；天賦鐵之信條讓它的仇恨 +30%。神聖之盾造成的傷害仇恨 +20%。
+- **迅捷審判**：防護天賦，審判冷卻時再審判一次，常用作第二次嘲諷。
+- **奉獻**：仇恨全來自傷害，低等級的仇恨約按傷害比例下降。等級 1 適合省藍讓怪先進仇恨表，開怪搶仇恨用最高等級。
+
+2026-11-28 從 Wowhead 永恆繁中核對的名稱：
+
+| 英文 | 台服 | 法術 ID |
+| --- | --- | --- |
+| Seal of Fury | 憤怒聖印 | 1311649 |
+| Swift Judgement | 迅捷審判 | 1310994 |
+| Righteous Fury | 正義之怒 | 25780 |
+| Holy Shield | 神聖之盾 | 20925 |
+| Hammer of the Righteous | 公正之錘 | 407632 |
+| Templar's Bulwark | 聖殿騎士之壁壘 | 1311015 |
+| Blessing of Sacrifice | 犧牲祝福 | 6940 |
+| Consecration | 奉獻 | 26573 |
+
+公正之錘 40 級可用，需單手斧、錘或劍，與神聖打擊共用冷卻（RankedBoost）。
+
+## 仇恨顯示
+
+**內建設定**：2026-11-28 在永恆 `Wow.exe` 找到 `threatShowNumeric`、`threatWarning`、`threatPlaySounds`、`threatWorldText` 四個 CVar，可用 `/console threatShowNumeric 1`（目標框架顯示仇恨百分比）、`/console threatWarning 3`（任何情況都警告）開啟。這只證明用戶端有這些設定，畫面效果尚未在遊戲內驗證；給建議時照實標明。
+
+**插件**：以下 2026-11-28 在 CurseForge 都列 Forever 1.60.1，都沒有繁中介面。
+
+| 插件 | 類型 | 備註 |
+| --- | --- | --- |
+| [ForeverThreat](https://www.curseforge.com/wow/addons/foreverthreat-threat-meter-for-wow-forever)（Loyftwa） | 仇恨表 | 下載量最大。顯示百分比、離 OT 差距、TPS；`/ft`、`/ft config` |
+| [ForeverThreat](https://www.curseforge.com/wow/addons/foreverthreat)（iThomthi） | 仇恨表 | 同名不同專案，`/ft` 指令相同，擇一安裝 |
+| [Threat Plates](https://www.curseforge.com/wow/addons/tidy-plates-threat-plates) | 姓名板 | 依仇恨染色；`/tptp`、`/tptptank` |
+| [Forever: Threat (Plates & Bar)](https://www.curseforge.com/wow/addons/forever-threat-plates-bar) | 仇恨條＋姓名板邊框 | 輕量 |
+| [Light Party Threat](https://www.curseforge.com/wow/addons/light-party-threat) | 小隊仇恨表 | 設定有簡中；受限值顯示 RESTRICTED |
+
+坦克常見組合是一個仇恨表加一個姓名板；姓名板與 Plater、整合 UI 的姓名板擇一，見[插件挑選](addon-selection.md#功能取捨)。Nyari Threat 作者說 Forever 戰鬥中會對插件隱藏精確仇恨數值，其他插件也提到受限值，所以戰鬥中可能只看到分段或 RESTRICTED。

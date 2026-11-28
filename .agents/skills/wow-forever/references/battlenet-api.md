@@ -178,7 +178,20 @@ TW 區實測（2026-11-18，`scripts/probe-auction-api.py`，在 GitHub Actions 
 - **單間端點只有不能堆疊的物品**：`auctions` 只列裝備、武器、配方、容器、棒、武器之油這類單件物品，每筆 `quantity` 都是 1，`buyout` 就是單價。同一次掃描的 343 件商品類（草藥、礦、皮、肉）只有 8 件、522 件消耗品（藥水、食物、卷軸）只有 153 件、彈藥 0 件出現在這個端點。當時以為 `/commodities` 是空的，其實是腳本讀了不存在的 `commodities` key（見上一點）。
 - **能堆疊的物品在 `/commodities`**（2026-11-19 本次實測，修正後的 `probe-auction-api.py`，[run 44447472007](https://github.com/jakeuj/wow-forever-professions/actions/runs/44447472007)）：113 號有 8,050 筆單件掛單＋10,916 筆商品類，合計 2,841 種物品。與 10 小時前的拍賣小幫手完整掃描相比，商品類 342 件中 332 件、消耗品 527 件中 474 件、彈藥 16 件中 14 件出現在 API；各類別 API 最低價除以掃描價的中位數都是 1.00，所以 `unit_price` 是單價。`/commodities` 的 `Last-Modified` 與單間端點同時更新。
 - 掛單欄位：`id`、`item`（`id`、`bonus_lists`、`context`、`modifiers`）、`bid`、`buyout`、`quantity`、`time_left`。113 約 8,750 筆、2,075 種物品、1.9 MB；整區 15 間各抓一次共 35 次請求，約 35 秒。
-- 每小時更新一次：`Last-Modified` 從 06:06 UTC 變成 07:06 UTC，15 間同時更新。排程抓取放在每小時 :10 之後，並用 `Last-Modified` 判斷有沒有新資料。
+
+### 拍賣快照更新時間
+
+- **快照約每小時更新，分鐘數會漂移。** TW 區 PvP 部落（113 號）在 2026-11-18 曾落在 `:06`。11/24、11/25 的逐時快照都落在 `:26`，11/26 從 05:41 起的紀錄落在 `:40–:41`。這些是 `Last-Modified` 的觀測值，各區請以自己的 API 回應為準。 [11/24 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-24.jsonl) · [11/25 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-25.jsonl) · [11/26 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-26.jsonl)
+- **查最新快照看 HTTP 回應標頭 `Last-Modified`。** 11/26 台灣時間 21:03 從 Windows 本機直查 113 號，單件掛單與 `/commodities` 都回 `Thu, 26 Nov 2026 12:41:00 GMT`，換算為台灣時間 20:41:00。`Date` 是 HTTP 回應時間，`Cache-Control: max-age=86400` 是 HTTP 快取有效期。API 回應只提供當前快照時間，沒有下次更新時間。 [Blizzard 的標頭說明](https://us.forums.blizzard.com/en/blizzard/t/world-of-warcraft-api-update-visions-of-nzoth/3461/15)
+- **偵測新快照用條件式 `GET`。** 把各端點上次的 `Last-Modified` 原值帶入 `If-Modified-Since`。11/26 本機實測兩個端點在快照未變時都回 `304 Not Modified`，免下載掛單內容。`HEAD` 實測兩個端點都回 `404`。需要估計下一批時，以上一份快照加約一小時，實際有新資料以標頭變動為準。
+- **量測新快照何時可讀。** 從本機直打指定的 Battle.net 端點，沿用同一份 `If-Modified-Since`，依要求的間隔輪詢。記下最後一次收到 `304` 的本機時間，以及第一次收到 `200` 且 `Last-Modified` 較新時的下載完成時間。用下載完成時間減去新快照的 `Last-Modified`，並回報兩次查詢界定的觀測區間。輪詢只能確認新快照第一次被觀測到的時間。
+- **2026-11-26 台灣時間實測。** Windows 本機每 60 秒查 TW PvP 部落 113 號的單件掛單端點。`21:40:13.505` 仍回 `304`，`21:41:13.444` 首次下載完新快照。新 `Last-Modified` 為 `21:40:59`，本次首次讀到與快照時間相差 **14.4 秒**。
+
+本機已有憑證時，從 repo 根目錄執行下列 PowerShell 指令。`$null` 只丟棄 JSON，含 `Last-Modified` 的狀態行仍會顯示。 [本機工具與憑證](battlenet-local-tools.md)
+
+```powershell
+python '.agents/skills/wow-forever/scripts/forever_api.py' get /data/wow/ruleset/1/auctions/113/commodities > $null
+```
 
 ## 端點實測表
 

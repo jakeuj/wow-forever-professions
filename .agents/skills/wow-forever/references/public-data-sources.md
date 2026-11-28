@@ -47,6 +47,29 @@
 | `13757` | 電鰻，WOWF.IO 也可能顯示 Lightning Eel | [菲拉斯、東瘟疫之地等內陸水域](https://www.wowhead.com/forever/tw/item=13757) | [工匠令狀 - 電鰻](https://www.wowhead.com/forever/tw/quest=9206/工匠令狀-電鰻)的任務物品 |
 | `13760` | 新鮮的陽鱗鮭魚，WOWF.IO 列「生鮮的日鱗鮭魚」 | [菲拉斯、辛特蘭等內陸水域](https://www.wowhead.com/forever/tw/item=13760) | 烹飪製作[水煮陽鱗鮭魚](https://wowf.io/tw/recipes/cooking/18244) |
 
+## 料理增益與職業選擇
+
+問「某職業或天賦該吃什麼料理」時，用客戶端資料表查充分進食效果。永恆改過不少料理，經典版資料不能直接套用。
+
+1. `ItemXItemEffect`（`ItemID` → `ItemEffectID`）對 `ItemEffect.SpellID`，得到進食法術。
+2. 用 `SpellEffect` 找進食法術觸發的增益（`EffectTriggerSpell`，或 `Effect` 6 的光環）。數值在 `EffectBasePointsF`，增益文字在 `Spell.Description_lang`／`AuraDescription_lang`（`locale=zhTW`）。法傷料理的增益共用 `1249520`，各料理的數值寫在進食法術的效果 1。
+3. 需要等級用 `ItemSparse.RequiredLevel`。只用增益文字搜尋時，「充分進食」能抓到大部分的增益。
+
+2026-11-28（build 1.60.1.71139）的法傷料理如下。永恆沒有只加神聖或其他單一法術系的料理；法傷對所有法術系都有效，所以加法傷就等於加神聖傷害。充分進食一次只能有一種。
+
+| 料理 | 物品 ID | 需要等級 | 效果 |
+| --- | --- | --- | --- |
+| 彩鰭魚 | `5095` | 5 | 法傷 +1 |
+| 烤鼠尾魚 | `21072` | 10 | 法傷 +4 |
+| 鹽水海鮮燉湯 | `274971` | 25 | 法傷 +14（永恆新增） |
+| 美味鼠尾魚 | `21217` | 30 | 法傷 +7 |
+| 斑點黃尾魚、夜鱗魚湯 | `6887`、`13931` | 35 | 法傷 +22 |
+| 烤鮭魚、燉龍蝦 | `13935`、`13933` | 45 | 法傷 +28 |
+| 日昇歐姆蛋 | `238639` | 55 | 法傷 +25、治療 +55、耐力 +10（永恆新增） |
+
+- **防護聖騎**：仇恨主要來自神聖傷害（奉獻、神聖之盾、正義聖印、懲罰光環），正義之怒會再放大，所以法傷料理可以加仇恨。這是經典版的機制，永恆的天賦和技能係數還沒逐條核對。數值不大，掉坦風險高時改吃耐力料理。
+- 練等頁 `#fishing` 的「練烹飪、吃料理」列了部分料理，給玩家看；這張表才是技能內的對照。
+
 ## Battle.net API（永恆）
 
 官方開發者入口到 2026-11-18 仍只有 Retail 與 Classic 的文件，永恆的 namespace、ruleset、角色、公會、拍賣與官方指南重點見 [Battle.net API（永恆）](battlenet-api.md)。設定憑證與執行查詢見 [本機查詢工具](battlenet-local-tools.md)，端點狀態與排程探測見 [端點實測](battlenet-api-coverage.md)。
@@ -77,7 +100,7 @@
 - 頁面：`https://www.wowhead.com/forever/tw/item={id}`，其他類型照 Wowhead 慣例，例如 `spell={id}`。
 - 嵌入提示框：載入 `https://wow.zamimg.com/js/tooltips.js`，頁面上指向 `wowhead.com/forever/tw/...` 的連結會自動依網址判斷資料版本與語系，滑鼠移上就顯示繁中提示框。設定與條款以 Wowhead 的 tooltips 說明頁為準。
 - 內部識別：永恆的 `dataEnv` 為 16（`classicplus`），繁中 locale 為 10。這屬於提示框腳本的內部參數，網站應使用官方腳本，不要直接呼叫。
-- 網站頁面會被 Cloudflare 擋伺服器端 `curl`（403），只在瀏覽器中使用。
+- 網站頁面會被 Cloudflare 擋伺服器端 `curl`（403），只在瀏覽器中使用。WebFetch 開 `forever/tw` 頁面會無限重新導向（2026-11-28）；改用內建瀏覽器開任一 Wowhead 頁，再在頁面裡用同源 `fetch('/forever/tw/spell={id}')` 批次讀 `<title>`，標題就是台服名稱。
 - 建置時查名稱與圖示（本次實測，2026-11-18）：`https://nether.wowhead.com/forever/tw/tooltip/item/{id}` 可用 `curl` 取得 JSON，含 `name`、`quality`、`icon` 與提示框 HTML；圖示網址為 `https://wow.zamimg.com/images/wow/icons/medium/{icon}.jpg`。永恆資料仍是「[英文]」的經典版物品，改查 `classic/tw` 會有繁中名稱（例：647 命運）；永恆新增物品查不到時回 404。只在建置腳本低頻查詢並快取（`scripts/build-market-data.py`），網站前端仍用官方 tooltips 腳本或連結。
 
 ## 官方新聞與論壇

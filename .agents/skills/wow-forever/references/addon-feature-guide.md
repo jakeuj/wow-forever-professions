@@ -135,6 +135,7 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - 在拍賣場的 Auctionator 分頁按 **完整掃描（Full Scan）** 更新資料，再到購物清單搜尋材料；確認數量與單價後購買。掃描價是該市場的歷史觀測，不代表當下仍有同價存貨，也不會自動完成採買。`/atr` 或 `/auctionator` 顯示指令說明，`/atr version` 查版本；設定由遊戲設定中的 Auctionator 開啟。
 - 345 的 `.toc` 列 `Version: 345`、Interface 含 `16001`，只有 LibAHTab 為 OptionalDeps；`Locales/Manifest.xml` 確實載入 `Locales/zhTW.lua`，含完整掃描、購物清單等繁中詞條。基本買賣／掃描不依賴 DungeonsForever。此版 [發佈說明](https://www.curseforge.com/wow/addons/auctionator/files/9548985) 修正 Forever 製造利潤及壓價百分比；回報利潤異常時先核對版本，再查價格來源。
 - 繁中介面叫「拍賣小幫手」，拍賣場下方多出「購買／銷售／取消／拍賣小幫手」分頁，購物清單在「購買」分頁。購物清單的匯入格式、讀完整掃描存檔（`/reload` 或登出後才寫入）與價格資料庫不分陣營拍賣場的限制，見 [market-recipe-value.md](auction-market.md#拍賣小幫手auctionator完整掃描)；以上依 347 版原始碼與 2026-11-18 實測。
+- **買可堆疊物品的數量**：打開物品時數量是 1；購物清單的搜尋條件填了數量時，會先帶入那個數字。點某個價格列，會把那列和比它便宜的掛單件數加總成購買數量。暴雪原版介面也是這樣（`AggregateCommoditySearchResultsByMaxPrice`），兩邊都沒有選項能改。只買少量時，直接在數量格輸入，不要點價格列。防呆選項在設定的「購物」頁：「從“購買”標籤頁購買商品時始終輸入兩次數量」（`shopping_always_confirm_commodity_quantity`，預設關），只對 Auctionator 的購買頁有效。以上依 354 版 `Source_ModernAH` 原始碼，2026-11-28 核對；這個設定鍵只在 ModernAH 裡，所以永恆載入的是 ModernAH。
 - 與 DungeonsForever 的分工是「Auctionator 蒐集行情並管理採買；專業模組計算衝等步驟與缺口」。Baganator／Syndicator、BagSync 的庫存查詢不能直接當成拍賣行情來源；分解估價也需另查材料價格與產出假設。
 
 ## 13. CraftProfit Forever：專業視窗內的配方利潤排序

@@ -1,6 +1,6 @@
 # 永恆客戶端與版本管理
 
-查核日期：2026-11-11。適用於只保留 Forever、停用 CurseForge Retail 管理，以及 Battle.net 解除安裝問題。
+查核日期：2026-11-11（建角 Region 一節為 2026-11-28）。適用於只保留 Forever、停用 CurseForge Retail 管理、Battle.net 解除安裝問題，以及建角畫面的 Region 與玩法規則。
 
 ## CurseForge 停用 Retail
 
@@ -25,3 +25,14 @@
 遇到相同訊息，依完整文字確認是哪個版本仍在執行，請使用者正常離開遊戲後重試；若已退出仍受阻，再檢查程序是否殘留。執行中阻擋本身不能證明永恆依賴 Retail；此錯誤碼亦曾用於其他安裝／更新衝突，不能只憑代碼推定原因。
 
 操作完成後回讀管理器、程序與安裝狀態，分別回報已完成的動作；建議步驟不代表實際已停用管理或解除安裝。
+
+## 建角的 Region 與玩法規則無法預設
+
+2026-11-28 查核。建角時的「選擇你的玩法規則」畫面有 Region 下拉選單（例：`Region 92`、`Region 94`），下面是「普通」和「PvP」兩張卡。這兩項都不能設定成預設值，每次建角都要手動選。
+
+- **客戶端不保存選擇。** `_forever_\WTF\Config.wtf` 只有 `portal`、`lastCharacterIndex` 這類設定。帳號層的 `config-cache.wtf` 只有 `showCreateCharacterRealmConfirmDialog`，都沒有記錄子區域或玩法規則的項目。
+- **Region 是登入流程的子區域。** `Wow.exe` 裡相關的 Lua API 是 `C_Login.GetSubRegions`、`C_Login.SetCurrentSubRegion` 和 `C_Login.GetSubRegionDisplayName`，客戶端收到 Battle.net 的子區域清單後才列出選項。程式裡找不到「上次選的子區域」這類可寫進 `Config.wtf` 的設定名稱，預設值應是清單第一項。
+- **插件也做不到。** 這個畫面屬於登入與建角階段（Glue）的介面，一般插件要進入遊戲世界才會載入。強制改預設只能修改客戶端檔案或記憶體，這違反使用條款，不要建議。
+- **已有角色在哪個 Region。** 看 `WTF\Account\<帳號>\<Region 編號>\<角色名-姓氏>\`。資料夾名稱就是子區域編號，可用來判斷玩家平常用哪一區。
+
+使用者問「能不能預設某個 Region 或 PvP」時，直接回答不行，並說明建角時先選 Region 再點玩法規則。客戶端更新後若出現新的設定名稱，再用上面的檔案與字串重新查核。
