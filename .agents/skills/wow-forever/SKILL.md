@@ -18,7 +18,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
-| 職業巨集、巨集放不出來、坦克技能或仇恨顯示（內建設定、仇恨插件） | [職業巨集與仇恨顯示](references/class-macros-and-threat.md) |
+| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能或仇恨顯示（內建設定、仇恨插件） | [職業巨集與仇恨顯示](references/class-macros-and-threat.md) |
 | 配裝挑什麼屬性、屬性優先序、專精天賦配點（例：恢復薩滿補師） | [職業配裝屬性](references/class-gear-stats.md) |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 寫或改插件：`.toc`、Lua API、`/api` 或 APIInterface、開發除錯 | [插件開發](references/addon-development.md) |

@@ -12,6 +12,12 @@
 - **修飾鍵**：預設 Shift＋數字是快捷列翻頁，巨集放在數字鍵時 `[mod:shift]` 會被翻頁吃掉。改用滑鼠點、清掉翻頁熱鍵，或改用 `[mod:alt]`。
 - **聊天指令**：`/p`、`/y` 這類指令不吃條件，技能放失敗也會照樣送出。喊話巨集提醒玩家這點，副本用 `/p`。
 
+## 目標條件與標記
+
+- **對象順序**：對友方的技能寫成三段 `[@mouseover,help,nodead][help,nodead][@player]`，依序是滑鼠指向、選中目標、自己。少了中間的 `[help,nodead]`，選中路人但滑鼠移開時會落到 `@player`。GearInsight 的「祝福一鍵」範本就缺這段，聖光術、自由祝福等範本則是完整三段。
+- **標記目標用 `/tm N`**：巨集裡的 `/run` 會被標成 `ForceTaint_Strong`。`/run SetRaidTarget(...)` 會跳出「嘗試進行 Blizzard UI 專屬動作，遭到封鎖」（2026-11-28 玩家實測），按「忽略」即可，與插件無關。`/tm [@mouseover,harm,nodead][] 8` 這類條件寫法、以及對已有同一標記的目標重按會不會取消，都還沒實測。
+- **聊天圖示**：訊息裡用 `{rt1}`～`{rt8}`，依序是星星、圓圈、菱形、三角、月亮、方塊、叉叉、骷髏。各語系用戶端都認得。
+
 ## 防護聖騎士
 
 Forever 和舊經典版不同的坦克要點（GearInsight 技能資料與 [Warcraft Tavern](https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/)）：
