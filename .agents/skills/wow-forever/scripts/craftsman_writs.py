@@ -13,14 +13,23 @@ which covers every writ in one go); --api takes one live official snapshot
 instead. --owned counts every character's writs and wanted items from
 Syndicator as already paid for (cash view), and marks them.
 
+A sealed writ opens into a random writ of its rank; the script assumes every one
+is equally likely (not checked in game). It prices opening sealed writs, handing
+in only those whose item costs at most the best threshold, and keeps nothing for
+the rest. --goal finds the cheapest named writs for that much reputation and the
+cheapest mix of named and sealed ones; --done leaves out writs handed in today.
+
     python3 craftsman_writs.py --root '<WoW root>'
+    python3 craftsman_writs.py --root ... --owned --api --goal 925 --done 守護者披風
     python3 craftsman_writs.py --root ... --owned --max 1.2 --zone 塔納利斯 菲拉斯
     python3 craftsman_writs.py --root ... --api --json
 """
 
 import argparse
 import json
+import math
 from pathlib import Path
+import random
 import re
 import sys
 import tempfile
@@ -88,6 +97,102 @@ def daily(rows, limits=(1.0, 1.2, 1.5, 2.0)):
     return out
 
 
+def acceptable(rows, rank, skip=()):
+    """Writs of a rank worth handing in when a sealed one opens into them, cheapest item first."""
+    return sorted((r for r in rows if r["rank"] == rank and r["item_price"] is not None and r["id"] not in skip),
+                  key=lambda r: r["item_price"])
+
+
+def walk(ladder, units):
+    """Copper for `units` (may be fractional) off a price ladder, or None when it runs dry."""
+    cost = 0
+    for unit_price, quantity in ladder:
+        n = min(units, quantity)
+        cost += n * unit_price
+        units -= n
+        if units <= 1e-9:
+            return cost
+    return None
+
+
+def sealed_deal(rows, rank, kinds, ladder, count=1, skip=()):
+    """Cheapest expected way to hand in `count` different writs out of sealed ones, or None.
+
+    kinds is how many writs the rank has, each assumed equally likely. Each drawn writ whose item costs at
+    most `limit` is handed in once, the rest earn nothing. With m such writs and j already handed in, the next
+    one takes kinds / (m - j) openings on average, and the items handed in average the mean of the m.
+    """
+    usable, best, total = acceptable(rows, rank, skip), None, 0
+    for m, row in enumerate(usable, 1):
+        total += row["item_price"]
+        if m < count or (m < len(usable) and usable[m]["item_price"] == row["item_price"]):
+            continue
+        opens = sum(kinds / (m - j) for j in range(count))
+        copper = walk(ladder, opens)
+        if copper is not None and (best is None or copper + count * total / m < best["cost"]):
+            best = {"rank": rank, "kinds": kinds, "count": count, "opens": opens, "limit": row["item_price"],
+                    "cost": copper + count * total / m, "rep": count * row["rep"], "accept": usable[:m]}
+    return best
+
+
+def spread(deal, ladder, trials=4000, seed=0):
+    """(10th, 90th percentile) copper of simulating a sealed_deal; None where the sealed writs ran out."""
+    rng, results = random.Random(seed), []
+    units = [p for p, q in ladder for _ in range(q)]
+    prices = [r["item_price"] for r in deal["accept"]]
+    for _ in range(trials):
+        cost, done = 0, set()
+        for unit_price in units:
+            if len(done) == deal["count"]:
+                break
+            cost += unit_price
+            drawn = rng.randrange(deal["kinds"])
+            if drawn < len(prices) and drawn not in done:
+                done.add(drawn)
+                cost += prices[drawn]
+        results.append(cost if len(done) == deal["count"] else math.inf)
+    results.sort()
+    return tuple(None if c == math.inf else c for c in (results[trials // 10], results[trials * 9 // 10]))
+
+
+def named_plans(rows, goal, skip=()):
+    """best[n] = (copper, rows) for the cheapest named writs, one of each, paying at least n reputation, or None."""
+    best = [(0, ())] + [None] * goal
+    for row in rows:
+        if row["cost"] is None or row["id"] in skip or not row["rep"]:
+            continue
+        for n in range(goal, 0, -1):
+            before = best[max(0, n - row["rep"])]
+            if before and (best[n] is None or before[0] + row["cost"] < best[n][0]):
+                best[n] = (before[0] + row["cost"], before[1] + (row,))
+    return best
+
+
+def mix(rows, goal, kinds, sealed, skip=()):
+    """(named only, cheapest with sealed writs of one rank) for a reputation goal, each None when out of reach.
+
+    Each is {cost, rep, named: rows, deal: sealed_deal or None}. Writs bought by name are left out of what a
+    sealed one may still be handed in as: each counts once a day.
+    """
+    named = named_plans(rows, goal, skip)
+
+    def result(plan, deal=None):
+        return {"cost": plan[0] + (deal["cost"] if deal else 0), "named": list(plan[1]), "deal": deal,
+                "rep": sum(r["rep"] for r in plan[1]) + (deal["rep"] if deal else 0)}
+
+    best = None
+    for rank, ladder in sealed.items():
+        rep = next((r["rep"] for r in rows if r["rank"] == rank and r["rep"]), None)
+        if not rep:
+            continue
+        for count in range(1, math.ceil(goal / rep) + 1):
+            plan = named[max(0, goal - count * rep)]
+            deal = plan and sealed_deal(rows, rank, kinds[rank], ladder, count, set(skip) | {r["id"] for r in plan[1]})
+            if deal and (best is None or plan[0] + deal["cost"] < best["cost"]):
+                best = result(plan, deal)
+    return (result(named[goal]) if named[goal] else None), best
+
+
 def saved_rep(root):
     """Reputation per rank the addon learned from turn-ins (WaylaidHelperDB.rep), or {}."""
     for path in forever_dir(root).glob("WTF/Account/*/SavedVariables/WaylaidHelper.lua"):
@@ -107,6 +212,8 @@ def main():
     parser.add_argument("--max", type=float, help="only writs at or under this many gold per 100 reputation")
     parser.add_argument("--zone", nargs="+", default=[], help="only writs handed in at zones containing these words")
     parser.add_argument("--rank", choices=sorted(REP), help="only this rank")
+    parser.add_argument("--goal", type=int, default=0, help="reputation still needed: cheapest named writs, and with sealed ones")
+    parser.add_argument("--done", nargs="+", default=[], help="writs handed in today (id, or words of the writ's name)")
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wowamobi-cache")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -124,30 +231,71 @@ def main():
         source = f"Auctionator 完整掃描 {local_time(when)}（只有最低價）"
     owned = owned_items(args.root) if args.owned else {}
     rows = price(writs, levels, owned)
+    meta = ac.load_market(args.cache, 6).get("meta", {})
+    name = lambda i: (meta.get(str(i)) or [None])[0]
+    title = lambda r: (name(r["id"]) or r["name"]).replace("工匠令狀：", "")
+    for word in args.done:
+        if not any(word == str(r["id"]) or word in title(r) for r in rows):
+            sys.exit(f"--done: no writ matches {word}")
+    rows = [r for r in rows if not any(word == str(r["id"]) or word in title(r) for word in args.done)]
     totals = daily(rows)
     if args.rank:
         rows = [r for r in rows if r["rank"] == args.rank]
     if args.zone:
         rows = [r for r in rows if r["zone"] and any(z in r["zone"] for z in args.zone)]
+    kinds = {rank: sum(w["rank"] == rank for w in writs) for rank in REP}
+    ladders = {rank: levels[i] for i, rank in SEALED.items() if kinds.get(rank) and levels.get(i)}
+    deals = {rank: sealed_deal(rows, rank, kinds[rank], ladder) for rank, ladder in ladders.items()}
+    plain, mixed = mix(rows, args.goal, kinds, ladders) if args.goal > 0 else (None, None)
+    mixed_spread = spread(mixed["deal"], ladders[mixed["deal"]["rank"]]) if mixed else None
     if args.max is not None:
         rows = [r for r in rows if r["per100"] is not None and r["per100"] <= args.max * 10000]
 
-    meta = ac.load_market(args.cache, 6).get("meta", {})
-    name = lambda i: (meta.get(str(i)) or [None])[0]
-    sealed = {rank: levels.get(i, [(None, 0)])[0] for i, rank in SEALED.items() if levels.get(i)}
+    sealed = {rank: (levels[i][0][0], sum(q for _, q in levels[i])) for i, rank in SEALED.items() if levels.get(i)}
 
     if args.json:
         for r in rows:
             r["writ_name"], r["item_name"] = name(r["id"]), name(r["item"])
-        print(json.dumps({"source": source, "sealed": sealed, "daily": totals, "writs": rows}, ensure_ascii=False, indent=1))
+        print(json.dumps({"source": source, "sealed": sealed, "sealed_deals": deals, "daily": totals, "writs": rows,
+                          "goal": {"named": plain, "mixed": mixed, "sealed_p10_p90": mixed_spread} if args.goal > 0 else None},
+                         ensure_ascii=False, indent=1))
         return
 
     print(f"價格：{source}")
     if sealed:
         print("密封的令狀（打開隨機變成同階級一種）：" + "、".join(
-            f"{RANK.get(rank, rank)} {gold(p)}（{u} 張，{REP.get(rank, '?')} 聲望）" for rank, (p, u) in sealed.items()))
+            f"{RANK.get(rank, rank)} {gold(p)} 起（共 {u} 張，{REP.get(rank, '?')} 聲望）" for rank, (p, u) in sealed.items()))
     print("每天每種各交一份：" + "；".join(
         f"每 100 聲望 ≤{limit:g}g 有 {n} 份、{rep} 聲望、{gold(c)}" for limit, n, rep, c in totals))
+    for rank, deal in deals.items():
+        if deal:
+            print(f"開密封{RANK[rank]}令狀（假設每種機率均等）：物品 ≤{gold(deal['limit'])} 才交（{deal['kinds']} 種收 "
+                  f"{len(deal['accept'])} 種），平均開 {deal['opens']:.1f} 張、每份約 {gold(deal['cost'])}、"
+                  f"每 100 聲望約 {gold(deal['cost'] * 100 / deal['rep'])}")
+
+    def show(plan):
+        for r in plan["named"]:
+            print(f"    {title(r)} {r['rep']}  {gold(r['cost'])}  @ {r['zone'] or '地點未知'}")
+
+    if args.goal > 0:
+        print(f"\n目標 {args.goal} 聲望（每種一天一份）")
+        if plain:
+            print(f"  只買具名令狀：{len(plain['named'])} 份、{plain['rep']} 聲望、{gold(plain['cost'])}")
+            show(plain)
+        else:
+            print("  只買具名令狀：有價的不夠")
+        if mixed and plain and mixed["cost"] >= plain["cost"]:
+            print(f"  加開密封令狀：沒有比較便宜（平均約 {gold(mixed['cost'])}）")
+        elif mixed:
+            deal = mixed["deal"]
+            base = mixed["cost"] - deal["cost"]
+            low, high = (gold(base + c) if c is not None else "密封令狀賣完" for c in mixed_spread)
+            print(f"  加開密封{RANK[deal['rank']]}令狀：{mixed['rep']} 聲望、平均約 {gold(mixed['cost'])}（八成在 {low}～{high}，沒算用不到的令狀賣回）")
+            show(mixed)
+            print(f"    密封令狀平均開 {deal['opens']:.1f} 張，交 {deal['count']} 份，物品 ≤{gold(deal['limit'])} 才交，抽到這些就留：")
+            for r in deal["accept"]:
+                print(f"      {title(r)}：{name(r['item']) or r['item']}{' ×%d' % r['count'] if r['count'] > 1 else ''} "
+                      f"{'自有' if r['own_item'] else gold(r['item_price'])}  @ {r['zone'] or '地點未知'}")
     print()
     for r in rows:
         per = "缺價" if r["per100"] is None else f"{gold(r['per100'])}/100"

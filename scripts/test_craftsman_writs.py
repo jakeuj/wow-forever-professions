@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from craftsman_writs import daily, parse_writs, price  # noqa: E402
+from craftsman_writs import daily, mix, named_plans, parse_writs, price, sealed_deal, spread, walk  # noqa: E402
 
 DATA = '''ns.Writs = {
 {id=1,quest=91,name="Craftsman's Writ: Steel Plate Helm",rank="expert",item=11,count=1,zone=3},
@@ -62,6 +62,71 @@ class PriceTest(unittest.TestCase):
         rows = price(self.writs, self.levels)
         # per 100 rep: writ 2 costs 0.4g, writ 1 costs 1.04g
         self.assertEqual(daily(rows, (0.5, 1.1)), [(0.5, 1, 75, 3000), (1.1, 2, 200, 16000)])
+
+
+def row(i, item_price, cost=None, rank="expert", rep=125):
+    return {"id": i, "rank": rank, "rep": rep, "item_price": item_price, "cost": cost}
+
+
+class SealedTest(unittest.TestCase):
+    def test_walk_climbs_the_ladder_and_runs_dry(self):
+        self.assertEqual(walk([(10, 2), (20, 2)], 2.5), 30)
+        self.assertIsNone(walk([(10, 2)], 2.5))
+
+    def test_accepts_dearer_items_only_while_that_is_cheaper_than_opening_more(self):
+        rows = [row(1, 100), row(2, 300), row(3, 5000), row(4, None)]
+        deal = sealed_deal(rows, "expert", 4, [(200, 100)])
+        # one of four: 800 + 100; two of four: 400 + 200; three: 267 + 1800
+        self.assertEqual((deal["limit"], deal["opens"], deal["cost"]), (300, 2, 600))
+        self.assertEqual([r["id"] for r in deal["accept"]], [1, 2])
+
+    def test_a_writ_counts_once_so_each_further_one_takes_more_openings(self):
+        rows = [row(1, 100), row(2, 300)]
+        deal = sealed_deal(rows, "expert", 4, [(200, 100)], count=2)
+        self.assertEqual((deal["opens"], deal["cost"], deal["rep"]), (2 + 4, 6 * 200 + 400, 250))
+        self.assertIsNone(sealed_deal(rows, "expert", 4, [(200, 100)], count=3))
+        self.assertIsNone(sealed_deal(rows, "expert", 4, [(200, 5)], count=2))  # not enough on sale
+
+    def test_skip_and_rank(self):
+        rows = [row(1, 100), row(2, 300), row(5, 1, rank="artisan", rep=200)]
+        deal = sealed_deal(rows, "expert", 4, [(200, 100)], skip={1})
+        self.assertEqual((deal["opens"], deal["cost"]), (4, 1100))
+
+    def test_equally_priced_items_are_accepted_together(self):
+        deal = sealed_deal([row(1, 100), row(2, 100)], "expert", 2, [(200, 100)])
+        self.assertEqual((deal["opens"], len(deal["accept"])), (1, 2))
+
+    def test_spread_is_exact_when_every_writ_is_wanted(self):
+        ladder = [(200, 100)]
+        deal = sealed_deal([row(1, 100)], "expert", 1, ladder)
+        self.assertEqual(spread(deal, ladder), (300, 300))
+
+    def test_spread_agrees_with_the_expected_cost(self):
+        ladder = [(200, 1000)]
+        deal = sealed_deal([row(i, 100) for i in range(1, 6)], "expert", 10, ladder, count=3)
+        low, high = spread(deal, ladder)
+        self.assertTrue(low < deal["cost"] < high)
+        self.assertEqual(spread(deal, [(200, 3)])[1], None)  # ran out
+
+
+class GoalTest(unittest.TestCase):
+    def test_named_plan_is_the_cheapest_that_reaches_the_goal(self):
+        rows = [row(1, 0, 100), row(2, 0, 400), row(3, 0, 450, "artisan", 200), row(4, None)]
+        best = named_plans(rows, 250)
+        self.assertEqual((best[125][0], [r["id"] for r in best[125][1]]), (100, [1]))
+        self.assertEqual((best[250][0], [r["id"] for r in best[250][1]]), (500, [1, 2]))
+        self.assertIsNone(named_plans(rows[:1], 250)[250])
+
+    def test_mix_keeps_the_cheap_named_writ_and_opens_sealed_ones_for_the_rest(self):
+        rows = [row(1, 10, 50), row(2, 20, 5000), row(3, 30, 5000)]
+        plain, mixed = mix(rows, 250, {"expert": 3}, {"expert": [(100, 50)]})
+        self.assertEqual((plain["cost"], plain["rep"]), (5050, 250))
+        self.assertEqual([r["id"] for r in mixed["named"]], [1])
+        self.assertEqual([r["id"] for r in mixed["deal"]["accept"]], [2, 3])  # writ 1 is already used today
+        self.assertEqual((mixed["cost"], mixed["rep"]), (50 + 150 + 25, 250))
+
+    def test_mix_without_reachable_plans(self):
+        self.assertEqual(mix([row(1, 10, 50)], 500, {"expert": 3}, {"expert": [(100, 50)]}), (None, None))
 
 
 if __name__ == "__main__":
