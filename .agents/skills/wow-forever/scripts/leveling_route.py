@@ -165,6 +165,9 @@ def build_parser():
     parser.add_argument("--goal", choices=("value", "cash"), default="value",
                         help="value (default): held materials count at market price, since they could be sold; "
                              "cash: with --bags, held materials are used first for free, minimising gold spent")
+    parser.add_argument("--min-chance", type=float, default=0, metavar="P",
+                        help="skip a recipe at skill points where one craft gives a point less often than P "
+                             "(e.g. 0.5: never past green), trading gold for fewer crafts")
     parser.add_argument("--no-vendor-sale", action="store_true", help="same as --products keep")
     parser.add_argument("--products", choices=PRODUCT_MODES,
                         help="what happens to crafted items: vendor (default), disenchant (expected enchanting "
@@ -315,14 +318,15 @@ def main():
         stock.update({("held", i): e["count"] for i, e in (holdings or {}).items()})
     pool, missing_plans = candidate_pool(recipes, pricer, args.start, args.end, stock,
                                          args.use, args.avoid, state, holdings)
-    steps, compared = find_route(pool, pricer, args.start, args.end, stock, args.goal)
+    steps, compared = find_route(pool, pricer, args.start, args.end, stock, args.goal, args.min_chance)
     if steps is None:
         sys.exit("no obtainable recipe covers every skill point; "
-                 + ("loosen --use/--avoid" if args.use or args.avoid else "try --neutral"))
+                 + ("lower --min-chance" if args.min_chance else "loosen --use/--avoid" if args.use or args.avoid
+                    else "try --neutral"))
     segments, phases = summarize(steps, args.gate, recipes, pricer.producers, scan)
 
     result = {"profession": args.profession, "from": args.start, "to": args.end, "gate": args.gate,
-              "products": args.products, "goal": args.goal, "use": sorted(args.use), "avoid": sorted(args.avoid),
+              "products": args.products, "goal": args.goal, "min_chance": args.min_chance, "use": sorted(args.use), "avoid": sorted(args.avoid),
               "prices": scan_label, "segments": segments, "phases": phases,
               "missing_plans": cheaper_missing_plans(missing_plans, steps, pricer.page)}
     if compared:

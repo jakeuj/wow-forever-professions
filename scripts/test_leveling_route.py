@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".agents/skills/wow-forever/scripts"))
-from leveling_pricing import (DE_MATERIALS, HELD_WEIGHT, SHORT_PENALTY, disenchant_value,  # noqa: E402
+from leveling_pricing import (DE_MATERIALS, HELD_WEIGHT, SHORT_PENALTY, Pricer, disenchant_value,  # noqa: E402
                               disenchant_yield, listed_in_scan, listed_on_market_page,
                               price_floor, smelt_producers)
 from leveling_report import apply_holdings, route_file  # noqa: E402
 from leveling_route import local_slug  # noqa: E402
-from leveling_search import cash_cost, chance, prune_route, route_cash, value_route  # noqa: E402
+from leveling_search import cash_cost, chance, prune_route, route_cash, value_route, walk  # noqa: E402
 
 
 class SmeltTest(unittest.TestCase):
@@ -125,6 +125,39 @@ class HoldingsTest(unittest.TestCase):
         apply_holdings([first, second], {2772: {"count": 150, "where": []}}, self.MADE)
         self.assertEqual(first["materials"][0]["have"], 100)
         self.assertEqual(second["materials"][0]["have"], 50)
+
+
+class HeldReagentTest(unittest.TestCase):
+    def test_smelts_what_held_ore_allows_and_buys_the_rest(self):
+        # 2026-11-28: mithril ore sold out, 209 held; 239 bars needed used to crash in --goal cash.
+        pricer = Pricer.__new__(Pricer)
+        pricer.held_weight = HELD_WEIGHT
+        pricer.producers = {3860: [{"name": "熔煉秘銀", "item_id": 3860, "qty": 1, "orange": 0,
+                                    "mats": [(3858, "秘銀礦石", 1)]}]}
+        listed = {3860: [(1400, 1362, "部落拍賣場", "ah")]}
+        pricer.sources = lambda item_id, plan=False: listed.get(item_id, [])
+        cost, parts = pricer.quote(3860, 239, 255, {("held", 3858): 209})
+        bought = sum(q for i, _, kind, q, _, _ in parts if i == 3860 and kind == "ah")
+        smelted = sum(q for i, _, kind, q, _, _ in parts if i == 3860 and kind == "made")
+        self.assertEqual((smelted, bought), (209, 30))
+        self.assertEqual(cost, 30 * 1400)
+
+
+class MinChanceTest(unittest.TestCase):
+    def test_skips_recipes_below_the_minimum_chance(self):
+        # cheap is green from skill 10 (yellow 0, grey 20: 50% at 10); dear stays orange (100%).
+        cheap = {"name": "cheap", "orange": 0, "yellow": 0, "grey": 20, "sell": 0}
+        dear = {"name": "dear", "orange": 0, "yellow": 30, "grey": 40, "sell": 0}
+
+        class FlatPricer:
+            def quote_recipe(self, r, crafts, skill, stock):
+                return (crafts * (1 if r is cheap else 3), [])
+
+        pricer = FlatPricer()
+        names = lambda steps: [st["recipe"]["name"] for st in steps]
+        self.assertEqual(names(walk(pricer, 10, 12, {}, [cheap, dear])), ["cheap", "cheap"])  # 2 / 0.5 < 3
+        self.assertEqual(names(walk(pricer, 10, 12, {}, [cheap, dear], min_chance=0.6)), ["dear", "dear"])
+        self.assertIsNone(walk(pricer, 10, 12, {}, [cheap], min_chance=0.6))
 
 
 class CashRouteTest(unittest.TestCase):

@@ -329,6 +329,19 @@ class Pricer:
                 continue
             if kind == "craft":
                 made = self.quote_recipe(r, take / r["qty"], skill, stock, depth + 1)
+                if made is None:
+                    # A reagent runs out before take (e.g. held ore nobody lists): make as many as it allows.
+                    low, high = 0, int(take)
+                    while low < high:
+                        mid = (low + high + 1) // 2
+                        if self.quote_recipe(r, mid / r["qty"], skill, stock, depth + 1) is None:
+                            high = mid - 1
+                        else:
+                            low = mid
+                    if low == 0:
+                        continue
+                    take = low
+                    made = self.quote_recipe(r, take / r["qty"], skill, stock, depth + 1)
                 cost, parts = cost + made[0], parts + made[1] + [(item_id, label, "made", take, 0, 0)]
             else:
                 cost += unit * take

@@ -69,10 +69,12 @@ def candidate_pool(recipes, pricer, start, end, stock, use=(), avoid=(), state=N
     return pool, missing_plans
 
 
-def walk(pricer, start, end, stock, candidates, weight=HELD_WEIGHT, recover=True):
+def walk(pricer, start, end, stock, candidates, weight=HELD_WEIGHT, recover=True, min_chance=0):
     """Walk the skill points in order; each takes the recipe with the lowest expected net
     cost at the stock still listed, then uses that stock up. weight is what a held unit
     weighs against its buy price (--goal cash); recover=False ignores the product value.
+    min_chance skips a recipe at a point where one craft is less likely than that to give it
+    (--min-chance: fewer crafts, when time matters more than the gold).
 
     stock is {item id: listed count, ("held", item id): held count}; the walk uses a copy.
     Returns steps {skill, score, recipe, chance, parts}, or None when a point has no recipe."""
@@ -83,7 +85,7 @@ def walk(pricer, start, end, stock, candidates, weight=HELD_WEIGHT, recover=True
         best = None
         for r in candidates:
             p = chance(r, s)
-            if p <= 0:
+            if p <= 0 or p < min_chance:
                 continue
             got = pricer.quote_recipe(r, 1 / p, s, stock)
             if got is None:
@@ -233,11 +235,11 @@ def cheapest_cash_route(pool, run, buy_price):
     return ranked[0][1], compared
 
 
-def find_route(pool, pricer, start, end, stock, goal="value"):
+def find_route(pool, pricer, start, end, stock, goal="value", min_chance=0):
     """(steps, compared) for the goal, or (None, []) when no route covers every skill point.
 
     compared is empty for --goal value; see cheapest_cash_route for --goal cash."""
-    run = partial(walk, pricer, start, end, stock)
+    run = partial(walk, pricer, start, end, stock, min_chance=min_chance)
     if goal == "cash":
         return cheapest_cash_route(pool, run, pricer.buy_price)
     return value_route(pool, run), []

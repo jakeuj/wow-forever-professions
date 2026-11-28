@@ -203,6 +203,8 @@ def print_report(result, product_note=""):
     mode = {"vendor": "成品賣給商人", "disenchant": f"成品分解（{product_note}）", "keep": "成品保留"}[products]
     if result["goal"] == "cash":
         mode += "・最省現金（已有的材料先用、不算錢）"
+    if result.get("min_chance"):
+        mode += f"・每次升級機率至少 {result['min_chance']:.0%}"
     if result["use"]:
         mode += "・只用 " + "、".join(result["use"])
     if result["avoid"]:
