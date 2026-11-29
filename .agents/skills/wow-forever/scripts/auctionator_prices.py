@@ -214,6 +214,14 @@ def load_price_db(path):
         name = key.encode("latin-1").decode("utf-8", "replace") if isinstance(key, str) else str(key)
         if isinstance(value, str):
             value, _ = cbor(value.encode("latin-1"))
+        elif isinstance(value, dict) and value.get("serialized"):
+            # Large realms are saved as {1: cbor, 2: cbor, ..., serialized = true},
+            # each chunk a separate map of items.
+            merged = {}
+            for k in sorted(k for k in value if isinstance(k, int)):
+                chunk, _ = cbor(value[k].encode("latin-1"))
+                merged.update(chunk)
+            value = merged
         realms[name] = value
     return realms
 
