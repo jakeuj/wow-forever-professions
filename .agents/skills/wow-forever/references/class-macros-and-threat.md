@@ -18,6 +18,19 @@
 - **標記目標用 `/tm N`**：巨集裡的 `/run` 會被標成 `ForceTaint_Strong`。`/run SetRaidTarget(...)` 會跳出「嘗試進行 Blizzard UI 專屬動作，遭到封鎖」（2026-11-28 玩家實測），按「忽略」即可，與插件無關。`/tm [@mouseover,harm,nodead][] 8` 這類條件寫法、以及對已有同一標記的目標重按會不會取消，都還沒實測。
 - **聊天圖示**：訊息裡用 `{rt1}`～`{rt8}`，依序是星星、圓圈、菱形、三角、月亮、方塊、叉叉、骷髏。各語系用戶端都認得。
 
+## 地面標記
+
+查證日：2026-11-29。內建團隊管理面板（小隊框架旁的展開箭頭）有「單位／地面」分頁，「地面」分頁點圖示就能放，最後一顆按鈕清除全部。地面標記要在小隊或團隊裡才能放，團隊中還要有標記權限。
+
+想更快放標記就用 [EasyMarks Forever](https://www.curseforge.com/wow/addons/easymarksforever)（Hammerdance，MIT，`Interface: 16001`）。以下依 0.1.11-rc1 的 `README.txt`：
+
+- **非戰鬥**：按住 Ctrl 雙擊地面，或輸入 `/emf world`，會開出地面標記輪盤。選好圖示後，用原生瞄準圈點地面放下。輪盤中央的 X 清除全部地面標記，右鍵取消。
+- **戰鬥中**：只能用快捷鍵開輪盤。到「選項 > 按鍵設定 > EasyMarks Forever」綁「Toggle world marker wheel」。插件不會自動綁鍵；有沒有綁過，可在 `WTF/Account/<帳號>/bindings-cache.wtf` 搜 `EasyMarksForever`。
+- **單位標記輪盤**：非戰鬥中雙擊怪物模型或姓名板就會開。戰鬥中雙擊預設目標頭像，或用另外兩個快捷鍵。標記一律加在當下的目標上。
+- **限制**：作者標為 release candidate，說明寫明沒在實際客戶端跑過；Lua 裡沒有語系判斷，介面是英文。
+
+用戶端有 `PlaceRaidMarker`、`ClearRaidMarker`（2026-11-29 在 `Wow.exe` 找到字串），但 `/wm`、`/cwm` 巨集還沒實測。
+
 ## 防護聖騎士
 
 Forever 和舊經典版不同的坦克要點（GearInsight 技能資料與 [Warcraft Tavern](https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/)）：
