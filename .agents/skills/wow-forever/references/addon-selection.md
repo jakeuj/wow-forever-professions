@@ -181,8 +181,10 @@ Wago 的 [ForeverArtisan](https://addons.wago.io/addons/foreverartisan) 依搜�
 
 | 插件 | 評估用途 |
 | --- | --- |
-| [FishMaster](https://www.curseforge.com/wow/addons/fishmaster) | 釣魚管理。 |
-| [Better Fishing](https://www.curseforge.com/wow/addons/better-fishing) | 釣魚操作便利。 |
+| [FishMaster](https://www.curseforge.com/wow/addons/fishmaster) | 3.0.1（2026-09-20，只支援永恆 1.60.1），沒有繁中語系，台服顯示英文。釣魚套裝一鍵換上與換回、自動選竿與補魚餌、雙擊右鍵或單鍵拋竿收竿、暫時放大水花音效、分區漁獲紀錄。指令 `/fishmaster`（`/fmaster`）、`/fishmaster config`、`/fishmaster loot`。 |
+| [Better Fishing](https://www.curseforge.com/wow/addons/better-fishing) | 同一個鍵拋竿和收竿，加強釣魚音效。 |
+
+FishMaster 和 Better Fishing 的拋竿鍵與音效重疊，兩個都會改互動按鍵，同時啟用時只留一邊的拋竿鍵。FishMaster 多出的釣魚套裝、自動魚餌與漁獲紀錄，Better Fishing 沒有；在 PvP 區被偷襲時，套裝可以一鍵換回武器。2026-11-29 讀 CurseForge 與 [GitHub 原始碼](https://github.com/Wuild/FishMaster)，`locales` 只有 deDE、enUS、esES、frFR、itIT、ruRU、zhCN。
 | [Node Sight](https://www.curseforge.com/wow/addons/node-sight) | 節點辨識與提示。 |
 | [Forever Loot Sparkles](https://www.curseforge.com/wow/addons/forever-loot-sparkles) | 地上物件閃光提示；與 NodeSight 的重疊見比較基線。 |
 
