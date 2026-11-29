@@ -31,6 +31,22 @@
 
 用戶端有 `PlaceRaidMarker`、`ClearRaidMarker`（2026-11-29 在 `Wow.exe` 找到字串），但 `/wm`、`/cwm` 巨集還沒實測。
 
+## 雙天賦換裝
+
+查證日：2026-11-30。一鍵換兩套裝備用遊戲內建的裝備管理員就夠，不必裝插件：
+
+- **位置**：角色視窗右上的第二個分頁（頭盔加劍圖示）。穿好一套按「新設定」命名，之後選套裝按「裝備」。2026-11-30 盤點已安裝的插件，沒有一個改動這個面板，玩家截圖看到的就是內建版本。
+- **一鍵**：把清單裡的套裝拖到快捷列，或寫巨集 `/equipset 套裝名`；名稱要完全一致（[Warcraft Wiki](https://warcraft.wiki.gg/wiki/Equipment_manager)）。
+- **一顆互切**：坦騎和懲戒差在有沒有拿盾，`/equipset [equipped:盾牌] 懲戒; 防騎` 拿盾時換懲戒，否則換防騎。條件寫台服名稱，見[裝備條件](#巨集裡的台服名稱)。還沒在遊戲內實測；戰鬥中防具換不了，兩套只差武器時能不能照樣換也還沒測。
+- **換了裝備要重存**：選那一套按「儲存」，不然下次換裝會穿回舊的。另一套的物品要放背包，銀行裡的只有開著銀行時拿得到。
+- **綁天賦**：正式版點套裝列的齒輪可以指定給專精，切天賦就自動換裝。永恆有沒有這個選項還沒在遊戲內確認；Forever Fishing 會呼叫 `C_EquipmentSet.GetEquipmentSetAssignedSpec`，但有防呆，不能當證據。Warcraft Wiki 的 `/equipset [spec:1] 懲戒; [spec:2] 防騎` 搭 `/usetalents` 寫法在永恆也還沒實測。永恆插件讀雙天賦用的是 `GetActiveTalentGroup`、`C_SpecializationInfo.GetActiveSpecGroup`。
+
+**想穿上套裝時順便切天賦**，才需要 [ItemRack TBC Classic & Forever](https://www.curseforge.com/wow/addons/itemrack-forever)（Chairface30，Public Domain，[原始碼](https://github.com/Chairface30/Itemrack-BCC)）。以 2026-10-05 的 v6.0.4（`Interface: 16001`）為準：
+
+- **天賦**：Sets 分頁每套可指定天賦 1 或 2，穿上該套時切到那個天賦；戰鬥中與 PvP 副本不切。方向和內建的綁定相反：切天賦不會自動換裝，自動事件只有姿態、坐騎、喝水這類。
+- **操作**：小地圖按鈕左鍵換套裝、右鍵開設定；`/itemrack equip <套裝>`、`/itemrack toggle <套裝>`、`/itemrack spec 1|2`；巨集函式 `EquipSet("套裝")`、`ToggleSet("套裝")`。
+- **限制**：原始碼沒有語系檔，介面是英文。作者頁列出的已知問題是部分全域設定無法運作或儲存。
+
 ## 防護聖騎士
 
 Forever 和舊經典版不同的坦克要點（GearInsight 技能資料與 [Warcraft Tavern](https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/)）：
