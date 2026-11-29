@@ -46,8 +46,8 @@
       <ul class="tank-points">
         <li><strong>嘲諷＝憤怒聖印＋審判</strong>掛著憤怒聖印時審判會嘲諷 4 秒，10 碼，冷卻 10 秒。審判不吃掉聖印，也不佔公共冷卻。</li>
         <li><strong>正義之怒一定要開</strong>神聖傷害的仇恨加成靠它，持續 30 分鐘。單刷或當輸出時再取消。</li>
-        <li><strong>神聖打擊是基本技能</strong>天賦鐵之信條讓它的仇恨 +30%；神聖之盾造成的傷害仇恨 +20%。</li>
-        <li><strong>迅捷審判當第二次嘲諷</strong>防護天賦，審判冷卻時可以再審判一次。</li>
+        <li><strong>神聖打擊是基本技能</strong>天賦鐵之教條讓它的仇恨 +30%；神聖之盾造成的傷害仇恨 +20%。</li>
+        <li><strong>迅捷審判當第二次嘲諷</strong>防護天賦，冷卻 1 分鐘，不跟審判共用冷卻，等於多一次審判。要先點天賦才放得出來。</li>
         <li><strong>奉獻的仇恨看傷害</strong>等級 1 的仇恨約按傷害比例縮小，只適合省藍讓怪先進仇恨表；開怪搶仇恨用最高等級。</li>
       </ul>
     </section>
@@ -81,7 +81,7 @@
             <pre><code id="code-taunt">#showtooltip 審判
 /startattack
 /cast [mod:shift,@mouseover,harm,nodead][mod:shift] 迅捷審判; [@mouseover,harm,nodead][] 審判</code></pre>
-            <p class="macro-note">要掛著憤怒聖印才有嘲諷效果。迅捷審判是防護天賦。</p>
+            <p class="macro-note">要掛著憤怒聖印才有嘲諷效果。迅捷審判是防護天賦，沒點的話 <kbd>Shift</kbd> 按了沒反應。</p>
             <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-taunt" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
           </article>
         </div>
@@ -205,7 +205,8 @@
         <li><strong>技能名稱用了簡中轉繁。</strong>插件資料常寫「聖殿騎士壁壘」「正義之錘」，台服是「聖殿騎士之壁壘」「公正之錘」。最保險的做法是在巨集編輯中按住 <kbd>Shift</kbd> 點技能書，讓遊戲自己貼上名稱。</li>
         <li><strong>指定等級寫成「級別」。</strong>台服是 <code>奉獻(等級 1)</code>。不確定時在聊天框輸入 <code>/dump GetSpellSubtext("奉獻")</code> 看格式。</li>
         <li><strong>裝備條件寫英文。</strong><code>[equipped:Shields]</code> 在中文用戶端不成立，要寫 <code>[equipped:盾牌]</code>。可用 <code>/dump GetItemSubClassInfo(4, 6)</code> 確認。</li>
-        <li><strong>Shift＋數字被拿去翻快捷列。</strong>預設 Shift＋1～6 是切換快捷列頁面，巨集放在數字鍵時按 Shift 不會執行。改用滑鼠點、到按鍵設定清掉翻頁，或把 <code>[mod:shift]</code> 換成 <code>[mod:alt]</code>。</li>
+        <li><span class="macro-tag">已實測</span><strong>Shift＋數字被拿去翻快捷列。</strong>預設 Shift＋1～6 是切換快捷列頁面，巨集放在數字鍵時按 Shift 不會執行。到「選項 &gt; 按鍵設定」找到快捷列翻頁那列，右鍵點 Shift-3 這類按鍵清掉即可，不用另外綁，Shift＋3 就會改觸發 3 上的巨集。也可以改用滑鼠點，或把 <code>[mod:shift]</code> 換成 <code>[mod:alt]</code>。</li>
+        <li><strong>天賦技能還沒點。</strong>迅捷審判、神聖之盾這類天賦技能沒學時，巨集那段一樣靜默失效，也不會改放分號後面的技能。先打開天賦面板或技能書確認有這招。</li>
         <li><strong>少了「選中目標」那一段。</strong>對友方技能寫成 <code>[@mouseover,help,nodead][help,nodead][@player]</code>，依序是滑鼠指著的人、選中的人、自己。</li>
         <li><strong>用了 <code>/run</code> 呼叫受保護的動作。</strong>跳出「*** ForceTaint_Strong *** 嘗試進行 Blizzard UI 專屬動作，遭到封鎖」時按「忽略」，再把那行換成遊戲內建的斜線指令，例如標記用 <code>/tm 8</code>。這不是插件造成的。</li>
       </ul>
