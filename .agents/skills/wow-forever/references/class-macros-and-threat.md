@@ -58,3 +58,7 @@ Forever 和舊經典版不同的坦克要點（GearInsight 技能資料與 [Warc
 | [Light Party Threat](https://www.curseforge.com/wow/addons/light-party-threat) | 小隊仇恨表 | 設定有簡中；受限值顯示 RESTRICTED |
 
 坦克常見組合是一個仇恨表加一個姓名板；姓名板與 Plater、整合 UI 的姓名板擇一，見[插件挑選](addon-selection.md#功能取捨)。Nyari Threat 作者說 Forever 戰鬥中會對插件隱藏精確仇恨數值，其他插件也提到受限值，所以戰鬥中可能只看到分段或 RESTRICTED。
+
+## 網站頁面
+
+公開給玩家的版本在 `paladin-tank/index.html`，每個巨集附複製按鈕與「已實測／待實測」標籤。這份參考的名稱、寫法或實測結論改了，同步改頁面。

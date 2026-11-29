@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111514">
+  <meta name="robots" content="noindex">
+  <title>防護聖騎士坦克巨集與仇恨顯示｜魔獸世界：永恆</title>
+  <meta name="description" content="《魔獸世界：永恆》台服防護聖騎士常用巨集：憤怒聖印嘲諷、神聖打擊、奉獻、保命與標記，附巨集放不出來的原因與仇恨顯示設定、插件。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/paladin-tank/">
+  <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
+  <link rel="stylesheet" href="../style.css?v=20261119-guild">
+  <link rel="stylesheet" href="./paladin-tank.css?v=20261129-macros">
+  <script src="./paladin-tank.js?v=20261129-macros" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#macros">跳至巨集</a>
+  <header class="site-header">
+    <a class="brand" href="../" aria-label="回黎明之劍公會首頁"><img src="../assets/crest.svg" alt="" width="34" height="38"><span><span class="brand-guild">黎明之劍</span><span class="brand-divider"> / </span>專業議事廳<small>WOW FOREVER · HORDE GUILD</small></span></a>
+    <nav aria-label="本頁導覽"><a href="#macros"><span class="nav-full">巨集</span><span class="nav-short">巨集</span></a><a href="#threat"><span class="nav-full">仇恨顯示</span><span class="nav-short">仇恨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
+  </header>
+  <main id="top">
+    <div class="tank-hero section-wrap">
+      <p>魔獸世界：永恆 · 台服</p>
+      <h1>防護聖騎士坦克巨集</h1>
+      <p class="tank-intro">按「複製」再到遊戲巨集視窗貼上。技能名稱照台服用戶端寫；巨集名稱、等級文字或物品類型差一個字，按了就不會有反應。放不出來時先看<a href="#fixes">常見原因</a>。</p>
+      <ul class="tank-meta" aria-label="頁面摘要">
+        <li><strong>13</strong> 個巨集</li>
+        <li>客戶端 <strong>1.60.1</strong></li>
+        <li>查證日期 <time datetime="2026-11-28">2026 年 11 月 28 日</time></li>
+      </ul>
+      <ul class="tank-toc" aria-label="章節">
+        <li><a href="#basics">坦克要點</a></li>
+        <li><a href="#pull">開怪與嘲諷</a></li>
+        <li><a href="#rotation">仇恨輸出</a></li>
+        <li><a href="#defense">保命與救人</a></li>
+        <li><a href="#utility">祝福、打斷與標記</a></li>
+        <li><a href="#fixes">巨集放不出來</a></li>
+        <li><a href="#threat">仇恨顯示</a></li>
+      </ul>
+    </div>
+
+    <section class="tank-section section-wrap" id="basics" aria-labelledby="basics-title">
+      <h2 id="basics-title">永恆防騎的坦克要點</h2>
+      <p>永恆的聖騎士跟舊經典版不同，嘲諷和幾個主力技能都改過。開怪順序：先上正義之怒和憤怒聖印，跑進 10 碼內審判嘲諷，之後審判、奉獻、神聖之盾、神聖打擊冷卻好就放，打不死生物加驅邪術。</p>
+      <ul class="tank-points">
+        <li><strong>嘲諷＝憤怒聖印＋審判</strong>掛著憤怒聖印時審判會嘲諷 4 秒，10 碼，冷卻 10 秒。審判不吃掉聖印，也不佔公共冷卻。</li>
+        <li><strong>正義之怒一定要開</strong>神聖傷害的仇恨加成靠它，持續 30 分鐘。單刷或當輸出時再取消。</li>
+        <li><strong>神聖打擊是基本技能</strong>天賦鐵之信條讓它的仇恨 +30%；神聖之盾造成的傷害仇恨 +20%。</li>
+        <li><strong>迅捷審判當第二次嘲諷</strong>防護天賦，審判冷卻時可以再審判一次。</li>
+        <li><strong>奉獻的仇恨看傷害</strong>等級 1 的仇恨約按傷害比例縮小，只適合省藍讓怪先進仇恨表；開怪搶仇恨用最高等級。</li>
+      </ul>
+    </section>
+
+    <div id="macros" tabindex="-1">
+      <section class="tank-section section-wrap" id="pull" aria-labelledby="pull-title">
+        <h2 id="pull-title">開怪與嘲諷</h2>
+        <div class="macro-grid">
+          <article class="macro-card" id="macro-buff" aria-labelledby="macro-buff-title">
+            <h3 id="macro-buff-title">開怪增益</h3>
+            <p class="macro-keys">直接按上憤怒聖印；<kbd>Shift</kbd> 上正義之怒；<kbd>Ctrl</kbd> 取消正義之怒。</p>
+            <pre><code id="code-buff">#showtooltip
+/cancelaura [mod:ctrl] 正義之怒
+/cast [mod:shift] 正義之怒; [nomod] 憤怒聖印</code></pre>
+            <p class="macro-note"><code>[nomod]</code> 避免按 Ctrl 取消時又順手上一次聖印。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-buff" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-shield-seal" aria-labelledby="macro-shield-seal-title">
+            <h3 id="macro-shield-seal-title">有盾才上憤怒聖印</h3>
+            <p class="macro-keys">拿盾上憤怒聖印，換雙手武器時上正義聖印。</p>
+            <pre><code id="code-shield-seal">#showtooltip
+/cast [equipped:盾牌] 憤怒聖印; 正義聖印</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>台服要寫 <code>盾牌</code>。GearInsight 範本寫的英文 <code>Shields</code> 在中文用戶端永遠不成立，所以拿盾也只會上正義聖印。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-shield-seal" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-taunt" aria-labelledby="macro-taunt-title">
+            <h3 id="macro-taunt-title">嘲諷審判</h3>
+            <p class="macro-keys">審判滑鼠指著的敵人，沒指著就審判目標；<kbd>Shift</kbd> 改放迅捷審判。</p>
+            <pre><code id="code-taunt">#showtooltip 審判
+/startattack
+/cast [mod:shift,@mouseover,harm,nodead][mod:shift] 迅捷審判; [@mouseover,harm,nodead][] 審判</code></pre>
+            <p class="macro-note">要掛著憤怒聖印才有嘲諷效果。迅捷審判是防護天賦。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-taunt" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tank-section section-wrap" id="rotation" aria-labelledby="rotation-title">
+        <h2 id="rotation-title">仇恨輸出</h2>
+        <div class="macro-grid">
+          <article class="macro-card" id="macro-strike" aria-labelledby="macro-strike-title">
+            <h3 id="macro-strike-title">神聖打擊／公正之錘</h3>
+            <p class="macro-keys">直接按放神聖打擊；<kbd>Ctrl</kbd> 放公正之錘。</p>
+            <pre><code id="code-strike">#showtooltip
+/startattack
+/cast [mod:ctrl] 公正之錘; 神聖打擊</code></pre>
+            <p class="macro-note">公正之錘 40 級，需拿單手斧、錘或劍，與神聖打擊共用冷卻。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-strike" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-consecration" aria-labelledby="macro-consecration-title">
+            <h3 id="macro-consecration-title">奉獻（Ctrl 放等級 1）</h3>
+            <p class="macro-keys">直接按放最高等級；<kbd>Ctrl</kbd> 放等級 1 省藍。</p>
+            <pre><code id="code-consecration">#showtooltip 奉獻
+/startattack
+/cast [mod:ctrl] 奉獻(等級 1); 奉獻</code></pre>
+            <p class="macro-note"><span class="macro-tag">已實測</span>台服的等級文字是「等級 1」。寫成「級別 1」會整個放不出來，也不會改放最高等級。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-consecration" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-holy-shield" aria-labelledby="macro-holy-shield-title">
+            <h3 id="macro-holy-shield-title">神聖之盾＋審判</h3>
+            <p class="macro-keys">一鍵審判目標並開神聖之盾。</p>
+            <pre><code id="code-holy-shield">#showtooltip 神聖之盾
+/cast [@target,harm,nodead] 審判
+/cast 神聖之盾</code></pre>
+            <p class="macro-note">審判不佔公共冷卻，所以兩行都會放。這會用掉審判；需要留著嘲諷時只按神聖之盾。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-holy-shield" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tank-section section-wrap" id="defense" aria-labelledby="defense-title">
+        <h2 id="defense-title">保命與救人</h2>
+        <div class="macro-grid">
+          <article class="macro-card" id="macro-bulwark" aria-labelledby="macro-bulwark-title">
+            <h3 id="macro-bulwark-title">聖殿騎士之壁壘＋通知補師</h3>
+            <p class="macro-keys">開壁壘並在隊伍頻道提醒補師。</p>
+            <pre><code id="code-bulwark">#showtooltip
+/p 已開聖殿騎士之壁壘，注意治療！
+/cast 聖殿騎士之壁壘</code></pre>
+            <p class="macro-note">聊天指令不能加條件，技能在冷卻或被沉默時一樣會送出訊息。打團改成 <code>/raid</code>。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-bulwark" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-lay-on-hands" aria-labelledby="macro-lay-on-hands-title">
+            <h3 id="macro-lay-on-hands-title">聖療術自己＋通知補師</h3>
+            <p class="macro-keys">對自己放聖療術並提醒補師你沒藍了。</p>
+            <pre><code id="code-lay-on-hands">#showtooltip
+/p 聖療術已用（法力歸零），注意治療！
+/cast [@player] 聖療術</code></pre>
+            <p class="macro-note">聖療術會用光法力，之後放不了奉獻和審判。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-lay-on-hands" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-protection" aria-labelledby="macro-protection-title">
+            <h3 id="macro-protection-title">保護祝福救被打的隊友</h3>
+            <p class="macro-keys">依序給滑鼠指著的隊友、選中的隊友，都沒有就給你目標正在打的人。</p>
+            <pre><code id="code-protection">#showtooltip 保護祝福
+/cast [@mouseover,help,nodead][help,nodead][@targettarget,help,nodead] 保護祝福</code></pre>
+            <p class="macro-note">你選著怪時，<code>@targettarget</code> 就是怪正在打的人，拉到仇恨的輸出一鍵就能保。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-protection" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-sacrifice" aria-labelledby="macro-sacrifice-title">
+            <h3 id="macro-sacrifice-title">犧牲祝福</h3>
+            <p class="macro-keys">給滑鼠指著的隊友，沒指著就給選中的隊友。</p>
+            <pre><code id="code-sacrifice">#showtooltip 犧牲祝福
+/cast [@mouseover,help,nodead][help,nodead] 犧牲祝福</code></pre>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-sacrifice" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tank-section section-wrap" id="utility" aria-labelledby="utility-title">
+        <h2 id="utility-title">祝福、打斷與標記</h2>
+        <div class="macro-grid">
+          <article class="macro-card" id="macro-blessings" aria-labelledby="macro-blessings-title">
+            <h3 id="macro-blessings-title">祝福一鍵</h3>
+            <p class="macro-keys">直接按力量祝福；<kbd>Shift</kbd> 智慧祝福；<kbd>Ctrl</kbd> 王者祝福。依序給滑鼠指著的人、選中的友方，都沒有就給自己。</p>
+            <pre><code id="code-blessings">#showtooltip
+/cast [mod:shift,@mouseover,help,nodead][mod:shift,help][mod:shift,@player] 智慧祝福; [mod:ctrl,@mouseover,help,nodead][mod:ctrl,help][mod:ctrl,@player] 王者祝福; [@mouseover,help,nodead][help][@player] 力量祝福</code></pre>
+            <p class="macro-note">GearInsight 範本少了中間的 <code>[help]</code>，選中路人但滑鼠移開時會放到自己身上。這裡省略選中目標的 <code>nodead</code>，讓巨集保持在 255 字以內。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-blessings" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-hammer" aria-labelledby="macro-hammer-title">
+            <h3 id="macro-hammer-title">制裁之錘打斷</h3>
+            <p class="macro-keys">依序打焦點、滑鼠指著的敵人、目標。</p>
+            <pre><code id="code-hammer">#showtooltip 制裁之錘
+/stopcasting
+/cast [@focus,harm,nodead][@mouseover,harm,nodead][] 制裁之錘</code></pre>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-hammer" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-skull" aria-labelledby="macro-skull-title">
+            <h3 id="macro-skull-title">標骷髏並喊出來</h3>
+            <p class="macro-keys">把目標標成骷髏，在隊伍頻道說先打它。</p>
+            <pre><code id="code-skull">#showtooltip
+/tm 8
+/p 先打{rt8}！</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>改用 <code>/run SetRaidTarget</code> 會被擋，跳出「嘗試進行 Blizzard UI 專屬動作」。目標已有骷髏時重按可能會取消標記，建議放在獨立按鍵。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-skull" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="tank-section section-wrap" id="fixes" aria-labelledby="fixes-title">
+      <h2 id="fixes-title">巨集放不出來的常見原因</h2>
+      <p>巨集比對的是台服用戶端的字串。對不上時通常什麼都不會發生：不耗藍、沒有錯誤訊息，也不會改走分號後面的選項。</p>
+      <ul class="fix-list">
+        <li><strong>技能名稱用了簡中轉繁。</strong>插件資料常寫「聖殿騎士壁壘」「正義之錘」，台服是「聖殿騎士之壁壘」「公正之錘」。最保險的做法是在巨集編輯中按住 <kbd>Shift</kbd> 點技能書，讓遊戲自己貼上名稱。</li>
+        <li><strong>指定等級寫成「級別」。</strong>台服是 <code>奉獻(等級 1)</code>。不確定時在聊天框輸入 <code>/dump GetSpellSubtext("奉獻")</code> 看格式。</li>
+        <li><strong>裝備條件寫英文。</strong><code>[equipped:Shields]</code> 在中文用戶端不成立，要寫 <code>[equipped:盾牌]</code>。可用 <code>/dump GetItemSubClassInfo(4, 6)</code> 確認。</li>
+        <li><strong>Shift＋數字被拿去翻快捷列。</strong>預設 Shift＋1～6 是切換快捷列頁面，巨集放在數字鍵時按 Shift 不會執行。改用滑鼠點、到按鍵設定清掉翻頁，或把 <code>[mod:shift]</code> 換成 <code>[mod:alt]</code>。</li>
+        <li><strong>少了「選中目標」那一段。</strong>對友方技能寫成 <code>[@mouseover,help,nodead][help,nodead][@player]</code>，依序是滑鼠指著的人、選中的人、自己。</li>
+        <li><strong>用了 <code>/run</code> 呼叫受保護的動作。</strong>跳出「*** ForceTaint_Strong *** 嘗試進行 Blizzard UI 專屬動作，遭到封鎖」時按「忽略」，再把那行換成遊戲內建的斜線指令，例如標記用 <code>/tm 8</code>。這不是插件造成的。</li>
+      </ul>
+    </section>
+
+    <section class="tank-section section-wrap" id="threat" aria-labelledby="threat-title">
+      <h2 id="threat-title">仇恨顯示</h2>
+      <p>永恆用戶端內有仇恨相關設定，可以先試內建的；要看整隊仇恨再裝插件。</p>
+      <div class="threat-cvars">
+        <div class="threat-cvar">
+          <h3>目標頭像顯示仇恨百分比</h3>
+          <pre><code id="code-cvar-numeric">/console threatShowNumeric 1</code></pre>
+          <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-cvar-numeric" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+        </div>
+        <div class="threat-cvar">
+          <h3>任何情況都跳仇恨警告</h3>
+          <pre><code id="code-cvar-warning">/console threatWarning 3</code></pre>
+          <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-cvar-warning" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+        </div>
+      </div>
+      <p><span class="macro-tag is-untested">待實測</span>永恆的 <code>Wow.exe</code> 裡有 <code>threatShowNumeric</code>、<code>threatWarning</code>、<code>threatPlaySounds</code>、<code>threatWorldText</code> 這幾個設定，但畫面效果還沒在遊戲內確認。沒反應時到 Esc → 選項 → 戰鬥找仇恨相關選項。</p>
+      <div class="tank-table-wrap">
+        <table class="tank-table">
+          <caption class="sr-only">Forever 仇恨插件比較</caption>
+          <thead>
+            <tr><th scope="col">插件</th><th scope="col">類型</th><th scope="col">說明</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a href="https://www.curseforge.com/wow/addons/foreverthreat-threat-meter-for-wow-forever" target="_blank" rel="noopener noreferrer">ForeverThreat <span aria-hidden="true">↗</span></a></th><td>仇恨表</td><td>Loyftwa 製作，下載量最大。顯示仇恨百分比、離 OT 差距、TPS；<code>/ft</code>、<code>/ft config</code>。另有 iThomthi 的同名專案，指令相同，擇一安裝。</td></tr>
+            <tr><th scope="row"><a href="https://www.curseforge.com/wow/addons/tidy-plates-threat-plates" target="_blank" rel="noopener noreferrer">Threat Plates <span aria-hidden="true">↗</span></a></th><td>姓名板</td><td>依仇恨替姓名板染色，一眼看出哪隻怪丟了；<code>/tptp</code>、<code>/tptptank</code>。</td></tr>
+            <tr><th scope="row"><a href="https://www.curseforge.com/wow/addons/forever-threat-plates-bar" target="_blank" rel="noopener noreferrer">Forever: Threat (Plates &amp; Bar) <span aria-hidden="true">↗</span></a></th><td>仇恨條＋姓名板邊框</td><td>輕量，魔力條下一條仇恨條，怪的姓名板加仇恨色邊框。</td></tr>
+            <tr><th scope="row"><a href="https://www.curseforge.com/wow/addons/light-party-threat" target="_blank" rel="noopener noreferrer">Light Party Threat <span aria-hidden="true">↗</span></a></th><td>小隊仇恨表</td><td>唯一有中文設定（簡中）；受限的數值顯示 RESTRICTED。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>坦克常用一個仇恨表加一個姓名板。以上都列永恆 1.60.1，都沒有繁中介面。有作者提到永恆在戰鬥中會對插件隱藏精確仇恨數值，戰鬥中可能只看到分段數字或 RESTRICTED。</p>
+    </section>
+
+    <section class="tank-notes tank-section section-wrap" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">資料依據</h2>
+      <p>技能名稱以 <time datetime="2026-11-28">2026 年 11 月 28 日</time>的 <a href="https://www.wowhead.com/forever/tw/" target="_blank" rel="noopener noreferrer">Wowhead 永恆繁中</a>法術頁為準。嘲諷秒數、距離與天賦仇恨加成取自 GearInsight 插件的技能資料，並對照 <a href="https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/" target="_blank" rel="noopener noreferrer">Warcraft Tavern 的聖騎士改動整理</a>；RankedBoost 寫嘲諷 3 秒，以遊戲內技能說明為準。</p>
+      <p>標「已實測」的是站主在台服用戶端試過的寫法；標「待實測」的只確認過用戶端有這個設定或指令。仇恨插件資訊取自當日 CurseForge 專案頁，版本與相容性安裝前再確認。</p>
+    </section>
+  </main>
+  <footer class="site-footer section-wrap">
+    <a class="brand footer-brand" href="../">黎明之劍</a>
+    <p>《魔獸世界：永恆》玩家社群，非 Blizzard 官方網站</p>
+    <nav class="footer-links" aria-label="頁尾導覽"><a href="../addons/">我的插件清單</a><a href="#top">回頁首</a></nav>
+  </footer>
+</body>
+</html>
