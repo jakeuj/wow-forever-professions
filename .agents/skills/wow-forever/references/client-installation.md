@@ -1,6 +1,6 @@
 # 永恆客戶端與版本管理
 
-查核日期：2026-11-11（建角 Region 一節為 2026-11-28）。適用於只保留 Forever、停用 CurseForge Retail 管理、Battle.net 解除安裝問題，以及建角畫面的 Region 與玩法規則。
+查核日期：2026-11-11（建角 Region 一節為 2026-11-28，好友上線提示音為 2026-11-29）。適用於只保留 Forever、停用 CurseForge Retail 管理、Battle.net 解除安裝問題、建角畫面的 Region 與玩法規則，以及好友上線提示音。
 
 ## CurseForge 停用 Retail
 
@@ -36,3 +36,17 @@
 - **已有角色在哪個 Region。** 看 `WTF\Account\<帳號>\<Region 編號>\<角色名-姓氏>\`。資料夾名稱就是子區域編號，可用來判斷玩家平常用哪一區。
 
 使用者問「能不能預設某個 Region 或 PvP」時，直接回答不行，並說明建角時先選 Region 再點玩法規則。客戶端更新後若出現新的設定名稱，再用上面的檔案與字串重新查核。
+
+## 好友上線提示音
+
+2026-11-29 查核。好友上線時會「叮」一聲，這是 Battle.net 好友通知的音效。預設介面對遊戲內好友和公會成員上線，只會在聊天框顯示一行字，不會播音效。
+
+- **指令**：
+  - `/console showToastOnline 0` 關掉好友上線通知。
+  - `/console showToastOffline 0` 關掉好友下線通知。
+  - 把 `0` 改回 `1` 就恢復。
+  - 永恆的 `Wow.exe` 裡另有 `showToastBroadcast`、`showToastFriendRequest`、`showToastConversation`、`showToastClubInvitation`、`showToastWindow`、`toastDuration`。
+  - 這只確認了用戶端有這些設定，關掉後是否真的不響，還沒在遊戲內實測，回答時要照實說。
+- **選單**：Esc → 選項 → 社交分類下的 Battle.net 通知。繁中選項名稱沒有逐字核對過，找不到時就給指令。
+- **先排除插件**：在 `_forever_\Interface\AddOns` 的 Lua 檔裡搜上線事件，像 `ERR_FRIEND_ONLINE_SS`、`BN_FRIEND_ACCOUNT_ONLINE` 或「上線」，再看附近有沒有 `PlaySound`。2026-11-29 檢查站主裝的插件，沒有一個在有人上線時播音效。
+- **切到別的視窗也會響**：`Config.wtf` 的 `Sound_EnableSoundWhenGameIsInBG` 設成 `1` 時，遊戲在背景也會照樣播音效。如果遊戲關掉了還會響，那是 Battle.net 桌面程式自己的通知，要到它的設定裡關。
