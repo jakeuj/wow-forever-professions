@@ -21,6 +21,7 @@
 | 角色等級、裝備、專業 | [官方角色 API](battlenet-api.md#角色與公會) | Lv10 以上且登出後才出現 |
 | 公會成員 | 官方公會 roster | 中文公會名直接當 slug 可查（2026-11-18 實測「黎明之劍」） |
 | 任務內容與獎勵 | [官方任務 API](battlenet-api-coverage.md#端點實測表) | 有 zh_TW 標題、需求與獎勵；沒有 NPC 位置 |
+| 某等級、陣營、職業拿得到的任務獎勵裝備 | `scripts/quest_rewards.py`（讀本機 DungeonsForever 與 QuestieDB，見[任務獎勵反查](#任務獎勵反查)） | 官方 API 只能從任務查獎勵，不能從等級反查 |
 | 魚名、釣區、漁獲用途 | [WOWF.IO 釣魚漁獲](https://wowf.io/tw/professions/fishing/catch) | 從魚種找到物品 ID，再用台服名稱和永恆配方、任務補核，見[釣魚漁獲來源與用途](#釣魚漁獲來源與用途) |
 | 各區釣魚漁獲率 | [GoldScout 釣點](https://wowgoldscout.com/fishing)（只收永恆玩家拾取） | 整區全天平均，魚群與開放水域不分；判讀見[練等頁釣魚分頁](profession-planner-site.md) |
 | 掉落、NPC 位置 | 無官方來源（副本手冊 API 為空）；Wowhead 永恆物品頁、[插件群眾回報](#遊戲內插件收集)，掉率實測看 GoldScout `/item/{id}` | 經典版資料只能標示為參考 |
@@ -102,6 +103,17 @@
 - 內部識別：永恆的 `dataEnv` 為 16（`classicplus`），繁中 locale 為 10。這屬於提示框腳本的內部參數，網站應使用官方腳本，不要直接呼叫。
 - 網站頁面會被 Cloudflare 擋伺服器端 `curl`（403），只在瀏覽器中使用。WebFetch 開 `forever/tw` 頁面會無限重新導向（2026-11-28）；改用內建瀏覽器開任一 Wowhead 頁，再在頁面裡用同源 `fetch('/forever/tw/spell={id}')` 批次讀 `<title>`，標題就是台服名稱。
 - 建置時查名稱與圖示（本次實測，2026-11-18）：`https://nether.wowhead.com/forever/tw/tooltip/item/{id}` 可用 `curl` 取得 JSON，含 `name`、`quality`、`icon` 與提示框 HTML；圖示網址為 `https://wow.zamimg.com/images/wow/icons/medium/{icon}.jpg`。永恆資料仍是「[英文]」的經典版物品，改查 `classic/tw` 會有繁中名稱（例：647 命運）；永恆新增物品查不到時回 404。只在建置腳本低頻查詢並快取（`scripts/build-market-data.py`），網站前端仍用官方 tooltips 腳本或連結。
+- 同一個端點把 `item` 換成 `quest`、`npc` 也能用（2026-11-30）：任務回繁中標題與目標，NPC 回繁中名稱（沒有譯名的是「[英文]」）。物品提示框有秒傷、屬性，部分設計圖與裝備還附「掉落於 … 掉落機率」，例如設計圖：秘銀巨刃劍 是混血木爪豺狼人 1.31%。官方物品 API 對經典版物品回 404 時，用它查屬性。
+- 搜尋頁 `/forever/tw/search?q=` 連 `curl` 都會出現真人驗證，`search/suggestions-template` 對中文回空結果。名稱反查 ID 改用客戶端 `ItemSparse`、`market/data.json` 或插件資料。
+
+## 任務獎勵反查
+
+`scripts/quest_rewards.py` 讀遊戲目錄的插件資料，依任務的接取等級、陣營與職業列出獎勵裝備，附接任務的 NPC 座標和前置任務數。安裝路徑沿用 `local.md`。加 `--wowhead` 會再查繁中任務名與物品屬性；用 `--slot`、`--sub` 篩部位與護甲類型以減少請求。用法見 `--help`。
+
+- 資料來自 DungeonsForeverQuest、DungeonsForeverGear 與 QuestieDB 三個插件，有更新時重跑就好。欄位解法寫在腳本開頭。
+- 物品的需要等級在插件資料裡多半是 0，所以等級篩的是任務的接取等級。任務等級高出角色很多時（例：接取 40、任務 50 的「破碎的聯盟」要殺兩條黑龍），回報時要一起列出任務等級。
+- 陣營看 Questie 的種族遮罩，部落與聯盟各有一個永恆專用的高位元；沒有遮罩的任務兩邊都能接。插件的推薦清單會混入另一陣營的任務，例如 DungeonsForever 推薦的辯護肩鎧，要去暴風城接聯盟聖騎任務。
+- 接任務的人若是物品或物件，NPC 欄會是「?」，要查 Wowhead 任務頁。
 
 ## 官方新聞與論壇
 
