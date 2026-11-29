@@ -181,12 +181,13 @@ Wago 的 [ForeverArtisan](https://addons.wago.io/addons/foreverartisan) 依搜�
 
 | 插件 | 評估用途 |
 | --- | --- |
+| [Forever Fishing](https://www.curseforge.com/wow/addons/forever-fishing) | 0.9.264（2026-11-27，只支援永恆 1.60.1），有繁中。一鍵釣魚（預設空白鍵；釣魚列開著時跳躍改成 Shift+空白鍵）、快速重拋（Ctrl+空白鍵，跳過換裝與上魚餌，方便拋進魚群）、自動換裝與魚餌、本次與累計統計（可用 Auctionator 或 TSM 估拍賣價值）、漁獲目標（`/goals`）、烹飪與營地工具、漁獲圖鑑與地圖標記、釣魚大賽時間表（伺服器與本地時間）。開啟用 `/fish`。授權 All Rights Reserved，沒有公開原始碼。 |
 | [FishMaster](https://www.curseforge.com/wow/addons/fishmaster) | 3.0.1（2026-09-20，只支援永恆 1.60.1），沒有繁中語系，台服顯示英文。釣魚套裝一鍵換上與換回、自動選竿與補魚餌、雙擊右鍵或單鍵拋竿收竿、暫時放大水花音效、分區漁獲紀錄。指令 `/fishmaster`（`/fmaster`）、`/fishmaster config`、`/fishmaster loot`。 |
 | [Better Fishing](https://www.curseforge.com/wow/addons/better-fishing) | 同一個鍵拋竿和收竿，加強釣魚音效。 |
-
-FishMaster 和 Better Fishing 的拋竿鍵與音效重疊，兩個都會改互動按鍵，同時啟用時只留一邊的拋竿鍵。FishMaster 多出的釣魚套裝、自動魚餌與漁獲紀錄，Better Fishing 沒有；在 PvP 區被偷襲時，套裝可以一鍵換回武器。2026-11-29 讀 CurseForge 與 [GitHub 原始碼](https://github.com/Wuild/FishMaster)，`locales` 只有 deDE、enUS、esES、frFR、itIT、ruRU、zhCN。
 | [Node Sight](https://www.curseforge.com/wow/addons/node-sight) | 節點辨識與提示。 |
 | [Forever Loot Sparkles](https://www.curseforge.com/wow/addons/forever-loot-sparkles) | 地上物件閃光提示；與 NodeSight 的重疊見比較基線。 |
+
+三個釣魚插件都會接管拋竿收竿的按鍵，也都會改水花音效，只啟用一個。Better Fishing 只有這兩項。FishMaster 和 Forever Fishing 另有換裝、自動魚餌和漁獲紀錄，在 PvP 區被偷襲時可以一鍵換回武器。Forever Fishing 再多繁中、快速重拋、大賽時間表和料理工具；FishMaster 比較輕量，原始碼公開（MIT）。2026-11-29 讀兩者的 CurseForge 頁；FishMaster 的語系取自 [GitHub 原始碼](https://github.com/Wuild/FishMaster)的 `locales`，只有 deDE、enUS、esES、frFR、itIT、ruRU、zhCN。
 
 ## 社群候選：地圖標記
 
