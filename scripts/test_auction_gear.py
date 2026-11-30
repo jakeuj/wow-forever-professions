@@ -68,6 +68,17 @@ class SourceTest(unittest.TestCase):
         rows = scan_listings(prices, stamp, {8: 12723})
         self.assertEqual(rows, {(13095, ()): [49900, 3], (15250, (12723,)): [6900, 1]})
 
+    def test_same_visit_snapshot_drops_items_sold_since_an_earlier_scan(self):
+        stamp = datetime.datetime(2026, 11, 30, 17, 47).timestamp()
+        day = str((datetime.date(2026, 11, 30) - ap.DAY0).days)
+        prices = {
+            "13095": {"m": 49900, "a": {day: 3}},  # seen at 15:15, gone by 17:47
+            "13132": {"m": 34400, "a": {day: 6}},
+            "gr:15250:8": {"m": 6900, "a": {day: 4}},
+        }
+        rows = scan_listings(prices, stamp, {8: 12723}, present={13132: 5, 15250: 2})
+        self.assertEqual(rows, {(13132, ()): [34400, 5], (15250, (12723,)): [6900, 2]})
+
     def test_newer_source_wins_unless_forced(self):
         local, remote = {"at": 200}, {"at": 100}
         self.assertEqual(pick(local, remote, "auto"), (local, remote))

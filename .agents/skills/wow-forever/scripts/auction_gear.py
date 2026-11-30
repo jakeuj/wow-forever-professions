@@ -192,12 +192,16 @@ def suffix_bonus(addons):
     return {int(index): int(bonus) for bonus, index in re.findall(r"\[(\d+)\]\s*=\s*(\d+)", text)}
 
 
-def scan_listings(prices, stamp, suffixes):
-    """{(item id, bonus ids): [lowest buyout, units]} seen on the day of Auctionator's last full scan.
+def scan_listings(prices, stamp, suffixes, present=None):
+    """{(item id, bonus ids): [lowest buyout, units]} from Auctionator's last full scan.
 
     `prices` is one realm of AUCTIONATOR_PRICE_DATABASE: m is the latest lowest price and a[day]
-    the units seen that day (days since 2020-01-01). Random-stat gear has "gr:<item>:<suffix>"
-    keys next to the plain item key, which then lumps every suffix together and is dropped.
+    the most units seen that day (days since 2020-01-01), so an item sold since an earlier scan
+    that day still shows. `present` ({item id: units}, from a DungeonsForever snapshot of the same
+    visit) drops those and gives exact units; a random-stat item keeps the smaller of the two
+    counts, since the snapshot counts every suffix together. Random-stat gear has
+    "gr:<item>:<suffix>" keys next to the plain item key, which then lumps every suffix together
+    and is dropped.
     """
     day = (datetime.datetime.fromtimestamp(stamp).date() - ap.DAY0).days
     out, randoms = {}, set()
@@ -210,10 +214,17 @@ def scan_listings(prices, stamp, suffixes):
             continue
         key = str(key)
         if key.isdigit():
-            out[(int(key), ())] = [rec["m"], units]
+            item, bonus = int(key), ()
         elif (m := re.fullmatch(r"gr:(\d+):(\d+)", key)) and int(m[2]) in suffixes:
-            out[(int(m[1]), (suffixes[int(m[2])],))] = [rec["m"], units]
-            randoms.add(int(m[1]))
+            item, bonus = int(m[1]), (suffixes[int(m[2])],)
+            randoms.add(item)
+        else:
+            continue
+        if present is not None:
+            if not present.get(item):
+                continue
+            units = min(units, present[item]) if bonus else present[item]
+        out[(item, bonus)] = [rec["m"], units]
     return {k: v for k, v in out.items() if k[1] or k[0] not in randoms}
 
 
@@ -316,6 +327,8 @@ def source_line(kind, chosen, other, names):
     if other is not None:
         newer = (other["at"] or 0) > (chosen["at"] or 0)
         text += f"（{names[other['kind']]} {stamp(other['at'])}，{'較新，但指定不用' if newer else '較舊'}）"
+    if chosen.get("note"):
+        text += f"；{chosen['note']}"
     return text
 
 
@@ -435,8 +448,13 @@ def analyze(args):
         full = ap.last_full_scan(save) if save else None
         prices = (ap.load_price_db(save).get("PvP Horde") or {}) if full else {}
         if full and prices:
-            scan = {"kind": "scan", "at": full[0], "rows": scan_listings(prices, full[0], suffix_bonus(addons)),
-                    "mode": full[1]}
+            try:
+                snapshot = ap.horde_full_scan(save, same_visit=True, with_ref=True)
+            except (OSError, ValueError, IndexError):
+                snapshot = None
+            present = {i: row.get("q") for i, row in snapshot[1].items()} if snapshot else None
+            scan = {"kind": "scan", "at": full[0], "mode": full[1] + ("＋無限副本手冊快照" if snapshot else "，件數是當天看過最多，可能含已賣掉的"),
+                    "rows": scan_listings(prices, full[0], suffix_bonus(addons), present)}
     api = None
     if args.source != "scan":
         try:
@@ -447,6 +465,14 @@ def analyze(args):
     market, other_market = pick(scan, api, args.source)
     if market is None:
         sys.exit("no listings: run a full scan and /reload, or check the API credentials")
+    if market is scan and api is not None and args.source == "auto":
+        # The scan cannot tell which suffix of a random-stat item is still listed (Auctionator
+        # keeps every suffix seen that day; the snapshot counts by item id), so those come from
+        # the API, which lists each auction's bonus ids.
+        randoms = {i for i, bonus in scan["rows"] if bonus}
+        scan["rows"] = {**{k: v for k, v in scan["rows"].items() if k[0] not in randoms},
+                        **{k: v for k, v in api["rows"].items() if k[0] in randoms}}
+        scan["note"] = f"隨機屬性裝備用拍賣 API {stamp(api['at'])}"
 
     gear, sub_names = parse_gear((addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua").read_text(encoding="utf-8"))
 
