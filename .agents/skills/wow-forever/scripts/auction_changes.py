@@ -148,7 +148,7 @@ def current_levels(root, source="auto"):
             levels = {**levels, **{i: api[1][i] for i in scan[2] if i in api[1]}}
         info["at"] = info["scanAt"]
         other = f"，比 API {info['apiAt']} 新" if api else f"，API 失敗：{problem}" if problem else ""
-        info["text"] = f"拍賣小幫手掃描 {info['at']}{other}"
+        info["text"] = f"無限副本手冊掃描 {info['at']}{other}"
     else:
         levels = api[1]
         info["at"] = info["apiAt"] or "時間不明"

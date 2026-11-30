@@ -121,7 +121,7 @@ def main():
     scan = {int(k): v for k, v in realms[realm].items() if re.fullmatch(r"\d+", str(k)) and isinstance(v, dict)}
 
     try:
-        snapshot = ap.horde_full_scan(save, same_visit=True) if realm == "PvP Horde" else None
+        snapshot = ap.horde_full_scan(save, same_visit=True, with_ref=True) if realm == "PvP Horde" else None
     except (OSError, ValueError, IndexError) as error:
         print(f"Could not read the companion scan: {error}", file=sys.stderr)
         snapshot = None
@@ -129,8 +129,11 @@ def main():
         stamp, listings = snapshot
         stamp = datetime.datetime.fromtimestamp(stamp, TAIPEI)
         scan_day = (stamp.date() - DAY0).days
+        # Items outside the handbook's profession list (`ref`) have no price levels, only units;
+        # their lowest price comes from Auctionator's scan of the same visit.
         scan = {item_id: scan.get(item_id, {}) for item_id, row in listings.items()
-                if row.get("d") and row.get("q") and not row.get("failure")}
+                if row.get("q") and not row.get("failure")
+                and (row.get("d") or (row.get("ref") and scan.get(item_id, {}).get("m")))}
     started = ap.full_scan_started(save)
     scan_started = datetime.datetime.fromtimestamp(started, TAIPEI).isoformat(timespec="minutes") if started else None
     build = args.build or installed_build(args.root)
@@ -178,8 +181,9 @@ def main():
         days = {int(d) for d in list(lows) + list(highs)}
         if snapshot:
             days = {d for d in days if d < scan_day} | {scan_day}
-            price = round(min(tier[1] for tier in listings[item_id]["d"].values()))
-            count = listings[item_id]["q"]
+            listing = listings[item_id]
+            price = round(min(tier[1] for tier in listing["d"].values())) if listing.get("d") else rec.get("m")
+            count = listing["q"]
         else:
             price = rec.get("m")
             count = avail.get(str(max(days)), avail.get(max(days))) if days else None

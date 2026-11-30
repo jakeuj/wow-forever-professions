@@ -266,13 +266,18 @@ def full_scan_started(path):
     return scan[0] if scan else None
 
 
-def horde_full_scan(path, same_visit=False):
+def horde_full_scan(path, same_visit=False, with_ref=False):
     """Return the timestamp and complete DungeonsForeverProf market rows for this scan.
 
     The snapshot comes from DungeonsForever's own replicate scan (2.2+) or from reading the one
     Auctionator just made, so it must not be older than Auctionator's last replicate scan. Callers
     that pair the snapshot with Auctionator's prices pass `same_visit`: Auctionator's newest scan of
-    any mode must then have started within SAME_VISIT of the snapshot."""
+    any mode must then have started within SAME_VISIT of the snapshot.
+
+    Since 2.2.1 (snapshot `v` 4) `items` holds only the items its profession module uses, with
+    price levels `d`; every other listed item is in `ref` with a reference price `p` (not the
+    lowest) and units `q`. `with_ref` adds those as rows marked `ref`, so callers can tell a listed
+    item without price levels from one nobody listed."""
     handbook = path.with_name("DungeonsForeverProf.lua")
     if not handbook.is_file():
         return None
@@ -292,16 +297,25 @@ def horde_full_scan(path, same_visit=False):
         return None
     if same_visit and abs(max(starts.values(), default=0) - stamp) > SAME_VISIT:
         return None
-    return stamp, scan["items"]
+    if not with_ref:
+        return stamp, scan["items"]
+    ref = scan.get("ref") if isinstance(scan.get("ref"), dict) else {}
+    extra = {i: {"q": row.get("q"), "p": row.get("p"), "ref": True}
+             for i, row in ref.items() if isinstance(row, dict) and i not in scan["items"]}
+    return stamp, {**scan["items"], **extra}
 
 
 def scan_levels(items):
     """Full-scan rows as {item id: [(unit price in whole copper, units)]} plus the ids it could not read.
 
-    Same shape as the official API levels: whole copper rounded down, cheapest first."""
+    Same shape as the official API levels: whole copper rounded down, cheapest first. `ref` rows
+    have no price levels, so they count as unread and callers keep the API's price for them."""
     levels, unread = {}, set()
     rows = lambda table: list(table.values()) if isinstance(table, dict) else list(table or [])
     for item_id, item in items.items():
+        if item.get("ref"):
+            unread.add(int(item_id))
+            continue
         pairs = [rows(row) for row in rows(item.get("d"))]
         valid = all(len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in p)
                     for p in pairs)
@@ -321,7 +335,7 @@ def latest_scan(root):
     newest = None
     for path in find_saved_files(root):
         try:
-            scan = horde_full_scan(path)
+            scan = horde_full_scan(path, with_ref=True)
         except (OSError, ValueError, IndexError, AttributeError, TypeError):
             continue
         if scan and (newest is None or scan[0] > newest[0]):

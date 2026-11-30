@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from auctionator_prices import SAME_VISIT, horde_full_scan, last_full_scan, load_price_db  # noqa: E402
+from auctionator_prices import SAME_VISIT, horde_full_scan, last_full_scan, load_price_db, scan_levels  # noqa: E402
 
 # One-entry CBOR maps: {"x": 1} and {"y": 2}.
 CHUNKED = (
@@ -43,6 +43,8 @@ def handbook(stamp):
         '["mk"] = "rules:1:forever:2:100:Horde",\n["c"] = true,\n["dv"] = 1,\n'
         f'["t"] = {stamp},\n["completedAt"] = {stamp + 5},\n["received"] = 1,\n["expected"] = 1,\n'
         '["items"] = {\n[2840] = {\n["q"] = 2,\n["d"] = {\n{\n100,\n2,\n},\n},\n},\n},\n'
+        # 2.2.1 keeps items outside its profession list in `ref`, without price levels.
+        '["ref"] = {\n[864] = {\n["q"] = 3,\n["p"] = 10000,\n},\n},\n'
         '},\n},\n},\n}\n'
     )
 
@@ -86,6 +88,16 @@ class ScanTimeTest(unittest.TestCase):
             self.assertIsNotNone(horde_full_scan(path, same_visit=True))
             path = self.saves(tmp, saved_vars(TimeOfLastReplicateScan=5000 - SAME_VISIT - 1), handbook(5000))
             self.assertIsNone(horde_full_scan(path, same_visit=True))
+
+    def test_reference_only_items_are_listed_but_unread(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.saves(tmp, saved_vars(TimeOfLastBrowseScan=5000), handbook(5000))
+            self.assertNotIn(864, horde_full_scan(path)[1])
+            _, items = horde_full_scan(path, with_ref=True)
+            self.assertEqual(items[864], {"q": 3, "p": 10000, "ref": True})
+            levels, unread = scan_levels(items)
+            self.assertEqual(levels, {2840: [(100, 2)]})
+            self.assertEqual(unread, {864})
 
 
 if __name__ == "__main__":

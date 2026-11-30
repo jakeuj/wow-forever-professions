@@ -19,11 +19,11 @@
 `auction_brief.py`、`auction_changes.py --live`、`leveling_route.py --live`／`--me` 每次比較兩個來源的時間，自動用較新的：
 
 - **官方 API**每次直接取最新的掛單快照，時間以回應的 `Last-Modified` 為準。 [拍賣快照更新時間](battlenet-api.md#拍賣快照更新時間)
-- **完整掃描**：無限副本手冊存在 `DungeonsForeverProf.lua` 的快照，時間是掃描開始，有各價位件數。要先 `/reload` 或登出才寫進存檔。2.2.1 起要在拍賣場按它的「掃描行情」或「讀取快取」才會有，流程見[取得完整行情](profession-addon-workflow.md)第 2 步；拍賣小幫手的摘要掃描沒有件數，不算這個來源。
+- **完整掃描**：無限副本手冊存在 `DungeonsForeverProf.lua` 的快照，時間是掃描開始，有各價位件數。要先 `/reload` 或登出才寫進存檔。2.2.1 起要在拍賣場按它的「掃描行情」或「讀取快取」才會有，流程見[取得完整行情](profession-addon-workflow.md)第 2 步；拍賣小幫手的摘要掃描沒有件數，不算這個來源。2.2.1 只替專業模組用到的物品留各價位件數（`items`），其他物品（`ref`，多是裝備與武器）只有參考價與總件數，沒有最低價。腳本把 `ref` 物品當成讀不到，改用 API 的價位，時間也是 API 的；行情頁改用同一趟拍賣小幫手掃描的最低價。格式見[快照欄位](profession-addon-workflow.md)。
 
 網站每小時紀錄（`auction-data` 分支）和 Cloudflare Worker 的 `market-depth.json` 都是 API 的副本，最多一樣新，不必另外比。行情頁不會自動讀到本機掃描，要重建 `market/data.json` 才會更新。
 
-輸出會寫「現價用拍賣小幫手掃描 11/25 11:59，比 API 11/25 11:26 新」，回答時照寫來源與時間（JSON 在 `priceSource`）。`--source api` 或 `--source scan` 可強制來源，遊戲裝在別處時加 `--root`。掃描裡沒有的物品當作沒貨；掃描讀不出的列沿用 API。API 失敗時只接受三小時內的掃描。`faction_spread.py` 固定用 API，因為跨陣營頁標示的是官方時間。
+輸出會寫「現價用無限副本手冊掃描 11/30 14:36，比 API 11/30 13:41 新」，回答時照寫來源與時間（JSON 在 `priceSource`）。`--source api` 或 `--source scan` 可強制來源，遊戲裝在別處時加 `--root`。掃描裡沒有的物品當作沒貨；掃描讀不出的列沿用 API。API 失敗時只接受三小時內的掃描。`faction_spread.py` 固定用 API，因為跨陣營頁標示的是官方時間。
 
 ## 阿莫比分陣營價
 
