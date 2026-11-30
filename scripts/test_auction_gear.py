@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
-from auction_gear import SPECS, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
+from auction_gear import SPECS, confirmed_randoms, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
 # fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
@@ -78,6 +78,21 @@ class SourceTest(unittest.TestCase):
         }
         rows = scan_listings(prices, stamp, {8: 12723}, present={13132: 5, 15250: 2})
         self.assertEqual(rows, {(13132, ()): [34400, 5], (15250, (12723,)): [6900, 2]})
+
+    def test_which_suffixes_are_still_listed(self):
+        stamp = datetime.datetime(2026, 11, 30, 18, 3).timestamp()
+        day = str((datetime.date(2026, 11, 30) - ap.DAY0).days)
+        suffixes = {10: 12725, 12: 12727, 17: 12732, 18: 12733}
+        prices = {
+            # Five suffixes seen today and five units listed: all still up.
+            "12023": {"m": 9700}, "gr:12023:12": {"m": 18798, "a": {day: 1}}, "gr:12023:10": {"m": 9700, "a": {day: 4}},
+            # One unit left at 25599: the of Strength one; the of the Boar at 26000 sold.
+            "9919": {"m": 25599}, "gr:9919:17": {"m": 25599, "a": {day: 1}}, "gr:9919:10": {"m": 26000, "a": {day: 1}},
+            # Three units, four suffixes at the same price: cannot tell which sold.
+            "7491": {"m": 29900}, **{f"gr:7491:{i}": {"m": 29900, "a": {day: 1}} for i in (10, 12, 17, 18)},
+        }
+        sure = confirmed_randoms(prices, stamp, suffixes, {12023: 5, 9919: 1, 7491: 3})
+        self.assertEqual(sure, {12023: {(12727,), (12725,)}, 9919: {(12732,)}})
 
     def test_newer_source_wins_unless_forced(self):
         local, remote = {"at": 200}, {"at": 100}

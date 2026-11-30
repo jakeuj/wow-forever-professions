@@ -116,10 +116,12 @@ def parse_tooltip(payload):
     lines = tooltip_lines(markup)
     title = re.search(r'<b class="q\d">([^<]*)</b>', markup)
     name = html.unescape(title.group(1)) if title else payload.get("name", "")
+    search = name
     if " " in name and not name.startswith("["):
-        base, suffix = name.rsplit(" ", 1)
-        name = suffix + base  # Wowhead writes "雕花鎧甲 能量之"; the game shows 能量之雕花鎧甲
-    out = {"name": name, "quality": payload.get("quality"), "req": 0, "armor": 0, "dps": None,
+        search, suffix = name.rsplit(" ", 1)
+        name = suffix + search  # Wowhead writes "雕花鎧甲 能量之"; the game shows 能量之雕花鎧甲
+    # The auction house search matches the base name (銀石項鏈), not the suffixed one (猛虎之銀石項鏈).
+    out = {"name": name, "search": search, "quality": payload.get("quality"), "req": 0, "armor": 0, "dps": None,
            "random": any("隨機附魔" in line for line in lines), "stats": {}, "effects": []}
     for line in lines:
         if m := re.match(r"需要等級\s*(\d+)", line):
@@ -226,6 +228,39 @@ def scan_listings(prices, stamp, suffixes, present=None):
             units = min(units, present[item]) if bonus else present[item]
         out[(item, bonus)] = [rec["m"], units]
     return {k: v for k, v in out.items() if k[1] or k[0] not in randoms}
+
+
+def confirmed_randoms(prices, stamp, suffixes, present):
+    """{random-stat item id: bonus keys still listed} for the items the scan can vouch for.
+
+    Auctionator keeps every suffix seen on the scan's day, and the snapshot only counts units per
+    item id. The plain key's m is the lowest price at the last scan, so a suffix priced below it
+    has sold, and with one unit left the listed one is the suffix priced exactly at it. When the
+    remaining suffixes add up to the snapshot's units, they are the ones listed now; otherwise
+    nothing says which sold and the item is left out.
+    """
+    if not present:
+        return {}
+    day = str((datetime.datetime.fromtimestamp(stamp).date() - ap.DAY0).days)
+    lowest = {int(k): rec.get("m") for k, rec in prices.items() if str(k).isdigit() and isinstance(rec, dict)}
+    seen = {}
+    for key, rec in prices.items():
+        m = re.fullmatch(r"gr:(\d+):(\d+)", str(key))
+        units = ((rec.get("a") or {}).get(day) if isinstance(rec, dict) else None) or 0
+        if m and units:
+            seen.setdefault(int(m[1]), []).append((suffixes.get(int(m[2])), rec.get("m"), units))
+    out = {}
+    for item, rows in seen.items():
+        units, low = present.get(item), lowest.get(item)
+        if not units or any(bonus is None for bonus, _, _ in rows):
+            continue
+        if low:
+            rows = [r for r in rows if r[1] >= low]
+            if units == 1:
+                rows = [r for r in rows if r[1] == low]
+        if sum(r[2] for r in rows) == units:
+            out[item] = {(bonus,) for bonus, _, _ in rows}
+    return out
 
 
 def api_listings():
@@ -350,7 +385,9 @@ def display_name(cache, item):
     """Forever data still has some "[English]" names; the game shows Wowhead Classic's zhTW name."""
     if item["name"].startswith("["):
         classic = fetch_tooltip(cache, item["id"], env="classic") or {}
-        return classic.get("name") or item["name"]
+        if classic.get("name"):
+            item["search"] = classic["name"]
+            return classic["name"]
     return item["name"]
 
 
@@ -391,7 +428,8 @@ def main():
             print("  沒有更好的")
         for o in r["now"] + r["later"]:
             when = "現在" if o["req"] <= out["level"] else f"{o['req']} 級"
-            print(f"  {when:>5} +{o['gain']:g}  {o['name']}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
+            search = f"（搜尋「{o['search']}」）" if o.get("search") and o["search"] != o["name"] else ""
+            print(f"  {when:>5} +{o['gain']:g}  {o['name']}{search}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
 
 
 def analyze(args):
@@ -453,8 +491,10 @@ def analyze(args):
             except (OSError, ValueError, IndexError):
                 snapshot = None
             present = {i: row.get("q") for i, row in snapshot[1].items()} if snapshot else None
+            suffixes = suffix_bonus(addons)
             scan = {"kind": "scan", "at": full[0], "mode": full[1] + ("＋無限副本手冊快照" if snapshot else "，件數是當天看過最多，可能含已賣掉的"),
-                    "rows": scan_listings(prices, full[0], suffix_bonus(addons), present)}
+                    "rows": scan_listings(prices, full[0], suffixes, present),
+                    "sure": confirmed_randoms(prices, full[0], suffixes, present)}
     api = None
     if args.source != "scan":
         try:
@@ -466,13 +506,17 @@ def analyze(args):
     if market is None:
         sys.exit("no listings: run a full scan and /reload, or check the API credentials")
     if market is scan and api is not None and args.source == "auto":
-        # The scan cannot tell which suffix of a random-stat item is still listed (Auctionator
-        # keeps every suffix seen that day; the snapshot counts by item id), so those come from
-        # the API, which lists each auction's bonus ids.
+        # Auctionator keeps every suffix seen that day and the snapshot counts by item id, so a
+        # random-stat item whose suffix counts do not add up to the snapshot's units may have sold
+        # one; those come from the API, which lists each auction's bonus ids.
+        sure = scan["sure"]
         randoms = {i for i, bonus in scan["rows"] if bonus}
-        scan["rows"] = {**{k: v for k, v in scan["rows"].items() if k[0] not in randoms},
-                        **{k: v for k, v in api["rows"].items() if k[0] in randoms}}
-        scan["note"] = f"隨機屬性裝備用拍賣 API {stamp(api['at'])}"
+        unsure = randoms - set(sure)
+        scan["rows"] = {**{k: v for k, v in scan["rows"].items()
+                           if k[0] not in randoms or (k[0] in sure and k[1] in sure[k[0]])},
+                        **{k: v for k, v in api["rows"].items() if k[0] in unsure}}
+        scan["note"] = (f"隨機屬性裝備 {len(randoms & set(sure))} 種從掃描確認仍在架上的後綴；"
+                        f"{len(unsure)} 種分不出，用拍賣 API {stamp(api['at'])}")
 
     gear, sub_names = parse_gear((addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua").read_text(encoding="utf-8"))
 
