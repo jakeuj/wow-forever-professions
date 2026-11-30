@@ -113,7 +113,7 @@ test('MCP 生命週期：initialize、initialized、ping、tools/list', async ()
     ['2099-01-01', '2025-03-26'], [undefined, '2025-03-26']]) {
     const { result } = await (await post(rpc('initialize', { protocolVersion: asked }))).json();
     assert.deepEqual(result, { protocolVersion: given, capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'dawnblade-wow-forever', version: '1.0.0' } });
+      serverInfo: { name: 'dawnblade-wow-forever', title: '黎明之劍', version: '1.0.0' } });
   }
   const ready = await post({ jsonrpc: '2.0', method: 'notifications/initialized' });
   assert.deepEqual([ready.status, await ready.text()], [202, '']);

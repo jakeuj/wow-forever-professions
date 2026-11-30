@@ -710,7 +710,7 @@ async function answer(ctx, message) {
       return reply({
         protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : DEFAULT_PROTOCOL,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'dawnblade-wow-forever', version: '1.0.0' },
+        serverInfo: { name: 'dawnblade-wow-forever', title: '黎明之劍', version: '1.0.0' },
       });
     case 'ping':
       return reply({});
