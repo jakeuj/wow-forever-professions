@@ -180,7 +180,9 @@ def compact_gear(out):
                 "stats": ag.stat_text(o, key)}
 
     def offer(o, key):
-        return {"id": o["id"], "bonus": list(o["bonus"]), "name": o["name"], "req": o["req"], "score": o["score"],
+        # "search": the auction house finds random-stat gear by its base name only (銀石項鏈, not 猛虎之銀石項鏈).
+        return {"id": o["id"], "bonus": list(o["bonus"]), "name": o["name"], "search": o.get("search") or o["name"],
+                "req": o["req"], "score": o["score"],
                 "gain": o["gain"], "priceCopper": o["price"], "units": o["units"], "stats": ag.stat_text(o, key)}
 
     listed, who = out["listing_source"], out["character_source"]
