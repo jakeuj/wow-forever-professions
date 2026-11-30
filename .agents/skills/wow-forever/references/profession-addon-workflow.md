@@ -1,6 +1,6 @@
 # DungeonsForever 與 Auctionator 專業衝等操作
 
-以下依 **DungeonsForever 2.1.87＋Auctionator 345** 的載入清單及 `DungeonsForeverProf/Core/ProfessionUI.lua`、`ProfRouteAuto.lua`、`ProfFollow.lua`、`AuctionatorBridge.lua` 查證，介面文字取自 2.1.112 的 `Locales/zhTW.lua` 與 Auctionator 347 的 `Locales/zhTW.lua`。2026-11-18 站主以 DungeonsForever 2.1.112＋Auctionator 347 進遊戲實測：開慢速掃描模式、完整掃描一次後，專業練級路線規劃會把拍賣行價格算進路線。
+以下依 **DungeonsForever 2.1.87＋Auctionator 345** 的載入清單及 `DungeonsForeverProf/Core/ProfessionUI.lua`、`ProfRouteAuto.lua`、`ProfFollow.lua`、`AuctionatorBridge.lua` 查證，介面文字取自 2.1.112 的 `Locales/zhTW.lua` 與 Auctionator 347 的 `Locales/zhTW.lua`。2026-11-18 站主以 DungeonsForever 2.1.112＋Auctionator 347 進遊戲實測：開慢速掃描模式、完整掃描一次後，專業練級路線規劃會把拍賣行價格算進路線。2026-11-30 起本機是 DungeonsForever 2.2.1（專業模組 `.toc` 寫 2.0.4）＋Auctionator 357，掃描流程改了，見第 2 步。
 
 價格來自 `Auctionator.API.v1.GetAuctionPriceByItemID`／`GetAuctionAgeByItemID`，也就是遊戲裡拍賣小幫手的資料，掃完不必 `/reload`；DungeonsForever 另外保存最近一次完整掃描的快照（含件數），依角色與市場核對，超過 2 天就要求重掃。
 
@@ -11,7 +11,11 @@
 站主的[鍛造練等頁](https://jakeuj.com/wow-forever-professions/leveling/#addons)有給一般玩家看的步驟。
 
 1. **確認模組。** CurseForge 選 Forever／本機 `_forever_`，在插件列表確認 `DungeonsForever`、`DungeonsForeverProf`、`Auctionator` 已啟用；若剛改啟用狀態，重載介面。主體能開地城頁不代表專業模組也已啟用。
-2. **取得完整行情。** 需要新掃描時，在「設定選項 → 插件 → Auctionator → 進階」的「慢速掃描模式」勾選「預設改成使用另一種速度較慢的掃描模式」（複製模式），再到拍賣場「拍賣小幫手」分頁按完整掃描，等待完成。DungeonsForever 的提示用語為「預設使用較慢的備用掃描模式」；這版專業功能需要可驗證的完整掃描快照，摘要掃描不能替代。「考慮拍賣行的銷售數量」（`autoConsiderAuctionSupply`，預設關閉）：關閉時只看拍賣小幫手 2 天內最後看到的價格、不看件數，已賣掉的便宜掛單仍會被排進路線；開啟後依掃描件數採購、沒貨改向商人買；2.1.112 的快照全部不完整，開了也沒作用，2.1.116 的快照已完整（見上），開啟才有意義。已有有效快照可沿用；不使用專業功能時，插件建議切回摘要模式。
+2. **取得完整行情。** DungeonsForever 2.2.1 在拍賣場有自己的「掃描行情」按鈕，用 `C_AuctionHouse.ReplicateItems` 取得含件數的快照，與拍賣小幫手的複製模式共用 15 分鐘冷卻。拍賣小幫手的「慢速掃描模式」（進階設定的「預設改成使用另一種速度較慢的掃描模式」，存檔鍵 `replicate_scan_3`）其實就是一次抓完整場的**複製模式**；取消勾選後，完整掃描改跑**摘要模式**，只記每種物品的最低價與總件數。2.2.1 偵測到拍賣小幫手用複製模式掃描時，會問「是否立即為您關閉 Auctionator 的複製模式？」，按「是」就取消勾選。它也不再自動收下拍賣小幫手掃到的資料（`ConnectAuctionatorStock` 是空函式），快照要用下面其中一種流程取得，掃完都 `/reload`（2026-11-30 依 `ProfAuctionScanner.lua` 整理，未進遊戲實測）：
+   - **複製模式（建議）**：勾回「慢速掃描模式」，提示出現時勾「以後不再提示」再按「否」。拍賣小幫手按完整掃描，拍賣場保持開著；冷卻期間無限副本手冊的按鈕會變成「讀取快取」，按下去讀客戶端剛收到的同一份資料，不再向伺服器要。兩份存檔同一輪，網站與腳本照舊使用。
+   - **摘要模式**：保持不勾。先按無限副本手冊的「掃描行情」，再按拍賣小幫手的完整掃描（摘要模式不佔複製冷卻）。兩者相隔 30 分鐘內，行情頁才會合併兩份存檔。
+
+   路線的價格仍讀拍賣小幫手資料庫，件數只能來自無限副本手冊的快照，摘要掃描不能替代。「考慮拍賣行的銷售數量」（`autoConsiderAuctionSupply`，預設關閉）：關閉時只看拍賣小幫手 2 天內最後看到的價格、不看件數，已賣掉的便宜掛單仍會被排進路線；開啟後依掃描件數採購、沒貨改向商人買；2.1.112 的快照全部不完整，開了也沒作用，2.1.116 的快照已完整（見上），開啟才有意義。已有有效快照可沿用。
    - **2.1.114 起設定頁沒有這個開關**（2026-11-18 查 `ProfessionUI.lua`）。「升級」分頁右上的齒輪開「升級頁設定」，`PD.SET_GROUPS` 的「採購與配方」仍列這個鍵，但 `RowsSettings` 的 `defs` 沒有它的定義，畫面直接略過；求解器（`ProfSolverCapture.lua` 的 `E.ConsiderAuctionSupply`）仍會讀。設定按專業存在 `DungeonsForeverProfDB.prof.professionSettings.<專業代號>`，沒存過就是關閉。真的要開，在遊戲裡執行下行（代號換成 `enchanting`、`tailoring` 等，`false` 為關），再回升級頁按「重新計算」：
 
      ```text
@@ -29,7 +33,7 @@
 | --- | --- |
 | 有地城頁，沒有專業頁 | 核對 Forever 分支及 `DungeonsForeverProf` 的安裝、啟用與主體依賴；按需載入模組不必從登入起就顯示為已載入。 |
 | 顯示 Auctionator 未安裝／未啟用／初始化中 | 分別確認套件、啟用狀態及等待載入，必要時重載；地城手冊本身可用不代表行情整合可用。 |
-| 無價格、僅做過摘要掃描、完整掃描失敗 | 依上方模式重新完成完整掃描後計算；缺價不能當 0 銅。失敗時可能仍顯示上次快照，核對畫面的狀態與時間。 |
+| 無價格、僅做過摘要掃描、完整掃描失敗 | 依上方第 2 步任一流程補齊無限副本手冊的快照後計算；缺價不能當 0 銅。失敗時可能仍顯示上次快照，核對畫面的狀態與時間。按鈕顯示「冷卻」時，是 15 分鐘內已有人送出過全場掃描，等冷卻結束或拍賣場沒關時按「讀取快取」。 |
 | 快照過期、屬於其他角色／市場或資料無效 | 用目前角色在目標市場重新完整掃描；此版提示超過 2 天即過期，重載或切換模式不會延長有效期。 |
 | 材料或圖紙在售量不足、配方尚未學會 | 核對現貨、NPC／其他已確認來源與角色學習條件，更新資料或更換路線；掃描紀錄不能保證現在買得到。 |
 | 不知道訓練師配方去哪學 | DungeonsForever「專業 → 配方」搜尋配方名，滑鼠移到該列，提示框列出會教的訓練師與地點，列上也寫類型（例：鋼質頭盔是「板甲頭盔，40 級」、鋼質胸甲是「鎖甲胸甲，35 級」）。agent 讀 `DungeonsForeverProf/Core/Data/Data_ProfTeach.lua`：`ProfTeach[法術 ID]` 第一個數字是會教的人數，人數少時後面列 NPC ID（`ProfessionUI.lua` 的 `PD.TeachRoster`），只有一個數字（如 `{28}`）表示多數訓練師都教；`ProfTeachNpc[NPC ID]` 是英／簡／繁名、地圖、座標與陣營。2026-11-23：鋼質頭盔（9935）、鋼質胸甲（9916）、重型秘銀手套（9928）都是同樣 4 人，部落只有奧格瑪榮譽谷的薩魯·鋼怒，其他 3 人標聯盟。訓練師視窗依護甲類型與部位分組：鋼質頭盔在「鎧甲盔帽」（鎧甲＝板甲），不在綠鐵頭盔所在的「鎖甲盔帽」，兩個分類名只差一個字，站主第一次就看漏了。升階（技工、專家、工匠）的訓練師另見同資料夾的 `Data_ProfTrainers.lua`：每個專業的 `ranks` 寫技能上限、需要的技能與角色等級，`list` 依 `rng`（如 `"225-300"`）、`fac`（`A`／`H`）列訓練師與座標；鍛造工匠只有藏寶海灣的布里克·基克拉夫，兩個陣營都列他。 |

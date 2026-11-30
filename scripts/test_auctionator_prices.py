@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from auctionator_prices import load_price_db  # noqa: E402
+from auctionator_prices import SAME_VISIT, horde_full_scan, last_full_scan, load_price_db  # noqa: E402
 
 # One-entry CBOR maps: {"x": 1} and {"y": 2}.
 CHUNKED = (
@@ -29,6 +29,63 @@ class LoadPriceDbTest(unittest.TestCase):
             realms = load_price_db(path)
         self.assertEqual(realms["PvP Horde"], {"x": 1, "y": 2})
         self.assertEqual(realms["Old Realm"], {"z": 3})
+
+
+def saved_vars(**times):
+    fields = "".join(f'["{key}"] = {value},\n' for key, value in times.items())
+    return "AUCTIONATOR_SAVEDVARS = {\n" + fields + "}\n"
+
+
+def handbook(stamp):
+    return (
+        'DungeonsForeverProfDB = {\n["prof"] = {\n["auctionFullScans"] = {\n'
+        '["rules:1:forever:2:100:Horde"] = {\n'
+        '["mk"] = "rules:1:forever:2:100:Horde",\n["c"] = true,\n["dv"] = 1,\n'
+        f'["t"] = {stamp},\n["completedAt"] = {stamp + 5},\n["received"] = 1,\n["expected"] = 1,\n'
+        '["items"] = {\n[2840] = {\n["q"] = 2,\n["d"] = {\n{\n100,\n2,\n},\n},\n},\n},\n'
+        '},\n},\n},\n}\n'
+    )
+
+
+class ScanTimeTest(unittest.TestCase):
+    def saves(self, tmp, auctionator, prof=None):
+        path = Path(tmp, "Auctionator.lua")
+        path.write_text(auctionator, encoding="latin-1")
+        if prof is not None:
+            Path(tmp, "DungeonsForeverProf.lua").write_text(prof, encoding="latin-1")
+        return path
+
+    def test_summary_scan_counts_as_the_newest_full_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.saves(tmp, saved_vars(TimeOfLastReplicateScan=1000, TimeOfLastBrowseScan=2000))
+            self.assertEqual(last_full_scan(path), (2000, "摘要模式"))
+            path = self.saves(tmp, saved_vars(TimeOfLastReplicateScan=3000, TimeOfLastBrowseScan=2000))
+            self.assertEqual(last_full_scan(path), (3000, "複製模式"))
+            path = self.saves(tmp, saved_vars())
+            self.assertIsNone(last_full_scan(path))
+
+    def test_handbook_scan_without_an_auctionator_replicate_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.saves(tmp, saved_vars(TimeOfLastBrowseScan=5000), handbook(5000))
+            stamp, items = horde_full_scan(path)
+            self.assertEqual(stamp, 5000)
+            self.assertIn(2840, items)
+
+    def test_handbook_scan_older_than_the_last_replicate_scan_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.saves(tmp, saved_vars(TimeOfLastReplicateScan=6000), handbook(5000))
+            self.assertIsNone(horde_full_scan(path))
+
+    def test_pairing_with_auctionator_prices_needs_the_same_visit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            later = 5000 + SAME_VISIT + 1
+            path = self.saves(tmp, saved_vars(TimeOfLastBrowseScan=later), handbook(5000))
+            self.assertIsNotNone(horde_full_scan(path))
+            self.assertIsNone(horde_full_scan(path, same_visit=True))
+            path = self.saves(tmp, saved_vars(TimeOfLastBrowseScan=5120), handbook(5000))
+            self.assertIsNotNone(horde_full_scan(path, same_visit=True))
+            path = self.saves(tmp, saved_vars(TimeOfLastReplicateScan=5000 - SAME_VISIT - 1), handbook(5000))
+            self.assertIsNone(horde_full_scan(path, same_visit=True))
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ def read_scan(root, selected):
         if scan:
             scans.append(scan)
     if not scans:
-        raise ValueError("找不到同一輪的部落完整掃描。請用拍賣小幫手完成慢速完整掃描，再 /reload。")
+        raise ValueError("找不到無限副本手冊的部落完整掃描。請在拍賣場按無限副本手冊的「掃描行情」，或拍賣小幫手複製模式掃完後按「讀取快取」，再 /reload。")
     stamp, items = max(scans, key=lambda pair: pair[0])
     return datetime.fromtimestamp(stamp, TAIPEI), {item: checked_depth(row) for item, row in items.items()}
 

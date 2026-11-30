@@ -83,7 +83,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 - 頁面寫了觸發價的物品另加 `data-ah-buy-below="金額"`。技能的 `scripts/auction_brief.py` 據此比對部落現價（官方 API 與本機完整掃描取較新的），先列出現在該買或該賣的幾項，見[行情快訊](.agents/skills/wow-forever/references/auction-market.md#行情快訊現在該買賣什麼)。
 - 標了 `data-ah-list="清單名稱"` 的表格或區塊會變成拍賣小幫手（Auctionator）的購物清單；頁首面板可複製這頁、複製全部頁面或下載 `.txt`，到插件「購買」分頁按「匯入」貼上。名稱加引號做完全比對，套裝前綴加 `data-ah-prefix`；`.is-skip` 的列不列入。行情頁收藏的物品是另一份清單「行情-收藏」，「全部頁面」會一起帶上；行情頁也能把拍賣小幫手匯出的清單貼回來加入收藏。
 - 價格與角色進度是手動更新的快照，更新時同步頁面上的快照日期。
-- 行情頁讀 `market/data.json`。在遊戲內完整掃描後輸入 `/reload`，再執行 `python3 scripts/build-market-data.py`。程式優先選 `PvP Horde` 資料庫，同輪有無限副本手冊的完整快照時，採用其最低價與在售量。舊資料保留給收藏與分享，直到再次掃到前顯示為歷史掛單。名稱、分類與圖示取自遊戲資料表和 Wowhead。
+- 行情頁讀 `market/data.json`。在遊戲內完整掃描後輸入 `/reload`，再執行 `python3 scripts/build-market-data.py`。程式優先選 `PvP Horde` 資料庫，無限副本手冊的完整快照與拍賣小幫手的掃描相隔 30 分鐘內時，採用快照的最低價與在售量。舊資料保留給收藏與分享，直到再次掃到前顯示為歷史掛單。名稱、分類與圖示取自遊戲資料表和 Wowhead。
 - 官方拍賣價由 `.github/workflows/auction-collect.yml` 執行 `scripts/collect-auctions.py`，把亞服 PvP 部落拍賣場（TW 區 113 號）單件掛單及 `/commodities` 的最低單價與上架件數寫進 `auction-data` 分支的 `auctions.json`。兩個端點都取得同一小時的資料才更新。最近 7 天逐小時，更早每天留一個最低價，共保留 90 天。行情頁從 `raw.githubusercontent.com` 讀這個檔，讀不到或比掃描舊 3 小時以上就改用掃描價格。憑證放在 repo Secrets 的 `BLIZZARD_CLIENT_ID`、`BLIZZARD_CLIENT_SECRET`。手動執行 `auction-probe.yml` 可重新確認部落拍賣場編號。要看某段期間的漲跌或直接取各價位件數，用技能的 `scripts/auction_changes.py`。 [官方拍賣 API 每小時資料](.agents/skills/wow-forever/references/auction-market.md#官方拍賣-api-每小時資料)
   - Publisher Worker 每小時 :12、:27、:42、:57 先讀 KV。:12 補上一小時，其餘查本小時。已有目標小時或更新的有效快照就跳過。價階落後時，Actions 帶上次成功發布的 `Last-Modified` 發出 `If-Modified-Since`。Battle.net 回 304 就跳過價階和歷史寫入。KV 無有效快照時，Actions 改用一般 GET 補建。設定與檢查見 [公會概況與工匠名冊](#公會概況與工匠名冊) 的 Worker 段落。
   - Gemini 排程可每輪呼叫一次 `check_price_alerts`，傳入最多 50 組 `{itemId, maxUnitPriceCopper}`。例如瑟銀錠 16 銀是 `{"items":[{"itemId":12359,"maxUnitPriceCopper":1600}]}`。只有 `match` 需要通知，可直接使用工具回傳的價格、門檻內件數及最低三檔 `[單價, 件數]`。Gemini 排每小時 :48 可沿用預設 `snapshotHour: "current"`，若要查上一小時則傳 `"previous"`。預設省略未命中價格，需要時傳 `includeNonMatches: true`。
@@ -95,13 +95,13 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 
 [`crafting-leveling/`](https://jakeuj.com/wow-forever-professions/crafting-leveling/) 可從公會首頁或專業頁的「我的製造里程碑」進入。各列是從技能 1 起步的累計金額，優先順序按各階段的追加支出估算。六項都練到 150 的總預算合併共用材料，再按同一批在售量報價。編排路線時優先比較配方來源與當次在售量。
 
-以拍賣小幫手的慢速模式完整掃描台灣 PvP 部落拍賣場，確認無限副本手冊的專業模組已啟用，再在遊戲內輸入 `/reload`。用實際安裝位置取代範例路徑：
+確認無限副本手冊的專業模組已啟用，依[取得完整行情](.agents/skills/wow-forever/references/profession-addon-workflow.md)第 2 步在台灣 PvP 部落拍賣場取得它的完整掃描快照，再在遊戲內輸入 `/reload`。用實際安裝位置取代範例路徑：
 
 ```powershell
 python scripts/build-crafting-leveling.py --root 'C:/Games/World of Warcraft'
 ```
 
-重建會讀同一輪的 `Auctionator.lua` 與 `DungeonsForeverProf.lua`，使用後者保存的各價位件數。需要指定存檔時加 `--file '<Auctionator.lua 路徑>'`。資料不完整或市場不符時會留下上一份頁面。加入 `--check` 可驗證已產生的 HTML 是否與輸入一致。路線資料依本機無限副本手冊的繁中資料表與 `scripts/crafting-leveling-routes.json` 中已核對的替代段落，估價與排序會一併產生。
+重建會讀 `Auctionator.lua` 旁的 `DungeonsForeverProf.lua`，使用它保存的各價位件數。需要指定存檔時加 `--file '<Auctionator.lua 路徑>'`。資料不完整或市場不符時會留下上一份頁面。加入 `--check` 可驗證已產生的 HTML 是否與輸入一致。路線資料依本機無限副本手冊的繁中資料表與 `scripts/crafting-leveling-routes.json` 中已核對的替代段落，估價與排序會一併產生。
 
 也可用 `--auction-snapshot <JSON 路徑>` 改讀官方價位階梯。快照帶 `region: "tw"`、`ruleset: 1`、`house: 113`、含時區的 `updatedAt`，以及以物品 ID 為鍵、以 `[單價（銅）, 件數]` 陣列為值的 `depth`。價位須取同一輪官方單件掛單與 `/commodities`。
 

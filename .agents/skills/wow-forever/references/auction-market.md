@@ -19,7 +19,7 @@
 `auction_brief.py`、`auction_changes.py --live`、`leveling_route.py --live`／`--me` 每次比較兩個來源的時間，自動用較新的：
 
 - **官方 API**每次直接取最新的掛單快照，時間以回應的 `Last-Modified` 為準。 [拍賣快照更新時間](battlenet-api.md#拍賣快照更新時間)
-- **完整掃描**：同一輪的 `Auctionator.lua` 與 `DungeonsForeverProf.lua`，時間是掃描開始，有各價位件數。要先 `/reload` 或登出才寫進存檔。
+- **完整掃描**：無限副本手冊存在 `DungeonsForeverProf.lua` 的快照，時間是掃描開始，有各價位件數。要先 `/reload` 或登出才寫進存檔。2.2.1 起要在拍賣場按它的「掃描行情」或「讀取快取」才會有，流程見[取得完整行情](profession-addon-workflow.md)第 2 步；拍賣小幫手的摘要掃描沒有件數，不算這個來源。
 
 網站每小時紀錄（`auction-data` 分支）和 Cloudflare Worker 的 `market-depth.json` 都是 API 的副本，最多一樣新，不必另外比。行情頁不會自動讀到本機掃描，要重建 `market/data.json` 才會更新。
 
@@ -86,7 +86,7 @@ python3 '<skill-dir>/scripts/faction_spread.py' --json > <暫存>/spread.json
 
 ### 拍賣小幫手（Auctionator）完整掃描
 
-站主在拍賣場按「完整掃描」到 100% 後，請他輸入 `/reload` 或登出；插件只在這時把資料寫進 `_forever_/WTF/Account/<帳號>/SavedVariables/Auctionator.lua`，遊戲還開著時檔案可能不存在或還是舊的。接著跑：
+站主在拍賣場按「完整掃描」到 100% 後，請他輸入 `/reload` 或登出；插件只在這時把資料寫進 `_forever_/WTF/Account/<帳號>/SavedVariables/Auctionator.lua`，遊戲還開著時檔案可能不存在或還是舊的。複製模式與摘要模式都會更新每種物品的最低價與件數，無限副本手冊 2.2.1 會提議關掉複製模式，兩種模式的差別見[取得完整行情](profession-addon-workflow.md)第 2 步。接著跑：
 
 ```sh
 python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/index.html alchemy/index.html endgame/index.html
@@ -94,8 +94,8 @@ python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/inde
 
 腳本只讀不寫，會解開壓縮資料並用阿莫比的物品清單補中文名稱；`--all` 列出整份掃描，`--json` 給後續計算，`--root` 指定其他安裝位置。輸出不含帳號與角色名稱，回報與頁面也不要寫進去。判讀時注意（插件 347 版實測，2026-11-18）：
 
-- 資料庫依伺服器規則分組（亞服 PvP 是 `PvP`），**不分陣營拍賣場**；主城掃描的是部落拍賣場，在中立拍賣場掃描會混進同一份。請站主固定在主城掃，或說明在哪裡掃的。
-- 每件物品只有最近一次最低價 `m`、每日最低與最高的低價 `l`／`h`，和當天看到的最多件數 `a`；日期從 2020-01-01 起算，物品本身不記時間；同一天掃兩次時，`m` 留的是最後看到的價格，看不出下午是不是已經賣掉，不能堆疊的物品改用官方每小時資料判斷現在有沒有貨。整份掃描的時間在 `AUCTIONATOR_SAVEDVARS` 的 `TimeOfLastReplicateScan`（舊版拍賣場是 `TimeOfLastGetAllScan`），是**開始**完整掃描的 Unix 秒，腳本會一併顯示；之後在拍賣場搜尋過的物品也會更新價格，直到存檔。
+- 資料庫依伺服器規則與角色陣營分組（357 版起亞服 PvP 部落是 `PvP Horde`，347 版是 `PvP`），**不分哪間拍賣場**；主城掃描的是部落拍賣場，在中立拍賣場掃描會混進同一份。請站主固定在主城掃，或說明在哪裡掃的。
+- 每件物品只有最近一次最低價 `m`、每日最低與最高的低價 `l`／`h`，和當天看到的最多件數 `a`；日期從 2020-01-01 起算，物品本身不記時間；同一天掃兩次時，`m` 留的是最後看到的價格，看不出下午是不是已經賣掉，不能堆疊的物品改用官方每小時資料判斷現在有沒有貨。整份掃描的時間在 `AUCTIONATOR_SAVEDVARS` 的 `TimeOfLastReplicateScan`（複製模式；舊版拍賣場是 `TimeOfLastGetAllScan`）或 `TimeOfLastBrowseScan`（摘要模式），是**開始**完整掃描的 Unix 秒，腳本取最新的一個並標出模式；之後在拍賣場搜尋過的物品也會更新價格，直到存檔。
 - 掃描裡沒有的物品，是掃描時那間拍賣場沒有掛單。
 - 檔案中目前伺服器的資料是 CBOR 壓縮字串，字串欄位是位元組字串；版面改變時腳本會報錯，再對照插件 `Source/Variables/Main.lua` 與 `Source/Database/Mixin.lua` 修正。
 - 插件「購物」分頁的「匯出結果」只匯出當次搜尋結果的 CSV，不含整個資料庫。

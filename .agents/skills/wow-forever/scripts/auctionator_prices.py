@@ -226,26 +226,53 @@ def load_price_db(path):
     return realms
 
 
-def full_scan_started(path):
-    """When the last full scan started (Unix seconds), or None.
+# AUCTIONATOR_SAVEDVARS keys Auctionator sets when a full scan starts, and the scan mode each one names.
+SCAN_MODES = {
+    "TimeOfLastReplicateScan": "複製模式",  # modern AH: every auction in one dump
+    "TimeOfLastGetAllScan": "GetAll",  # legacy AH: every auction in one dump
+    "TimeOfLastBrowseScan": "摘要模式",  # modern AH: lowest price and units per item
+}
+DUMP_SCANS = ("TimeOfLastReplicateScan", "TimeOfLastGetAllScan")
+SAME_VISIT = 30 * 60  # seconds: a DungeonsForever snapshot and an Auctionator scan made in one visit
 
-    Auctionator sets TimeOfLastReplicateScan (modern AH) or TimeOfLastGetAllScan
-    (legacy AH) in AUCTIONATOR_SAVEDVARS when a full scan starts.
-    """
+
+def scan_starts(path):
+    """{AUCTIONATOR_SAVEDVARS key: Unix seconds} for each full scan mode Auctionator has started."""
     text = path.read_bytes().decode("latin-1")
     m = re.search(r"^AUCTIONATOR_SAVEDVARS\s*=\s*", text, re.M)
     if not m:
-        return None
+        return {}
     reader = LuaReader(text)
     reader.i = m.end()
     state = reader.value()
-    times = [state.get(k) for k in ("TimeOfLastReplicateScan", "TimeOfLastGetAllScan")]
-    times = [t for t in times if isinstance(t, (int, float))]
-    return max(times) if times else None
+    return {k: state[k] for k in SCAN_MODES if isinstance(state.get(k), (int, float))}
 
 
-def horde_full_scan(path):
-    """Return the timestamp and complete DungeonsForeverProf market rows for this scan."""
+def last_full_scan(path):
+    """(Unix seconds, mode name) of the newest full scan Auctionator started, or None.
+
+    With replicate mode off (DungeonsForever 2.2 offers to turn it off) the full scan button runs a
+    summary scan instead; it refreshes every listed item's lowest price and units just the same."""
+    starts = scan_starts(path)
+    if not starts:
+        return None
+    key = max(starts, key=starts.get)
+    return starts[key], SCAN_MODES[key]
+
+
+def full_scan_started(path):
+    """When the newest full scan of any mode started (Unix seconds), or None."""
+    scan = last_full_scan(path)
+    return scan[0] if scan else None
+
+
+def horde_full_scan(path, same_visit=False):
+    """Return the timestamp and complete DungeonsForeverProf market rows for this scan.
+
+    The snapshot comes from DungeonsForever's own replicate scan (2.2+) or from reading the one
+    Auctionator just made, so it must not be older than Auctionator's last replicate scan. Callers
+    that pair the snapshot with Auctionator's prices pass `same_visit`: Auctionator's newest scan of
+    any mode must then have started within SAME_VISIT of the snapshot."""
     handbook = path.with_name("DungeonsForeverProf.lua")
     if not handbook.is_file():
         return None
@@ -257,10 +284,13 @@ def horde_full_scan(path):
     reader.i = match.end()
     market = "rules:1:forever:2:100:Horde"
     scan = reader.value().get("prof", {}).get("auctionFullScans", {}).get(market, {})
-    started, stamp = full_scan_started(path), scan.get("t")
-    if (not started or not stamp or not started <= stamp <= scan.get("completedAt", 0)
+    starts, stamp = scan_starts(path), scan.get("t")
+    dumped = max((starts[k] for k in DUMP_SCANS if k in starts), default=0)
+    if (not stamp or not dumped <= stamp <= scan.get("completedAt", 0)
             or scan.get("mk") != market or scan.get("c") is not True or scan.get("dv") != 1
             or not scan.get("items") or not scan.get("received") or scan["received"] != scan.get("expected")):
+        return None
+    if same_visit and abs(max(starts.values(), default=0) - stamp) > SAME_VISIT:
         return None
     return stamp, scan["items"]
 
@@ -354,13 +384,15 @@ def main():
     shown = rows if args.all or not wanted else [r for r in rows if r["name"] in wanted]
     missing = sorted(wanted - {r["name"] for r in rows}) if wanted else []
     saved = datetime.datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
-    started = full_scan_started(path)
+    started, mode = last_full_scan(path) or (None, None)
     scan = datetime.datetime.fromtimestamp(started).strftime("%Y-%m-%d %H:%M") if started else None
 
     if args.json:
-        print(json.dumps({"realm_key": realm, "full_scan_started": scan, "saved": saved, "items": shown, "not_in_scan": missing}, ensure_ascii=False, indent=1))
+        print(json.dumps({"realm_key": realm, "full_scan_started": scan, "full_scan_mode": mode, "saved": saved,
+                          "items": shown, "not_in_scan": missing}, ensure_ascii=False, indent=1))
         return
-    print(f"Auctionator・資料庫 {realm}・{len(rows)} 件物品・完整掃描 {scan or '未記錄'}・存檔 {saved}（掛單價，非成交價）")
+    scan_text = f"完整掃描 {scan}（{mode}）" if scan else "完整掃描未記錄"
+    print(f"Auctionator・資料庫 {realm}・{len(rows)} 件物品・{scan_text}・存檔 {saved}（掛單價，非成交價）")
     for r in sorted(shown, key=lambda r: r["name"]):
         trend = " → ".join(f"{d} {av.gold(p)}" for d, p in list(r["history"].items())[-4:])
         count = f"・{r['available']} 件" if r["available"] else ""

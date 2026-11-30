@@ -121,7 +121,7 @@ def main():
     scan = {int(k): v for k, v in realms[realm].items() if re.fullmatch(r"\d+", str(k)) and isinstance(v, dict)}
 
     try:
-        snapshot = ap.horde_full_scan(save) if realm == "PvP Horde" else None
+        snapshot = ap.horde_full_scan(save, same_visit=True) if realm == "PvP Horde" else None
     except (OSError, ValueError, IndexError) as error:
         print(f"Could not read the companion scan: {error}", file=sys.stderr)
         snapshot = None
