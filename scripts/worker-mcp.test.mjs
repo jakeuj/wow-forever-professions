@@ -75,7 +75,7 @@ test('MCP 傳輸層：CORS、405、204、批次與 JSON-RPC 錯誤碼', async ()
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), '*');
   assert.equal(preflight.headers.get('Access-Control-Allow-Methods'), 'POST, GET, DELETE, OPTIONS');
-  assert.equal(preflight.headers.get('Access-Control-Allow-Headers'), 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version');
+  assert.equal(preflight.headers.get('Access-Control-Allow-Headers'), 'Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version');
   assert.equal(preflight.headers.get('Access-Control-Expose-Headers'), 'Mcp-Session-Id');
   const get = await send('GET');
   assert.equal(get.status, 405);

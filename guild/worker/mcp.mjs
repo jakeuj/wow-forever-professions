@@ -1,7 +1,10 @@
-// Public, read-only MCP endpoint (Streamable HTTP, stateless, no auth, no SSE).
+// Read-only MCP endpoint (Streamable HTTP, stateless, no SSE). Public at /mcp; with OWNER_MCP_KEY
+// (see owner.mjs) it also reads the owner's uploaded saves and adds the private tools.
 import { armoryResponse } from './armory.mjs';
 import { marketExpiry } from './snapshots.mjs';
+import { SOURCE_LABELS, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
 import { guildDataOrigin } from '../data-source.mjs';
+import { characterSlug, classNames } from '../../players/model.mjs';
 import { priceAt } from '../../market/model.mjs';
 import { buyFromDepth } from '../../market/quotes.mjs';
 import { shoppingText } from '../../market/tools.mjs';
@@ -20,7 +23,7 @@ const ALLOW = 'POST, DELETE, OPTIONS';
 const headers = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id',
   'Cache-Control': 'no-store',
   'X-Robots-Tag': 'noindex',
@@ -69,6 +72,8 @@ function alertPriceText(copper) {
 function taipeiText(value) {
   return new Date(Date.parse(value) + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 }
+
+const taipeiOrNull = value => Number.isFinite(Date.parse(value)) ? taipeiText(value) : null;
 
 // Hours are counted from the Unix epoch (UTC).
 function hourText(hour) {
@@ -124,15 +129,56 @@ async function readMarket(ctx) {
   return marketExpiry(market) > ctx.now() ? market : null;
 }
 
-async function requireMarket(ctx) {
-  const market = await readMarket(ctx);
-  if (!market) throw new ToolError('目前沒有三小時內的部落拍賣場價階，請等下一次每小時更新後再查。');
-  return market;
+function readOwnerOnce(ctx) {
+  if (!ctx.owner) return Promise.resolve(null);
+  ctx.ownerData ??= readOwner(ctx.env, ctx.now());
+  return ctx.ownerData;
 }
 
-function marketHeader(market) {
-  return { market: '亞服 PvP 部落 113 號拍賣場', updatedAt: market.updatedAt,
-    updatedAtTaipei: taipeiText(market.updatedAt) };
+function marketHeader(updatedAt) {
+  return { market: '亞服 PvP 部落 113 號拍賣場', updatedAt, updatedAtTaipei: taipeiText(updatedAt) };
+}
+
+function sourceInfo(source) {
+  return { kind: source.kind, label: SOURCE_LABELS[source.kind] + (source.mode ? `（${source.mode}）` : ''),
+    at: source.at, atTaipei: taipeiText(source.at), ...(source.usable ? {} : { used: false, reason: '超過三小時，不採用' }) };
+}
+
+// Prices for one call. Public: the official ladder. Owner: per item, the newest source within
+// three hours that knows it (official API, DungeonsForever scan, Auctionator scan).
+async function priceView(ctx) {
+  if (!ctx.owner) {
+    const market = await readMarket(ctx);
+    return market && { updatedAt: market.updatedAt, header: marketHeader(market.updatedAt), owner: null,
+      pick: id => ({ ladder: ladderOf(market, id), ...(unreadable(market, id) ? { unreadable: true } : {}) }) };
+  }
+  const [market, owner] = await Promise.all([ctx.env.SNAPSHOTS.get('market-depth', 'json'), readOwnerOnce(ctx)]);
+  const sources = priceSources(market, owner, ctx.now());
+  const newest = sources.find(source => source.usable);
+  return newest && { updatedAt: newest.at, owner, sources,
+    header: { ...marketHeader(newest.at), sources: sources.map(sourceInfo) }, pick: id => pickPrice(sources, id) };
+}
+
+async function requireView(ctx) {
+  const view = await priceView(ctx);
+  if (!view) throw new ToolError('目前沒有三小時內的部落拍賣場價階，請等下一次每小時更新後再查。');
+  return view;
+}
+
+const DEPTH_NOTE = '拍賣小幫手只記最低價與總件數，價位與買滿試算都按最低價估，實際可能更貴。';
+
+function sourceFields(picked) {
+  if (!picked.source) return {};
+  return { source: picked.source, ...(picked.depthUnknown ? { depthUnknown: true, depthNote: DEPTH_NOTE } : {}) };
+}
+
+function randomFields(owner, id) {
+  const rows = randomRows(owner, id);
+  if (!rows.length) return {};
+  return { randomSuffixes: { source: 'auctionator', atTaipei: taipeiText(owner.auctionator.at),
+    note: '隨機屬性裝備依詞綴（bonus ID）分開的最低價與件數。',
+    rows: rows.sort((a, b) => a[1] - b[1]).slice(0, 10)
+      .map(([bonusId, low, count]) => ({ bonusId, minPriceCopper: low, minPriceText: moneyText(low), units: count })) } };
 }
 
 const normalized = text => text.normalize('NFKC').trim().toLowerCase();
@@ -196,18 +242,17 @@ function units(ladder, limit = Infinity) {
   return ladder.reduce((sum, [price, quantity]) => sum + (price <= limit ? quantity : 0), 0);
 }
 
-function fillOf(market, id, quantity) {
-  const { bought, missing, spent } = buyFromDepth(market, id, quantity);
+function fillOf(ladder, quantity) {
+  const { bought, missing, spent } = buyFromDepth({ depth: { 0: ladder } }, 0, quantity);
   const average = bought ? Math.round(spent / bought * 100) / 100 : null;
   return { requested: quantity, fillable: bought, shortfall: missing, totalCopper: spent, totalText: moneyText(spent),
     avgCopper: average, avgText: moneyText(average) };
 }
 
-function quoteOf(market, id) {
-  const ladder = ladderOf(market, id);
+function quoteOf({ ladder, unreadable: broken }) {
   const lowest = ladder[0]?.[0] ?? null;
   return { totalAvailable: units(ladder), minPriceCopper: lowest, minPriceText: moneyText(lowest),
-    ...(unreadable(market, id) ? { warning: '這項物品的官方掛單資料異常，無法判斷價格與件數。' } : {}) };
+    ...(broken ? { warning: '這項物品的官方掛單資料異常，無法判斷價格與件數。' } : {}) };
 }
 
 const catalogWarning = catalog => catalog.missing ? { warning: '物品名稱目錄暫時無法讀取，只能顯示物品 ID。' } : {};
@@ -216,13 +261,15 @@ const catalogWarning = catalog => catalog.missing ? { warning: '物品名稱目�
 
 async function getItemPrices(ctx, args) {
   const entries = entriesOf(args.items, 50);
-  const market = await requireMarket(ctx);
+  const view = await requireView(ctx);
   const catalog = await loadCatalog(ctx, entries);
-  return { ...marketHeader(market), ...catalogWarning(catalog), items: entries.map(({ query, quantity }) => {
+  return { ...view.header, ...catalogWarning(catalog), items: entries.map(({ query, quantity }) => {
     const item = resolveItem(catalog, query);
     if (item.error) return item;
-    return { ...item, ...quoteOf(market, item.id), tiers: tierRows(ladderOf(market, item.id), 8),
-      ...(quantity ? { buyFill: fillOf(market, item.id, quantity) } : {}) };
+    const picked = view.pick(item.id);
+    return { ...item, ...quoteOf(picked), tiers: tierRows(picked.ladder, 8),
+      ...(quantity ? { buyFill: fillOf(picked.ladder, quantity) } : {}), ...sourceFields(picked),
+      ...randomFields(view.owner, item.id) };
   }) };
 }
 
@@ -236,6 +283,9 @@ function quantile(sorted, share) {
 
 const price = copper => ({ copper, text: moneyText(copper) });
 
+const liveFields = picked => ({ liveTiers: tierRows(picked.ladder, 3),
+  ...(picked.source ? { liveSource: picked.source, ...(picked.depthUnknown ? { depthUnknown: true } : {}) } : {}) });
+
 async function getItemTrend(ctx, args) {
   const entries = entriesOf(args.items, 20);
   const days = numberOf(args.days, 'days', { integer: true, min: 1, max: 30 }) ?? 7;
@@ -247,7 +297,7 @@ async function getItemTrend(ctx, args) {
     throw new ToolError('每小時拍賣紀錄暫時無法讀取，請稍後再試。');
   }
   if (!record.hours?.length) throw new ToolError('每小時拍賣紀錄目前沒有快照。');
-  const market = await readMarket(ctx).catch(() => null);
+  const view = await priceView(ctx).catch(() => null);
   const latest = record.hours.at(-1);
   const since = latest - days * 24;
   const hours = record.hours.filter(hour => hour > since);
@@ -257,7 +307,8 @@ async function getItemTrend(ctx, args) {
     days, windowFrom: hourText(hours[0]), windowTo: hourText(latest), windowSnapshots: hours.length,
     ...(record.hourlyFrom > since + 1
       ? { coverageNote: `逐小時紀錄從 ${hourText(record.hourlyFrom)} 起，更早的時段不列入統計。` } : {}),
-    liveUpdatedAt: market?.updatedAt ?? null, ...catalogWarning(catalog),
+    liveUpdatedAt: view?.updatedAt ?? null, ...(view?.sources ? { liveSources: view.header.sources } : {}),
+    ...catalogWarning(catalog),
     items: entries.map(({ query }) => {
       const item = resolveItem(catalog, query);
       if (item.error) return item;
@@ -271,7 +322,7 @@ async function getItemTrend(ctx, args) {
         recentChanges: series.filter(([hour]) => taken.has(hour)).slice(-12).map(([hour, value]) => ({
           time: hourText(hour), priceCopper: value ?? null, priceText: value === null ? '沒貨' : moneyText(value),
         })),
-        ...(market ? { liveTiers: tierRows(ladderOf(market, item.id), 3) } : {}),
+        ...(view ? liveFields(view.pick(item.id)) : {}),
         ...(prices.length ? {} : { note: '這段期間沒有這項物品的價格紀錄。' }),
       };
     }),
@@ -306,28 +357,29 @@ async function checkBuyList(ctx, args) {
   const listName = (args.listName ?? '').replace(/[\^;"\r\n]+/gu, ' ').trim().slice(0, 60) || 'MCP採買清單';
   const entries = entriesOf(args.items, 50).map(entry => ({ ...entry,
     trigger: priceOf(entry, 'buyBelow', entry.label), planned: priceOf(entry, 'planned', entry.label) }));
-  const market = await requireMarket(ctx);
+  const view = await requireView(ctx);
   const catalog = await loadCatalog(ctx, entries);
   const rows = entries.map(({ query, quantity, trigger, planned, note }) => {
     const item = resolveItem(catalog, query);
     const extra = typeof note === 'string' && note ? { note: note.slice(0, 200) } : {};
     if (item.error) return { ...item, ...extra };
-    const ladder = ladderOf(market, item.id);
-    const fill = quantity ? fillOf(market, item.id, quantity) : null;
+    const picked = view.pick(item.id);
+    const { ladder } = picked;
+    const fill = quantity ? fillOf(ladder, quantity) : null;
     const lowest = ladder[0]?.[0] ?? null;
     const status = buyStatus(ladder, trigger, planned, fill?.avgCopper ?? lowest);
     const aboveTrigger = trigger !== null && status !== 'near_trigger' && lowest > trigger
       ? { aboveTriggerPercent: Math.round((lowest / trigger - 1) * 100) } : {};
-    return { ...item, status, statusText: statusTexts[status], ...aboveTrigger, quantity, ...quoteOf(market, item.id),
+    return { ...item, status, statusText: statusTexts[status], ...aboveTrigger, quantity, ...quoteOf(picked),
       ...(trigger === null ? {} : { buyBelowCopper: trigger, buyBelowText: moneyText(trigger),
         unitsAtOrBelowTrigger: units(ladder, trigger) }),
       ...(planned === null ? {} : { plannedCopper: planned, plannedText: moneyText(planned) }),
-      ...(fill ? { buyFill: fill } : {}), ...extra };
+      ...(fill ? { buyFill: fill } : {}), ...sourceFields(picked), ...extra };
   });
   const found = rows.filter(row => row.status);
   const actionable = found.filter(row => row.status !== 'out_of_stock' && row.status !== 'above_planned');
   const unnamed = found.filter(row => !row.name).map(row => row.id);
-  return { ...marketHeader(market), listName, ...catalogWarning(catalog), items: rows,
+  return { ...view.header, listName, ...catalogWarning(catalog), items: rows,
     ...(unnamed.length ? { importSkippedIds: unnamed } : {}),
     auctionatorImport: shoppingText(listName, found),
     auctionatorImportActionable: shoppingText(listName, actionable) };
@@ -348,32 +400,37 @@ async function checkPriceAlerts(ctx, { items, includeNonMatches = false, snapsho
     return { itemId, limit };
   });
 
-  const market = await readMarket(ctx);
-  if (!market) return { status: 'unavailable' };
-  const updatedAtTaipei = taipeiText(market.updatedAt);
+  const view = await priceView(ctx);
+  if (!view) return { status: 'unavailable' };
+  const updatedAtTaipei = taipeiText(view.updatedAt);
+  // Owner only: every source's time, so a reply can say which one the prices came from.
+  const sourcesTaipei = view.sources
+    ? { sourcesTaipei: Object.fromEntries(view.sources.map(source => [source.kind, taipeiText(source.at)])) } : {};
   const hour = 3_600_000;
   const target = (Math.floor(ctx.now() / hour) - (snapshotHour === 'previous' ? 1 : 0)) * hour;
-  if (Date.parse(market.updatedAt) < target) return { status: 'stale', updatedAtTaipei };
+  if (Date.parse(view.updatedAt) < target) return { status: 'stale', updatedAtTaipei, ...sourcesTaipei };
 
   const alerts = [];
   const nonMatches = [];
   const unreadableItemIds = [];
   for (const { itemId, limit } of entries) {
-    if (unreadable(market, itemId)) {
+    const picked = view.pick(itemId);
+    if (picked.unreadable) {
       unreadableItemIds.push(itemId);
       continue;
     }
-    const ladder = ladderOf(market, itemId);
+    const { ladder } = picked;
     const lowest = ladder[0]?.[0];
+    const from = picked.source ? { source: picked.source, ...(picked.depthUnknown ? { depthUnknown: true } : {}) } : {};
     if (lowest !== undefined && lowest <= limit) {
       alerts.push({ itemId, minPriceText: alertPriceText(lowest), maxUnitPriceText: alertPriceText(limit),
         unitsAtOrBelowTrigger: units(ladder, limit),
-        tiers: ladder.slice(0, 3).map(([price, quantity]) => [alertPriceText(price), quantity]) });
+        tiers: ladder.slice(0, 3).map(([price, quantity]) => [alertPriceText(price), quantity]), ...from });
     } else if (includeNonMatches) {
-      nonMatches.push({ itemId, minPriceText: lowest === undefined ? null : alertPriceText(lowest) });
+      nonMatches.push({ itemId, minPriceText: lowest === undefined ? null : alertPriceText(lowest), ...from });
     }
   }
-  return { status: alerts.length ? 'match' : 'no_match', updatedAtTaipei,
+  return { status: alerts.length ? 'match' : 'no_match', updatedAtTaipei, ...sourcesTaipei,
     ...(alerts.length ? { alerts } : {}), ...(includeNonMatches ? { nonMatches } : {}),
     ...(unreadableItemIds.length ? { unreadableItemIds } : {}) };
 }
@@ -396,14 +453,128 @@ async function getCharacterProfessions(ctx, args) {
     { headers: address ? { 'CF-Connecting-IP': address } : {} });
   const response = await armoryResponse(request, ctx.env, { kind: 'characters', value: slug }, {});
   if (!response.ok) throw new ToolError(armoryErrors[response.status] || armoryErrors[503]);
-  const { name, slug: key, level, className, guild, fetchedAt, professions, missing } = await response.json();
+  const { name, slug: key, level, className, guild, fetchedAt, profileUpdatedAt, professions, missing } = await response.json();
   // A failed section reads as an empty list; do not report it as "no professions".
   if (missing.includes('professions')) throw new ToolError('Battle.net 暫時沒有回傳這個角色的專業資料，請稍後再試。');
   return { name, slug: key, level, className, guild, fetchedAt, fetchedAtTaipei: taipeiText(fetchedAt),
+    ...(ctx.owner ? levelFields(await readOwnerOnce(ctx), key, level, profileUpdatedAt) : {}),
     professions: professions.map(({ id, name: title, skill, maxSkill, recipes }) => ({
       id, name: title, skill, maxSkill, recipeCount: recipes.length,
       ...(includeRecipes ? { recipes: recipes.map(([recipeId, recipeName]) => ({ id: recipeId, name: recipeName })) } : {}),
     })) };
+}
+
+// ---- Owner tools: the saves owner_sync.py uploaded
+
+function ownCharacter(owner, slug) {
+  return owner?.syndicator?.characters.find(person => typeof person.slug === 'string'
+    && characterSlug(person.slug) === slug) ?? null;
+}
+
+// Levels never go down, so the higher of the two is the newer; both times are reported.
+function levelFields(owner, slug, level, apiAt) {
+  const local = ownCharacter(owner, slug);
+  if (!local) return {};
+  const savedAt = owner.syndicator.at;
+  const saved = Number.isInteger(local.level) ? local.level : null;
+  const fromSave = saved !== null && !(saved <= level);
+  return { level: fromSave ? saved : level, levelSource: fromSave ? 'syndicator' : 'api',
+    levelSources: {
+      api: { level, updatedAt: apiAt ?? null, updatedAtTaipei: apiAt ? taipeiText(apiAt) : null },
+      syndicator: { level: saved, savedAt, savedAtTaipei: taipeiText(savedAt) },
+    },
+    professionsNote: 'Syndicator 不記專業點數，專業與配方只來自角色 API，登出後才更新。' };
+}
+
+const PARTS = ['equipped', 'bags', 'bank', 'mail'];
+const PART_NAMES = { equipped: '身上', bags: '背包', bank: '銀行', mail: '信箱' };
+
+function textArg(value, label, max) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string' || !value.trim() || value.length > max) throw new ToolError(`${label} 必須是 ${max} 字內的文字。`);
+  return normalized(value);
+}
+
+async function requireOwnerSection(ctx, name, missing) {
+  const section = (await readOwnerOnce(ctx))?.[name];
+  if (!section) throw new ToolError(missing);
+  return section;
+}
+
+async function getMyInventory(ctx, args) {
+  const who = textArg(args.character, 'character', 50);
+  const query = args.item;
+  const wantedId = typeof query === 'number' ? numberOf(query, 'item', { integer: true, min: 1 }) : null;
+  const wantedName = wantedId === null ? textArg(query, 'item', 100) : null;
+  const parts = args.parts ?? PARTS;
+  if (!Array.isArray(parts) || !parts.length || !parts.every(part => PARTS.includes(part))) {
+    throw new ToolError(`parts 必須是 ${PARTS.join('、')} 其中幾項。`);
+  }
+  const data = await requireOwnerSection(ctx, 'syndicator',
+    '還沒有上傳的 Syndicator 存檔。請在遊戲輸入 /reload，再到電腦執行 owner_sync.py。');
+  const itemFilter = wantedId !== null || wantedName !== null;
+  const matches = row => wantedId !== null ? row[0] === wantedId
+    : wantedName === null || (typeof row[2] === 'string' && normalized(row[2]).includes(wantedName));
+  const characters = data.characters.filter(person => typeof person.name === 'string'
+    && (who === null || normalized(person.name).includes(who) || normalized(person.slug ?? '').includes(who)))
+    .map(person => {
+      const listed = {};
+      for (const part of parts) {
+        const rows = (Array.isArray(person[part]) ? person[part] : []).filter(row => Array.isArray(row) && matches(row));
+        if (itemFilter && !rows.length) continue;
+        listed[part] = { label: PART_NAMES[part], kinds: rows.length,
+          units: rows.reduce((sum, row) => sum + (Number.isInteger(row[1]) ? row[1] : 1), 0),
+          ...(itemFilter || who !== null ? { items: rows.map(([id, count, name, bonus]) => ({ id, name, count,
+            ...(Array.isArray(bonus) && bonus.length ? { bonusIds: bonus } : {}) })) } : {}) };
+      }
+      return { name: person.name, slug: person.slug, className: classNames[person.classId] ?? person.className ?? null,
+        level: person.level ?? null, money: person.money ?? null, moneyText: Number.isFinite(person.money) ? moneyText(person.money) : null,
+        parts: listed };
+    }).filter(person => !itemFilter || Object.keys(person.parts).length);
+  return { source: 'Syndicator', savedAt: data.at, savedAtTaipei: taipeiText(data.at),
+    note: '存檔時間是 /reload 或登出的那一刻；其他角色是它上次登入時的內容。背包、銀行、信箱只有 Syndicator 有，角色 API 沒有。'
+      + (itemFilter || who !== null ? '' : '沒給 character 或 item 時只列件數，要看物品請加上其中一個。'),
+    characters };
+}
+
+const RANDOM_NOTE = '隨機屬性裝備的官方 API 價階不分詞綴，這類只能看計算時的掃描。';
+
+async function getGearUpgrades(ctx, args) {
+  const gear = await requireOwnerSection(ctx, 'gear',
+    '還沒有上傳的裝備分析。請在遊戲完整掃描並 /reload，再到電腦執行 owner_sync.py。');
+  const names = Object.keys(gear.specs);
+  if (args.spec !== undefined && args.spec !== null && !names.includes(args.spec)) {
+    throw new ToolError(`spec 必須是 ${names.join('、')} 其中一個。`);
+  }
+  const slot = textArg(args.slot, 'slot', 10);
+  const market = await readMarket(ctx).catch(() => null);
+  const specs = (args.spec ? [args.spec] : names).map(name => {
+    const plan = gear.specs[name];
+    const listedAt = plan.listings?.at;
+    const recheck = market && Date.parse(market.updatedAt) > Date.parse(listedAt);
+    const now = offer => {
+      if (!recheck) return offer;
+      if (Array.isArray(offer.bonus) && offer.bonus.length) return { ...offer, apiNow: null };
+      const ladder = ladderOf(market, offer.id);
+      const listed = ladder.length > 0;
+      return { ...offer, apiNow: listed ? { minPriceCopper: ladder[0][0], minPriceText: moneyText(ladder[0][0]), units: units(ladder) }
+        : unreadable(market, offer.id) ? null : { listed: false } };
+    };
+    const slots = (Array.isArray(plan.slots) ? plan.slots : [])
+      .filter(row => slot === null || normalized(String(row.slot)).includes(slot))
+      .map(row => ({ ...row, now: (row.now || []).map(now), later: (row.later || []).map(now) }));
+    return { spec: name, label: plan.label, unit: plan.unit, level: plan.level,
+      listings: { kind: plan.listings?.kind, label: plan.listings?.label, at: listedAt, atTaipei: taipeiOrNull(listedAt) },
+      character: { kind: plan.characterData?.kind, label: plan.characterData?.label, at: plan.characterData?.at,
+        atTaipei: taipeiOrNull(plan.characterData?.at) },
+      ...(recheck ? { apiRecheck: { at: market.updatedAt, atTaipei: taipeiText(market.updatedAt),
+        note: `官方 API 比計算用的掛單新，每項附 apiNow（目前官方最低價與件數，listed:false 表示已下架）。${RANDOM_NOTE}`
+          + '要重新挑選，請在遊戲完整掃描並 /reload 後再執行 owner_sync.py。' } } : {}),
+      slots };
+  });
+  return { character: gear.character, computedAt: gear.computedAt, computedAtTaipei: taipeiOrNull(gear.computedAt),
+    note: '分數是依專精權重的粗估（攻強當量或坦度分），＊ 標的是沒計分的特效，接近時請在遊戲內比對。gain 是比現有同部位最好的一件（戒指、飾品是較差的那件）多出的分數。',
+    specs };
 }
 
 const itemQuery = {
@@ -412,9 +583,12 @@ const itemQuery = {
 };
 const quantity = { type: 'integer', minimum: 0, maximum: MAX_QUANTITY };
 const annotations = { readOnlyHint: true, openWorldHint: true };
+const OWNER_PRICES = '經站主私人網址呼叫時，逐項改用三小時內最新的來源：官方 API、站主上傳的無限副本手冊或拍賣小幫手完整掃描，'
+  + '每項附 source，sources 列出各來源時間；depthUnknown 表示只有最低價與總件數。';
+const OWNER_LEVEL = '經站主私人網址查站主自己的角色時，等級取角色 API 與 Syndicator 存檔中較高的一個，levelSources 列出兩邊的等級與時間。';
 
 const tools = new Map([
-  ['get_item_prices', { run: getItemPrices, definition: {
+  ['get_item_prices', { ownerNote: OWNER_PRICES, run: getItemPrices, definition: {
     description: '查《魔獸世界：永恆》亞服 PvP 部落 113 號拍賣場的最新價階：在售件數、最低單價與前 8 個價位。'
       + '給 quantity 會試算由便宜往上買滿的總價與均價。價格是掛單的一口價，每小時更新。',
     inputSchema: { type: 'object', required: ['items'], properties: {
@@ -427,7 +601,7 @@ const tools = new Map([
       ] } },
     } },
   } }],
-  ['get_item_trend', { run: getItemTrend, definition: {
+  ['get_item_trend', { ownerNote: OWNER_PRICES, run: getItemTrend, definition: {
     description: '查部落 113 號拍賣場每小時最低單價的走勢：最低、第一四分位、中位數、第三四分位、最高，'
       + '以及最近 12 筆變動（台灣時間）與即時前 3 個價階。逐小時紀錄約保留 7 天。',
     inputSchema: { type: 'object', required: ['items'], properties: {
@@ -435,7 +609,7 @@ const tools = new Map([
       days: { type: 'integer', minimum: 1, maximum: 30, default: 7, description: '往回統計幾天，預設 7。' },
     } },
   } }],
-  ['check_buy_list', { run: checkBuyList, definition: {
+  ['check_buy_list', { ownerNote: OWNER_PRICES, run: checkBuyList, definition: {
     description: '把採買清單比對部落 113 號拍賣場的即時價階，判斷每項該不該買，並產生拍賣小幫手（Auctionator）匯入字串。'
       + 'status：buy_now 達觸發價且最多 3 件、at_trigger_plenty 達觸發價且貨多、near_trigger 高於觸發價 30% 內、'
       + 'above_planned 比路線估價貴超過 20%、ok_to_buy 可以買、out_of_stock 沒貨。'
@@ -455,7 +629,7 @@ const tools = new Map([
       } },
     } },
   } }],
-  ['check_price_alerts', { run: checkPriceAlerts, compact: true, definition: {
+  ['check_price_alerts', { ownerNote: OWNER_PRICES, run: checkPriceAlerts, compact: true, definition: {
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: '用一次查詢比對部落 113 號拍賣場的物品清單。單價小於或等於門檻時 status 為 match，'
       + 'alerts 回傳最低價、門檻、門檻內總件數和最低三檔 [單價, 件數]。其餘狀態為 no_match、stale、unavailable。',
@@ -471,7 +645,7 @@ const tools = new Map([
         description: '快照至少是本小時（current）或上一小時（previous）。' },
     } },
   } }],
-  ['get_character_professions', { run: getCharacterProfessions, definition: {
+  ['get_character_professions', { ownerNote: OWNER_LEVEL, run: getCharacterProfessions, definition: {
     description: '查《魔獸世界：永恆》台區角色的等級、職業、公會與各專業目前技能點數、上限和已學配方數。',
     inputSchema: { type: 'object', required: ['slug'], properties: {
       slug: { type: 'string', description: '角色的「名字-姓氏」，例如 測試-角色。' },
@@ -479,6 +653,32 @@ const tools = new Map([
     } },
   } }],
 ]);
+
+const ownerTools = new Map([
+  ['get_my_inventory', { run: getMyInventory, definition: {
+    description: '查站主所有角色的身上裝備、背包、銀行與信箱（Syndicator 存檔，站主 /reload 或登出後上傳）。'
+      + '可依角色名或物品名稱、ID 篩選；回傳存檔時間。只在站主私人網址提供。',
+    inputSchema: { type: 'object', properties: {
+      character: { type: 'string', description: '角色名稱的一部分，例如名字或姓氏。' },
+      item: { anyOf: [{ type: 'string' }, { type: 'integer', minimum: 1 }], description: '物品名稱的一部分，或物品 ID。' },
+      parts: { type: 'array', items: { type: 'string', enum: PARTS }, description: '只看哪些位置，預設全部。' },
+    } },
+  } }],
+  ['get_gear_upgrades', { run: getGearUpgrades, definition: {
+    description: '站主主角色在部落拍賣場可買的裝備升級：每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
+      + '附分數增加、價格、件數與屬性。站主上傳時依完整掃描與 Syndicator 算好；官方 API 較新時逐項附目前官方價。只在站主私人網址提供。',
+    inputSchema: { type: 'object', properties: {
+      spec: { type: 'string', description: '專精代號，例如 ret（懲戒）、prot（防護）；省略時全部。' },
+      slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
+    } },
+  } }],
+]);
+
+function toolList(ctx) {
+  const listed = [...tools].map(([name, { definition, ownerNote }]) => ({ name, annotations, ...definition,
+    ...(ctx.owner ? { description: definition.description + ownerNote } : {}) }));
+  return ctx.owner ? [...listed, ...[...ownerTools].map(([name, { definition }]) => ({ name, annotations, ...definition }))] : listed;
+}
 
 // ---- JSON-RPC
 
@@ -515,9 +715,9 @@ async function answer(ctx, message) {
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: [...tools].map(([name, { definition }]) => ({ name, annotations, ...definition })) });
+      return reply({ tools: toolList(ctx) });
     case 'tools/call': {
-      const tool = tools.get(params.name);
+      const tool = tools.get(params.name) ?? (ctx.owner ? ownerTools.get(params.name) : undefined);
       return tool ? reply(await callTool(ctx, tool, params.arguments)) : rpcError(id, -32602, 'Unknown tool');
     }
     default:
@@ -539,7 +739,7 @@ export async function mcpResponse(request, env, options = {}) {
     return json(rpcError(null, -32700, 'Parse error'), 400);
   }
 
-  const ctx = { request, env, fetch: options.fetch ?? fetch, now: options.now ?? Date.now,
+  const ctx = { request, env, owner: options.owner === true, fetch: options.fetch ?? fetch, now: options.now ?? Date.now,
     marketUrl: options.marketUrl ?? MARKET_URL, auctionsUrl: options.auctionsUrl ?? AUCTIONS_URL };
   if (!Array.isArray(body)) {
     const reply = await answer(ctx, body);

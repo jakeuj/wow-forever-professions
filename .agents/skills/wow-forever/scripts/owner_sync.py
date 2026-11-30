@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Upload your own game saves to the guild Worker, for its private MCP address.
+
+Run it on the computer with the game, after /reload (or logging out):
+
+    python3 owner_sync.py                 # build and upload
+    python3 owner_sync.py --dry-run --out <file>    # build only, to look at it
+    python3 owner_sync.py status          # what the Worker holds now
+    python3 owner_sync.py setup           # make both secrets, print the wrangler commands
+    python3 owner_sync.py mcp-url         # copy the private MCP address (for Gemini)
+
+What goes up, as one JSON of a few hundred KB, each part with its own save time:
+- scan: DungeonsForever's complete Horde scan (price levels per item; ids it could not read are
+  listed so the Worker keeps another source's price for them).
+- auctionator: Auctionator's last full scan: lowest price and units of every item listed on that
+  day, and random-stat gear per bonus id ("gr:<item>:<suffix>" mapped with Data_Forever/Suffixes.lua).
+- syndicator: every character's level (from its worn item links), money, worn items, bags, bank
+  and mail.
+- gear: auction_gear.py's upgrades for the main character (API 角色 slug in local.md), for each
+  spec of its class, from the scan above and Syndicator.
+The Publisher keeps a stored part when the pushed one is older, so pushing from a computer whose
+saves are older does not undo a newer push. The Worker drops the whole snapshot 30 days after
+the last push; `--delete` removes it now.
+
+Secrets, never in the repo: OWNER_PUSH_TOKEN lets this script write (Publisher Worker secret),
+OWNER_MCP_KEY lets the MCP read (Reader Worker secret). On macOS both live in the Keychain
+(service wow-forever-owner-sync, accounts push and mcp); elsewhere set the environment variables
+WOW_FOREVER_OWNER_PUSH_TOKEN and WOW_FOREVER_OWNER_MCP_KEY.
+"""
+
+import argparse
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import auction_gear as ag  # noqa: E402
+import auctionator_prices as ap  # noqa: E402
+import syndicator_inventory as si  # noqa: E402
+
+SERVICE = "wow-forever-owner-sync"
+SECRETS = {  # Keychain account: (Worker secret, environment variable, wrangler config in guild/worker)
+    "push": ("OWNER_PUSH_TOKEN", "WOW_FOREVER_OWNER_PUSH_TOKEN", "wrangler.publish.toml"),
+    "mcp": ("OWNER_MCP_KEY", "WOW_FOREVER_OWNER_MCP_KEY", "wrangler.toml"),
+}
+PUBLISH_URL = "https://dawnblade-guild-publish.jakeuj.workers.dev"
+READER_URL = "https://dawnblade-guild-data.jakeuj.workers.dev"
+HORDE = "PvP Horde"
+TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+USER_AGENT = "wow-forever-owner-sync/1.0"
+PART_OF = {"equipped": "equipped", "bags": "bags", "bankTabs": "bank", "bank": "bank", "mail": "mail"}
+WHERE = {"equipped": "身上", "bags": "背包", "bankTabs": "銀行", "bank": "銀行", "mail": "信箱", "之前穿著": "之前穿著"}
+
+
+def iso(ts):
+    return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def taipei(text):
+    when = datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return when.astimezone(TAIPEI).strftime("%m/%d %H:%M")
+
+
+def slug_of(name):
+    """The character API slug for "名字 姓氏": the same rule as players/model.mjs characterSlug."""
+    return re.sub(r"\s+", "-", name.strip()).lower()
+
+
+# ---- parts -----------------------------------------------------------------
+
+def scan_section(root):
+    """DungeonsForever's newest complete Horde scan: {at, levels, unread}, or None."""
+    latest = ap.latest_scan(root)
+    if not latest:
+        return None
+    at, levels, unread = latest
+    return {"at": iso(at), "levels": {str(i): [list(level) for level in rows] for i, rows in sorted(levels.items())},
+            "unread": sorted(unread)}
+
+
+def auctionator_section(save, suffixes):
+    """Auctionator's last full scan of the Horde house: {at, mode, items, random}, or None.
+
+    Same rule as auction_gear.scan_listings: an item counts when it has units on the scan's day
+    (a[day]); m is its latest lowest buyout. Plain item keys stay even when random-stat keys exist,
+    since the price tools ask by item id; random ones are kept per bonus id as [bonus, low, units].
+    """
+    full = ap.last_full_scan(save)
+    if not full:
+        return None
+    prices = ap.load_price_db(save).get(HORDE) or {}
+    if not prices:
+        return None
+    at, mode = full
+    day = (datetime.datetime.fromtimestamp(at).date() - ap.DAY0).days
+    items, random = {}, {}
+    for key, rec in prices.items():
+        if not isinstance(rec, dict) or not isinstance(rec.get("m"), (int, float)) or rec["m"] <= 0:
+            continue
+        avail = rec.get("a") or {}
+        units = avail.get(str(day), avail.get(day))
+        if not isinstance(units, (int, float)) or units <= 0:
+            continue
+        row = [int(rec["m"]), int(units)]
+        key = str(key)
+        if key.isdigit():
+            items[key] = row
+        elif (m := re.fullmatch(r"gr:(\d+):(\d+)", key)) and int(m[2]) in suffixes:
+            random.setdefault(m[1], []).append([suffixes[int(m[2])], *row])
+    return {"at": iso(at), "mode": mode, "items": items, "random": random}
+
+
+def syndicator_section(save):
+    """Every character Syndicator saw: {at, characters}. at is the file's time (its last /reload)."""
+    data = si.load_data(save)
+    characters = []
+    for key, character in si.ordered_items(data.get("Characters", {})):
+        details = character.get("details") or {}
+        name = si.utf8(details.get("character") or str(key).rsplit("-", 1)[0])
+        person = {"name": name, "slug": slug_of(name), "classId": details.get("class"),
+                  "className": details.get("className"), "faction": details.get("faction"),
+                  "money": character.get("money"), "level": None}
+        parts = {}
+        for source, part in PART_OF.items():
+            rows = si.ordered(character.get(source)) if source == "equipped" else si.slots(character.get(source))
+            merged = parts.setdefault(part, {})
+            for slot in rows:
+                if not isinstance(slot, dict) or not isinstance(slot.get("itemID"), int):
+                    continue
+                info = ag.link_info(si.utf8(slot.get("itemLink") or ""))
+                bonus = tuple(info[2]) if info else ()
+                if part == "equipped" and info and info[1]:
+                    person["level"] = max(person["level"] or 0, info[1])  # links carry the owner's level
+                count = slot.get("itemCount") if isinstance(slot.get("itemCount"), int) else 1
+                key = (slot["itemID"], bonus)
+                if key in merged:
+                    merged[key][1] += count
+                else:
+                    merged[key] = [slot["itemID"], count, info[3] if info else str(slot["itemID"])] + ([list(bonus)] if bonus else [])
+        person.update({part: list(rows.values()) for part, rows in parts.items()})
+        characters.append(person)
+    return {"at": iso(save.stat().st_mtime), "characters": characters}
+
+
+def compact_gear(out):
+    """auction_gear.analyze()'s result, trimmed to what the MCP tool shows."""
+    def owned(o, key):
+        return {"id": o["id"], "name": o["name"], "score": o["score"], "where": WHERE.get(o["where"], o["where"]),
+                "stats": ag.stat_text(o, key)}
+
+    def offer(o, key):
+        return {"id": o["id"], "bonus": list(o["bonus"]), "name": o["name"], "req": o["req"], "score": o["score"],
+                "gain": o["gain"], "priceCopper": o["price"], "units": o["units"], "stats": ag.stat_text(o, key)}
+
+    listed, who = out["listing_source"], out["character_source"]
+    label = {"scan": f"拍賣小幫手完整掃描（{listed.get('mode') or ''}）", "api": "官方拍賣 API"}
+    return {"label": out["label"], "unit": out["unit"], "level": out["level"],
+            "listings": {"kind": listed["kind"], "label": label.get(listed["kind"], listed["kind"]),
+                         "at": iso(listed["at"]) if listed["at"] else None},
+            "characterData": {"kind": who["kind"], "label": {"local": "Syndicator", "api": "角色 API"}.get(who["kind"]),
+                              "at": iso(who["at"]) if who["at"] else None},
+            "slots": [{"slot": r["slot"], "baseline": r["baseline"],
+                       "owned": [owned(o, r["key"]) for o in r["owned"]],
+                       "now": [offer(o, r["key"]) for o in r["now"]],
+                       "later": [offer(o, r["key"]) for o in r["later"]]} for r in out["slots"]]}
+
+
+def gear_section(root, slug, cache, notes, workers=4, now=None):
+    """Upgrades for each spec of the main character's class, from local saves only."""
+    specs = {}
+    for key in ag.SPECS:
+        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source="scan",
+                                  character_source="local", root=str(root), cache=cache, workers=workers)
+        try:
+            specs[key] = compact_gear(ag.analyze(args))
+        except SystemExit as error:  # another class, or a save is missing
+            notes.append(f"裝備 {key}：{error}")
+        except (OSError, ValueError, KeyError) as error:
+            notes.append(f"裝備 {key}：{type(error).__name__} {error}")
+    if not specs:
+        return None
+    times = [t for s in specs.values() for t in (s["listings"]["at"], s["characterData"]["at"]) if t]
+    return {"at": max(times), "computedAt": iso(time.time() if now is None else now), "character": slug, "specs": specs}
+
+
+def build_snapshot(root, slug=None, gear=True, cache=None, now=None):
+    """(snapshot, notes). A part whose save is missing or unreadable is null, with a note."""
+    root = Path(root)
+    forever = root if root.name == "_forever_" else root / "_forever_"
+    notes = []
+    snapshot = {"schema": 1, "pushedAt": iso(time.time() if now is None else now)}
+
+    def part(name, build):
+        try:
+            snapshot[name] = build()
+        except (OSError, ValueError, IndexError, KeyError, TypeError, AttributeError, SystemExit) as error:
+            snapshot[name] = None
+            notes.append(f"{name}：{type(error).__name__} {error}")
+
+    part("scan", lambda: scan_section(root))
+    saves = ap.find_saved_files(root)
+    suffixes = ag.suffix_bonus(forever / "Interface" / "AddOns")
+    part("auctionator", lambda: auctionator_section(saves[0], suffixes) if saves else None)
+    synd = si.find_saved_files(root)
+    part("syndicator", lambda: syndicator_section(synd[0]) if synd else None)
+    snapshot["gear"] = None
+    if gear and slug and snapshot["auctionator"] and snapshot["syndicator"]:
+        cache = cache or Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip"
+        part("gear", lambda: gear_section(root, slug, cache, notes))
+    return snapshot, notes
+
+
+def describe(snapshot):
+    lines = []
+    if s := snapshot.get("scan"):
+        lines.append(f"無限副本手冊掃描 {taipei(s['at'])}：{len(s['levels'])} 項有價階，{len(s['unread'])} 項沒讀到價階")
+    if s := snapshot.get("auctionator"):
+        lines.append(f"拍賣小幫手完整掃描（{s['mode']}）{taipei(s['at'])}：{len(s['items'])} 項，"
+                     f"隨機屬性 {sum(len(v) for v in s['random'].values())} 種")
+    if s := snapshot.get("syndicator"):
+        lines.append(f"Syndicator {taipei(s['at'])}：{len(s['characters'])} 個角色")
+    if s := snapshot.get("gear"):
+        levels = {spec["level"] for spec in s["specs"].values()}
+        lines.append(f"裝備升級：{'、'.join(s['specs'])}（{'、'.join(map(str, sorted(levels)))} 級）")
+    return lines
+
+
+# ---- secrets and the Worker ------------------------------------------------
+
+def secret(account):
+    """The secret for 'push' or 'mcp': environment variable, else the macOS Keychain, else None."""
+    _, env_name, _ = SECRETS[account]
+    if os.environ.get(env_name):
+        return os.environ[env_name]
+    if sys.platform == "darwin" and shutil.which("security"):
+        found = subprocess.run(["security", "find-generic-password", "-s", SERVICE, "-a", account, "-w"],
+                               capture_output=True, text=True)
+        if found.returncode == 0 and found.stdout.strip():
+            return found.stdout.strip()
+    return None
+
+
+def require_secret(account):
+    value = secret(account)
+    if not value:
+        name, env_name, _ = SECRETS[account]
+        sys.exit(f"no {name}: run `python3 owner_sync.py setup` on macOS, or set {env_name}")
+    return value
+
+
+def worker(url, token, method="GET", snapshot=None):
+    body = None if snapshot is None else json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=list).encode()
+    request = urllib.request.Request(url.rstrip("/") + "/owner-snapshot.json", data=body, method=method, headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            text = response.read()
+            return json.loads(text) if text else None
+    except urllib.error.HTTPError as error:
+        hint = {401: "token 不符：Worker 的 OWNER_PUSH_TOKEN 和本機的不一樣，或還沒設定",
+                400: "Worker 拒收：格式或時間不對", 404: "Worker 沒有快照", 413: "快照太大"}.get(error.code, "")
+        sys.exit(f"Publisher {method}: HTTP {error.code} {hint}")
+
+
+def setup():
+    """Make both secrets in the Keychain (when missing) and print how to give them to the Workers."""
+    if sys.platform != "darwin" or not shutil.which("security"):
+        sys.exit("setup uses the macOS Keychain; elsewhere set WOW_FOREVER_OWNER_PUSH_TOKEN and "
+                 "WOW_FOREVER_OWNER_MCP_KEY to the same values as the Worker secrets")
+    for account in SECRETS:
+        if secret(account):
+            print(f"鑰匙圈已有 {SERVICE}／{account}")
+            continue
+        # `security -i` reads the command from stdin, so the value never shows in the process list.
+        command = f"add-generic-password -s {SERVICE} -a {account} -w {secrets.token_urlsafe(32)}\n"
+        subprocess.run(["security", "-i"], input=command, text=True, capture_output=True, check=True)
+        print(f"已在鑰匙圈建立 {SERVICE}／{account}")
+    print("\n在 guild/worker 執行（值從鑰匙圈直接傳給 wrangler，不顯示在畫面）：")
+    for account, (name, _, config) in SECRETS.items():
+        print(f"  security find-generic-password -s {SERVICE} -a {account} -w | "
+              f"npx wrangler secret put {name} --config {config}")
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", nargs="?", default="push", choices=("push", "status", "setup", "mcp-url"))
+    parser.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
+    parser.add_argument("--character", help="main character's API slug 名字-姓氏 (default: API 角色 slug in local.md)")
+    parser.add_argument("--url", default=os.environ.get("DAWNBLADE_PUBLISH_URL", PUBLISH_URL), help="Publisher Worker URL")
+    parser.add_argument("--reader", default=READER_URL, help="Reader Worker URL, for mcp-url")
+    parser.add_argument("--no-gear", action="store_true", help="skip the gear upgrades (they read Wowhead tooltips)")
+    parser.add_argument("--cache", type=Path, help="Wowhead tooltip cache (default: auction_gear.py's)")
+    parser.add_argument("--dry-run", action="store_true", help="build without uploading")
+    parser.add_argument("--out", type=Path, help="also write the snapshot to this file")
+    parser.add_argument("--delete", action="store_true", help="with status: remove the Worker's snapshot")
+    args = parser.parse_args()
+
+    if args.command == "setup":
+        return setup()
+    if args.command == "mcp-url":
+        address = f"{args.reader.rstrip('/')}/mcp/{urllib.parse.quote(require_secret('mcp'), safe='')}"
+        if shutil.which("pbcopy"):
+            subprocess.run(["pbcopy"], input=address, text=True, check=True)
+            print(f"已複製私人 MCP 網址到剪貼簿（{args.reader.rstrip('/')}/mcp/…）。網址本身就是鑰匙，不要貼到公開的地方。")
+        else:
+            print(address)
+        return None
+    if args.command == "status":
+        token = require_secret("push")
+        if args.delete:
+            worker(args.url, token, "DELETE")
+            print("已刪除 Worker 上的快照")
+            return None
+        stored = worker(args.url, token)
+        print(f"上次推送 {taipei(stored['pushedAt'])}")
+        for line in describe(stored):
+            print(f"- {line}")
+        return None
+
+    root = ap.resolve_wow_root(args.root)
+    slug = args.character
+    if not slug:
+        from leveling_route import local_slug
+        slug = local_slug("~/.config/wow-forever/local.md")
+    snapshot, notes = build_snapshot(root, slug=slug, gear=not args.no_gear, cache=args.cache)
+    body = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=list)
+    for line in describe(snapshot) or ["沒有讀到任何存檔"]:
+        print(f"- {line}")
+    for note in notes:
+        print(f"  注意：{note}", file=sys.stderr)
+    print(f"大小 {len(body.encode()) // 1024} KB")
+    if args.out:
+        args.out.write_text(body, encoding="utf-8")
+    if args.dry_run:
+        return None
+    if not any(snapshot[name] for name in ("scan", "auctionator", "syndicator", "gear")):
+        sys.exit("nothing to upload: /reload in game first, or check --root")
+    result = worker(args.url, require_secret("push"), "PUT", snapshot) or {}
+    kept = [name for name, part in (result.get("sections") or {}).items() if part and part.get("from") == "stored"]
+    print("已上傳" + (f"；Worker 保留了較新的 {'、'.join(kept)}" if kept else ""))
+    return None
+
+
+if __name__ == "__main__":
+    main()

@@ -45,4 +45,5 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 端點可用性、參數與涵蓋率 | [實測與重新探測](references/battlenet-api-coverage.md) |
 | 客戶端資料表、Wowhead、飛行點／航線、論壇或外部資料整合 | [公開資料來源](references/public-data-sources.md) |
 | 公會官網、專業議事廳、個人整理頁、GitHub Pages、拍賣排程或 Cloudflare | [網站維護](references/profession-planner-site.md)。網站程式、來源與產物從 [README 維護地圖](../../../README.md#維護地圖)找。 |
+| 站主在線上（Gemini）的 MCP 要用本機存檔：推送 `owner_sync.py`、私人 MCP 網址、工具回傳的 `source` 與各來源時間 | [站主存檔上線](references/owner-sync.md) |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

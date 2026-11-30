@@ -1,0 +1,177 @@
+// The owner's own game data, pushed from their computer by owner_sync.py.
+// Only the Publisher (OWNER_PUSH_TOKEN) writes it and only the MCP endpoint reached with
+// OWNER_MCP_KEY reads it; no public path serves any part of it.
+import { MARKET_LIFETIME, marketExpiry } from './snapshots.mjs';
+
+export const OWNER_KEY = 'owner-snapshot';
+export const OWNER_LIFETIME = 30 * 24 * 3600 * 1000;
+export const OWNER_MAX_BYTES = 4 * 1024 * 1024;
+// Each section comes from its own save file and carries that file's time.
+export const OWNER_SECTIONS = ['scan', 'auctionator', 'syndicator', 'gear'];
+
+const encoder = new TextEncoder();
+
+// Constant time for secrets of equal length; Node and Workers alike.
+export function sameSecret(given, secret) {
+  if (typeof given !== 'string' || typeof secret !== 'string' || !secret) return false;
+  const a = encoder.encode(given);
+  const b = encoder.encode(secret);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let index = 0; index < a.length; index += 1) diff |= a[index] ^ b[index];
+  return diff === 0;
+}
+
+const bearer = request => request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1] ?? null;
+
+// 'owner', 'public', or 404. Any other Authorization on /mcp stays public, as before the owner
+// route existed; a 401 there would also send MCP clients looking for OAuth.
+export function mcpAccess(request, env, pathname) {
+  if (pathname === '/mcp') return sameSecret(bearer(request), env.OWNER_MCP_KEY) ? 'owner' : 'public';
+  const key = pathname.slice('/mcp/'.length);
+  if (!key || key.includes('/')) return 404;
+  try {
+    return sameSecret(decodeURIComponent(key), env.OWNER_MCP_KEY) ? 'owner' : 404;
+  } catch {
+    return 404;
+  }
+}
+
+const stamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
+const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+function validSection(name, section, now) {
+  if (section === null || section === undefined) return true;
+  if (!isObject(section) || !(stamp(section.at) <= now + 60_000)) return false;
+  if (name === 'scan') return isObject(section.levels) && Array.isArray(section.unread);
+  if (name === 'auctionator') return isObject(section.items) && (section.random === undefined || isObject(section.random));
+  if (name === 'syndicator') return Array.isArray(section.characters) && section.characters.every(isObject);
+  return isObject(section.specs);
+}
+
+export function validOwnerSnapshot(snapshot, now = Date.now()) {
+  return isObject(snapshot) && snapshot.schema === 1 && stamp(snapshot.pushedAt) <= now + 60_000
+    && OWNER_SECTIONS.every(name => validSection(name, snapshot[name], now));
+}
+
+// A push replaces a section only when its save is newer, so a computer with older saves
+// (or without the game) cannot wipe what another one sent.
+export function mergeOwnerSnapshot(previous, next) {
+  const merged = { schema: 1, pushedAt: next.pushedAt };
+  const kept = {};
+  for (const name of OWNER_SECTIONS) {
+    const old = isObject(previous?.[name]) ? previous[name] : null;
+    const fresh = isObject(next[name]) ? next[name] : null;
+    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at));
+    merged[name] = keepOld ? old : fresh;
+    kept[name] = merged[name] ? { at: merged[name].at, from: keepOld ? 'stored' : 'push' } : null;
+  }
+  return { merged, kept };
+}
+
+export async function readOwner(env, now = Date.now()) {
+  const snapshot = await env.SNAPSHOTS.get(OWNER_KEY, 'json');
+  return isObject(snapshot) && snapshot.schema === 1 && stamp(snapshot.pushedAt) > now - OWNER_LIFETIME ? snapshot : null;
+}
+
+// Publisher route: GET, PUT and DELETE with OWNER_PUSH_TOKEN.
+export async function ownerSnapshotResponse(request, env, headers) {
+  if (!sameSecret(bearer(request), env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
+  if (request.method === 'GET') {
+    const snapshot = await readOwner(env);
+    return snapshot ? Response.json(snapshot, { headers }) : new Response(null, { status: 404, headers });
+  }
+  if (request.method === 'DELETE') {
+    await env.SNAPSHOTS.delete(OWNER_KEY);
+    return new Response(null, { status: 204, headers });
+  }
+  if (request.method !== 'PUT') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, PUT, DELETE' } });
+  const text = await request.text();
+  if (encoder.encode(text).length > OWNER_MAX_BYTES) return new Response(null, { status: 413, headers });
+  let snapshot;
+  try {
+    snapshot = JSON.parse(text);
+  } catch {
+    return new Response(null, { status: 400, headers });
+  }
+  const now = Date.now();
+  if (!validOwnerSnapshot(snapshot, now)) return new Response(null, { status: 400, headers });
+  const { merged, kept } = mergeOwnerSnapshot(await readOwner(env, now), snapshot);
+  await env.SNAPSHOTS.put(OWNER_KEY, JSON.stringify(merged), { expirationTtl: OWNER_LIFETIME / 1000 });
+  return Response.json({ sections: kept }, { headers });
+}
+
+// ---- Prices: the newest source that knows the item
+
+export const SOURCE_LABELS = {
+  api: '官方拍賣 API',
+  scan: '無限副本手冊完整掃描',
+  auctionator: '拍賣小幫手完整掃描',
+};
+
+const ladderRows = value => Array.isArray(value) ? value.filter(row => Array.isArray(row) && row.length === 2
+  && row.every(number => Number.isFinite(number) && number > 0)) : null;
+
+// Each source answers for an item with a ladder, or null when it cannot tell (the caller asks an
+// older source). An item a complete scan did not see was not listed, so its ladder is empty.
+function apiSource(market) {
+  return { kind: 'api', at: market.updatedAt, pick: id => {
+    if (!Object.hasOwn(market.depth, id)) return { ladder: [] };
+    const ladder = ladderRows(market.depth[id]);
+    return ladder ? { ladder } : null;
+  } };
+}
+
+function scanSource(scan) {
+  const unread = new Set(scan.unread.map(String));
+  return { kind: 'scan', at: scan.at, pick: id => unread.has(String(id)) ? null
+    : { ladder: ladderRows(scan.levels[id]) ?? [] } };
+}
+
+// Auctionator keeps only the lowest price and the units seen, not each price level.
+function auctionatorSource(auctionator) {
+  return { kind: 'auctionator', at: auctionator.at, mode: auctionator.mode, pick: id => {
+    const row = auctionator.items[id];
+    const [low, units] = Array.isArray(row) ? row : [];
+    return Number.isFinite(low) && low > 0 && Number.isInteger(units) && units > 0
+      ? { ladder: [[low, units]], depthUnknown: true } : { ladder: [] };
+  } };
+}
+
+// Newest first. DungeonsForever reads its scan from the one Auctionator just made, so when the two
+// are one visit (as in auctionator_prices.SAME_VISIT) its price levels go first and Auctionator
+// only answers for the items it could not read. Sources older than the market lifetime are
+// listed with their time but never used.
+export const SAME_VISIT = 30 * 60 * 1000;
+
+export function priceSources(market, owner, now) {
+  const all = [];
+  if (Number.isFinite(marketExpiry(market))) all.push(apiSource(market));
+  if (isObject(owner?.scan)) all.push(scanSource(owner.scan));
+  if (isObject(owner?.auctionator)) all.push(auctionatorSource(owner.auctionator));
+  const [scan, auctionator] = ['scan', 'auctionator'].map(kind => all.find(source => source.kind === kind));
+  for (const source of all) {
+    const at = stamp(source.at);
+    source.usable = at <= now + 60_000 && at + MARKET_LIFETIME > now;
+    source.order = at;
+  }
+  if (scan && auctionator && Math.abs(stamp(scan.at) - stamp(auctionator.at)) <= SAME_VISIT) {
+    scan.order = Math.max(scan.order, auctionator.order) + 1;
+  }
+  return all.sort((a, b) => b.order - a.order);
+}
+
+export function pickPrice(sources, id) {
+  const usable = sources.filter(source => source.usable);
+  for (const source of usable) {
+    const found = source.pick(id);
+    if (found) return { ...found, source: source.kind };
+  }
+  return { ladder: [], unreadable: true, source: usable[0]?.kind ?? null };
+}
+
+// Random-stat listings from Auctionator, per bonus id: [[bonus, lowest, units], ...].
+export function randomRows(owner, id) {
+  const rows = owner?.auctionator?.random?.[id];
+  return Array.isArray(rows) ? rows.filter(row => Array.isArray(row) && row.length === 3 && row.every(Number.isFinite)) : [];
+}

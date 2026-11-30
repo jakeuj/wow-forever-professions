@@ -362,6 +362,32 @@ def main():
     p.add_argument("--workers", type=int, default=4, help="parallel Wowhead lookups")
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
+    out = analyze(args)
+    if args.json:
+        keys = ("character", "spec", "level", "unit", "sources", "slots")
+        json.dump({k: out[k] for k in keys}, sys.stdout, ensure_ascii=False, indent=1, default=list)
+        return
+    print(f"# {out['label']}，{out['level']} 級；分數是{out['unit']}，權重見腳本開頭；＊ 為沒計分的特效")
+    for line in out["sources"]:
+        print(f"# {line}")
+    for r in out["slots"]:
+        mine = "、".join(f"{o['name']} {o['score']:g}" + ("" if o["where"] == "equipped" else f"（{o['where']}）")
+                        for o in r["owned"]) or "沒有"
+        print(f"\n== {r['slot']}｜現有 {mine}" + ("，換掉較差的那個" if r["key"] in PAIRED and len(r["owned"]) > 1 else ""))
+        if not r["now"] and not r["later"]:
+            print("  沒有更好的")
+        for o in r["now"] + r["later"]:
+            when = "現在" if o["req"] <= out["level"] else f"{o['req']} 級"
+            print(f"  {when:>5} +{o['gain']:g}  {o['name']}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
+
+
+def analyze(args):
+    """Upgrades per slot for args.spec, as a dict; exits (SystemExit) when data is missing.
+
+    `args` carries main()'s options (spec, character, level, ahead, below, top, source,
+    character_source, root, cache, workers). owner_sync.py calls this with an
+    argparse.Namespace to upload the result.
+    """
     spec = SPECS[args.spec]
 
     root = ap.resolve_wow_root(args.root)
@@ -514,22 +540,10 @@ def main():
     if who["kind"] == "api":
         sources.append(f"背包、銀行、信箱：Syndicator {stamp(local['at'])}" if local else
                        "背包、銀行、信箱：沒讀到，只跟身上穿的比")
-    if args.json:
-        json.dump({"character": slug, "spec": args.spec, "level": level, "unit": spec["unit"], "sources": sources,
-                   "slots": result}, sys.stdout, ensure_ascii=False, indent=1, default=list)
-        return
-    print(f"# {spec['label']}，{level} 級；分數是{spec['unit']}，權重見腳本開頭；＊ 為沒計分的特效")
-    for line in sources:
-        print(f"# {line}")
-    for r in result:
-        mine = "、".join(f"{o['name']} {o['score']:g}" + ("" if o["where"] == "equipped" else f"（{o['where']}）")
-                        for o in r["owned"]) or "沒有"
-        print(f"\n== {r['slot']}｜現有 {mine}" + ("，換掉較差的那個" if r["key"] in PAIRED and len(r["owned"]) > 1 else ""))
-        if not r["now"] and not r["later"]:
-            print("  沒有更好的")
-        for o in r["now"] + r["later"]:
-            when = "現在" if o["req"] <= level else f"{o['req']} 級"
-            print(f"  {when:>5} +{o['gain']:g}  {o['name']}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
+    return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": spec["unit"],
+            "sources": sources, "slots": result,
+            "character_source": {"kind": who["kind"], "at": who["at"]},
+            "listing_source": {"kind": market["kind"], "at": market["at"], "mode": market.get("mode")}}
 
 
 if __name__ == "__main__":

@@ -32,19 +32,23 @@ async function accessToken(env) {
   return token.value;
 }
 
-async function lookup(env, path, namespace, authRetry = true) {
+// { data, lastModified }; data is null for 404.
+async function apiRequest(env, path, namespace, authRetry = true) {
   const url = new URL(path, api);
   url.search = new URLSearchParams({ namespace: `${namespace}-forever-tw`, locale: 'zh_TW' });
   const access = await accessToken(env);
   const response = await fetch(url, { headers: { Authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(7000) });
-  if (response.status === 404) return null;
+  if (response.status === 404) return { data: null };
   if (response.status === 401 && authRetry) {
     if (token?.value === access) token = null;
-    return lookup(env, path, namespace, false);
+    return apiRequest(env, path, namespace, false);
   }
   if (!response.ok) throw new Error('Upstream unavailable');
-  return response.json();
+  const modified = Date.parse(response.headers.get('Last-Modified'));
+  return { data: await response.json(), lastModified: Number.isFinite(modified) ? new Date(modified).toISOString() : null };
 }
+
+const lookup = async (env, path, namespace) => (await apiRequest(env, path, namespace)).data;
 
 function remember(key, value) {
   if (cache.size >= 256) cache.delete(cache.keys().next().value);
@@ -129,7 +133,8 @@ export async function armoryResponse(request, env, path, headers) {
       return Response.json(data, { headers });
     }
     const resource = `/profile/wow/character/${encodeURIComponent(key)}`;
-    const info = await lookup(env, resource, 'profile');
+    // Battle.net updates a profile when the character logs out; Last-Modified says when.
+    const { data: info, lastModified } = await apiRequest(env, resource, 'profile');
     if (!info || blocked.includes(info.id)) return new Response(null, { status: 404, headers });
     if (!Number.isSafeInteger(info.id)) throw new Error('Invalid character profile');
     const sections = ['equipment', 'professions', 'specializations'];
@@ -139,7 +144,7 @@ export async function armoryResponse(request, env, path, headers) {
       level: info.level, className: classNames[info.character_class?.id] || classNames[info.playable_class?.id]
         || name(info.character_class?.name) || name(info.playable_class?.name),
       guild: name(info.guild?.name), equipment: equipped(gear), professions: skills(professions), talents: talents(specs),
-      fetchedAt: new Date().toISOString(), missing: sections.filter((_, index) => !fields[index].value) };
+      fetchedAt: new Date().toISOString(), profileUpdatedAt: lastModified ?? null, missing: sections.filter((_, index) => !fields[index].value) };
     const latestBlocked = await env.SNAPSHOTS.get('character-exclusions', 'json');
     if (!Array.isArray(latestBlocked)) return new Response(null, { status: 503, headers });
     if (latestBlocked.includes(info.id)) return new Response(null, { status: 404, headers });

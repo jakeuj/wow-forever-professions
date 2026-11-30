@@ -1,5 +1,6 @@
 import { SNAPSHOT_KEYS, marketExpiry, readSnapshot, snapshotExpiry } from './snapshots.mjs';
 import { collectAuctionIfNeeded } from './dispatch.mjs';
+import { ownerSnapshotResponse } from './owner.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const encoder = new TextEncoder();
@@ -17,8 +18,10 @@ export default {
   },
 
   async fetch(request, env) {
-    if (!authenticated(request, env.PUBLISH_TOKEN)) return new Response(null, { status: 401, headers });
     const path = new URL(request.url).pathname;
+    // The owner's own saves have their own token (OWNER_PUSH_TOKEN), kept on their computer.
+    if (path === '/owner-snapshot.json') return ownerSnapshotResponse(request, env, headers);
+    if (!authenticated(request, env.PUBLISH_TOKEN)) return new Response(null, { status: 401, headers });
     if (path === '/battle-net-token.json') {
       if (request.method !== 'PUT') return new Response(null, { status: 405, headers });
       const { accessToken } = await request.json().catch(() => ({})) || {};

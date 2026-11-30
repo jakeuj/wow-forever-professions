@@ -37,6 +37,7 @@
 - GitHub repo Secrets：`BLIZZARD_CLIENT_ID`、`BLIZZARD_CLIENT_SECRET`、`FOREVER_PROBE_CHARACTER` 的設定狀態
 - macOS 鑰匙圈 service：`wow-forever-battlenet`（已建立／未建立）
 - Windows 的 DPAPI 憑證檔 `~/.config/wow-forever/battlenet.xml`（記錄是否已建立）。設定方式見 [本機查詢工具](battlenet-local-tools.md#本機查詢工具)。
+- 站主存檔上線：macOS 鑰匙圈 service `wow-forever-owner-sync`（帳號 `push`、`mcp`，已建立／未建立）、Worker secret `OWNER_PUSH_TOKEN`、`OWNER_MCP_KEY` 是否已設定、私人 MCP 網址是否已加進 Gemini。見 [站主存檔上線](owner-sync.md)
 
 ## 電腦
 
