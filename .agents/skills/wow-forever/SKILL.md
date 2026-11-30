@@ -9,7 +9,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 依指定版本、路徑或對話確認目標。永恆是 WoW Forever（`wowf`、`_forever_`）。玩法與相容性以當前 Forever 版本和內容階段查證。公告查[永恆官網](https://worldofwarcraft.blizzard.com/zh-tw/forever/)和[台灣官方新聞](https://worldofwarcraft.blizzard.com/zh-tw/news/)，繁中物品與法術查 [Wowhead 永恆](https://www.wowhead.com/forever/tw/)。以舊經典版資料提供線索時，標明永恆的驗證狀態。
 
-需要個人角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 用 `%USERPROFILE%\.config\wow-forever\local.md`）。要查個人進度時優先用指定角色，未指定時用檔內主角色。按題目重查角色等級、專業點數、已學配方或庫存，並標明資料時間。角色 API 可能落後一兩天，Syndicator 存檔在 `/reload` 或登出時更新。Windows 執行 `scripts/` 時設 `PYTHONIOENCODING=utf-8`，否則繁中輸出導向檔案或管線會變成 cp950 亂碼。
+需要個人角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 用 `%USERPROFILE%\.config\wow-forever\local.md`）。要查個人進度時優先用指定角色，未指定時用檔內主角色。按題目重查角色等級、專業點數、已學配方或庫存，並標明資料時間。角色 API 可能落後一兩天，Syndicator 存檔在 `/reload` 或登出時更新。同一種資料有本機存檔和 API 兩個來源時，取時間較新的一份，回答時寫出兩邊的時間。行情快訊的路線段只代表 `route.json` 還在；引用路線缺料或叫人留錢買料之前，先查專業點數是否已經練完。Windows 執行 `scripts/` 時設 `PYTHONIOENCODING=utf-8`，否則繁中輸出導向檔案或管線會變成 cp950 亂碼。
 
 使用者提供或更正的私人設定寫入 repo 外的 [local.md](references/local.example.md)，需要時依對話確認欄位後建立。只記不常變的事實、決定與存檔看不到的事；等級、專業點數、庫存與物品位置不寫入，照 [local.example.md](references/local.example.md) 的「最新資料去哪查」即時查。公開文件、範例與測試資料使用佔位符或相對路徑。帳號目錄、私人角色、BattleTag、未公開聯絡資訊與本機絕對路徑留在操作環境。憑證依本機工具說明管理，local.md 只記位置。公開公會聯絡資訊以現有招募內容為準。
 
@@ -20,7 +20,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
 | 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
 | 配裝挑什麼屬性、屬性優先序、專精天賦配點（例：恢復薩滿補師） | [職業配裝屬性](references/class-gear-stats.md) |
-| 練等換裝：某等級該換什麼、任務獎勵、拍賣場買還是自己做（例：懲戒聖騎 40 級） | [懲戒聖騎（練等）](references/class-gear-stats.md#懲戒聖騎練等)。依等級、陣營反查任務獎勵讀[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 練等換裝：某等級該換什麼、任務獎勵、拍賣場買還是自己做（例：懲戒聖騎 40 級） | [懲戒聖騎（練等）](references/class-gear-stats.md#懲戒聖騎練等)。拍賣場有沒有比身上好的裝備，跑[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)的 `auction_gear.py`。依等級、陣營反查任務獎勵讀[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 寫或改插件：`.toc`、Lua API、`/api` 或 APIInterface、開發除錯 | [插件開發](references/addon-development.md) |
 | 客戶端安裝、只留永恆、停用 CurseForge Retail 或 Battle.net 卡在解除安裝 | [客戶端版本管理](references/client-installation.md)。建角想預設 Region 或 PvP 讀[建角的 Region 與玩法規則無法預設](references/client-installation.md#建角的-region-與玩法規則無法預設)。關掉好友上線的提示音讀[好友上線提示音](references/client-installation.md#好友上線提示音)。 |

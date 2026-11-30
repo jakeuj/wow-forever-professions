@@ -1,0 +1,80 @@
+import datetime
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
+import auctionator_prices as ap  # noqa: E402
+from auction_gear import SPECS, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
+
+# Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
+# fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
+WEAPON = {
+    "name": "閃光雙手劍", "quality": 2,
+    "tooltip": '<table><tr><td><b class="q2">閃光雙手劍 猛虎之</b><span class="q"><br>物品等級：<!--ilvl-->44</span>'
+               '<table width="100%"><tr><td>雙手</td><th><!--scstart2:8--><span class="q1">劍</span><!--scend--></th></tr></table>'
+               '<table width="100%"><tr><td><span><!--dmg-->94 - 141傷害</span></td><th>速度 <!--spd-->2.80</th></tr></table>'
+               '<!--dps-->（每秒傷害41.96）<br><span><!--stat4-->+10 力量</span><br><span><!--stat3-->+9 敏捷</span>'
+               '<br>耐久: 85 / 85</td></tr></table><table><tr><td>需要等級 <!--rlvl-->39<br>'
+               '<span class="q2">命中率： 向目標射出一支暗影箭，對其造成161至301點暗影傷害。</span></td></tr></table>',
+}
+RING = {
+    "name": "突擊指環", "quality": 3,
+    "tooltip": '<table><tr><td><b class="q3">突擊指環</b><br>唯一<table width="100%"><tr><td>手指</td><th></th></tr></table>'
+               '<span><!--stat7-->+7 耐力</span><br><span><!--stat6-->+5 精神</span></td></tr></table>'
+               '<table><tr><td>\x08需要等級 39<br><span class="q2">裝備：+<!--rtg38-->20點攻擊強度。</span></td></tr></table>',
+}
+
+
+class TooltipTest(unittest.TestCase):
+    def test_random_suffix_weapon(self):
+        item = parse_tooltip(WEAPON)
+        self.assertEqual(item["name"], "猛虎之閃光雙手劍")
+        self.assertEqual((item["req"], item["dps"]), (39, 41.96))
+        self.assertEqual(item["stats"], {"STR": 10, "AGI": 9})
+        self.assertEqual(len(item["effects"]), 1)  # the on-hit proc is listed, not scored
+
+    def test_required_level_after_control_character_and_equip_ap(self):
+        item = parse_tooltip(RING)
+        self.assertEqual(item["req"], 39)
+        self.assertEqual(item["stats"], {"STA": 7, "SPI": 5, "AP": 20})
+        self.assertEqual(item["effects"], [])
+
+    def test_weapon_dps_counts_only_in_weapon_slots(self):
+        item = parse_tooltip(WEAPON)
+        weights = SPECS["ret"]["weights"]
+        self.assertEqual(score(item, weights, "Two-Hand"), round(41.96 * 14 + 20 + 9, 1))
+        self.assertEqual(score(item, weights, "Back"), 29)
+
+
+class SourceTest(unittest.TestCase):
+    def test_link_level_and_bonus(self):
+        self.assertEqual(link_info("|cnIQ3:|Hitem:7719::::::::40:1486::1::1:28:5247:::::|h[狂暴者頭盔]|h|r"),
+                         (7719, 40, (), "狂暴者頭盔"))
+        self.assertEqual(link_info("|cnIQ2:|Hitem:9966::::::::40:1486:::1:12733::::::|h[能量之雕花鎧甲]|h|r"),
+                         (9966, 40, (12733,), "能量之雕花鎧甲"))
+
+    def test_scan_listings_keep_suffixes_and_the_scan_day(self):
+        stamp = datetime.datetime(2026, 11, 30, 15, 15).timestamp()
+        day = (datetime.date(2026, 11, 30) - ap.DAY0).days
+        prices = {
+            "13095": {"m": 49900, "a": {str(day): 3}},
+            "15250": {"m": 6900, "a": {str(day): 9}},  # every suffix lumped together
+            "gr:15250:8": {"m": 6900, "a": {str(day): 1}},
+            "gr:15250:99": {"m": 5000, "a": {str(day): 1}},  # suffix Auctionator's table lacks
+            "7922": {"m": 5900, "a": {str(day - 1): 3}},  # not seen on the scan's day
+        }
+        rows = scan_listings(prices, stamp, {8: 12723})
+        self.assertEqual(rows, {(13095, ()): [49900, 3], (15250, (12723,)): [6900, 1]})
+
+    def test_newer_source_wins_unless_forced(self):
+        local, remote = {"at": 200}, {"at": 100}
+        self.assertEqual(pick(local, remote, "auto"), (local, remote))
+        self.assertEqual(pick(local, {"at": 300}, "auto")[0]["at"], 300)
+        self.assertEqual(pick(local, remote, "api"), (remote, local))
+        self.assertEqual(pick(None, remote, "auto"), (remote, None))
+
+
+if __name__ == "__main__":
+    unittest.main()

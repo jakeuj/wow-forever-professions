@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""Find gear upgrades on the Horde auction house for one character and spec.
+
+For each slot, compares the listings with the best item the character already owns
+for that spec. Equipment-manager sets live on the server and are not in any save
+file, so the items you own (worn, bags, bank, mail) stand in for both sets.
+
+    python3 auction_gear.py --spec ret               # main character in local.md
+    python3 auction_gear.py --spec prot --ahead 3
+    python3 auction_gear.py --spec ret --character 名字-姓氏 --level 40
+
+Each kind of data comes from the newer of a local save and the Battle.net API, and
+the header prints both times (--source / --character-source force one):
+- Listings: Auctionator's last full scan of the Horde house (min price and units per
+  item; random stats as "gr:<item>:<suffix>", mapped to bonus ids with Auctionator's
+  Data_Forever/Suffixes.lua), or the auction API's hourly snapshot (bonus_lists).
+- Character: Syndicator (level from its item links; worn, bags, bank, mail; saved on
+  /reload or logout), or the character API (level and worn items; updated on logout).
+  Bags, bank and mail only exist in Syndicator, so they count even when the API wins.
+Slot, armor type and a first level filter come from DungeonsForeverGear's zhTW
+Data_Gear.lua. Stats come from Wowhead Forever tooltips (?bonus= for random stats),
+cached under <temp>/wow-forever-site-cache/wowhead-tooltip; the official item API
+answers 404 for most items older than Forever.
+
+Scores are rough per-spec weights (SPECS). ret counts attack-power equivalents:
+1 Str = 2 AP, 1 % crit = 20, 1 % hit = 15, two-hand weapon DPS x 14. prot counts
+survival: Sta, armor, defense, avoidance. On-hit procs, use effects and other equip
+effects are shown but not scored (marked ＊); check close calls in game.
+"""
+
+import argparse
+import concurrent.futures
+import datetime
+import email.utils
+import html
+import json
+from pathlib import Path
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import auctionator_prices as ap  # noqa: E402
+from quest_rewards import parse_gear, unpack_gear  # noqa: E402
+import syndicator_inventory as si  # noqa: E402
+
+API = "https://tw.api.blizzard.com/data/wow/ruleset/1/auctions/113?namespace=dynamic-forever-tw&locale=zh_TW"
+WOWHEAD = "https://nether.wowhead.com/{env}/tw/tooltip/item/{id}"
+USER_AGENT = "Mozilla/5.0 (compatible; wow-forever-professions-skill)"
+TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+CLASS_IDS = {1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 7: "SHAMAN",
+             8: "MAGE", 9: "WARLOCK", 11: "DRUID"}
+
+SLOT_NAMES = {"Head": "頭部", "Neck": "頸部", "Shoulder": "肩部", "Back": "背部", "Chest": "胸部",
+              "Wrist": "手腕", "Hands": "手", "Waist": "腰部", "Legs": "腿部", "Feet": "腳",
+              "Finger": "手指", "Trinket": "飾品", "Two-Hand": "雙手武器", "One-Hand": "主手",
+              "Main Hand": "主手", "Shield": "盾牌", "Relic": "聖契"}
+PAIRED = {"Finger", "Trinket"}  # two slots: an upgrade replaces the weaker of the two you own
+ACCESSORY = {"Back", "Neck", "Finger", "Trinket"}  # any armor type
+WEAPON = {"Two-Hand", "One-Hand", "Main Hand"}
+ARMOR_SLOTS = {"Head", "Shoulder", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet"}
+
+PALADIN = {"class": "PALADIN", "armor": {"鎖甲", "板甲"}, "plate_at": 40}
+SPECS = {
+    "ret": {**PALADIN, "label": "懲戒",
+            "slots": ARMOR_SLOTS | ACCESSORY | {"Two-Hand", "Relic"},
+            "subs": {"雙手斧", "雙手錘", "雙手劍", "長柄武器", "聖契"},
+            "unit": "攻強當量",
+            "weights": {"STR": 2, "AGI": 1, "AP": 1, "CRIT": 20, "HIT": 15, "SP": 0.3, "STA": 0.1, "DPS": 14}},
+    "prot": {**PALADIN, "label": "防護",
+             "slots": ARMOR_SLOTS | ACCESSORY | {"One-Hand", "Main Hand", "Shield", "Relic"},
+             "subs": {"單手斧", "單手錘", "單手劍", "盾牌", "聖契"},
+             "unit": "坦度分",
+             "weights": {"STA": 1.5, "ARMOR": 0.02, "DEF": 1.5, "DODGE": 15, "PARRY": 15, "BLOCKP": 15,
+                         "BLOCKV": 0.5, "STR": 0.5, "AGI": 0.5, "SP": 0.6, "HIT": 5, "DPS": 1}},
+}
+
+# One rule per stat, matched against each tooltip line; the first number group that matched wins.
+STAT_RULES = [
+    ("STR", r"^\+\s*(\d+)\s*力量"), ("AGI", r"^\+\s*(\d+)\s*敏捷"), ("STA", r"^\+\s*(\d+)\s*耐力"),
+    ("INT", r"^\+\s*(\d+)\s*智力"), ("SPI", r"^\+\s*(\d+)\s*精神"),
+    ("BARMOR", r"^\+\s*(\d+)\s*點護甲"),
+    ("BLOCKV", r"^\+\s*(\d+)\s*格擋$|格擋值提高(\d+)"),
+    ("AP", r"^裝備：\s*\+\s*(\d+)\s*點攻擊強度"),
+    ("SP", r"^\+\s*(\d+)\s*法術強度|法術傷害提高最多(\d+)|傷害和治療效果最多提高(\d+)"),
+    ("CRIT", r"致命一擊的機率提高([\d.]+)%"), ("HIT", r"命中率提高([\d.]+)%"),
+    ("DEF", r"防禦(?:技能)?提高(\d+)點|^\+\s*(\d+)\s*防禦"),
+    ("DODGE", r"閃躲攻擊的機率提高([\d.]+)%"), ("PARRY", r"招架攻擊的機率提高([\d.]+)%"),
+    ("BLOCKP", r"格擋攻擊的機率提高([\d.]+)%"),
+]
+STAT_LABELS = {"STR": "力量", "AGI": "敏捷", "STA": "耐力", "INT": "智力", "SPI": "精神", "AP": "攻強",
+               "SP": "法術強度", "CRIT": "致命一擊 %", "HIT": "命中 %", "DEF": "防禦", "DODGE": "閃躲 %",
+               "PARRY": "招架 %", "BLOCKP": "格擋 %", "BLOCKV": "格擋值", "BARMOR": "額外護甲"}
+EFFECT = ("裝備：", "使用：", "命中率：", "擊中時")
+LINK = re.compile(r"\|Hitem:([^|]*)\|h\[([^\]]*)\]")
+
+
+# ---- item stats -------------------------------------------------------------
+
+def tooltip_lines(markup):
+    text = re.sub(r"<!--.*?-->", "", markup)
+    text = re.sub(r"<br\s*/?>|</(?:span|td|th|tr|div|table)>", "\n", text)
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    text = re.sub(r"[\x00-\x09\x0b-\x1f]", "", text)  # Wowhead puts \x08 before 需要等級 on some items
+    return [line.strip() for line in text.split("\n") if line.strip()]
+
+
+def parse_tooltip(payload):
+    """Name, quality, required level, armor, weapon DPS, stats and unscored effects of one tooltip."""
+    markup = (payload or {}).get("tooltip") or ""
+    if not markup:
+        return None
+    lines = tooltip_lines(markup)
+    title = re.search(r'<b class="q\d">([^<]*)</b>', markup)
+    name = html.unescape(title.group(1)) if title else payload.get("name", "")
+    if " " in name and not name.startswith("["):
+        base, suffix = name.rsplit(" ", 1)
+        name = suffix + base  # Wowhead writes "雕花鎧甲 能量之"; the game shows 能量之雕花鎧甲
+    out = {"name": name, "quality": payload.get("quality"), "req": 0, "armor": 0, "dps": None,
+           "random": any("隨機附魔" in line for line in lines), "stats": {}, "effects": []}
+    for line in lines:
+        if m := re.match(r"需要等級\s*(\d+)", line):
+            out["req"] = int(m.group(1))
+        elif m := re.match(r"^(\d+)\s*護甲$", line):
+            out["armor"] = int(m.group(1))
+        elif m := re.search(r"每秒傷害\s*([\d.]+)", line):
+            out["dps"] = float(m.group(1))
+        matched = False
+        for key, pattern in STAT_RULES:
+            m = re.search(pattern, line)
+            if m and key not in out["stats"]:
+                value = next(g for g in m.groups() if g)
+                out["stats"][key] = float(value) if "." in value else int(value)
+                matched = True
+        if not matched and line.startswith(EFFECT):
+            out["effects"].append(line)
+    return out
+
+
+def score(item, weights, slot):
+    stats = dict(item["stats"], ARMOR=item["armor"] + item["stats"].get("BARMOR", 0))
+    total = sum(weights.get(k, 0) * v for k, v in stats.items())
+    if slot in WEAPON and item.get("dps"):
+        total += weights.get("DPS", 0) * item["dps"]
+    return round(total, 1)
+
+
+def fetch_tooltip(cache, item_id, bonus=(), env="forever"):
+    tag = "-".join(map(str, (item_id,) + tuple(bonus)))
+    path = cache / (f"{tag}.json" if env == "forever" else f"{env}-{tag}.json")
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    url = WOWHEAD.format(env=env, id=item_id) + (f"?bonus={':'.join(map(str, bonus))}" if bonus else "")
+    data = None
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=30) as resp:
+                data = json.loads(resp.read())
+            break
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                data = {}  # Wowhead does not know the item; remember that
+                break
+        except (OSError, ValueError):
+            pass
+        time.sleep(2 * (attempt + 1))
+    if data is None:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    time.sleep(0.1)
+    return data
+
+
+def fetch_all(cache, keys, workers):
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        return dict(zip(keys, pool.map(lambda k: fetch_tooltip(cache, *k), keys)))
+
+
+# ---- listings: Auctionator scan or auction API -----------------------------
+
+def suffix_bonus(addons):
+    """Auctionator's random-suffix index -> bonus id (Data_Forever/Suffixes.lua), {} if absent."""
+    try:
+        text = (addons / "Auctionator" / "Data_Forever" / "Suffixes.lua").read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    return {int(index): int(bonus) for bonus, index in re.findall(r"\[(\d+)\]\s*=\s*(\d+)", text)}
+
+
+def scan_listings(prices, stamp, suffixes):
+    """{(item id, bonus ids): [lowest buyout, units]} seen on the day of Auctionator's last full scan.
+
+    `prices` is one realm of AUCTIONATOR_PRICE_DATABASE: m is the latest lowest price and a[day]
+    the units seen that day (days since 2020-01-01). Random-stat gear has "gr:<item>:<suffix>"
+    keys next to the plain item key, which then lumps every suffix together and is dropped.
+    """
+    day = (datetime.datetime.fromtimestamp(stamp).date() - ap.DAY0).days
+    out, randoms = {}, set()
+    for key, rec in prices.items():
+        if not isinstance(rec, dict) or not rec.get("m"):
+            continue
+        avail = rec.get("a") or {}
+        units = avail.get(str(day), avail.get(day))
+        if not units:
+            continue
+        key = str(key)
+        if key.isdigit():
+            out[(int(key), ())] = [rec["m"], units]
+        elif (m := re.fullmatch(r"gr:(\d+):(\d+)", key)) and int(m[2]) in suffixes:
+            out[(int(m[1]), (suffixes[int(m[2])],))] = [rec["m"], units]
+            randoms.add(int(m[1]))
+    return {k: v for k, v in out.items() if k[1] or k[0] not in randoms}
+
+
+def api_listings():
+    """{(item id, bonus ids): [lowest buyout, units]} and the snapshot time from the auction API."""
+    import forever_api  # credentials from the environment, Keychain or DPAPI
+    status, headers, body = forever_api.fetch(API, {"Authorization": f"Bearer {forever_api.get_token()}"}, timeout=180)
+    if status != 200:
+        raise OSError(f"auction API: HTTP {status}")
+    out = {}
+    for row in json.loads(body).get("auctions") or []:
+        item, buyout, quantity = row.get("item") or {}, row.get("buyout"), row.get("quantity") or 1
+        if not isinstance(item.get("id"), int) or not buyout:
+            continue
+        key = (item["id"], tuple(item.get("bonus_lists") or ()))
+        low, units = out.get(key, (None, 0))
+        unit = buyout // quantity
+        out[key] = [unit if low is None else min(low, unit), units + quantity]
+    modified = (headers or {}).get("Last-Modified")
+    return out, email.utils.parsedate_to_datetime(modified).timestamp() if modified else None
+
+
+# ---- character: Syndicator or character API --------------------------------
+
+def link_info(link):
+    """(item id, link level, bonus ids, name) from an item link; level is the owner's when saved."""
+    m = LINK.search(link or "")
+    if not m:
+        return None
+    fields = m.group(1).split(":")
+    num = lambda i: int(fields[i]) if len(fields) > i and fields[i].isdigit() else None
+    count = num(12) or 0
+    bonus = tuple(int(x) for x in fields[13:13 + count] if x.isdigit())
+    return num(0), num(8), bonus, m.group(2)
+
+
+def syndicator_items(character):
+    """[(item id, bonus ids, link level, where)] for worn, bags, bank and mail."""
+    out = []
+    for where in ("equipped",) + si.PARTS:
+        part = character.get(where)
+        rows = si.ordered(part) if where == "equipped" else si.slots(part)
+        for slot in rows:
+            if isinstance(slot, dict) and slot.get("itemLink"):
+                info = link_info(si.utf8(slot["itemLink"]))
+                if info and info[0]:
+                    out.append((info[0], info[2], info[1], where))
+    return out
+
+
+def local_character(save, name):
+    """Syndicator's view: class, level, items and the save time, or None."""
+    for key, character in si.ordered_items(si.load_data(save).get("Characters", {})):
+        if si.utf8(key).split("-")[0] == name:
+            items = syndicator_items(character)
+            level = max((lvl for _, _, lvl, where in items if where == "equipped" and lvl), default=None)
+            return {"class": (character.get("details") or {}).get("className"), "level": level,
+                    "items": items, "at": save.stat().st_mtime}
+    return None
+
+
+def api_character(slug):
+    """The character API's view: class, level, worn items and the profile time, or None."""
+    import forever_api
+    api = forever_api.Api("tw")
+    base = f"/profile/wow/character/{slug.strip().lower()}"
+    profile, gear = api.get(base), api.get(base + "/equipment")
+    if profile["status"] != 200 or gear["status"] != 200:
+        return None
+    info = profile["payload"] or {}
+    level = info.get("level")
+    items = [(row["item"]["id"], tuple(row.get("bonus_list") or ()), level, "equipped")
+             for row in (gear["payload"] or {}).get("equipped_items") or []]
+    modified = gear["last_modified"] or profile["last_modified"]
+    return {"class": CLASS_IDS.get((info.get("character_class") or {}).get("id")), "level": level,
+            "items": items, "at": email.utils.parsedate_to_datetime(modified).timestamp() if modified else None}
+
+
+def pick(local, remote, forced):
+    """(chosen, other) by the source flag or by which is newer."""
+    if forced in ("local", "scan"):
+        return local, remote
+    if forced == "api":
+        return remote, local
+    if local is None or (remote is not None and (remote["at"] or 0) > (local["at"] or 0)):
+        return remote, local
+    return local, remote
+
+
+# ---- output -----------------------------------------------------------------
+
+def stamp(ts):
+    return datetime.datetime.fromtimestamp(ts, TAIPEI).strftime("%m/%d %H:%M") if ts else "時間不明"
+
+
+def source_line(kind, chosen, other, names):
+    if chosen is None:
+        return f"{kind}：沒有資料"
+    text = f"{kind}：{names[chosen['kind']]} {stamp(chosen['at'])}"
+    if other is not None:
+        newer = (other["at"] or 0) > (chosen["at"] or 0)
+        text += f"（{names[other['kind']]} {stamp(other['at'])}，{'較新，但指定不用' if newer else '較舊'}）"
+    return text
+
+
+def stat_text(item, slot):
+    order = list(STAT_LABELS)
+    parts = [f"{STAT_LABELS[k]} +{v}" for k, v in sorted(item["stats"].items(), key=lambda kv: order.index(kv[0]))]
+    if slot in WEAPON and item.get("dps"):
+        parts.insert(0, f"秒傷 {item['dps']}")
+    if slot == "Shield":
+        parts.insert(0, f"護甲 {item['armor']}")
+    return "、".join(parts) + ("｜＊" + "；".join(item["effects"]) if item["effects"] else "")
+
+
+def coin(copper):
+    return f"{copper / 10000:.2f}g"
+
+
+def display_name(cache, item):
+    """Forever data still has some "[English]" names; the game shows Wowhead Classic's zhTW name."""
+    if item["name"].startswith("["):
+        classic = fetch_tooltip(cache, item["id"], env="classic") or {}
+        return classic.get("name") or item["name"]
+    return item["name"]
+
+
+# ---- main -------------------------------------------------------------------
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--spec", choices=sorted(SPECS), required=True)
+    p.add_argument("--character", help="API slug 名字-姓氏 (default: the API 角色 slug in local.md)")
+    p.add_argument("--level", type=int, help="character level (default: from the chosen character data)")
+    p.add_argument("--ahead", type=int, default=5, help="also list items up to this many levels above yours (default 5)")
+    p.add_argument("--below", type=int, default=10, help="skip listings needing more than this many levels below yours (default 10)")
+    p.add_argument("--top", type=int, default=3, help="upgrades shown per slot, for now and for later (default 3)")
+    p.add_argument("--source", choices=("auto", "api", "scan"), default="auto",
+                   help="listings: the newer of Auctionator's full scan and the auction API (auto), or only one")
+    p.add_argument("--character-source", choices=("auto", "api", "local"), default="auto",
+                   help="level and worn items: the newer of Syndicator and the character API (auto), or only one")
+    p.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
+    p.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip")
+    p.add_argument("--workers", type=int, default=4, help="parallel Wowhead lookups")
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args()
+    spec = SPECS[args.spec]
+
+    root = ap.resolve_wow_root(args.root)
+    forever = root if root.name == "_forever_" else root / "_forever_"
+    addons = forever / "Interface" / "AddOns"
+    slug = args.character
+    if not slug:
+        from leveling_route import local_slug
+        slug = local_slug("~/.config/wow-forever/local.md")
+        if not slug:
+            sys.exit("no API 角色 slug in local.md; pass --character 名字-姓氏")
+
+    # Character: Syndicator or the character API, whichever is newer.
+    syndicator = si.find_saved_files(root)
+    local = local_character(syndicator[0], slug.replace("-", " ", 1)) if syndicator and args.character_source != "api" else None
+    remote = None
+    if args.character_source != "local":
+        try:
+            remote = api_character(slug)
+        except (SystemExit, OSError, ValueError) as error:
+            print(f"character API failed: {error}", file=sys.stderr)
+    for data, kind in ((local, "local"), (remote, "api")):
+        if data:
+            data["kind"] = kind
+    who, other_who = pick(local, remote, args.character_source)
+    if who is None:
+        sys.exit("no character data: /reload in game for Syndicator, or check the API slug and credentials")
+    if who["class"] != spec["class"]:
+        sys.exit(f"{slug} is {who['class']}; --spec {args.spec} is for {spec['class']}")
+    level = args.level or who["level"]
+    if not level:
+        sys.exit("no level in the character data; pass --level")
+    owned = list(who["items"])
+    if who["kind"] == "api" and local:
+        # The API has no bags, bank or mail; what Syndicator saw worn is still owned (a set swap
+        # since then moves it to the bags), so it counts too.
+        worn = {(o[0], o[1]) for o in owned}
+        owned += [o if o[3] != "equipped" else (o[0], o[1], o[2], "之前穿著")
+                  for o in local["items"] if (o[0], o[1]) not in worn]
+
+    # Listings: Auctionator's last full scan or the auction API, whichever is newer.
+    scan = None
+    if args.source != "api":
+        save = next(iter(ap.find_saved_files(root)), None)
+        full = ap.last_full_scan(save) if save else None
+        prices = (ap.load_price_db(save).get("PvP Horde") or {}) if full else {}
+        if full and prices:
+            scan = {"kind": "scan", "at": full[0], "rows": scan_listings(prices, full[0], suffix_bonus(addons)),
+                    "mode": full[1]}
+    api = None
+    if args.source != "scan":
+        try:
+            rows, at = api_listings()
+            api = {"kind": "api", "at": at, "rows": rows}
+        except (SystemExit, OSError, ValueError) as error:
+            print(f"auction API failed: {error}", file=sys.stderr)
+    market, other_market = pick(scan, api, args.source)
+    if market is None:
+        sys.exit("no listings: run a full scan and /reload, or check the API credentials")
+
+    gear, sub_names = parse_gear((addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua").read_text(encoding="utf-8"))
+
+    def fits(item_id):
+        """(slot, subclass name, addon's required level) when the spec can use the item, else None."""
+        if item_id not in gear:
+            return None
+        g = unpack_gear(gear[item_id][1])
+        sub = sub_names.get((g["class"], g["subclass"]), "")
+        if g["slot"] not in spec["slots"]:
+            return None
+        if g["slot"] not in ACCESSORY and sub not in spec["armor"] | spec["subs"]:
+            return None
+        return g["slot"], sub, g["req"]
+
+    lo, hi = level - args.below, level + args.ahead
+    wanted = {}
+    for (item_id, bonus), price in market["rows"].items():
+        info = fits(item_id)
+        if info and (not info[2] or lo <= info[2] <= hi):
+            wanted.setdefault(item_id, {})[bonus] = price
+
+    tips = fetch_all(args.cache, [(i, ()) for i in set(wanted) | {o[0] for o in owned if fits(o[0])}], args.workers)
+    is_random = lambda i: (parse_tooltip(tips.get((i, ()))) or {}).get("random")
+    extra = {(i, b) for i, groups in wanted.items() if is_random(i) for b in groups if b}
+    extra |= {(o[0], o[1]) for o in owned if o[1] and fits(o[0]) and is_random(o[0])}
+    tips.update(fetch_all(args.cache, sorted(extra), args.workers))
+
+    def item_for(item_id, bonus):
+        random = is_random(item_id)
+        if random and not bonus:
+            return None  # stats unknown without the suffix
+        parsed = parse_tooltip(tips.get((item_id, bonus if random else ())))
+        if parsed:
+            parsed["id"], parsed["bonus"] = item_id, (bonus if random else ())
+        return parsed
+
+    def plate_ok(sub, req):
+        return sub != "板甲" or max(level, req) >= spec["plate_at"]
+
+    slots = {}
+    for item_id, bonus, _, where in owned:
+        info = fits(item_id)
+        item = item_for(item_id, bonus) if info else None
+        if not item or item["req"] > level or not plate_ok(info[1], item["req"]):
+            continue
+        item["where"], item["score"] = where, score(item, spec["weights"], info[0])
+        group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
+        key = (item_id, item["bonus"])
+        if key not in group["owned"] or where == "equipped":
+            group["owned"][key] = item
+
+    for item_id, groups in wanted.items():
+        info = fits(item_id)
+        merged = {}
+        for bonus, (low, units) in groups.items():
+            item = item_for(item_id, bonus)
+            if not item or (item["quality"] or 0) < 2:
+                continue
+            key = (item_id, item["bonus"])
+            if key in merged:
+                merged[key]["price"] = min(merged[key]["price"], low)
+                merged[key]["units"] += units
+            else:
+                merged[key] = dict(item, price=low, units=units)
+        for key, item in merged.items():
+            if lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
+                item["score"] = score(item, spec["weights"], info[0])
+                group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
+                group["offers"][key] = item
+
+    result = []
+    for label, group in slots.items():
+        mine = sorted(group["owned"].values(), key=lambda i: -i["score"])
+        keep = 2 if group["slot"] in PAIRED else 1
+        baseline = mine[keep - 1]["score"] if len(mine) >= keep else 0
+        offers = sorted((dict(o, gain=round(o["score"] - baseline, 1)) for o in group["offers"].values()
+                         if o["score"] > baseline), key=lambda o: (-o["gain"], o["price"]))
+        now = [o for o in offers if o["req"] <= level][:args.top]
+        later = [o for o in offers if o["req"] > level][:args.top]
+        for o in now + later + mine[:keep]:
+            o["name"] = display_name(args.cache, o)
+        result.append({"slot": label, "key": group["slot"], "owned": mine[:keep], "baseline": baseline,
+                       "now": now, "later": later})
+    order = list(dict.fromkeys(SLOT_NAMES.values()))
+    result.sort(key=lambda r: order.index(r["slot"]))
+
+    sources = [source_line("角色", who, other_who, {"local": "Syndicator", "api": "角色 API"}),
+               source_line("拍賣", market, other_market, {"scan": f"拍賣小幫手完整掃描（{scan['mode'] if scan else ''}）",
+                                                         "api": "拍賣 API"})]
+    if who["kind"] == "api":
+        sources.append(f"背包、銀行、信箱：Syndicator {stamp(local['at'])}" if local else
+                       "背包、銀行、信箱：沒讀到，只跟身上穿的比")
+    if args.json:
+        json.dump({"character": slug, "spec": args.spec, "level": level, "unit": spec["unit"], "sources": sources,
+                   "slots": result}, sys.stdout, ensure_ascii=False, indent=1, default=list)
+        return
+    print(f"# {spec['label']}，{level} 級；分數是{spec['unit']}，權重見腳本開頭；＊ 為沒計分的特效")
+    for line in sources:
+        print(f"# {line}")
+    for r in result:
+        mine = "、".join(f"{o['name']} {o['score']:g}" + ("" if o["where"] == "equipped" else f"（{o['where']}）")
+                        for o in r["owned"]) or "沒有"
+        print(f"\n== {r['slot']}｜現有 {mine}" + ("，換掉較差的那個" if r["key"] in PAIRED and len(r["owned"]) > 1 else ""))
+        if not r["now"] and not r["later"]:
+            print("  沒有更好的")
+        for o in r["now"] + r["later"]:
+            when = "現在" if o["req"] <= level else f"{o['req']} 級"
+            print(f"  {when:>5} +{o['gain']:g}  {o['name']}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
+
+
+if __name__ == "__main__":
+    main()
