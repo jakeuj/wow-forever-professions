@@ -176,7 +176,7 @@ function randomFields(owner, id) {
   const rows = randomRows(owner, id);
   if (!rows.length) return {};
   return { randomSuffixes: { source: 'auctionator', atTaipei: taipeiText(owner.auctionator.at),
-    note: '隨機屬性裝備依詞綴（bonus ID）分開的最低價與件數。',
+    note: '隨機屬性裝備依詞綴（bonus ID）分開的最低價與件數。拍賣小幫手記的是當天看過的詞綴，可能含已賣掉的。',
     rows: rows.sort((a, b) => a[1] - b[1]).slice(0, 10)
       .map(([bonusId, low, count]) => ({ bonusId, minPriceCopper: low, minPriceText: moneyText(low), units: count })) } };
 }
@@ -537,7 +537,7 @@ async function getMyInventory(ctx, args) {
     characters };
 }
 
-const RANDOM_NOTE = '隨機屬性裝備的官方 API 價階不分詞綴，這類只能看計算時的掃描。';
+const RANDOM_NOTE = '隨機屬性裝備的官方 API 價階不分詞綴，這類只能看計算時的掛單（listings）。';
 
 async function getGearUpgrades(ctx, args) {
   const gear = await requireOwnerSection(ctx, 'gear',

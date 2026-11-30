@@ -15,9 +15,9 @@
 | 部分 | 來源 | 時間 |
 | --- | --- | --- |
 | `scan` | 無限副本手冊的部落完整快照（`auctionator_prices.latest_scan`）：各物品價階，加上沒讀到價階的 ID | 快照開始時間 |
-| `auctionator` | 拍賣小幫手最近一次完整掃描（`last_full_scan`、`load_price_db`）：當天有件數的物品的最低價與件數；`gr:<物品>:<序號>` 照 `Data_Forever/Suffixes.lua` 換成 bonus ID 另外存 | 掃描開始時間 |
+| `auctionator` | 拍賣小幫手最近一次完整掃描（`last_full_scan`、`load_price_db`）：當天有件數的物品的最低價與件數；`gr:<物品>:<序號>` 照 `Data_Forever/Suffixes.lua` 換成 bonus ID 另外存。件數是當天看過最多，早上賣掉的晚上還在：同一趟有無限副本手冊快照時，刪掉快照沒列的並取快照件數（隨機屬性取兩者較小，詞綴仍可能已賣掉），沒有時 `mode` 註明可能含已賣掉的 | 掃描開始時間 |
 | `syndicator` | Syndicator 所有角色：等級（身上裝備連結）、金錢、身上、背包、銀行（`bankTabs` 併入）、信箱 | `Syndicator.lua` 存檔時間 |
-| `gear` | `auction_gear.analyze()` 對主角色（local.md 的 API 角色 slug）該職業每個專精的結果，只用上面的掃描和 Syndicator | 掛單與角色兩者較新的時間 |
+| `gear` | `auction_gear.analyze()` 對主角色（local.md 的 API 角色 slug）該職業每個專精的結果：角色用 Syndicator，掛單照 `auto` 取本機掃描與拍賣 API 較新的一份，掃描較新時隨機屬性裝備改取 API（詞綴分得出來）。拍賣 API 只抓一次；抓不到時沿用掃描，`listings.label` 註明詞綴可能已賣掉 | 掛單與角色兩者較新的時間 |
 
 Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家裡電腦的舊存檔不會蓋掉公司剛推的。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子；回答小號的庫存時一併說明。
 
@@ -25,10 +25,10 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 經私人網址呼叫時，原有工具多了來源欄位，另有兩個私人工具：
 
-- **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價。
+- **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
 - **`get_my_inventory`**：Syndicator 的身上、背包、銀行、信箱，依 `character`、`item` 篩選；兩個都不給時只列件數。
-- **`get_gear_upgrades`**：推送時算好的裝備升級。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）；隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null。
+- **`get_gear_upgrades`**：推送時算好的裝備升級。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）；隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
 
 回答時照工具給的 `source` 與時間寫出用了哪份資料。
 

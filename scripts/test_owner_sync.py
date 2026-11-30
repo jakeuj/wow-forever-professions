@@ -74,10 +74,18 @@ class SectionTest(unittest.TestCase):
 
     def test_auctionator_keeps_the_scan_day_and_maps_suffixes(self):
         part = sync.auctionator_section(self.saved / "Auctionator.lua", {11: 12733})
-        self.assertEqual(part["mode"], "摘要模式")
+        self.assertEqual(part["mode"], "摘要模式，件數是當天看過最多，可能含已賣掉的")  # no DungeonsForever save
         self.assertEqual(part["at"], sync.iso(SCAN.timestamp()))
         self.assertEqual(part["items"], {"2589": [120, 40], "9966": [50000, 2]})  # 2592 was not listed that day
         self.assertEqual(part["random"], {"9966": [[12733, 70000, 1]]})  # an unknown suffix is dropped
+
+    def test_auctionator_drops_what_the_same_visit_snapshot_no_longer_lists(self):
+        listed = (SCAN.timestamp() + 5, {2589: {"q": 30}})
+        with mock.patch.object(ap, "horde_full_scan", return_value=listed) as snapshot:
+            part = sync.auctionator_section(self.saved / "Auctionator.lua", {11: 12733})
+        self.assertEqual(snapshot.call_args.kwargs, {"same_visit": True, "with_ref": True})
+        self.assertEqual(part["mode"], "摘要模式＋無限副本手冊快照")
+        self.assertEqual((part["items"], part["random"]), ({"2589": [120, 30]}, {}))  # 9966 sold since an earlier scan
 
     def test_syndicator_level_from_links_and_merged_bank(self):
         part = sync.syndicator_section(self.saved / "Syndicator.lua")
@@ -96,7 +104,7 @@ class SectionTest(unittest.TestCase):
         self.assertEqual(snapshot["pushedAt"], "2026-11-30T07:25:00Z")
         self.assertEqual(len(snapshot["syndicator"]["characters"]), 1)
         json.dumps(snapshot)
-        self.assertEqual(sync.describe(snapshot)[0], "拍賣小幫手完整掃描（摘要模式）11/30 15:15：2 項，隨機屬性 1 種")
+        self.assertEqual(sync.describe(snapshot)[0], "拍賣小幫手完整掃描（摘要模式，件數是當天看過最多，可能含已賣掉的）11/30 15:15：2 項，隨機屬性 1 種")
 
     def test_scan_section_from_the_dungeonsforever_snapshot(self):
         with mock.patch.object(ap, "latest_scan", return_value=(SCAN.timestamp(), {2589: [(100, 3), (120, 9)]}, {4})):
@@ -125,7 +133,7 @@ class GearTest(unittest.TestCase):
 
     def test_compact_result_and_skipped_specs(self):
         def analyze(args):
-            self.assertEqual((args.source, args.character_source, args.character), ("scan", "local", "測試-角色"))
+            self.assertEqual((args.source, args.character_source, args.character), ("auto", "local", "測試-角色"))
             if args.spec == "prot":
                 raise SystemExit("測試-角色 is WARRIOR")
             return self.RESULT
@@ -137,11 +145,32 @@ class GearTest(unittest.TestCase):
         self.assertEqual(notes, ["裝備 prot：測試-角色 is WARRIOR"])
         self.assertEqual(gear["at"], sync.iso(SCAN.timestamp() + 60))
         ret = gear["specs"]["ret"]
-        self.assertEqual(ret["listings"], {"kind": "scan", "label": "拍賣小幫手完整掃描（摘要模式）", "at": sync.iso(SCAN.timestamp())})
+        self.assertEqual(ret["listings"], {"kind": "scan", "label": "拍賣小幫手完整掃描（摘要模式）；拍賣 API 沒讀到，隨機屬性裝備的詞綴可能已賣掉",
+                                           "at": sync.iso(SCAN.timestamp())})
         [slot] = ret["slots"]
         self.assertEqual(slot["owned"], [{"id": 1, "name": "舊鎧甲", "score": 20, "where": "銀行", "stats": "力量 +5"}])
         self.assertEqual(slot["now"][0], {"id": 9966, "bonus": [12733], "name": "能量之雕花鎧甲", "req": 39, "score": 26,
                                           "gain": 6, "priceCopper": 60000, "units": 1, "stats": "力量 +6｜＊裝備：測試"})
+
+    def test_one_auction_api_fetch_for_every_spec(self):
+        noted = dict(self.RESULT, listing_source=dict(self.RESULT["listing_source"], note="隨機屬性裝備用拍賣 API 11/30 15:10"))
+
+        def analyze(args):
+            try:
+                args.api_listings()
+            except OSError:
+                pass  # analyze() then keeps the scan
+            if args.spec != "ret":
+                raise SystemExit("another class")
+            return noted
+
+        notes = []
+        with mock.patch.object(sync.ag, "analyze", side_effect=analyze), \
+                mock.patch.object(sync.ag, "api_listings", side_effect=OSError("auction API: HTTP 503")) as api:
+            gear = sync.gear_section("/wow", "測試-角色", Path("/cache"), notes, now=SCAN.timestamp() + 120)
+        self.assertEqual(api.call_count, 1)
+        self.assertEqual([n for n in notes if n.startswith("拍賣 API")], ["拍賣 API：auction API: HTTP 503"])
+        self.assertEqual(gear["specs"]["ret"]["listings"]["label"], "拍賣小幫手完整掃描（摘要模式）；隨機屬性裝備用拍賣 API 11/30 15:10")
 
 
 class WorkerTest(unittest.TestCase):

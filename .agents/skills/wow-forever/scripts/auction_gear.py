@@ -458,7 +458,7 @@ def analyze(args):
     api = None
     if args.source != "scan":
         try:
-            rows, at = api_listings()
+            rows, at = (getattr(args, "api_listings", None) or api_listings)()  # owner_sync shares one fetch
             api = {"kind": "api", "at": at, "rows": rows}
         except (SystemExit, OSError, ValueError) as error:
             print(f"auction API failed: {error}", file=sys.stderr)
@@ -569,7 +569,8 @@ def analyze(args):
     return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": spec["unit"],
             "sources": sources, "slots": result,
             "character_source": {"kind": who["kind"], "at": who["at"]},
-            "listing_source": {"kind": market["kind"], "at": market["at"], "mode": market.get("mode")}}
+            "listing_source": {"kind": market["kind"], "at": market["at"], "mode": market.get("mode"),
+                               "note": market.get("note")}}
 
 
 if __name__ == "__main__":

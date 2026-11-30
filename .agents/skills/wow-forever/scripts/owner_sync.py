@@ -92,9 +92,13 @@ def scan_section(root):
 def auctionator_section(save, suffixes):
     """Auctionator's last full scan of the Horde house: {at, mode, items, random}, or None.
 
-    Same rule as auction_gear.scan_listings: an item counts when it has units on the scan's day
-    (a[day]); m is its latest lowest buyout. Plain item keys stay even when random-stat keys exist,
-    since the price tools ask by item id; random ones are kept per bonus id as [bonus, low, units].
+    Same rule as auction_gear.scan_listings: m is an item's latest lowest buyout and a[day] the
+    most units seen on the scan's day, so an item sold since an earlier scan that day still shows.
+    A DungeonsForever snapshot of the same visit drops those and gives exact units; it counts every
+    suffix of a random-stat item together, so those keep the smaller count and may still list a
+    sold suffix. Without the snapshot, mode says the units may include sold items. Plain item keys
+    stay even when random-stat keys exist, since the price tools ask by item id; random ones are
+    kept per bonus id as [bonus, low, units].
     """
     full = ap.last_full_scan(save)
     if not full:
@@ -103,6 +107,11 @@ def auctionator_section(save, suffixes):
     if not prices:
         return None
     at, mode = full
+    try:
+        snapshot = ap.horde_full_scan(save, same_visit=True, with_ref=True)
+    except (OSError, ValueError, IndexError):
+        snapshot = None
+    present = {int(i): row.get("q") for i, row in snapshot[1].items()} if snapshot else None
     day = (datetime.datetime.fromtimestamp(at).date() - ap.DAY0).days
     items, random = {}, {}
     for key, rec in prices.items():
@@ -112,12 +121,23 @@ def auctionator_section(save, suffixes):
         units = avail.get(str(day), avail.get(day))
         if not isinstance(units, (int, float)) or units <= 0:
             continue
-        row = [int(rec["m"]), int(units)]
         key = str(key)
         if key.isdigit():
-            items[key] = row
+            item, bonus = int(key), None
         elif (m := re.fullmatch(r"gr:(\d+):(\d+)", key)) and int(m[2]) in suffixes:
-            random.setdefault(m[1], []).append([suffixes[int(m[2])], *row])
+            item, bonus = int(m[1]), suffixes[int(m[2])]
+        else:
+            continue
+        if present is not None:
+            if not present.get(item):
+                continue
+            units = present[item] if bonus is None else min(units, present[item])
+        row = [int(rec["m"]), int(units)]
+        if bonus is None:
+            items[str(item)] = row
+        else:
+            random.setdefault(str(item), []).append([bonus, *row])
+    mode += "＋無限副本手冊快照" if present is not None else "，件數是當天看過最多，可能含已賣掉的"
     return {"at": iso(at), "mode": mode, "items": items, "random": random}
 
 
@@ -164,9 +184,13 @@ def compact_gear(out):
                 "gain": o["gain"], "priceCopper": o["price"], "units": o["units"], "stats": ag.stat_text(o, key)}
 
     listed, who = out["listing_source"], out["character_source"]
-    label = {"scan": f"拍賣小幫手完整掃描（{listed.get('mode') or ''}）", "api": "官方拍賣 API"}
+    label = {"scan": f"拍賣小幫手完整掃描（{listed.get('mode') or ''}）", "api": "官方拍賣 API"}.get(listed["kind"], listed["kind"])
+    if listed.get("note"):
+        label += f"；{listed['note']}"
+    elif listed["kind"] == "scan":
+        label += "；拍賣 API 沒讀到，隨機屬性裝備的詞綴可能已賣掉"
     return {"label": out["label"], "unit": out["unit"], "level": out["level"],
-            "listings": {"kind": listed["kind"], "label": label.get(listed["kind"], listed["kind"]),
+            "listings": {"kind": listed["kind"], "label": label,
                          "at": iso(listed["at"]) if listed["at"] else None},
             "characterData": {"kind": who["kind"], "label": {"local": "Syndicator", "api": "角色 API"}.get(who["kind"]),
                               "at": iso(who["at"]) if who["at"] else None},
@@ -176,12 +200,34 @@ def compact_gear(out):
                        "later": [offer(o, r["key"]) for o in r["later"]]} for r in out["slots"]]}
 
 
+def shared_listings(notes):
+    """auction_gear.api_listings fetched once for every spec, failure included."""
+    box = []
+
+    def fetch():
+        if not box:
+            try:
+                box.append((ag.api_listings(), None))
+            except (SystemExit, OSError, ValueError) as error:
+                box.append((None, error))
+                notes.append(f"拍賣 API：{error}")
+        rows, error = box[0]
+        if error:
+            raise error
+        return rows
+    return fetch
+
+
 def gear_section(root, slug, cache, notes, workers=4, now=None):
-    """Upgrades for each spec of the main character's class, from local saves only."""
+    """Upgrades for each spec of the main character's class, as auction_gear's auto mode: the
+    character from Syndicator, listings from the newer of the local scan and the auction API, and
+    random-stat gear from the API, since a scan cannot tell which suffix is still listed."""
     specs = {}
+    listings = shared_listings(notes)
     for key in ag.SPECS:
-        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source="scan",
-                                  character_source="local", root=str(root), cache=cache, workers=workers)
+        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source="auto",
+                                  character_source="local", root=str(root), cache=cache, workers=workers,
+                                  api_listings=listings)
         try:
             specs[key] = compact_gear(ag.analyze(args))
         except SystemExit as error:  # another class, or a save is missing
