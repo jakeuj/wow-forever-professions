@@ -20,8 +20,7 @@ export function initMilestones(notify) {
   function renderProgress() {
     const points = countPoints(progress);
     $('#earned-points').textContent = points;
-    $('#legacy-progress').setAttribute('aria-valuenow', String(points));
-    $('#legacy-progress>span').style.width = `${points / 18 * 100}%`;
+    $('#legacy-progress').value = points;
     crafting.forEach(p => {
       const rank = progress[p.id];
       $(`[data-progress="${p.id}"]`).value = String(rank);

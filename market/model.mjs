@@ -41,7 +41,7 @@ export function marketItems(scan, official) {
 
     const [count, series] = entry;
     const last = series[series.length - 1];
-    const lastPrice = [...series].reverse().find(([, price]) => price != null);
+    const lastPrice = series.findLast(([, price]) => price != null);
     const listed = last[1] != null;
     return {
       ...item, series, listed, now: listed ? last[1] : lastPrice && lastPrice[1],
@@ -69,5 +69,5 @@ const sorters = {
 
 export function sortMarketItems(items, sort) {
   const compare = Object.hasOwn(sorters, sort) ? sorters[sort] : sorters.quality;
-  return [...items].sort(compare);
+  return items.toSorted(compare);
 }

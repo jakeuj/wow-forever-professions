@@ -326,8 +326,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
 
   const fillCategories = () => {
     const select = form.elements.cat;
-    const byClass = {};
-    for (const key of Object.keys(subclasses)) (byClass[key.split('.')[0]] ||= []).push(key);
+    const byClass = Object.groupBy(Object.keys(subclasses), key => key.split('.')[0]);
     for (const [classId, label] of Object.entries(classes)) {
       const group = document.createElement('optgroup');
       group.label = label;

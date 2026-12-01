@@ -145,7 +145,7 @@ function chooseRecipes(context, state) {
     choices.push({ recipe, missing, score: cost / gain, gain });
   }
   const byPrice = choices.sort((a, b) => a.missing - b.missing || a.score - b.score || b.gain - a.gain);
-  const byGain = [...byPrice].sort((a, b) => a.missing - b.missing || b.gain - a.gain || a.score - b.score
+  const byGain = byPrice.toSorted((a, b) => a.missing - b.missing || b.gain - a.gain || a.score - b.score
     || b.recipe.grey - a.recipe.grey);
   return [...new Set([...byPrice.slice(0, 6), ...byGain.slice(0, 3)].map(entry => entry.recipe))];
 }

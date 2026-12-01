@@ -145,7 +145,7 @@ export function compareRoutes(catalog, profession, input, snapshot) {
   const availability = (a, b) => Number(Boolean(a.missing)) - Number(Boolean(b.missing))
     || Number(Boolean(a.missingFees.length)) - Number(Boolean(b.missingFees.length)) || a.missing - b.missing;
   return {
-    cost: routes.slice().sort((a, b) => availability(a, b) || a.total - b.total || a.uncertain - b.uncertain)[0],
-    stable: routes.slice().sort((a, b) => availability(a, b) || a.uncertain - b.uncertain || a.total - b.total)[0],
+    cost: routes.toSorted((a, b) => availability(a, b) || a.total - b.total || a.uncertain - b.uncertain)[0],
+    stable: routes.toSorted((a, b) => availability(a, b) || a.uncertain - b.uncertain || a.total - b.total)[0],
   };
 }

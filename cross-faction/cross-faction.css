@@ -5,8 +5,8 @@
 .cf-controls input { accent-color: var(--gold); }
 .cf-rank { display: inline-block; min-width: 2.4em; font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--gold-dim); }
 .cf-table td small { display: block; font-size: 11px; line-height: 1.6; color: var(--muted); }
-.cf-table td a { color: var(--gold-bright); text-decoration: none; border-bottom: 1px solid #edcf9455; white-space: nowrap; }
-.cf-table td a:hover, .cf-table td a:focus-visible { border-bottom-color: currentColor; }
+.cf-table td a { color: var(--gold-bright); text-decoration: underline solid #edcf9455 1px; text-underline-offset: .15em; white-space: nowrap; }
+.cf-table td a:hover, .cf-table td a:focus-visible { text-decoration-color: currentColor; }
 .cf-table td.cf-spread { color: var(--gold-bright); white-space: nowrap; }
 .cf-table td.cf-spread > span { font-weight: 600; }
 .cf-table td.cf-spread small { font-weight: 400; }
