@@ -106,3 +106,13 @@
 #leveling-results summary { cursor: pointer; }
 #leveling-results summary span, #leveling-results summary small { display: inline-block; margin-inline-start: .8rem; }
 #leveling-results p { overflow-wrap: anywhere; }
+
+#disenchant table[hidden] { display: none; }
+#disenchant .de-spread, #disenchant .de-positive { font-weight: 700; }
+#disenchant .de-positive { color: #8fcf7a; }
+
+@media (max-width: 520px) {
+  .site-header { height: auto; padding-block: 12px 4px; align-items: start; flex-direction: column; gap: 4px; }
+  .site-header nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; }
+  .site-header nav a { padding-block: 8px; }
+}

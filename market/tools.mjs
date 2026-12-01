@@ -100,3 +100,20 @@ export function numericItems(text) {
   }
   return items;
 }
+
+export function itemNameButton(item, notify) {
+  const name = document.createElement('button');
+  name.type = 'button';
+  name.className = `mk-name q${item.quality ?? 1}`;
+  name.textContent = item.name;
+  name.title = `複製「${item.name}」`;
+  name.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(item.name);
+      notify(`已複製「${item.name}」，到拍賣場搜尋欄貼上`);
+    } catch {
+      notify(`無法自動複製，請手動選取「${item.name}」`);
+    }
+  });
+  return name;
+}

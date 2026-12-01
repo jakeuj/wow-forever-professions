@@ -17,17 +17,17 @@
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261119-guild">
   <link rel="stylesheet" href="../endgame/endgame.css?v=20261119-inline-links">
-  <link rel="stylesheet" href="./market.css?v=20261201-leveling">
+  <link rel="stylesheet" href="./market.css?v=20261201-disenchant">
   <link rel="stylesheet" href="./tools.css">
   <script type="module" src="./bulk.mjs"></script>
   <script src="../endgame/ah-copy.js?v=20261119-shopping" defer></script>
-  <script type="module" src="./market.js?v=20261201-brief"></script>
+  <script type="module" src="./market.js?v=20261201-disenchant"></script>
 </head>
 <body>
   <a class="skip-link" href="#prices">跳至行情列表</a>
   <header class="site-header">
     <a class="brand" href="../" aria-label="回黎明之劍公會首頁"><img src="../assets/crest.svg" alt="" width="34" height="38"><span><span class="brand-guild">黎明之劍</span><span class="brand-divider"> / </span>專業議事廳<small>WOW FOREVER · HORDE GUILD</small></span></a>
-    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
+    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#disenchant"><span class="nav-full">分解價差</span><span class="nav-short">分解</span></a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
   </header>
 
   <main id="top">
@@ -53,6 +53,18 @@
       </form>
       <p id="leveling-status" role="status">正在讀取部落行情…</p>
       <div id="leveling-results"></div>
+    </section>
+
+    <section id="disenchant" class="section-wrap tool-panel" aria-labelledby="disenchant-title">
+      <h2 id="disenchant-title">分解價差排行</h2>
+      <p class="tool-note">每件價差 ＝ 分解期望值 − 裝備最低一口價。期望值依 Auctionator 357 的分解機率與部落材料掛單價估算，未扣拍賣手續費。單次分解的材料與數量會變動。</p>
+      <label class="mk-check"><input type="checkbox" disabled>顯示全部（含零與負價差）</label>
+      <p role="status" class="mk-summary">正在讀取部落行情…</p>
+      <table class="eg-table" aria-labelledby="disenchant-title" hidden>
+        <thead><tr><th scope="col">裝備名稱</th><th scope="col">每件價差</th><th scope="col">分解期望值</th><th scope="col">最低一口價</th><th scope="col">最低價件數</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" class="button-compact mk-more" hidden>顯示更多裝備</button>
     </section>
 
     <section id="bulk" class="section-wrap tool-panel" aria-labelledby="bulk-title">

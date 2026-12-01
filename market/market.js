@@ -1,3 +1,5 @@
+import { itemNameButton } from './tools.mjs';
+import { mountDisenchantPanel } from './disenchant-panel.mjs';
 import { mountLevelingPanel } from './leveling-panel.mjs';
 import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
 
@@ -52,6 +54,8 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('visible'), 3200);
   };
+
+  mountDisenchantPanel(notify);
 
   const money = copper => {
     if (copper == null) return [['—', '', 'none']];
@@ -251,19 +255,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
       updateFavorites();
       notify(on ? `已收藏「${item.name}」` : `已取消收藏「${item.name}」`);
     });
-    const name = document.createElement('button');
-    name.type = 'button';
-    name.className = `mk-name q${item.quality ?? 1}`;
-    name.textContent = item.name;
-    name.title = `複製「${item.name}」`;
-    name.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(item.name);
-        notify(`已複製「${item.name}」，到拍賣場搜尋欄貼上`);
-      } catch {
-        notify(`無法自動複製，請手動選取「${item.name}」`);
-      }
-    });
+    const name = itemNameButton(item, notify);
     const meta = document.createElement('p');
     meta.className = 'mk-meta';
     const labels = [classes[item.class], subclasses[`${item.class}.${item.subclass}`]].filter((v, i, all) => v && all.indexOf(v) === i);

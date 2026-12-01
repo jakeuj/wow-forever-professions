@@ -34,6 +34,17 @@
 - 軍械庫可匯入角色的已學配方、目前技能和技能上限，練等計畫按角色與專業保存在瀏覽器。更換自動選路配方庫後，將 Reader 的 `recipes.json` 存在本機，再執行 `python scripts/build-crafting-leveling.py --battle-net-catalog <本機快照路徑>` 重建配方 ID 對照。
 - 正式發布順序為 Publisher、Reader、資料排程、Pages。Publisher 沿用 `PUBLISH_TOKEN`。每小時拍賣排程使用現有 GitHub Secrets 向 Battle.net 取得應用程式 token，透過有認證的 Publisher 放進私人 KV，三小時後到期。Reader 只在伺服器端使用 token，也可選擇設定 `BLIZZARD_CLIENT_ID` 和 `BLIZZARD_CLIENT_SECRET` 直接授權。執行 `guild-collect.yml` 的 `refresh` 初始化撤下清單及配方，執行 `auction-collect.yml` 取得新價階。於正式 Pages 開放入口前驗證 Workers 的 `/market-depth.json`、`/recipes.json` 與角色查詢。
 
+### 分解價差排行
+
+[行情頁的分解價差排行](market/#disenchant) 以同一份部落價階計算每件裝備的分解期望值減去最低一口價，件數只取該價位。預設顯示正價差，可切換查看全部。材料缺價時略過該裝備。頁面讀取行情後計價，不需要每小時重建物品目錄。
+
+更新目錄時，使用同一永恆 build 的繁中 `Item.csv`、`ItemSparse.csv`（可用行情建置的 Wago 快取）、[阿莫比物品目錄](https://wowamobi.com/api/market/items)的 JSON 及安裝的 Auctionator 目錄。本版採用 build `1.60.1.71139`、Auctionator 357。客戶端資料優先，阿莫比補齊伺服器下發的裝備。各材料的機率、數量與精華換價規則取自插件永恆版載入的 Classic 分解模組。
+
+```sh
+python3 scripts/build-disenchant-catalog.py --tables <客戶端CSV目錄> --amobi <阿莫比JSON> --addon <Auctionator目錄>
+node --test scripts/disenchant.test.mjs
+```
+
 ## 公會招募
 
 首頁以營火橫幅與劍徽呈現「篝火旁還有位置」，主入口是 Discord，也提供巴哈招生文及遊戲內聯絡方式。公開聯絡人與開場訊息以根目錄 `index.html` 為準。角色名稱、已公開的 BattleTag 與開場訊息可分別複製。停用 JavaScript 時仍可閱讀和選取文字。 [巴哈招生文](https://forum.gamer.com.tw/C.php?bsn=5219&snA=681451)
