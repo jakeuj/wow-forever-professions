@@ -7,6 +7,8 @@ import { guildDataOrigin } from '../data-source.mjs';
 import { characterSlug, classNames } from '../../players/model.mjs';
 import { priceAt } from '../../market/model.mjs';
 import { buyFromDepth } from '../../market/quotes.mjs';
+import { categories } from '../../market/leveling-guide.mjs';
+import { levelingBrief, ownerCharacter, quantile } from '../../market/leveling-brief.mjs';
 import { shoppingText } from '../../market/tools.mjs';
 
 const MARKET_URL = 'https://raw.githubusercontent.com/jakeuj/wow-forever-professions/main/market/data.json';
@@ -274,13 +276,6 @@ async function getItemPrices(ctx, args) {
 }
 
 // Linear interpolation between closest ranks.
-function quantile(sorted, share) {
-  const position = (sorted.length - 1) * share;
-  const low = Math.floor(position);
-  const high = Math.ceil(position);
-  return Math.round(sorted[low] + (sorted[high] - sorted[low]) * (position - low));
-}
-
 const price = copper => ({ copper, text: moneyText(copper) });
 
 const liveFields = picked => ({ liveTiers: tierRows(picked.ladder, 3),
@@ -577,6 +572,31 @@ async function getGearUpgrades(ctx, args) {
     specs };
 }
 
+async function getMyAhBrief(ctx, args) {
+  const category = args.category ?? '全部';
+  if (!categories.includes(category)) throw new ToolError('用途必須是 ' + categories.join('、'));
+  const zone = textArg(args.zone, 'zone', 40) ?? '';
+  const done = args.doneWrits ?? [];
+  if (!Array.isArray(done) || done.length > 150 || !done.every(Number.isSafeInteger)) throw new ToolError('doneWrits 必須是令狀物品 ID 陣列。');
+  const [owner, view, record, catalog] = await Promise.all([
+    readOwnerOnce(ctx), priceView(ctx),
+    cachedJson(ctx, ctx.auctionsUrl, AUCTIONS_TTL, data => data).catch(() => null),
+    cachedJson(ctx, ctx.marketUrl, CATALOG_TTL, prepareCatalog).catch(() => null),
+  ]);
+  const character = ownerCharacter(owner);
+  if (!character) throw new ToolError('主角色尚未同步，請執行 owner_sync.py。');
+  const pick = id => {
+    const quote = view?.pick(id);
+    return { ...quote, ladder: quote?.ladder || [], at: view?.sources.find(s => s.kind === quote.source)?.at ?? null };
+  };
+  const brief = levelingBrief({ record, pick, owner, character, zone, category, done, privateView: true, now: ctx.now(),
+    nameOf: id => catalog?.byId.get(id)?.name || String(id) });
+  const watchCount = brief.watch.length;
+  // The default mobile answer shows five actionable items; a focused query also shows its watchlist.
+  brief.watch = brief.watch.slice(0, category === '全部' ? 8 : 150);
+  return { ...brief, watchCount, sources: view?.header.sources ?? [], market: '台區 PvP 部落 113' };
+}
+
 const itemQuery = {
   anyOf: [{ type: 'string' }, { type: 'integer', minimum: 1 }],
   description: '物品的繁體中文名稱，或物品 ID。',
@@ -670,6 +690,14 @@ const ownerTools = new Map([
     inputSchema: { type: 'object', properties: {
       spec: { type: 'string', description: '專精代號，例如 ret（懲戒）、prot（防護）；省略時全部。' },
       slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
+    } },
+  } }],
+  ['get_my_ah_brief', { compact: true, run: getMyAhBrief, definition: {
+    description: '主角色練功 AH 快訊。依已學、庫存、金額、星號、地區及七天低價算最多五筆採買與停買價。木箱算貢獻點，令狀算聲望。金額單位銅。',
+    inputSchema: { type: 'object', properties: {
+      category: { type: 'string', enum: categories, default: '全部' },
+      zone: { type: 'string', description: '令狀交付地區，例如菲拉斯。' },
+      doneWrits: { type: 'array', items: { type: 'integer' }, description: '今天已交的令狀物品 ID。' },
     } },
   } }],
 ]);

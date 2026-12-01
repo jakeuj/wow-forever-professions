@@ -1,0 +1,15 @@
+# 懲戒聖騎練功採買
+
+問「今天 AH 注意什麼」、星號低點、木箱、順路令狀或任務備料，用以下入口。預設採用 local.md 的主角色、TW PvP 部落與目前等級。庫存盤點包含該角色身上、背包、銀行和信箱。輸入遊戲內的星號清單靠 Auction Star 1.2.0，在 AH 開啟後用 /reload 或登出存檔。
+
+    python3 .agents/skills/wow-forever/scripts/auction_brief.py --leveling --json
+    python3 .agents/skills/wow-forever/scripts/auction_brief.py --leveling --category 星號 --json
+    python3 .agents/skills/wow-forever/scripts/auction_brief.py --leveling --category 令狀 --zone 菲拉斯 --json
+
+本機每次查詢會讀官方與插件快照、角色 API、裝備、原生星號和七天部落掛單。手機 Gemini 的私人 MCP 呼叫 `get_my_ah_brief`。兩者與網站的「練功採買」共用估價模組。網站可選等級和瀏覽器收藏。已交過的令狀可傳 `doneWrits` 或本機 `--done-writs`，值為令狀物品 ID。
+
+先報 `buy` 的實際件數、總價、單價上限和來源時間，附搜尋名及 `shopping` 匯入字串。無買點就直接說這輪可以等。木箱和令狀方案各自計算一份；現金支出扣自有物，木箱再扣退費換算每百點成本。可交易庫存另有出售價值。當兩份方案會共用同一批材料，不要將兩者加總當成可同時成交。報價老於三小時或缺價階時，工具只供追蹤。
+
+近期基準採過去七天真實快照的第 25 百分位。三個以上有貨日且至少十二個有貨小時，才列買點。價格不含成交資訊；稀有單件且價格幾乎沒變時先觀望。自製單價按完整原料價階計，不把原料視為免費。料理是十五分鐘一份，一般先補一小時；同類有庫存、已學圖紙、已完成任務，都優先排除。裝備以攻強當量粗估；預設提升至少 2 點與現有同部位的 5%，一次用金最多為當前餘額 15%，遠期任務單批以 5% 為限。
+
+資料維護入口為 `market/leveling-guide.mjs`。料理增益、藥劑使用門檻與圖紙優先對永恆版物品 tooltip、官方配方 ID、商人物品購入價。礦工磁石需銅錠與劣質的石頭各一，與力量祝福互斥。任務備料用部落任務 ID、角色已完成任務和實際交貨數量核對。[磁石](https://theforeverera.com/zh-tw/items/279960/) · [荒蕪之地碼錶系列](https://questing.wiki/wow-forever/quests/713/) · [安戈洛 A-Me 01](https://questing.wiki/wow-forever/quests/4244/) · [部落坐騎任務 97179](https://everlookdb.com/quest/97179/collection-of-goods)

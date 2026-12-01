@@ -23,12 +23,14 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 ## MCP 回傳
 
-經私人網址呼叫時，原有工具多了來源欄位，另有兩個私人工具：
+經私人網址呼叫時，原有工具多了來源欄位，另有以下私人工具：
 
 - **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
 - **`get_my_inventory`**：Syndicator 的身上、背包、銀行、信箱，依 `character`、`item` 篩選；兩個都不給時只列件數。
 - **`get_gear_upgrades`**：推送時算好的裝備升級。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）；隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
+
+- **`get_my_ah_brief`**：主角色練功採買。可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
 
 回答時照工具給的 `source` 與時間寫出用了哪份資料。
 

@@ -72,6 +72,24 @@ class SectionTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_favorites_use_unambiguous_character_and_preserve_variant(self):
+        account = self.saved.parent
+        (account / "94" / "測試-角色" / "SavedVariables").mkdir(parents=True)
+        path = self.saved / "AuctionStar.lua"
+        path.write_text('AuctionStarDB = { ["data"] = { ["|Horde|測試"] = { ["lastScan"] = 100,'
+                        ' ["favorites"] = { ["99:2:3:0"] = { ["itemID"] = 99, ["name"] = "星號",'
+                        ' ["itemLevel"] = 2, ["itemSuffix"] = 3 } } } } }', encoding="utf-8")
+        read = lambda: sync.favorites_section(self.root / "_forever_", "測試-角色")
+        item = read()["items"][0]
+        self.assertEqual([item[k] for k in ("id", "name", "itemLevel", "suffix")], [99, "星號", 2, 3])
+        (account / "94" / "測試-分身" / "SavedVariables").mkdir(parents=True)
+        self.assertIsNone(read())
+        path.write_text('AuctionStarDB = { ["data"] = { ["PvP|Horde|測試 角色"] = '
+                        '{ ["lastScan"] = 101, ["favorites"] = {} } } }', encoding="utf-8")
+        self.assertEqual(read()["items"], [])
+        path.unlink()
+        self.assertIsNone(read())
+
     def test_auctionator_keeps_the_scan_day_and_maps_suffixes(self):
         part = sync.auctionator_section(self.saved / "Auctionator.lua", {11: 12733})
         self.assertEqual(part["mode"], "摘要模式，件數是當天看過最多，可能含已賣掉的")  # no DungeonsForever save

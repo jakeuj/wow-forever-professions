@@ -454,9 +454,14 @@ def render(result, extra, source, record_time, bags_note, route=None, route_rows
 
 
 def main():
+    if "--leveling" in sys.argv[1:]:
+        from leveling_ah import main as leveling_main
+        sys.argv.remove("--leveling")
+        return leveling_main()
     if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--leveling", action="store_true", help="懲戒練功個人快訊，--leveling --help 查看篩選選項")
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="repo root holding the personal pages (default: cwd)")
     parser.add_argument("--pages", nargs="+", default=list(PAGES), help="page folders to read (default: endgame alchemy speculation)")
     parser.add_argument("--root", help="WoW install root for Syndicator and the scan (overrides ~/.config/wow-forever/local.md)")

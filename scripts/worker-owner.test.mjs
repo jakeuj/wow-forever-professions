@@ -91,7 +91,7 @@ test('Reader：公開 /mcp 看不到私人工具，私人網址才列出', async
     ['get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions']);
   assert.equal(open.some(tool => tool.description.includes('私人網址')), false);
   const mine = await list(`/mcp/${KEY}`);
-  assert.deepEqual(mine.slice(5).map(tool => tool.name), ['get_my_inventory', 'get_gear_upgrades']);
+  assert.deepEqual(mine.slice(5).map(tool => tool.name), ['get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief']);
   assert.match(mine[0].description, /source/u);
   assert.equal(await list('/mcp/wrong'), 404);
   const wrong = await reader.fetch(new Request('https://worker.example/mcp', { method: 'POST',
@@ -99,7 +99,7 @@ test('Reader：公開 /mcp 看不到私人工具，私人網址才列出', async
   assert.equal((await wrong.json()).result.tools.length, 5);
   const bearer = await reader.fetch(new Request('https://worker.example/mcp', { method: 'POST',
     headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }), env);
-  assert.equal((await bearer.json()).result.tools.length, 7);
+  assert.equal((await bearer.json()).result.tools.length, 8);
   const missing = await reader.fetch(new Request('https://worker.example/mcp/wrong', { method: 'POST', body: '{}' }), env);
   assert.deepEqual([missing.status, missing.headers.get('Access-Control-Allow-Origin')], [404, '*']);
   // The KV key has no public path.
@@ -138,7 +138,7 @@ test('Publisher：OWNER_PUSH_TOKEN 才能讀寫，較舊的部分保留 KV 裡�
     auctionator: null, syndicator: { at: at(2), characters: [{ name: '測試 角色' }] } };
   const merged = await (await send('PUT', second)).json();
   assert.deepEqual(merged.sections, { scan: { at: at(30), from: 'stored' }, auctionator: { at: at(30), from: 'stored' },
-    syndicator: { at: at(2), from: 'push' }, gear: null });
+    syndicator: { at: at(2), from: 'push' }, gear: null, favorites: null, professions: null, quests: null });
   const now = await (await send('GET')).json();
   assert.deepEqual([now.pushedAt, now.scan.levels, now.syndicator.characters.length], [at(1), {}, 1]);
 
@@ -285,4 +285,24 @@ test('get_gear_upgrades：官方 API 較新時逐項附目前官方價', async (
   assert.equal(plain.specs[0].slots.length, 2);
   assert.match((await call('get_gear_upgrades', { spec: 'holy' }, current)).error, /ret/u);
   assert.match((await call('get_gear_upgrades', {}, setup({ [OWNER_KEY]: { ...owner(), gear: null } }))).error, /owner_sync/u);
+});
+
+test('練功快訊只供私人 MCP，星號尚未同步時仍能分辨已知及缺資料', async () => {
+  const ctx = setup();
+  const result = await call('get_my_ah_brief', {}, ctx);
+  assert.equal(result.level, 41);
+  assert.equal(result.favoritesAt, null);
+  assert.equal(result.buy.length, 0);
+  assert.ok(result.sources.every(s => s.atTaipei));
+  assert.ok((await call('get_my_ah_brief', { category: 'unknown' }, ctx)).error);
+  const hidden = await call('get_my_ah_brief', {}, ctx, false);
+  assert.ok(hidden.rpcError || hidden.error);
+});
+
+test('移除最後一顆星後，同一次掃描的舊存檔無法把它加回', () => {
+  const section = (savedAt, items) => ({ at: minutes(30), savedAt, character: '甲-乙', items });
+  const newer = { ...owner(), favorites: section(minutes(8), []) };
+  const old = { ...owner(), favorites: section(minutes(12), [{ id: 1 }]) };
+  assert.deepEqual(mergeOwnerSnapshot(newer, old).merged.favorites.items, []);
+  assert.deepEqual(mergeOwnerSnapshot(old, newer).merged.favorites.items, []);
 });

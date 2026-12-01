@@ -98,3 +98,11 @@
 .mk-ah-more .button-compact { margin-top: 2px; }
 .mk-ah-result { color: #c9bfa6 !important; }
 .mk-share-field textarea { box-sizing: border-box; width: 100%; padding: 6px 10px; border: 1px solid #74603d99; border-radius: 0; background: #0b0e0d; color: #ece3cc; font: inherit; font-size: 12px; line-height: 1.6; resize: vertical; }
+
+#leveling-ah { scroll-margin-top: 5rem; }
+#leveling-ah .mk-controls { display: flex; flex-wrap: wrap; gap: 1rem; }
+#leveling-results details { border-top: 1px solid var(--line, #736345); padding: .65rem 0; }
+#leveling-results details details { margin-inline-start: 1rem; }
+#leveling-results summary { cursor: pointer; }
+#leveling-results summary span, #leveling-results summary small { display: inline-block; margin-inline-start: .8rem; }
+#leveling-results p { overflow-wrap: anywhere; }

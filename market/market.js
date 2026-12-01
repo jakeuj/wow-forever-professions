@@ -1,3 +1,4 @@
+import { mountLevelingPanel } from './leveling-panel.mjs';
 import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
 
 // Personal market page: renders market/data.json (built by scripts/build-market-data.py
@@ -94,6 +95,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     } catch {
       favStored = false;
     }
+    window.dispatchEvent(new Event('wfp-market-stars'));
   };
   let shared = null; // ids from a #fav= link, in the order they were shared
 
@@ -482,7 +484,9 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     .then(async data => {
       classes = data.classes;
       subclasses = data.subclasses;
-      const listing = marketItems(data, await auctionsRequest);
+      const record = await auctionsRequest;
+      const listing = marketItems(data, record);
+      mountLevelingPanel(record, new Map(data.items.map(row => [row[data.fields.indexOf('id')], row[data.fields.indexOf('name')]])), () => favorites);
       items = listing.items;
       apiHour = listing.apiHour;
       const { apiUpdatedAt, apiNewer } = listing;
@@ -509,5 +513,6 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     })
     .catch(() => {
       summary.textContent = '行情資料讀取失敗，請重新整理頁面。';
+      document.querySelector('#leveling-status').textContent = '物品資料暫時無法讀取，請重新整理頁面。';
     });
 })();

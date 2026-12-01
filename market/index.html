@@ -17,17 +17,17 @@
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261119-guild">
   <link rel="stylesheet" href="../endgame/endgame.css?v=20261119-inline-links">
-  <link rel="stylesheet" href="./market.css?v=20261125-observation">
+  <link rel="stylesheet" href="./market.css?v=20261201-leveling">
   <link rel="stylesheet" href="./tools.css">
   <script type="module" src="./bulk.mjs"></script>
   <script src="../endgame/ah-copy.js?v=20261119-shopping" defer></script>
-  <script type="module" src="./market.js?v=20261120-model"></script>
+  <script type="module" src="./market.js?v=20261201-brief"></script>
 </head>
 <body>
   <a class="skip-link" href="#prices">跳至行情列表</a>
   <header class="site-header">
     <a class="brand" href="../" aria-label="回黎明之劍公會首頁"><img src="../assets/crest.svg" alt="" width="34" height="38"><span><span class="brand-guild">黎明之劍</span><span class="brand-divider"> / </span>專業議事廳<small>WOW FOREVER · HORDE GUILD</small></span></a>
-    <nav aria-label="本頁導覽"><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
+    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
   </header>
 
   <main id="top">
@@ -42,6 +42,17 @@
         <li data-market-api hidden></li>
       </ul>
       <p class="eg-privacy"><span aria-hidden="true">✧</span>價格是掛單價，不是成交價；掃描之後可能已經被買走。對面陣營與中立拍賣場的價格請看阿莫比。</p>
+    </section>
+
+    <section id="leveling-ah" class="section-wrap tool-panel" aria-labelledby="leveling-title">
+      <h2 id="leveling-title">懲戒聖騎練功採買</h2>
+      <form id="leveling-filters" class="mk-controls">
+        <label>角色等級<input type="number" name="level" min="40" max="60" value="40" required></label>
+        <label>用途<select name="category"></select></label>
+        <label>令狀交付地區<select name="zone"><option value="">依練功等級</option></select></label>
+      </form>
+      <p id="leveling-status" role="status">正在讀取部落行情…</p>
+      <div id="leveling-results"></div>
     </section>
 
     <section id="bulk" class="section-wrap tool-panel" aria-labelledby="bulk-title">

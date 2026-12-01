@@ -30,6 +30,7 @@ WOW_FOREVER_OWNER_PUSH_TOKEN and WOW_FOREVER_OWNER_MCP_KEY.
 
 import argparse
 import datetime
+import email.utils
 import json
 import os
 from pathlib import Path
@@ -78,6 +79,61 @@ def slug_of(name):
 
 
 # ---- parts -----------------------------------------------------------------
+
+def favorites_section(forever, slug):
+    """Read the main character's Auction Star cache. Forever may save only its given name."""
+    if not slug:
+        return None
+    from waylaid_crates import lua_table
+    matches = []
+    for path in forever.glob("WTF/Account/*/SavedVariables/AuctionStar.lua"):
+        account = path.parent.parent
+        roster = {slug_of(folder.name) for folder in account.glob("*/*") if (folder / "SavedVariables").is_dir()}
+        if slug not in roster:
+            continue
+        data = (lua_table(path, "AuctionStarDB") or {}).get("data") or {}
+        for raw_key, bucket in data.items():
+            realm, faction, name = si.utf8(raw_key).split("|")
+            if faction != "Horde" or realm not in ("", "PvP"):
+                continue
+            key = slug_of(name)
+            possible = {s for s in roster if s == key or s.split("-")[0] == key}
+            if possible != {slug} or not bucket.get("lastScan"):
+                continue
+            items = []
+            for entry in (bucket.get("favorites") or {}).values():
+                if not isinstance(entry.get("itemID"), int):
+                    continue
+                items.append({"id": entry["itemID"], "name": si.utf8(entry.get("name", "")),
+                              "itemLevel": entry.get("itemLevel", 0), "suffix": entry.get("itemSuffix", 0),
+                              "petSpeciesID": entry.get("petSpeciesID", 0), "minPrice": entry.get("minPrice"),
+                              "quantity": entry.get("quantity"), "updated": entry.get("updated")})
+            matches.append({"character": slug, "at": iso(bucket["lastScan"]), "savedAt": iso(path.stat().st_mtime), "items": items})
+    return max(matches, key=lambda part: part["at"], default=None)
+
+
+def character_section(api, slug, section):
+    path = "professions" if section == "professions" else "quests/completed"
+    result = api.get(f"/profile/wow/character/{slug}/{path}")
+    data = result["payload"]
+    if result["status"] != 200 or not result["last_modified"]:
+        raise ValueError(f"{path}: HTTP {result['status']} 或時間不明")
+    stamp = email.utils.parsedate_to_datetime(result["last_modified"]).timestamp()
+    part = {"at": iso(stamp), "character": slug}
+    if section == "quests":
+        part["completed"] = [q["id"] for q in data["quests"]]
+    else:
+        skills = {}
+        for row in data["primaries"] + data.get("secondaries", []):
+            tiers = row.get("tiers") or []
+            if tiers:
+                strongest = max(tiers, key=lambda t: t.get("skill_points", 0))
+                skills[str(row["profession"]["id"])] = {
+                    "skill": strongest.get("skill_points", 0), "cap": strongest.get("max_skill_points", 0),
+                    "known": sorted({r["id"] for t in tiers for r in t.get("known_recipes", [])})}
+        part["skills"] = skills
+    return part
+
 
 def scan_section(root):
     """DungeonsForever's newest complete Horde scan: {at, levels, unread}, or None."""
@@ -197,7 +253,7 @@ def compact_gear(out):
             "characterData": {"kind": who["kind"], "label": {"local": "Syndicator", "api": "角色 API"}.get(who["kind"]),
                               "at": iso(who["at"]) if who["at"] else None},
             "slots": [{"slot": r["slot"], "baseline": r["baseline"],
-                       "owned": [owned(o, r["key"]) for o in r["owned"]],
+                       "owned": [owned(o, r["key"]) for o in r["owned"]], "crafts": r.get("crafts", []),
                        "now": [offer(o, r["key"]) for o in r["now"]],
                        "later": [offer(o, r["key"]) for o in r["later"]]} for r in out["slots"]]}
 
@@ -220,16 +276,19 @@ def shared_listings(notes):
     return fetch
 
 
-def gear_section(root, slug, cache, notes, workers=4, now=None):
+def gear_section(root, slug, cache, notes, workers=4, now=None, known=()):
     """Upgrades for each spec of the main character's class, as auction_gear's auto mode: the
     character from Syndicator, listings from the newer of the local scan and the auction API, and
     random-stat gear from the API, since a scan cannot tell which suffix is still listed."""
     specs = {}
     listings = shared_listings(notes)
+    from leveling_route import recipe_library
+    craftable = {r["product"]: r for r in (recipe_library("blacksmithing") or {}).values()
+                 if r.get("product") and r.get("battle_net_recipe_id") in known and r.get("reagents")}
     for key in ag.SPECS:
         args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source="auto",
                                   character_source="local", root=str(root), cache=cache, workers=workers,
-                                  api_listings=listings)
+                                  api_listings=listings, craftable=craftable)
         try:
             specs[key] = compact_gear(ag.analyze(args))
         except SystemExit as error:  # another class, or a save is missing
@@ -242,7 +301,7 @@ def gear_section(root, slug, cache, notes, workers=4, now=None):
     return {"at": max(times), "computedAt": iso(time.time() if now is None else now), "character": slug, "specs": specs}
 
 
-def build_snapshot(root, slug=None, gear=True, cache=None, now=None):
+def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=False):
     """(snapshot, notes). A part whose save is missing or unreadable is null, with a note."""
     root = Path(root)
     forever = root if root.name == "_forever_" else root / "_forever_"
@@ -256,6 +315,16 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None):
             snapshot[name] = None
             notes.append(f"{name}：{type(error).__name__} {error}")
 
+    if profile and slug:
+        import forever_api
+        try:
+            api = forever_api.Api()
+            for section in ("professions", "quests"):
+                part(section, lambda: character_section(api, slug, section))
+        except (SystemExit, OSError, ValueError) as error:
+            notes.append(f"角色 API：{error}")
+
+    part("favorites", lambda: favorites_section(forever, slug))
     part("scan", lambda: scan_section(root))
     saves = ap.find_saved_files(root)
     suffixes = ag.suffix_bonus(forever / "Interface" / "AddOns")
@@ -265,12 +334,18 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None):
     snapshot["gear"] = None
     if gear and slug and snapshot["auctionator"] and snapshot["syndicator"]:
         cache = cache or Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip"
-        part("gear", lambda: gear_section(root, slug, cache, notes))
+        book = (snapshot.get("professions") or {}).get("skills", {}).get("164", {})
+        part("gear", lambda: gear_section(root, slug, cache, notes, known=book.get("known", [])))
     return snapshot, notes
 
 
 def describe(snapshot):
     lines = []
+    for key, label in (("professions", "專業配方"), ("quests", "已完成任務")):
+        if s := snapshot.get(key):
+            lines.append(f"{label} {taipei(s['at'])}")
+    if s := snapshot.get("favorites"):
+        lines.append(f"Auction Star {taipei(s['at'])}：{len(s['items'])} 項星號收藏")
     if s := snapshot.get("scan"):
         lines.append(f"無限副本手冊掃描 {taipei(s['at'])}：{len(s['levels'])} 項有價階，{len(s['unread'])} 項沒讀到價階")
     if s := snapshot.get("auctionator"):
@@ -383,7 +458,7 @@ def main():
     if not slug:
         from leveling_route import local_slug
         slug = local_slug("~/.config/wow-forever/local.md")
-    snapshot, notes = build_snapshot(root, slug=slug, gear=not args.no_gear, cache=args.cache)
+    snapshot, notes = build_snapshot(root, slug=slug, gear=not args.no_gear, cache=args.cache, profile=True)
     body = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=list)
     for line in describe(snapshot) or ["沒有讀到任何存檔"]:
         print(f"- {line}")
@@ -394,7 +469,7 @@ def main():
         args.out.write_text(body, encoding="utf-8")
     if args.dry_run:
         return None
-    if not any(snapshot[name] for name in ("scan", "auctionator", "syndicator", "gear")):
+    if not any(snapshot[name] for name in ("scan", "auctionator", "syndicator", "gear", "favorites")):
         sys.exit("nothing to upload: /reload in game first, or check --root")
     result = worker(args.url, require_secret("push"), "PUT", snapshot) or {}
     kept = [name for name, part in (result.get("sections") or {}).items() if part and part.get("from") == "stored"]

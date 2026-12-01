@@ -539,7 +539,12 @@ def analyze(args):
         if info and (not info[2] or lo <= info[2] <= hi):
             wanted.setdefault(item_id, {})[bonus] = price
 
-    tips = fetch_all(args.cache, [(i, ()) for i in set(wanted) | {o[0] for o in owned if fits(o[0])}], args.workers)
+    craftable = {}
+    for item_id, recipe in getattr(args, "craftable", {}).items():
+        info = fits(item_id)
+        if info and info[2] and lo <= info[2] <= hi:
+            craftable[item_id] = recipe
+    tips = fetch_all(args.cache, [(i, ()) for i in set(wanted) | set(craftable) | {o[0] for o in owned if fits(o[0])}], args.workers)
     is_random = lambda i: (parse_tooltip(tips.get((i, ()))) or {}).get("random")
     extra = {(i, b) for i, groups in wanted.items() if is_random(i) for b in groups if b}
     extra |= {(o[0], o[1]) for o in owned if o[1] and fits(o[0]) and is_random(o[0])}
@@ -588,6 +593,14 @@ def analyze(args):
                 group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
                 group["offers"][key] = item
 
+    for item_id, recipe in craftable.items():
+        info = fits(item_id)
+        item = item_for(item_id, ())
+        if item and lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
+            group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
+            group.setdefault("crafts", []).append({"id": item_id, "name": item["name"], "level": item["req"],
+                "score": score(item, spec["weights"], info[0]), "reagents": recipe["reagents"]})
+
     result = []
     for label, group in slots.items():
         mine = sorted(group["owned"].values(), key=lambda i: -i["score"])
@@ -600,7 +613,7 @@ def analyze(args):
         for o in now + later + mine[:keep]:
             o["name"] = display_name(args.cache, o)
         result.append({"slot": label, "key": group["slot"], "owned": mine[:keep], "baseline": baseline,
-                       "now": now, "later": later})
+                       "now": now, "later": later, "crafts": [r for r in group.get("crafts", []) if r["score"] > baseline]})
     order = list(dict.fromkeys(SLOT_NAMES.values()))
     result.sort(key=lambda r: order.index(r["slot"]))
 

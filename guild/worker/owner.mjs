@@ -7,7 +7,7 @@ export const OWNER_KEY = 'owner-snapshot';
 export const OWNER_LIFETIME = 30 * 24 * 3600 * 1000;
 export const OWNER_MAX_BYTES = 4 * 1024 * 1024;
 // Each section comes from its own save file and carries that file's time.
-export const OWNER_SECTIONS = ['scan', 'auctionator', 'syndicator', 'gear'];
+export const OWNER_SECTIONS = ['scan', 'auctionator', 'syndicator', 'gear', 'favorites', 'professions', 'quests'];
 
 const encoder = new TextEncoder();
 
@@ -43,6 +43,11 @@ const isObject = value => Boolean(value) && typeof value === 'object' && !Array.
 function validSection(name, section, now) {
   if (section === null || section === undefined) return true;
   if (!isObject(section) || !(stamp(section.at) <= now + 60_000)) return false;
+  if (name === 'professions') return typeof section.character === 'string' && isObject(section.skills)
+    && Object.values(section.skills).every(skill => isObject(skill) && Number.isInteger(skill.skill) && Array.isArray(skill.known));
+  if (name === 'quests') return typeof section.character === 'string' && Array.isArray(section.completed);
+  if (name === 'favorites') return typeof section.character === 'string' && Array.isArray(section.items)
+    && section.items.every(row => isObject(row) && Number.isSafeInteger(row.id) && row.id > 0);
   if (name === 'scan') return isObject(section.levels) && Array.isArray(section.unread);
   if (name === 'auctionator') return isObject(section.items) && (section.random === undefined || isObject(section.random));
   if (name === 'syndicator') return Array.isArray(section.characters) && section.characters.every(isObject);
@@ -62,7 +67,9 @@ export function mergeOwnerSnapshot(previous, next) {
   for (const name of OWNER_SECTIONS) {
     const old = isObject(previous?.[name]) ? previous[name] : null;
     const fresh = isObject(next[name]) ? next[name] : null;
-    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at));
+    const sameScanOlderSave = name === 'favorites' && old && fresh && old.at === fresh.at
+      && stamp(old.savedAt) > stamp(fresh.savedAt);
+    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at) || sameScanOlderSave);
     merged[name] = keepOld ? old : fresh;
     kept[name] = merged[name] ? { at: merged[name].at, from: keepOld ? 'stored' : 'push' } : null;
   }
