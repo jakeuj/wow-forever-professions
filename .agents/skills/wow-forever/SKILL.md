@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、插件與客戶端、專業傳承與練等、拍賣行情、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -32,10 +32,12 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | --- | --- |
 | 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比較智力、法傷、力量或攻強時看[練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)；考慮洗滿光之勇士或洗點後要買什麼，見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
+| 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
 | 練等換裝、任務獎勵、拍賣比裝 | 問「照我的懲戒天賦，拍賣場有沒有比身上好的裝」，依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)查軍械庫、附魔、庫存與未評分掛單。一般部位升級見[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)，任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
-| 懲戒練等兼坦或補、法傷板甲能否共用 | 見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。按完整詞綴判讀傷害與治療，先找已有裝備，再比副本換裝與買價。 |
+| 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 背包、銀行、信箱或跨角色庫存 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
+| 清背包、哪些任務道具能丟或已經能交 | 依[清背包與任務道具](references/syndicator-inventory.md#清背包與任務道具)核對角色進度、物品用途與實際可騰出的一般背包格數。 |
 | 傳承點數、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
 | 遊戲內自動選路、完整掃描與缺料清單 | [DungeonsForever＋Auctionator 專業衝等](references/profession-addon-workflow.md) |
@@ -49,7 +51,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 主角色懲戒練到 60、今天 AH 要注意什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)。另指定專業路線、期貨或全市場異動時，走下一列的行情快訊。 |
-| 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`，列出買價、該價件數、扣費後期望淨利與單件回本率。 |
+| 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
 | AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
@@ -58,7 +60,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |
 | 漂流木箱（遭攔截的木箱）、商人貢獻點：用部落 AH 掃描和分身庫存，比較最低現金支出與填料市值 | [遭攔截的木箱](references/waylaid-crates.md) |
-| 工匠令狀、補給聲望（杜洛塔補給與物流）：按聲望缺額先交備齊的令狀、用 AH 價階補差額、密封令狀 | [工匠令狀與補給聲望](references/craftsman-writs.md) |
+| 工匠令狀、補給聲望（杜洛塔補給與物流）、密封令狀 | 每日交付上限與台服重置時間見[令狀機制](references/craftsman-writs.md#機制)。木箱助手的搜尋區域、依等級和部落鳥點選地圖，讀[交付區域篩選](references/craftsman-writs.md#交付區域篩選)。按聲望缺額先交備齊的令狀、用 AH 價階補差額，讀[每份令狀的成本](references/craftsman-writs.md#每份令狀的成本)。 |
 
 ### API、網站與公會
 

@@ -9,6 +9,13 @@ Battle.net API 只給已穿裝備，背包、銀行與信箱要靠插件存檔�
 - **信箱**：拍賣場買到的物品先寄到信箱。站主說買到了、存檔裡卻還在信箱時，提醒去領；經典版信件 30 天後退回或刪除，永恆以遊戲內為準。
 - 存檔含角色名稱，只在本機讀，不寫進 repo。
 
+## 清背包與任務道具
+
+- **先算可放一般物品的空格。** 用 `syndicator_inventory.py --character '名 姓-PvP' --json` 定位角色與存檔。`parts.bags` 會合併材料袋和鑰匙圈。要算空格或某物佔幾格，用同腳本的 `load_data(path)` 讀該角色原始 `bags`。永恆版 Syndicator 依序存放主背包（索引 1）、四個裝備背包（2～5）、材料袋（6）與鑰匙圈（7）。用 `containerInfo.bags[n-1]` 核對第 2～6 袋的袋型，箭袋等專用袋另計。每個空槽算一格，物品整疊移出才騰出一格。
+- **核對這隻角色做到哪一步。** 在同帳號的 `SavedVariables/Questie.lua` 讀 `QuestieConfig.char["名 姓"]`。按任務 ID 看 `journey` 裡最近的接取（`Accept`）、放棄（`Abandon`）或交付（`Complete`）事件，再對照 `complete` 與 `forever_api.py character '名-姓' --part quests/completed`。官方清單只列已交任務；缺少事件或完成紀錄時，保留進度未知，若有較新的任務日誌就採用。回報背包存檔時間及採用的任務資料時間。
+- **依物品 ID 核對用途。** 從本機 QuestieDB 找任務，查永恆繁中任務全文、交付目標與後續步驟。任務發給玩家的物品（`sourceItemId`）可能是說明書、工具或交付品。例：「科多獸皮卷軸」只說明誘捕方法，交付目標是霜喉的鬃毛；同樣可以右鍵閱讀的「菲茲爾·銅栓的信」卻要送到馬特克手上。遇到鑰匙、傳送器、可互動物品或藏書，也要查任務結束後的用途與交付對象。[霜喉雪人](https://www.wowhead.com/forever/tw/quest=1136) · [流放者馬特克](https://www.wowhead.com/forever/tw/quest=1106) · [永恆資料來源](public-data-sources.md)
+- **依背包現況給操作。** 先列能直接丟的品項與格數，再列材料已齊可交的任務，附符合陣營的地圖、NPC 與座標。把尚缺幾件、後續要用或適合暫存銀行的物品交代清楚。一般背包的預估淨空位要扣掉會占格的任務獎勵；已在鑰匙圈的鑰匙對一般空位沒有影響。用途未查明時，建議先留。
+
 ## 魚類庫存與物品 ID
 
 1. 用 `syndicator_inventory.py --json` 讀完整庫存，可用 `--character` 指定角色。問包包就讀 `parts.bags.items`，問銀行、信箱或跨角色庫存就依題意納入 `bankTabs`、舊存檔的 `bank` 或 `mail`，並保留位置別的件數。回報使用的存檔時間，尚未記錄的位置標成未記錄。

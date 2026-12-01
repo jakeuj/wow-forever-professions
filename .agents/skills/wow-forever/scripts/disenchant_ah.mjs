@@ -43,7 +43,7 @@ async function main() {
   if (!currentDepth(snapshot)) throw new Error(quoteLabel(snapshot) + '，需要三小時內的部落快照。');
   const catalog = JSON.parse(await readFile(new URL('../../../../market/disenchant.json', import.meta.url)));
   const ranked = rankDisenchants(catalog, snapshot.depth, 'sale');
-  console.log(quoteLabel(snapshot) + '｜材料拍賣扣 5%');
+  console.log(quoteLabel(snapshot) + '｜假設材料按估價售出，扣 5% 拍賣費。回本率只計分解結果的機率。');
   let spent = 0;
   let expectedSpread = 0;
   let matches = 0;
@@ -54,7 +54,7 @@ async function main() {
     if (!quantity) continue;
     const stock = item.count == null ? `該價件數未知（共掛 ${snapshot.listedTotals[item.id]} 件）` : `該價 ${item.count} 件`;
     console.log(`${item.name}｜最低一口價 ${money(item.price)}｜${stock}｜每件期望值 ${money(item.value)}｜每件期望淨利 +${money(item.spread)}｜回本率 ${(item.breakEvenRate * 100).toFixed(1)}%`
-      + (budget < Infinity ? `｜建議買 ${quantity} 件` : ''));
+      + (budget < Infinity ? `｜預算可買 ${quantity} 件` : ''));
     spent += quantity * item.price;
     expectedSpread += quantity * item.spread;
     matches++;
