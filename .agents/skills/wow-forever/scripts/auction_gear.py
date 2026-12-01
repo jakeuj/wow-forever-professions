@@ -6,6 +6,7 @@ for that spec. Equipment-manager sets live on the server and are not in any save
 file, so the items you own (worn, bags, bank, mail) stand in for both sets.
 
     python3 auction_gear.py --spec ret               # main character in local.md
+    python3 auction_gear.py --spec ret --candidates --below 60  # unranked JSON for custom comparisons
     python3 auction_gear.py --spec prot --ahead 3
     python3 auction_gear.py --spec ret --character 名字-姓氏 --level 40
 
@@ -94,7 +95,8 @@ STAT_RULES = [
 STAT_LABELS = {"STR": "力量", "AGI": "敏捷", "STA": "耐力", "INT": "智力", "SPI": "精神", "AP": "攻強",
                "SP": "法術強度", "CRIT": "致命一擊 %", "HIT": "命中 %", "DEF": "防禦", "DODGE": "閃躲 %",
                "PARRY": "招架 %", "BLOCKP": "格擋 %", "BLOCKV": "格擋值", "BARMOR": "額外護甲"}
-EFFECT = ("裝備：", "使用：", "命中率：", "擊中時")
+EFFECT = ("裝備：", "使用：", "使用:", "命中率：", "擊中時")
+CANDIDATE_STAT_RULES = STAT_RULES + [("HOLY", r"^裝備：\s*使神聖法術和效果所造成的傷害最多提高(\d+)點")]
 LINK = re.compile(r"\|Hitem:([^|]*)\|h\[([^\]]*)\]")
 
 
@@ -108,7 +110,7 @@ def tooltip_lines(markup):
     return [line.strip() for line in text.split("\n") if line.strip()]
 
 
-def parse_tooltip(payload):
+def parse_tooltip(payload, include_tooltip=False):
     """Name, quality, required level, armor, weapon DPS, stats and unscored effects of one tooltip."""
     markup = (payload or {}).get("tooltip") or ""
     if not markup:
@@ -123,7 +125,12 @@ def parse_tooltip(payload):
     # The auction house search matches the base name (銀石項鏈), not the suffixed one (猛虎之銀石項鏈).
     out = {"name": name, "search": search, "quality": payload.get("quality"), "req": 0, "armor": 0, "dps": None,
            "random": any("隨機附魔" in line for line in lines), "stats": {}, "effects": []}
+    if include_tooltip:
+        out["tooltip"] = lines
+    rules = CANDIDATE_STAT_RULES if include_tooltip else STAT_RULES
     for line in lines:
+        if re.match(r"^\(\d+\)\s*組合\s*[:：]", line):
+            continue  # conditional set bonus; the full tooltip retains it for loadout comparisons
         if m := re.match(r"需要等級\s*(\d+)", line):
             out["req"] = int(m.group(1))
         elif m := re.match(r"^(\d+)\s*護甲$", line):
@@ -131,7 +138,7 @@ def parse_tooltip(payload):
         elif m := re.search(r"每秒傷害\s*([\d.]+)", line):
             out["dps"] = float(m.group(1))
         matched = False
-        for key, pattern in STAT_RULES:
+        for key, pattern in rules:
             m = re.search(pattern, line)
             if m and key not in out["stats"]:
                 value = next(g for g in m.groups() if g)
@@ -263,7 +270,7 @@ def confirmed_randoms(prices, stamp, suffixes, present):
     return out
 
 
-def api_listings():
+def api_listings(lowest_quantities=None):
     """{(item id, bonus ids): [lowest buyout, units]} and the snapshot time from the auction API."""
     import forever_api  # credentials from the environment, Keychain or DPAPI
     status, headers, body = forever_api.fetch(API, {"Authorization": f"Bearer {forever_api.get_token()}"}, timeout=180)
@@ -277,6 +284,11 @@ def api_listings():
         key = (item["id"], tuple(item.get("bonus_lists") or ()))
         low, units = out.get(key, (None, 0))
         unit = buyout // quantity
+        if lowest_quantities is not None:
+            if low is None or unit < low:
+                lowest_quantities[key] = quantity
+            elif unit == low:
+                lowest_quantities[key] += quantity
         out[key] = [unit if low is None else min(low, unit), units + quantity]
     modified = (headers or {}).get("Last-Modified")
     return out, email.utils.parsedate_to_datetime(modified).timestamp() if modified else None
@@ -411,8 +423,13 @@ def main():
     p.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip")
     p.add_argument("--workers", type=int, default=4, help="parallel Wowhead lookups")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--candidates", action="store_true",
+                   help="export unranked JSON including cloth, leather, tooltips and owned gear up to --ahead")
     args = p.parse_args()
     out = analyze(args)
+    if args.candidates:
+        json.dump(out, sys.stdout, ensure_ascii=False)
+        return
     if args.json:
         keys = ("character", "spec", "level", "unit", "sources", "slots")
         json.dump({k: out[k] for k in keys}, sys.stdout, ensure_ascii=False, indent=1, default=list)
@@ -429,7 +446,7 @@ def main():
         for o in r["now"] + r["later"]:
             when = "現在" if o["req"] <= out["level"] else f"{o['req']} 級"
             search = f"（搜尋「{o['search']}」）" if o.get("search") and o["search"] != o["name"] else ""
-            print(f"  {when:>5} +{o['gain']:g}  {o['name']}{search}  需要 {o['req']} 級  {coin(o['price'])} ×{o['units']}  {stat_text(o, r['key'])}")
+            print(f"  {when:>5} +{o['gain']:g}  {o['name']}{search}  需要 {o['req']} 級  最低 {coin(o['price'])}（共 {o['units']} 件）  {stat_text(o, r['key'])}")
 
 
 def analyze(args):
@@ -440,6 +457,7 @@ def analyze(args):
     argparse.Namespace to upload the result.
     """
     spec = SPECS[args.spec]
+    candidates = getattr(args, "candidates", False)
 
     root = ap.resolve_wow_root(args.root)
     forever = root if root.name == "_forever_" else root / "_forever_"
@@ -496,15 +514,20 @@ def analyze(args):
                     "rows": scan_listings(prices, full[0], suffixes, present),
                     "sure": confirmed_randoms(prices, full[0], suffixes, present)}
     api = None
+    lowest_quantities = {}
     if args.source != "scan":
         try:
-            rows, at = (getattr(args, "api_listings", None) or api_listings)()  # owner_sync shares one fetch
+            if candidates:
+                rows, at = api_listings(lowest_quantities)
+            else:
+                rows, at = (getattr(args, "api_listings", None) or api_listings)()  # owner_sync shares one fetch
             api = {"kind": "api", "at": at, "rows": rows}
         except (SystemExit, OSError, ValueError) as error:
             print(f"auction API failed: {error}", file=sys.stderr)
     market, other_market = pick(scan, api, args.source)
     if market is None:
         sys.exit("no listings: run a full scan and /reload, or check the API credentials")
+    unsure = set()
     if market is scan and api is not None and args.source == "auto":
         # Auctionator keeps every suffix seen that day and the snapshot counts by item id, so a
         # random-stat item whose suffix counts do not add up to the snapshot's units may have sold
@@ -519,6 +542,9 @@ def analyze(args):
                         f"{len(unsure)} 種分不出，用拍賣 API {stamp(api['at'])}")
 
     gear, sub_names = parse_gear((addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua").read_text(encoding="utf-8"))
+    allowed_subs = spec["armor"] | spec["subs"]
+    if candidates:
+        allowed_subs |= {"布甲", "皮甲"}
 
     def fits(item_id):
         """(slot, subclass name, addon's required level) when the spec can use the item, else None."""
@@ -528,7 +554,7 @@ def analyze(args):
         sub = sub_names.get((g["class"], g["subclass"]), "")
         if g["slot"] not in spec["slots"]:
             return None
-        if g["slot"] not in ACCESSORY and sub not in spec["armor"] | spec["subs"]:
+        if g["slot"] not in ACCESSORY and sub not in allowed_subs:
             return None
         return g["slot"], sub, g["req"]
 
@@ -554,13 +580,43 @@ def analyze(args):
         random = is_random(item_id)
         if random and not bonus:
             return None  # stats unknown without the suffix
-        parsed = parse_tooltip(tips.get((item_id, bonus if random else ())))
+        data = tips.get((item_id, bonus if random else ()))
+        parsed = parse_tooltip(data, include_tooltip=candidates)
         if parsed:
             parsed["id"], parsed["bonus"] = item_id, (bonus if random else ())
+            if candidates:
+                slot, sub, _ = fits(item_id)
+                parsed.update(slot=slot, subclass=sub)
+                if sub == "板甲":
+                    parsed["req"] = max(spec["plate_at"], parsed["req"])
         return parsed
 
     def plate_ok(sub, req):
         return sub != "板甲" or max(level, req) >= spec["plate_at"]
+
+    sources = [source_line("角色", who, other_who, {"local": "Syndicator", "api": "角色 API"}),
+               source_line("拍賣", market, other_market, {"scan": f"拍賣小幫手完整掃描（{scan['mode'] if scan else ''}）",
+                                                         "api": "拍賣 API"})]
+    if who["kind"] == "api":
+        sources.append(f"背包、銀行、信箱：Syndicator {stamp(local['at'])}" if local else
+                       "背包、銀行、信箱：沒讀到，只跟身上穿的比")
+
+    if candidates:
+        inventory = []
+        for item_id, bonus, _, where in owned:
+            if fits(item_id) and (item := item_for(item_id, bonus)) and item["req"] <= hi:
+                inventory.append(dict(item, where=where))
+        listings = []
+        for item_id, groups in wanted.items():
+            for bonus, (price, units) in groups.items():
+                item = item_for(item_id, bonus)
+                if item and lo <= item["req"] <= hi:
+                    from_api = market is api or item_id in unsure
+                    listings.append(dict(item, listing_bonus=bonus, price=price, units=units,
+                                         price_source="api" if from_api else "scan",
+                                         units_at_price=lowest_quantities.get((item_id, bonus)) if from_api else None))
+        return {"character": slug, "spec": args.spec, "level": level, "sources": sources,
+                "owned": inventory, "offers": listings}
 
     slots = {}
     for item_id, bonus, _, where in owned:
@@ -617,12 +673,6 @@ def analyze(args):
     order = list(dict.fromkeys(SLOT_NAMES.values()))
     result.sort(key=lambda r: order.index(r["slot"]))
 
-    sources = [source_line("角色", who, other_who, {"local": "Syndicator", "api": "角色 API"}),
-               source_line("拍賣", market, other_market, {"scan": f"拍賣小幫手完整掃描（{scan['mode'] if scan else ''}）",
-                                                         "api": "拍賣 API"})]
-    if who["kind"] == "api":
-        sources.append(f"背包、銀行、信箱：Syndicator {stamp(local['at'])}" if local else
-                       "背包、銀行、信箱：沒讀到，只跟身上穿的比")
     return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": spec["unit"],
             "sources": sources, "slots": result,
             "character_source": {"kind": who["kind"], "at": who["at"]},

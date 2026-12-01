@@ -31,8 +31,9 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
-| 配裝挑什麼屬性、屬性優先序、專精天賦配點（例：恢復薩滿補師） | [職業配裝屬性](references/class-gear-stats.md) |
-| 練等換裝：某等級該換什麼、任務獎勵、拍賣場買還是自己做（例：懲戒聖騎 40 級） | [懲戒聖騎（練等）](references/class-gear-stats.md#懲戒聖騎練等)。拍賣場有沒有比身上好的裝備，跑[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)的 `auction_gear.py`。依等級、陣營反查任務獎勵讀[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比較智力、法傷、力量或攻強時看[練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)；考慮洗滿光之勇士或洗點後要買什麼，見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
+| 練等換裝、任務獎勵、拍賣比裝 | 問「照我的懲戒天賦，拍賣場有沒有比身上好的裝」，依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)查軍械庫、附魔、庫存與未評分掛單。一般部位升級見[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)，任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 懲戒練等兼坦或補、法傷板甲能否共用 | 見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。按完整詞綴判讀傷害與治療，先找已有裝備，再比副本換裝與買價。 |
 | 背包、銀行、信箱或跨角色庫存 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
 | 傳承點數、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
@@ -51,6 +52,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
+| 懲戒騎的法傷鎧甲、雙手武器會比力量或攻強裝便宜嗎 | 依[法傷與物理後綴比價](references/auction-market.md#法傷與物理後綴比價)配對同一件裝的掛單，分別查板甲與雙手武器的現價及近期價差。 |
 | 查 AH 加星號的物品、確認收藏有沒有存到或匯出 CSV | 讀 [Auction Star 星號收藏](references/auction-market.md#auction-star-星號收藏)，從該角色的存檔取得清單。 |
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |

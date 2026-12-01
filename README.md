@@ -28,6 +28,8 @@
 
 [懲戒聖騎練功採買](market/index.html#leveling-ah)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
 
+懲戒練等也會坦或補副本時，可用[聖騎三系共用裝備](leveling/index.html#shared-gear)比對肩甲、護手與雙手武器的詞綴，決定哪些值得買、哪些留現有裝備就夠。
+
 - 行情頁的批量估價、六項製造的互動試算、配方利潤和團本採買共用 `market-depth.json`。現有拍賣排程把同一輪台區 PvP 部落 113 號價階送到公會 Publisher，Reader 自 KV 提供三小時內的快照。維護端也可在完整站主掃描後跑 `python scripts/build-crafting-leveling.py --root <遊戲目錄> --scan-depth-out market/scan-depth.json`，提供三小時內的同市場備援。
 - 路線資料以 `python scripts/build-crafting-leveling.py --addon-zip <DungeonsForever ZIP>` 重建。現有繁中候選路線來自 [DungeonsForever 2.1.118](https://www.curseforge.com/wow/addons/dungeonsforever/files/9696731) 與 repo 的已核對路線修訂。SHA 或版本以發佈包為準，更新後重新驗證六項製造與中途起算。
 - 自動選路預設 90% 達標機率，每次試算重新抓取可用價階，依庫存與學習條件搜尋。要更新完整自動配方庫，在上面的 ZIP 指令加上 `--auto-professions alchemy blacksmithing enchanting engineering leatherworking tailoring`。角色等級用於核對配方和升階條件，留空時仍可使用已學配方及已具備的技能階級。

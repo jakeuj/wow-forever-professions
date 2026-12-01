@@ -1,12 +1,14 @@
 import datetime
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
-from auction_gear import SPECS, confirmed_randoms, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
+from auction_gear import SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
 # fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
@@ -28,6 +30,12 @@ RING = {
 
 
 class TooltipTest(unittest.TestCase):
+    def test_candidates_keep_holy_damage_and_conditional_set_text_separate(self):
+        item = parse_tooltip({"tooltip": "裝備：使神聖法術和效果所造成的傷害最多提高13點。<br>"
+                                         "(2) 組合 : 使你的命中率提高1%。"}, include_tooltip=True)
+        self.assertEqual(item["stats"], {"HOLY": 13})
+        self.assertIn("(2) 組合", item["tooltip"][1])
+
     def test_random_suffix_weapon(self):
         item = parse_tooltip(WEAPON)
         self.assertEqual(item["name"], "猛虎之閃光雙手劍")
@@ -49,6 +57,16 @@ class TooltipTest(unittest.TestCase):
 
 
 class SourceTest(unittest.TestCase):
+    def test_lowest_buyout_quantity_counts_ties_and_keeps_suffixes_separate(self):
+        auctions = [{"item": {"id": 7475, "bonus_lists": [suffix]}, "buyout": price, "quantity": 1}
+                    for suffix, price in [(1, 5000), (1, 4500), (1, 4500), (2, 4500), (1, 5500)]]
+        response = (200, {}, json.dumps({"auctions": auctions}).encode())
+        quantities = {}
+        with patch("forever_api.get_token", return_value="test"), patch("forever_api.fetch", return_value=response):
+            listings, _ = api_listings(quantities)
+        self.assertEqual(listings[(7475, (1,))], [4500, 4])
+        self.assertEqual(quantities, {(7475, (1,)): 2, (7475, (2,)): 1})
+
     def test_link_level_and_bonus(self):
         self.assertEqual(link_info("|cnIQ3:|Hitem:7719::::::::40:1486::1::1:28:5247:::::|h[狂暴者頭盔]|h|r"),
                          (7719, 40, (), "狂暴者頭盔"))
