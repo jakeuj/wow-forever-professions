@@ -1,7 +1,8 @@
 import { levelingBrief } from './leveling-brief.mjs';
 import { categories } from './leveling-guide.mjs';
 import { zones } from './leveling-supplies.mjs';
-import { loadDepth, money, quoteLabel, currentDepth } from './quotes.mjs';
+import { depthRequest } from './page-data.mjs';
+import { money, quoteLabel, currentDepth } from './quotes.mjs';
 import { element, copyButton } from './tools.mjs';
 
 const cash = n => Number.isFinite(n) ? money(n).replace(/^0金 /u, '').replace(/^0銀 /u, '') : '待查';
@@ -93,7 +94,7 @@ export function mountLevelingPanel(record, names, getStars) {
   form.addEventListener('change', render);
   window.addEventListener('wfp-market-stars', render);
   render();
-  loadDepth().then(data => {
+  depthRequest.then(data => {
     depth = data;
     render();
     if (data) setTimeout(render, Math.max(0, Date.parse(data.updatedAt) + 3 * 3600000 - Date.now() + 1));

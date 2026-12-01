@@ -1,4 +1,5 @@
-import { currentDepth, loadDepth, money, quoteLabel, quoteLifetime } from './quotes.mjs';
+import { currentDepth, money, quoteLabel, quoteLifetime } from './quotes.mjs';
+import { depthRequest } from './page-data.mjs';
 import { element, itemNameButton } from './tools.mjs';
 import { rankDisenchants } from './disenchant.mjs';
 
@@ -14,7 +15,7 @@ export async function mountDisenchantPanel(notify) {
 
   try {
     const [snapshot, catalog] = await Promise.all([
-      loadDepth(),
+      depthRequest,
       fetch(new URL('./disenchant.json', import.meta.url)).then(response => {
         if (!response.ok) throw new Error('catalog');
         return response.json();

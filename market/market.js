@@ -1,3 +1,4 @@
+import { scanRequest } from './page-data.mjs';
 import { itemNameButton } from './tools.mjs';
 import { mountDisenchantPanel } from './disenchant-panel.mjs';
 import { mountLevelingPanel } from './leveling-panel.mjs';
@@ -471,13 +472,13 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
   const auctionsUrl = (local && new URLSearchParams(location.search).get('auctions')) || AUCTIONS;
   const auctionsRequest = getJson(auctionsUrl).catch(() => null);
 
-  getJson('./data.json')
-    .then(async data => {
+  scanRequest
+    .then(async ({ data, names }) => {
       classes = data.classes;
       subclasses = data.subclasses;
       const record = await auctionsRequest;
       const listing = marketItems(data, record);
-      mountLevelingPanel(record, new Map(data.items.map(row => [row[data.fields.indexOf('id')], row[data.fields.indexOf('name')]])), () => favorites);
+      mountLevelingPanel(record, names, () => favorites);
       items = listing.items;
       apiHour = listing.apiHour;
       const { apiUpdatedAt, apiNewer } = listing;

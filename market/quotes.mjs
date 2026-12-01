@@ -55,11 +55,16 @@ export function money(copper) {
   return `${whole < 0 ? '−' : ''}${Math.floor(amount / 10000).toLocaleString('zh-TW')}金 ${Math.floor(amount / 100) % 100}銀 ${amount % 100}銅`;
 }
 
-export async function loadItems() {
-  const response = await fetch(new URL('./data.json', import.meta.url));
+export async function loadItemData(options) {
+  const response = await fetch(new URL('./data.json', import.meta.url), options);
   if (!response.ok) throw new Error('物品資料暫時無法讀取');
-  const { fields, items } = await response.json();
-  const id = fields.indexOf('id');
-  const name = fields.indexOf('name');
-  return new Map(items.map(row => [row[id], row[name]]));
+  const data = await response.json();
+  const id = data.fields.indexOf('id');
+  const name = data.fields.indexOf('name');
+  return { data, names: new Map(data.items.map(row => [row[id], row[name]])) };
+}
+
+export async function loadItems() {
+  const { names } = await loadItemData();
+  return names;
 }

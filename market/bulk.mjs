@@ -1,12 +1,13 @@
-import { buyFromDepth, currentDepth, loadDepth, loadItems, money, quoteLabel } from './quotes.mjs';
+import { buyFromDepth, currentDepth, money, quoteLabel } from './quotes.mjs';
 import { element, shoppingButtons, table } from './tools.mjs';
+import { depthRequest, scanRequest } from './page-data.mjs';
 
 const form = document.querySelector('#bulk-form');
 const status = document.querySelector('#bulk-status');
 const result = document.querySelector('#bulk-result');
 const list = document.querySelector('#bulk-items');
 const input = form.elements.namedItem('item');
-const [items, depth] = await Promise.all([loadItems().catch(() => new Map()), loadDepth()]);
+const [items, depth] = await Promise.all([scanRequest.then(scan => scan.names).catch(() => new Map()), depthRequest]);
 const itemIds = new Map();
 for (const [id, name] of items) {
   const option = element('option');
@@ -14,7 +15,7 @@ for (const [id, name] of items) {
   itemIds.set(option.value, id);
   list.append(option);
 }
-status.textContent = quoteLabel(depth);
+status.textContent = quoteLabel(currentDepth(depth));
 form.addEventListener('submit', event => {
   event.preventDefault();
   const query = input.value.trim();
