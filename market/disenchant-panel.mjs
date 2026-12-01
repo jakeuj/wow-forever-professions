@@ -1,7 +1,53 @@
 import { currentDepth, money, quoteLabel, quoteLifetime } from './quotes.mjs';
-import { depthRequest } from './page-data.mjs';
+import { depthRequest, scanRequest } from './page-data.mjs';
 import { element, itemNameButton } from './tools.mjs';
-import { rankDisenchants } from './disenchant.mjs';
+import { rankDisenchants } from './disenchant.mjs?v=20261201-returns';
+
+const percent = new Intl.NumberFormat('zh-TW', {
+  style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
+});
+// Materials present in the addon catalog but absent from the local market scan.
+const fallbackNames = new Map([[22445, '魔塵'], [22447, '次級異界精華'], [22448, '小塊稜石裂片']]);
+
+function signedMoney(value) {
+  return value > 0 ? '+' + money(value) : money(value);
+}
+
+function attachDetails(row, item, names, expanded) {
+  const button = element('button', '拆解明細');
+  button.type = 'button';
+  button.className = 'de-details-button';
+  button.setAttribute('aria-label', item.name + '拆解明細');
+  const detailRow = row.parentNode.insertRow();
+  detailRow.id = 'de-outcomes-' + item.id;
+  detailRow.className = 'de-outcomes';
+  button.setAttribute('aria-controls', detailRow.id);
+  const cell = detailRow.insertCell();
+  cell.colSpan = row.cells.length;
+
+  function show(open) {
+    detailRow.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (!open || cell.hasChildNodes()) return;
+    const list = element('ul');
+    for (const { material, quantity, probability, value, spread } of item.details) {
+      const line = element('li');
+      const name = names.get(material) || fallbackNames.get(material) || '物品 #' + material;
+      line.append(element('strong', name + ' ×' + quantity), element('span', percent.format(probability)),
+        element('span', '估值 ' + money(value)), element('span', '損益 ' + signedMoney(spread)));
+      list.append(line);
+    }
+    cell.append(list);
+  }
+  show(expanded.has(item.id));
+  button.addEventListener('click', () => {
+    const open = detailRow.hidden;
+    if (open) expanded.add(item.id);
+    else expanded.delete(item.id);
+    show(open);
+  });
+  row.cells[0].append(button);
+}
 
 export async function mountDisenchantPanel(notify) {
   const panel = document.querySelector('#disenchant');
@@ -10,28 +56,36 @@ export async function mountDisenchantPanel(notify) {
   const status = panel.querySelector('[role="status"]');
   const toggle = panel.querySelector('input[type="checkbox"]');
   const buyoutLimit = panel.querySelector('[name="buyoutLimit"]');
+  const mode = panel.querySelector('[name="valuationMode"]');
   const more = panel.querySelector('button');
   const pageSize = 20;
   let limit = pageSize;
 
   try {
-    const [snapshot, catalog] = await Promise.all([
+    const [snapshot, catalog, names] = await Promise.all([
       depthRequest,
       fetch(new URL('./disenchant.json', import.meta.url)).then(response => {
         if (!response.ok) throw new Error('catalog');
         return response.json();
       }),
+      scanRequest.then(scan => scan.names).catch(() => new Map()),
     ]);
-    const rows = snapshot ? rankDisenchants(catalog, snapshot.depth) : [];
-    const positive = rows.filter(row => row.spread > 0);
+    const expanded = new Set();
+    let rows;
+
+    function updateMode() {
+      rows = snapshot ? rankDisenchants(catalog, snapshot.depth, mode.value) : [];
+      resetPage();
+    }
 
     function render() {
       const current = currentDepth(snapshot);
       toggle.disabled = !current || !rows.length;
       buyoutLimit.disabled = toggle.disabled;
-      const candidates = toggle.checked ? rows : positive;
+      mode.disabled = toggle.disabled;
       const limitCopper = buyoutLimit.value === '' ? Infinity : Math.round(buyoutLimit.valueAsNumber * 10000);
-      const visible = current && buyoutLimit.validity.valid ? candidates.filter(row => row.price < limitCopper) : [];
+      const visible = current && buyoutLimit.validity.valid
+        ? rows.filter(row => row.price < limitCopper && (toggle.checked || row.spread > 0)) : [];
       more.hidden = limit >= visible.length;
       grid.hidden = !visible.length;
       let note = '';
@@ -51,21 +105,24 @@ export async function mountDisenchantPanel(notify) {
         name.scope = 'row';
         name.append(itemNameButton(item, notify));
         row.append(name);
-        const fields = [`${item.spread > 0 ? '+' : ''}${money(item.spread)}`, money(item.value), money(item.price), `${item.count} 件`];
+        const fields = [signedMoney(item.spread), percent.format(item.breakEvenRate),
+          money(item.value), money(item.price), `${item.count} 件`];
         fields.forEach((text, index) => {
           const cell = row.insertCell();
           cell.dataset.label = headings[index + 1];
           cell.textContent = text;
           if (index === 0) cell.className = item.spread > 0 ? 'de-positive' : 'de-spread';
         });
+        attachDetails(row, item, names, expanded);
       }
     }
 
     function resetPage() { limit = pageSize; render(); }
     toggle.addEventListener('change', resetPage);
     buyoutLimit.addEventListener('input', resetPage);
+    mode.addEventListener('change', updateMode);
     more.addEventListener('click', () => { limit += pageSize; render(); });
-    render();
+    updateMode();
     if (snapshot) setTimeout(render, Math.max(0, Date.parse(snapshot.updatedAt) + quoteLifetime - Date.now()));
   } catch {
     status.textContent = '分解估價資料暫時無法讀取，請重新整理。';

@@ -37,3 +37,33 @@ test('rank by signed per-item spread, using only the quantity at the lowest tier
   });
   assert.deepEqual(rows.map(({ id, count, spread }) => [id, count, spread]), [[7931, 2, 150], [7932, 1, 0], [7945, 4, -1]]);
 });
+
+test('Burnside Rifle normalizes its 102 weight and prices every outcome in both modes', () => {
+  const rifle = { ...catalog, gear: catalog.gear.filter(([id]) => id === 15324) };
+  const depth = { 15324: [[37700, 1]], 16204: [[2428, 69]], 16203: [[46567, 10]], 14344: [[32099, 11]] };
+  for (const [mode, average, dustValue] of [['sale', 51033, 4613], ['use', 53719, 4856]]) {
+    const [row] = rankDisenchants(rifle, depth, mode);
+    assert.equal(row.value, average);
+    assert.equal(row.spread, average - 37700);
+    assert.equal(row.breakEvenRate, 75 / 102);
+    assert.equal(row.details.length, 5);
+    assert.deepEqual(row.details.find(d => d.material === 16204 && d.quantity === 2),
+      { material: 16204, quantity: 2, probability: 11 / 102, value: dustValue, spread: dustValue - 37700 });
+  }
+  assert.deepEqual(rankDisenchants(rifle, depth), rankDisenchants(rifle, depth, 'use'));
+});
+
+test('99.9 weight totals, break-even ties and the sale fee use the same outcome values', () => {
+  const rule = { gear: [[1, '測試裝備', 2, 0]], yields: [[33.3, 1, 9, 66.6, 2, 9]], conversions: {} };
+  const depth = { 1: [[100, 1]], 9: [[100, 1]] };
+  const [use] = rankDisenchants(rule, depth);
+  assert.equal(use.value, 166);
+  assert.equal(use.breakEvenRate, 1);
+  const [sale] = rankDisenchants(rule, depth, 'sale');
+  assert.equal(sale.value, 158);
+  assert.ok(Math.abs(sale.breakEvenRate - 2 / 3) < 1e-12);
+  assert.deepEqual(sale.details.map(d => d.spread), [-5, 90]);
+  assert.equal(disenchantValue([100, 2, 9], { 9: [[101, 1]] }, {}, 'sale'), 191);
+  assert.equal(disenchantValue([100, 1, 22447], { 22447: [[200, 1]], 22446: [[500, 1]] }, catalog.conversions, 'sale'), 157);
+  assert.deepEqual(rankDisenchants(rule, { 1: [[100, 1]] }, 'sale'), []);
+});
