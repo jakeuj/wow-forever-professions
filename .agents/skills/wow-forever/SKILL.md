@@ -47,6 +47,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 主角色懲戒練到 60、今天 AH 要注意什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)。另指定專業路線、期貨或全市場異動時，走下一列的行情快訊。 |
+| 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`，列出買價、該價件數、扣費後期望淨利與單件回本率。 |
 | AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
