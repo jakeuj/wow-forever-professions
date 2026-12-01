@@ -9,37 +9,56 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 依指定版本、路徑或對話確認目標。永恆是 WoW Forever（`wowf`、`_forever_`）。玩法與相容性以當前 Forever 版本和內容階段查證。公告查[永恆官網](https://worldofwarcraft.blizzard.com/zh-tw/forever/)和[台灣官方新聞](https://worldofwarcraft.blizzard.com/zh-tw/news/)，繁中物品與法術查 [Wowhead 永恆](https://www.wowhead.com/forever/tw/)。以舊經典版資料提供線索時，標明永恆的驗證狀態。
 
-需要個人角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 用 `%USERPROFILE%\.config\wow-forever\local.md`）。要查個人進度時優先用指定角色，未指定時用檔內主角色。按題目重查角色等級、專業點數、已學配方或庫存，並標明資料時間。角色 API 可能落後一兩天，Syndicator 存檔在 `/reload` 或登出時更新。同一種資料有本機存檔和 API 兩個來源時，取時間較新的一份，回答時寫出兩邊的時間。行情快訊的路線段只代表 `route.json` 還在；引用路線缺料或叫人留錢買料之前，先查專業點數是否已經練完。Windows 執行 `scripts/` 時設 `PYTHONIOENCODING=utf-8`，否則繁中輸出導向檔案或管線會變成 cp950 亂碼。
+需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。優先查使用者指定的角色，未指定時查檔內主角色。
 
-使用者提供或更正的私人設定寫入 repo 外的 [local.md](references/local.example.md)，需要時依對話確認欄位後建立。只記不常變的事實、決定與存檔看不到的事；等級、專業點數、庫存與物品位置不寫入，照 [local.example.md](references/local.example.md) 的「最新資料去哪查」即時查。公開文件、範例與測試資料使用佔位符或相對路徑。帳號目錄、私人角色、BattleTag、未公開聯絡資訊與本機絕對路徑留在操作環境。憑證依本機工具說明管理，local.md 只記位置。公開公會聯絡資訊以現有招募內容為準。
+- **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方與庫存。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
+- **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
+- **Windows 腳本**執行前設 `PYTHONIOENCODING=utf-8`，讓導向檔案或管線的繁中輸出使用 UTF-8。
 
 ## 依任務讀取
+
+### 插件與客戶端
 
 | 任務 | 參考 |
 | --- | --- |
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
-| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
-| 配裝挑什麼屬性、屬性優先序、專精天賦配點（例：恢復薩滿補師） | [職業配裝屬性](references/class-gear-stats.md) |
-| 練等換裝：某等級該換什麼、任務獎勵、拍賣場買還是自己做（例：懲戒聖騎 40 級） | [懲戒聖騎（練等）](references/class-gear-stats.md#懲戒聖騎練等)。拍賣場有沒有比身上好的裝備，跑[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)的 `auction_gear.py`。依等級、陣營反查任務獎勵讀[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 寫或改插件：`.toc`、Lua API、`/api` 或 APIInterface、開發除錯 | [插件開發](references/addon-development.md) |
 | 客戶端安裝、只留永恆、停用 CurseForge Retail 或 Battle.net 卡在解除安裝 | [客戶端版本管理](references/client-installation.md)。建角想預設 Region 或 PvP 讀[建角的 Region 與玩法規則無法預設](references/client-installation.md#建角的-region-與玩法規則無法預設)。關掉好友上線的提示音讀[好友上線提示音](references/client-installation.md#好友上線提示音)。 |
+
+### 角色與專業
+
+| 任務 | 參考 |
+| --- | --- |
+| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| 配裝挑什麼屬性、屬性優先序、專精天賦配點（例：恢復薩滿補師） | [職業配裝屬性](references/class-gear-stats.md) |
+| 練等換裝：某等級該換什麼、任務獎勵、拍賣場買還是自己做（例：懲戒聖騎 40 級） | [懲戒聖騎（練等）](references/class-gear-stats.md#懲戒聖騎練等)。拍賣場有沒有比身上好的裝備，跑[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)的 `auction_gear.py`。依等級、陣營反查任務獎勵讀[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 背包、銀行、信箱或跨角色庫存 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
 | 傳承點數、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
+| 遊戲內自動選路、完整掃描與缺料清單 | [DungeonsForever＋Auctionator 專業衝等](references/profession-addon-workflow.md) |
 | 採礦升點、秘銀與真銀礦點、何時能挖或熔瑟銀 | [採礦 235 到 250](references/professions-and-legacy.md#採礦-235-到-250) |
 | 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀練等頁 `leveling/index.html` 的 `#fishing`、`#cooking` 分頁；本機落後 `origin/main` 時用 `git show origin/main:leveling/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
 | 荊棘谷釣魚大賽：開賽時間、名額、等級需求、奧金釣魚竿與硬幣獎勵、稀有魚、賽前準備 | [荊棘谷釣魚大賽](references/fishing-extravaganza.md) |
-| 遊戲內自動選路、完整掃描與缺料清單 | [DungeonsForever＋Auctionator 專業衝等](references/profession-addon-workflow.md) |
-| 主角色懲戒練到 60、今天 AH 要注意什麼、AH 原生星號、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)；有另外指定專業路線、期貨或全市場異動時再走下面的行情快訊。 |
-| AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。有進行中的練等路線時同時重選配方。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
+| 60 級製造、團本消耗品與配方取得優先序 | [後期製造需求](references/endgame-crafting.md) |
+
+### 拍賣行情與採買
+
+| 任務 | 參考 |
+| --- | --- |
+| 主角色懲戒練到 60、今天 AH 要注意什麼、AH 原生星號、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)。另指定專業路線、期貨或全市場異動時，走下一列的行情快訊。 |
+| AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |
 | 遭攔截的木箱、商人貢獻點：哪種箱子便宜、購物清單、算進自己的箱子或遊戲內掃描 | [遭攔截的木箱](references/waylaid-crates.md) |
 | 工匠令狀、補給聲望（杜洛塔補給與物流）：哪份令狀便宜、每天衝多少、密封令狀 | [工匠令狀與補給聲望](references/craftsman-writs.md) |
-| 60 級製造、團本消耗品與配方取得優先序 | [後期製造需求](references/endgame-crafting.md) |
+
+### API、網站與公會
+
+| 任務 | 參考 |
+| --- | --- |
 | 拍賣 API 快照何時更新、是否整點、如何判斷有新快照 | [拍賣快照更新時間](references/battlenet-api.md#拍賣快照更新時間) |
 | Battle.net 端點、OAuth、namespace、HTTP 429 或核對配方材料、產量與設計圖學習技能 | [官方 API](references/battlenet-api.md) |
 | 使用 `forever_api.py` 或設定 DPAPI、macOS 鑰匙圈、環境變數 | [本機查詢與憑證](references/battlenet-local-tools.md) |

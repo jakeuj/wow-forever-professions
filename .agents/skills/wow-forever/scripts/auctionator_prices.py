@@ -331,7 +331,10 @@ def scan_levels(items):
 
 
 def latest_scan(root):
-    """(time the newest complete Horde scan started, levels, unread ids), or None."""
+    """Return (snapshot timestamp t, levels, unread ids) for the newest complete Horde scan, or None.
+
+    DungeonsForever 2.2.1 (snapshot v4) records completion time in t.
+    """
     newest = None
     for path in find_saved_files(root):
         try:

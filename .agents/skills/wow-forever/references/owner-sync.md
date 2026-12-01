@@ -4,7 +4,7 @@
 
 ## 推送
 
-1. 在遊戲完整掃描（拍賣小幫手；無限副本手冊會跟著存快照），輸入 `/reload` 或登出。
+1. 在台灣 PvP 部落拍賣場依[取得完整行情](profession-addon-workflow.md#取得完整行情)更新無限副本手冊的價階快照與拍賣小幫手的價格資料。等兩邊都完成後，輸入 `/reload` 或登出，讓下一步讀到本次存檔。
 2. 執行 `python3 '<skill-dir>/scripts/owner_sync.py'`。它印出各部分的存檔時間、件數與大小；`--dry-run --out <檔案>` 只建不傳，`--no-gear` 略過裝備分析。
 3. 看最後一行：`已上傳` 完成；`Worker 保留了較新的 …` 表示那部分 KV 裡比這次推的新，例如另一台電腦剛推過。
 
@@ -14,7 +14,7 @@
 
 | 部分 | 來源 | 時間 |
 | --- | --- | --- |
-| `scan` | 無限副本手冊的部落完整快照（`auctionator_prices.latest_scan`）：各物品價階，加上沒讀到價階的 ID | 快照開始時間 |
+| `scan` | 無限副本手冊的部落完整快照（`auctionator_prices.latest_scan`）：各物品價階，加上沒讀到價階的 ID | 快照欄位 `t`。2.2.1（格式 v4）記錄完成時間 `completedAt` |
 | `auctionator` | 拍賣小幫手最近一次完整掃描（`last_full_scan`、`load_price_db`）：當天有件數的物品的最低價與件數；`gr:<物品>:<序號>` 照 `Data_Forever/Suffixes.lua` 換成 bonus ID 另外存。件數是當天看過最多，早上賣掉的晚上還在：同一趟有無限副本手冊快照時，刪掉快照沒列的並取快照件數（隨機屬性取兩者較小，詞綴仍可能已賣掉），沒有時 `mode` 註明可能含已賣掉的 | 掃描開始時間 |
 | `syndicator` | Syndicator 所有角色：等級（身上裝備連結）、金錢、身上、背包、銀行（`bankTabs` 併入）、信箱 | `Syndicator.lua` 存檔時間 |
 | `gear` | `auction_gear.analyze()` 對主角色（local.md 的 API 角色 slug）該職業每個專精的結果：角色用 Syndicator，掛單照 `auto` 取本機掃描與拍賣 API 較新的一份。掃描較新時，隨機屬性裝備能從掃描確認哪些後綴仍在架上的就用掃描，其餘改取 API（詞綴分得出來），`listings.label` 寫出各幾種。拍賣 API 只抓一次；抓不到時沿用掃描，`listings.label` 註明詞綴可能已賣掉。每件附 `search`，是拍賣場要搜的原名 | 掛單與角色兩者較新的時間 |
