@@ -41,6 +41,22 @@
 - **激流（Riptide）**：classicwow.gg（2026-10-08，還在 30 級測試期）寫成瞬發、6 秒冷卻、15 秒持續治療。ConquestCapped 寫 11-02 改版後只剩持續治療、12 秒冷卻。以遊戲內技能說明為準。
 - **治療之道（Healing Way）**：classicwow.gg 寫每級 8%（3/3 約 24%），ConquestCapped 寫 3/3 固定 25%，都直接加在治療波上，不再是舊經典版的疊加增益。
 
+## 防騎魂鑄套與團本前配裝
+
+2026-12-01 核對。暴雪 11/17 熱修將防護聖騎士 T0.5 地城升級套裝「魂鑄」上的力量改為法術強度，開發者指的是防騎**造成傷害**的主屬性。阿吾的影片在 1:02 起也說明公告未提供逐件數值或通用換算公式。查「畢業裝要不要重配」時，用藍帖確認改動範圍，用永恆版物品提示框核對數字，再依角色要坦的內容比較整套。[暴雪熱修](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-november-17-2026) · [影片 1:02](https://www.youtube.com/watch?v=oCmffmHWtAw&t=62s)
+
+三系胸部同為 684 護甲。查軍械庫、任務獎勵或資料庫時，比對物品 ID。只搜「魂鑄胸甲」會找到仍有力量的懲戒版。
+
+| 版本與物品 ID | 永恆版提示框 |
+| --- | --- |
+| 防護・魂鑄護胸 `226992` | 29 耐、18 智、5 防禦，攻擊被閃躲或招架的機率降低 1.2%，法傷與治療各 14。[魂鑄護胸](https://www.wowhead.com/forever/tw/item=226992) |
+| 懲戒・魂鑄胸甲 `226973` | 16 力、17 耐、17 智、1% 致命一擊，法傷與治療各 18。[魂鑄胸甲](https://www.wowhead.com/forever/tw/item=226973) |
+| 神聖・魂鑄之擁 `226984` | 23 耐、16 智、15 精神，37 治療、12 法傷。[魂鑄之擁](https://www.wowhead.com/forever/tw/item=226984) |
+
+- **比較套裝與散件。** 防護版八件的 ID 為 `226985` 至 `226992`，單件常駐法傷合計 90。替換前後各算一次啟用的套裝效果。4 件效果有機率觸發 65 法傷與治療、持續 10 秒，6 件另有常駐 23 法傷與治療。估算平均收益時，4 件效果要按觸發覆蓋率折算。[逐件熱修數值](https://www.wowhead.com/news/spell-power-added-to-soulforge-paladin-armor-item-hotfixes-in-wow-forever-383909) · [套裝效果](https://www.wowhead.com/forever/tw/item=226992)
+- **五人副本與練等兼坦。** 血線穩、隊友容易搶怪時，優先看法傷對憤怒聖印、奉獻與神聖之盾的仇恨收益。常因連續挨打倒坦時，先比盾牌、護甲、耐力與防禦。切回雙手懲戒後用單練權重重算。[防騎技能係數](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [懲戒練等屬性](#懲戒騎練等屬性)
+- **60 級準備坦 63 級團本首領。** 若目標是免受首領近戰致命一擊，看換裝後面板能否達到 **440 總防禦技能**。例如通靈學院的 Deathbone Chestplate 有 17 防禦，比防護版魂鑄護胸多 12 點。整套缺防禦時，這個差額可能比胸甲上的法傷更重要。回報 BiS（最佳部位裝備）時說明是仇恨、生存或兼顧兩者的選擇。[防禦技能與首領等級](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [團本前胸甲比較](https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear) · [Deathbone Chestplate](https://www.wowhead.com/forever/tw/item=14624)
+
 ## 懲戒聖騎（練等）
 
 武器清單於 2026-11-30 依 40 級部落聖騎的提問核對。武器秒傷與屬性取自 Wowhead 永恆提示框，價格是當時部落拍賣場的參考。

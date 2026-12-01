@@ -34,6 +34,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比較智力、法傷、力量或攻強時看[練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)；考慮洗滿光之勇士或洗點後要買什麼，見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 練等換裝、任務獎勵、拍賣比裝 | 問「照我的懲戒天賦，拍賣場有沒有比身上好的裝」，依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)查軍械庫、附魔、庫存與未評分掛單。一般部位升級見[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)，任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。按完整詞綴判讀傷害與治療，先找已有裝備，再比副本換裝與買價。 |
+| 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 背包、銀行、信箱或跨角色庫存 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
 | 傳承點數、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
