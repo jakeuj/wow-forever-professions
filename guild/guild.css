@@ -311,48 +311,48 @@
 .guild-home .site-footer p { color: var(--muted); }
 
 .guild-contacts {
+  container: guild-contacts / inline-size;
   padding: 28px 28px 14px;
   border: 1px solid #715743;
   background: radial-gradient(ellipse at 0 0, #9c713b20, transparent 65%), #211a16;
 }
 
-.guild-contact-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 28px;
-}
-
 .guild-contact-heading p {
-  margin: 0;
-  font-size: 12px;
+  margin: 4px 0 0;
+  font-size: .875rem;
   color: var(--muted);
 }
 
 .guild-contact-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 24px;
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@container guild-contacts (min-width: 45rem) {
+  .guild-contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .guild-contact-card {
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 10px;
+  gap: .75rem;
   min-width: 0;
-  padding: 22px;
+  padding: clamp(.75rem, 1.5vw, 1.25rem);
   border: 1px solid #665b415c;
   background: linear-gradient(130deg, #cfb17a08, transparent), #29211b;
 }
 
 .guild-contact-card:focus-within { border-color: var(--gold-dim); }
 
-.guild-contact-person {
+.guild-contact-person, .guild-contact-meta {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: .75rem;
 }
+
+.guild-contact-card .button-compact { min-inline-size: 7.5rem; margin-inline-start: auto; }
 
 .guild-contact-seal {
   position: relative;
@@ -375,12 +375,19 @@
   pointer-events: none;
 }
 
-.guild-contact-person h3 {
+.guild-contact-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   flex: 1;
   min-width: 0;
+  gap: 2px 12px;
+}
+
+.guild-contact-identity h3 {
   margin: 0;
   font-family: var(--serif);
-  font-size: 23px;
+  font-size: clamp(1.18rem, 2vw, 1.45rem);
   font-weight: 500;
   letter-spacing: 1px;
   line-height: 1.5;
@@ -389,19 +396,22 @@
   overflow-wrap: anywhere;
 }
 
+.guild-contact-identity p {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
 .guild-contact-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: .65rem;
 }
 
 .guild-contact-details {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px 6px;
+  gap: 0 .625rem;
   min-width: 0;
   margin: 0;
 }
@@ -416,19 +426,8 @@
   overflow-wrap: anywhere;
 }
 
-.guild-contact-tag {
-  padding: 2px 6px;
-  border: 1px solid #cfb17a4d;
-  border-radius: 4px;
-  color: var(--gold);
-  font-size: 11px;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.guild-contact-tag--availability {
-  border-color: transparent;
-  background: #cfb17a1a;
+.guild-contact-details dt {
+  font-size: .8125rem;
   color: var(--muted);
 }
 
@@ -474,30 +473,14 @@
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 1000px) {
-  .guild-contact-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @media (max-width: 1120px) {
   .guild-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  .guild-contact-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .guild-contact-card { padding: 20px; }
 
   .guild-contact-seal {
     width: 36px;
     height: 44px;
     font-size: 21px;
   }
-
-  .guild-contact-person { gap: 12px; }
-
-  .guild-contact-person h3 { font-size: 21px; }
 }
 
 @media (max-width: 800px) {
@@ -547,18 +530,9 @@
 
   .guild-announcements, .guild-tools, .guild-about, .guild-overview { padding-block: 24px 32px; }
   .guild-overview-facts, .guild-overview-breakdowns { grid-template-columns: 1fr; }
-  .guild-contacts { padding: 22px 17px 10px; }
+  .guild-contacts { padding: 20px 12px 10px; }
 
-  .guild-contact-heading p { font-size: 11px; }
-
-  .guild-contact-cards {
-    gap: 12px;
-    margin-top: 20px;
-  }
-
-  .guild-contact-card { padding: 18px 16px; }
-
-  .guild-contact-person h3 { font-size: 22px; }
+  .guild-contact-cards { gap: 12px; }
 
   .guild-greeting {
     align-items: flex-start;

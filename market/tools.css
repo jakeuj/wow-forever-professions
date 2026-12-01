@@ -40,3 +40,36 @@
 .tool-actions [aria-pressed="true"] { background: #d3ab64; color: #20170d; }
 .tool-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: .85rem; }
 .tool-cards article { padding: .8rem; border: 1px solid #665337; border-radius: 6px; }
+
+@media (max-width: 640px) {
+  :where(body:has(#prices, #armory-search, #calculator)) .site-header {
+    height: auto;
+    min-height: 77px;
+    padding-block: 8px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+
+    & nav {
+      max-inline-size: 100%;
+      flex-wrap: wrap;
+      gap: 0 8px;
+    }
+
+    & nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      font-size: .875rem;
+    }
+  }
+
+  :is(#armory-search, #character-editor, #leveling-form) :is(input, select, textarea) {
+    font-size: 1rem;
+  }
+
+  :is(#armory-search, #character-editor, #leveling-form) :is(input, select) {
+    min-block-size: 44px;
+  }
+}
