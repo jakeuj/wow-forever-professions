@@ -1,6 +1,6 @@
 # 站主存檔上線（私人 MCP）
 
-站主在線上用 Gemini 時只連得到 Worker 的 MCP，Worker 只有 API 資料：沒有背包、銀行、信箱，等級停在上次登出，拍賣價最多每小時一次。`scripts/owner_sync.py` 把本機存檔推到 Worker 的私人 KV，經私人 MCP 網址呼叫的工具就改用較新的一份，並寫出每個來源的時間。部署與 Worker secret 的設定步驟以 README 的「公會概況與工匠名冊」為準。
+手機 Gemini 透過 Reader 的 MCP 查詢。公開價格取自官方行情；站主在遊戲寫檔後執行 `owner_sync.py`，私人 MCP 才能比對該份插件存檔與官方資料。來源、有效時間與部署入口見[系統架構](../../../../ARCHITECTURE.md)。
 
 ## 推送
 
@@ -33,6 +33,10 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 - **`get_my_ah_brief`**：主角色練功採買。可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
 
 回答時照工具給的 `source` 與時間寫出用了哪份資料。
+
+問「手機為什麼還是昨天的」時，先確認當次可用的工具。私人 `get_my_ah_brief` 回傳 `sources` 與 `inventoryAt`、`gearAt`、`favoritesAt`、`professionsAt`、`questsAt`，只列問題涉及的來源並轉成台灣時間。庫存落後時確認該角色開過銀行或信箱，再寫檔、推送；星號落後時先開 AH；專業與任務看角色 API 的更新時間。只有公開工具時可查行情或開[手機指南](https://jakeuj.com/wow-forever-professions/mobile/)。
+
+問「會通知我嗎」時，固定物品到價用 `check_price_alerts`，個人採買用 `get_my_ah_brief`。這兩個工具在呼叫時回報結果。回答背景送達、Discord 或自動同步的進度前，先看[維護與驗證紀錄](../../../../ARCHITECTURE.md#維護與驗證紀錄)；端點測通、手機 App 實測及背景通知各有自己的驗證結果。
 
 ## 隱私
 

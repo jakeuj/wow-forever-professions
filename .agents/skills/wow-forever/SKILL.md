@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、插件與客戶端、專業傳承與練等、拍賣行情、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具與 Battle.net API 資料串接。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、插件與客戶端、專業傳承與練等、拍賣行情、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -46,5 +46,6 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 端點可用性、參數與涵蓋率 | [實測與重新探測](references/battlenet-api-coverage.md) |
 | 客戶端資料表、Wowhead、飛行點／航線、論壇或外部資料整合 | [公開資料來源](references/public-data-sources.md) |
 | 公會官網、專業議事廳、個人整理頁、GitHub Pages、拍賣排程或 Cloudflare | [網站維護](references/profession-planner-site.md)。網站程式、來源與產物從 [README 維護地圖](../../../README.md#維護地圖)找。 |
+| 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 玩家問法與公開入口見[手機情報指南](https://jakeuj.com/wow-forever-professions/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 站主在線上（Gemini）的 MCP 要用本機存檔：推送 `owner_sync.py`、私人 MCP 網址、工具回傳的 `source` 與各來源時間 | [站主存檔上線](references/owner-sync.md) |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |
