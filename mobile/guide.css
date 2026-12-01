@@ -1,0 +1,36 @@
+.guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-hero h1 { margin: 0; font: 700 clamp(2.2rem, 5vw, 4rem)/1.2 var(--serif); }
+.guide-realm { margin: 0 0 .65rem; color: var(--gold); font-size: .88rem; }
+.guide-hero img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.guide-actions, .question-actions, .guide-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.guide-actions .button { border-color: var(--gold-dim); }
+
+main > section + section { margin-block: 2.6rem; }
+.question-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 5vw, 5rem); }
+.question-grid article { padding-block: 1.2rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.question-grid h3 { font: 600 1.13rem/1.6 var(--serif); margin: 0; }
+.question-grid p, details p { color: var(--muted); margin: .55rem 0 1rem; }
+.question-actions { margin-top: auto; }
+.question-actions a, .guide-footer a, details a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: .25em; }
+.question-actions a, .question-actions button, .guide-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.copy-slot:empty { display: none; }
+.copy-slot, .copy-slot textarea { max-width: 100%; }
+.copy-slot textarea { font: inherit; }
+details { border-top: 1px solid var(--line); }
+summary { padding-block: .9rem; cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--gold-bright); }
+details p { max-width: 68ch; }
+.guide-footer { justify-content: space-between; padding-block: 1rem 2rem; border-top: 1px solid var(--line); }
+@media (max-width: 680px) {
+  .guide-hero, .question-grid { grid-template-columns: 1fr; }
+  .guide-hero { gap: 1.35rem; }
+  .guide-hero img { aspect-ratio: 3.5 / 1; }
+}

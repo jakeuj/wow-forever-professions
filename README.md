@@ -6,6 +6,8 @@
 
 ## 維護地圖
 
+手機查價、看裝備、找順路任務可從[手機情報指南](https://jakeuj.com/wow-forever-professions/mobile/)開始。[系統架構與優化建議](ARCHITECTURE.md)整理 Battle.net、插件存檔、GitHub、Cloudflare、MCP 與各個 AI 客戶端的資料來源、時效及維護入口。
+
 網站使用靜態 HTML、CSS 和 ES modules，由 GitHub Pages 直接發布。各功能的程式與樣式放在自己的目錄，共用版面、導覽與控制項定義於 `style.css`。
 
 | 功能 | 維護入口 |
