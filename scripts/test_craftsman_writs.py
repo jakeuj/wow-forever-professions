@@ -48,10 +48,17 @@ class PriceTest(unittest.TestCase):
         self.assertEqual(rows[3]["cost"], 0)
         self.assertTrue(rows[3]["own_writ"] and rows[3]["own_item"])
 
-    def test_owned_item_needs_the_full_count(self):
+    def test_only_prices_the_missing_items(self):
         rows = {r["id"]: r for r in price(self.writs, self.levels, {12: 199})}
         self.assertFalse(rows[2]["own_item"])
-        self.assertEqual(rows[2]["cost"], 3000)
+        self.assertEqual((rows[2]["buy_count"], rows[2]["max_unit_price"], rows[2]["cost"]), (1, 10, 1010))
+
+    def test_buying_the_shortfall_walks_the_ladder_and_respects_available_units(self):
+        self.levels[12] = [(10, 1), (30, 2)]
+        def quote(stock):
+            return next(r for r in price(self.writs, self.levels, {12: stock}) if r["id"] == 2)
+        self.assertEqual((quote(197)["item_price"], quote(197)["max_unit_price"]), (70, 30))
+        self.assertIsNone(quote(196)["cost"])
 
     def test_sorted_cheapest_per_rep_first_unpriced_last(self):
         rows = price(self.writs, self.levels)

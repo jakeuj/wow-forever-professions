@@ -26,6 +26,7 @@ cheapest mix of named and sealed ones; --done leaves out writs handed in today.
 """
 
 import argparse
+import email.utils
 import json
 import math
 from pathlib import Path
@@ -36,7 +37,8 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import auction_changes as ac  # noqa: E402
-from waylaid_crates import addon_data, auctionator_levels, forever_dir, gold, local_time, lua_table, owned_items  # noqa: E402
+from waylaid_crates import (addon_data, auctionator_levels, forever_dir, gold, inventory_time, local_time,
+                            lua_table, owned_items, scan_prices, take)  # noqa: E402
 
 REP = {"journeyman": 75, "expert": 125, "artisan": 200}
 RANK = {"journeyman": "中級", "expert": "高級", "artisan": "專家級"}
@@ -77,12 +79,16 @@ def price(writs, levels, owned=None):
     for w in writs:
         lw, li = levels.get(w["id"]), levels.get(w["item"])
         own_writ = owned.get(w["id"], 0) > 0
-        own_item = owned.get(w["item"], 0) >= w["count"]
+        owned_count = min(owned.get(w["item"], 0), w["count"])
+        missing = w["count"] - owned_count
+        own_item = missing == 0
         writ_price = 0 if own_writ else (lw[0][0] if lw else None)
-        item_price = 0 if own_item else (li[0][0] * w["count"] if li else None)
+        quote = (0, 0) if own_item else take(li or [], 0, missing)
+        item_price = quote[0] if quote else None
         cost = None if writ_price is None or item_price is None else writ_price + item_price
         rows.append({**w, "writ_price": writ_price, "writ_units": sum(q for _, q in lw) if lw else 0,
-                     "item_price": item_price, "own_writ": own_writ, "own_item": own_item, "cost": cost,
+                     "item_price": item_price, "owned_count": owned_count, "buy_count": missing,
+                     "max_unit_price": quote[1] if quote else None, "own_writ": own_writ, "own_item": own_item, "cost": cost,
                      "per100": None if cost is None or not w["rep"] else cost * 100 / w["rep"]})
     rows.sort(key=lambda r: (r["per100"] is None, r["per100"] or 0))
     return rows
@@ -177,7 +183,9 @@ def mix(rows, goal, kinds, sealed, skip=()):
     named = named_plans(rows, goal, skip)
 
     def result(plan, deal=None):
+        ready_rep = sum(r["rep"] for r in plan[1] if r["cost"] == 0)
         return {"cost": plan[0] + (deal["cost"] if deal else 0), "named": list(plan[1]), "deal": deal,
+                "ready_rep": ready_rep, "remaining_after_ready": max(0, goal - ready_rep),
                 "rep": sum(r["rep"] for r in plan[1]) + (deal["rep"] if deal else 0)}
 
     best = None
@@ -208,6 +216,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", help="WoW install root holding _forever_ (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
     parser.add_argument("--api", action="store_true", help="price from one live official snapshot instead of Auctionator")
+    parser.add_argument("--scan", action="store_true", help="combine available Horde scan ladders, including the helper reputation tab")
+    parser.add_argument("--character", help="scan character directory (name-surname) in the PvP realm")
     parser.add_argument("--owned", action="store_true", help="count every character's writs and wanted items (Syndicator)")
     parser.add_argument("--max", type=float, help="only writs at or under this many gold per 100 reputation")
     parser.add_argument("--zone", nargs="+", default=[], help="only writs handed in at zones containing these words")
@@ -220,16 +230,31 @@ def main():
     args.root = ac.ap.resolve_wow_root(args.root)
 
     writs = parse_writs(addon_data(args.root).read_text(encoding="utf-8"), saved_rep(args.root))
+    levels, stamp, source = {}, 0, ""
     if args.api:
-        levels, modified = ac.live_levels()
-        source = f"官方 API 即時快照（{modified}）"
-    else:
+        try:
+            levels, modified = ac.live_levels()
+            stamp = email.utils.parsedate_to_datetime(modified).timestamp() if modified else 0
+            source = f"部落 API {local_time(stamp)}"
+        except (SystemExit, OSError, ValueError) as error:
+            if not args.scan:
+                raise
+            source = f"部落 API 未取得（{error}）"
+    if args.scan:
+        levels, _, reports, _ = scan_prices(args.root, "rep", levels, stamp, character=args.character)
+        if not levels:
+            sys.exit("沒有可估價的部落掛單；請確認掃描已存檔，或加 --api")
+        source = "、".join(filter(None, [source, *reports]))
+    elif not args.api:
         scan = auctionator_levels(args.root)
         if not scan:
             sys.exit("Auctionator.lua not found; run a full scan and /reload, or use --api")
         when, levels = scan
         source = f"Auctionator 完整掃描 {local_time(when)}（只有最低價）"
-    owned = owned_items(args.root) if args.owned else {}
+    bound_items = {w["item"] for w in writs if w["bop"]}
+    owned = owned_items(args.root, args.character, bound_items) if args.owned else {}
+    if args.owned:
+        source += f"，Syndicator 庫存 {local_time(inventory_time(args.root))}"
     rows = price(writs, levels, owned)
     meta = ac.load_market(args.cache, 6).get("meta", {})
     name = lambda i: (meta.get(str(i)) or [None])[0]
@@ -274,7 +299,10 @@ def main():
                   f"每 100 聲望約 {gold(deal['cost'] * 100 / deal['rep'])}")
 
     def show(plan):
-        for r in plan["named"]:
+        ready = plan["ready_rep"]
+        if ready:
+            print(f"    已備齊 {ready} 聲望，交完按實際進度再補 {max(0, args.goal - ready)} 聲望（估計）")
+        for r in sorted(plan["named"], key=lambda row: row["cost"]):
             print(f"    {title(r)} {r['rep']}  {gold(r['cost'])}  @ {r['zone'] or '地點未知'}")
 
     if args.goal > 0:
@@ -302,6 +330,8 @@ def main():
         writ = "自有" if r["own_writ"] else ("—" if r["writ_price"] is None else f"{gold(r['writ_price'])}（{r['writ_units']} 張）")
         item = "自有" if r["own_item"] else ("無掛單" if r["item_price"] is None else gold(r["item_price"]))
         count = f" ×{r['count']}" if r["count"] > 1 else ""
+        if r["buy_count"] and r["item_price"] is not None:
+            item += f"（自有 {r['owned_count']}、買 {r['buy_count']}，最高單價 {gold(r['max_unit_price'])}）"
         print(f"{per:>12}  {RANK[r['rank']]} {r['rep']}  {name(r['id']) or r['name']}  令狀 {writ} ＋ "
               f"{name(r['item']) or r['item']}{count} {item}  @ {r['zone'] or '地點未知'}")
 

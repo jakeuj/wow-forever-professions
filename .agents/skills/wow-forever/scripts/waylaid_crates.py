@@ -51,7 +51,7 @@ def addon_data(root):
     return forever / "Interface/AddOns/WaylaidHelper/Data.lua"
 
 
-def parse_crates(text, max_level=None):
+def parse_crates(text, max_level=None, refunds=None):
     """Data.lua's ns.Crates -> kinds: {id, name, tier, quality, level, favor, refund, bundles=[(item, qty)]}."""
     kinds = []
     for m in CRATE.finditer(text):
@@ -59,7 +59,7 @@ def parse_crates(text, max_level=None):
         if max_level is not None and level > max_level:
             continue
         kinds.append({"id": int(m.group(1)), "name": m.group(2), "tier": tier, "quality": quality, "level": level,
-                      "favor": FAVOR[tier][quality - 1], "refund": REFUND[tier][quality - 1],
+                      "favor": FAVOR[tier][quality - 1], "refund": (refunds or {}).get(tier, {}).get(quality, REFUND[tier][quality - 1]),
                       "bundles": [(int(i), int(q)) for i, q in BUNDLE.findall(m.group(6))]})
     return kinds
 
@@ -113,23 +113,26 @@ def with_owned(levels, owned, kinds, keep=()):
     return out
 
 
-def curve(kind, levels, max_count):
+def curve(kind, levels, max_count, cash_first=False):
     """steps[k-1] for k filled crates: spend, total (spend less refunds, not below 0) and the k-th crate's bundle."""
-    steps, used, spend = [], {}, 0
+    steps, used, spend, cash = [], {}, 0, 0
     for k in range(1, max_count + 1):
-        crate = take(levels.get(kind["id"], []), k - 1, 1)
+        crate = split(levels.get(kind["id"], []), k - 1, 1)
         if not crate:
             break
-        best = None
+        candidates = []
         for i, (item, qty) in enumerate(kind["bundles"]):
-            got = take(levels.get(item, []), used.get(i, 0) * qty, qty)
-            if got and (best is None or got[0] < best[1]):
-                best = (i, got[0])
-        if not best:
+            got = split(levels.get(item, []), used.get(i, 0) * qty, qty)
+            if got:
+                outlay = got["cost"] - got["value"]
+                candidates.append((outlay if cash_first else got["cost"], got["cost"], i, outlay))
+        if not candidates:
             break
-        used[best[0]] = used.get(best[0], 0) + 1
-        spend += crate[0] + best[1]
-        steps.append({"spend": spend, "total": max(0, spend - k * kind["refund"]), "bundle": best[0]})
+        _, cost, i, outlay = min(candidates)
+        used[i] = used.get(i, 0) + 1
+        spend += crate["cost"] + cost
+        cash += crate["cost"] - crate["value"] + outlay
+        steps.append({"cash": cash, "spend": spend, "total": max(0, spend - k * kind["refund"]), "bundle": i})
     return steps
 
 
@@ -149,14 +152,14 @@ def overview(kinds, levels):
     return rows
 
 
-def plan(kinds, levels, goal):
+def plan(kinds, levels, goal, cash_first=False):
     """Cheapest crates worth at least `goal` favor: {favor, cost, spend, picks=[{kind, count, cost, spend, lines}]}.
 
     A line is {item, units, cost, top, own, buy, value} for the crates and for each bundle used: own units come
     from the bags, buy units from the house, value is what the owned units would sell for. net is spend less
     refunds, owned materials at that value; cost is the same but never below 0 per kind, as the addon picks
     by it. result["cash"] is what buying costs. Favor below the goal means the house cannot reach it."""
-    options = [(k, curve(k, levels, math.ceil(goal / k["favor"]))) for k in kinds]
+    options = [(k, curve(k, levels, math.ceil(goal / k["favor"]), cash_first)) for k in kinds]
     options = [(k, c) for k, c in options if c]
     result = {"goal": goal, "favor": 0, "cost": 0, "spend": 0, "net": 0, "cash": 0, "value": 0, "refund": 0, "picks": []}
     if not options or goal <= 0:
@@ -165,12 +168,16 @@ def plan(kinds, levels, goal):
     for kind, _ in options:
         unit = math.gcd(unit, kind["favor"])
     need = math.ceil(goal / unit)
-    best, choice = {0: 0}, []
+    best, choice = {0: (0, 0)}, []
     for kind, steps in options:
         weight, nxt, pick = kind["favor"] // unit, dict(best), {}
         for x, base in best.items():
             for n, step in enumerate(steps, 1):
-                y, cost = min(need, x + n * weight), base + step["total"]
+                y = min(need, x + n * weight)
+                if cash_first:
+                    cost = (base[0] + step["cash"], base[1] + step["spend"])
+                else:
+                    cost = (base[0] + step["total"], 0)
                 if y not in nxt or cost < nxt[y]:
                     nxt[y], pick[y] = cost, (x, n)
         best = nxt
@@ -240,28 +247,38 @@ def lua_table(path, variable):
     return reader.value()
 
 
-def parse_addon_ladders(table):
+def parse_addon_ladders(table, mode="favor"):
     """WaylaidHelperCharDB.markets.favor -> (scan time, {item: ([(unit price, units), ...], units unseen)}).
 
     The addon marks units it only knows to be listed at no less than a price as guess; their price is
     unknown, so they are counted apart and not given one."""
-    market = ((table or {}).get("markets") or {}).get("favor") or {}
+    market = ((table or {}).get("markets") or {}).get(mode) or {}
     ladders = {}
     for item, rows in (market.get("ladders") or {}).items():
         rows = rows.values() if isinstance(rows, dict) else rows
         rows = [r for r in rows if isinstance(r, dict) and r.get("price") and r.get("qty")]
         known = [(int(r["price"]), int(r["qty"])) for r in rows if not r.get("guess")]
         unseen = sum(int(r["qty"]) for r in rows if r.get("guess"))
-        if known:
-            ladders[int(item)] = (known, unseen)
+        ladders[int(item)] = (sorted(known), unseen)
     return market.get("time"), ladders
 
 
-def addon_scan(root):
+def addon_scan(root, mode="favor", character=None):
     """The newest in-game Waylaid Auction Helper scan of any character: (path, scan time, ladders) or None."""
+    import syndicator_inventory as si
     best = None
+    # A Waylaid market has no faction field. Match the character against its account if recorded.
     for path in forever_dir(root).glob("WTF/Account/*/*/*/SavedVariables/WaylaidHelper.lua"):
-        when, ladders = parse_addon_ladders(lua_table(path, "WaylaidHelperCharDB"))
+        if character and path.parent.parent.name != character:
+            continue
+        inventory = path.parents[3] / "SavedVariables/Syndicator.lua"
+        if inventory.is_file():
+            characters = si.load_data(inventory).get("Characters", {})
+            matches = [c.get("details", {}) for key, c in characters.items()
+                       if si.utf8(key).rsplit("-", 1)[0].replace(" ", "-") == path.parent.parent.name]
+            if matches and not any(c.get("faction") == "Horde" and c.get("realm") == "PvP" for c in matches):
+                continue
+        when, ladders = parse_addon_ladders(lua_table(path, "WaylaidHelperCharDB"), mode)
         if ladders and when and (best is None or when > best[1]):
             best = (path, when, ladders)
     return best
@@ -277,7 +294,9 @@ def auctionator_levels(root):
     if not path:
         return None
     realms = ap.load_price_db(path)
-    realm = max(realms, key=lambda k: len(realms[k]) if isinstance(realms[k], dict) else 0, default=None)
+    realm = "PvP Horde"
+    if realm not in realms:
+        return None
     started = ap.full_scan_started(path)
     prices, _ = listed_in_scan(realms.get(realm) or {}, started)
     return started, {item: [(int(price), int(units or 1))] for item, (price, units) in prices.items()}
@@ -288,29 +307,65 @@ def corrected(older, known, unseen):
 
     `known` are the newer levels, cheapest first, and `unseen` the units listed beyond them at unknown prices.
     Nothing is listed below or between the known levels any more; above them the older levels still stand."""
-    if not unseen:
+    if not known or not unseen:
         return list(known)
     last = known[-1][0]
     at_last = sum(q for p, q in known if p == last)
-    rest = [(p, q - at_last if p == last else q) for p, q in older if p >= last]
-    rest = [(p, q) for p, q in rest if q > 0]
-    # Nothing older to go by: the lowest price is all there is.
-    return list(known) + (rest or [(last, unseen)])
+    result = list(known)
+    for price, qty in older:
+        if price < last:
+            continue
+        if price == last:
+            overlap = min(at_last, qty)
+            at_last -= overlap
+            qty -= overlap
+        qty = min(qty, unseen)
+        if qty:
+            result.append((price, qty))
+            unseen -= qty
+        if not unseen:
+            break
+    return result
 
 
-def merge_sources(levels, api_time, looks):
-    """(levels, {item: label}, labels not used): every newer look applied to the API levels, oldest first.
-
-    A look is (time, label, {item: (known, unseen)}); one without a time, or older than the API, is not used."""
+def merge_sources(levels, api_time, looks, membership=None):
+    """Apply newer looks chronologically. A complete scan also removes listings that disappeared."""
     out, used, skipped = dict(levels), {}, []
     for when, label, items in sorted(looks, key=lambda look: look[0] or 0):
         if not when or when <= api_time:
             skipped.append(label)
             continue
+        if membership and label in membership:
+            out = {i: rows for i, rows in out.items() if i in membership[label]}
         for item, (known, unseen) in items.items():
             out[item] = corrected(out.get(item, []), known, unseen)
-            used[item] = label
+            has_older = unseen and sum(q for _, q in out[item]) > sum(q for _, q in known)
+            used[item] = label + ("＋先前價階" if has_older else "")
     return out, used, skipped
+
+
+def scan_prices(root, mode, levels, api_time, use_auctionator=True, use_helper=True, character=None):
+    """Apply complete Horde market membership, partial item ladders and known minimum bids in time order."""
+    looks, membership = [], {}
+    if use_auctionator:
+        auction = auctionator_levels(root)
+        if auction:
+            floors = {i: ([(rows[0][0], 1)], rows[0][1] - 1) for i, rows in auction[1].items()}
+            looks.append((auction[0], "Auctionator", floors))
+    full = ac.ap.latest_scan(root)
+    if full:
+        stamp, depth, unread = full
+        membership["無限副本手冊"] = set(depth) | unread
+        looks.append((stamp, "無限副本手冊", {i: (rows, 0) for i, rows in depth.items()}))
+    if use_helper:
+        got = addon_scan(root, mode, character)
+        if got:
+            looks.append((got[1], f"木箱助手 {mode}", got[2]))
+    out, labels, skipped = merge_sources(levels, api_time, looks, membership)
+    sources = [f"{label} {local_time(when)}" + ("（未採用）" if label in skipped else "")
+               for when, label, _ in looks]
+    latest = max([api_time] + [when for when, label, _ in looks if label not in skipped])
+    return out, labels, sources, latest
 
 
 def inventory_time(root):
@@ -320,16 +375,22 @@ def inventory_time(root):
     return files[0].stat().st_mtime if files else 0
 
 
-def owned_items(root):
+def owned_items(root, character_name=None, bound_items=()):
     """Every character's bags, bank and mail from Syndicator: {item: units}."""
     import syndicator_inventory as si
     files = si.find_saved_files(root)
     if not files:
         sys.exit("Syndicator.lua not found; /reload in game so Syndicator writes it")
     owned = {}
-    for character in si.load_data(files[0]).get("Characters", {}).values():
+    for key, character in si.load_data(files[0]).get("Characters", {}).items():
+        details = character.get("details", {})
+        if details.get("faction") not in (None, "Horde") or details.get("realm") not in (None, "PvP"):
+            continue
+        name = si.utf8(key).rsplit("-", 1)[0].replace(" ", "-")
         for part in si.summarise(character).values():
             for item in part["items"]:
+                if item["id"] in bound_items and name != character_name:
+                    continue
                 owned[item["id"]] = owned.get(item["id"], 0) + item["count"]
     return owned
 
@@ -359,6 +420,8 @@ def main():
     parser.add_argument("--list", default=None, help="Auctionator list name (default: 木箱貢獻<goal>)")
     parser.add_argument("--owned", action="store_true",
                         help="count every character's crates and materials (Syndicator); owned crates are optional")
+    parser.add_argument("--cash", action="store_true", help="minimize AH outlay first, then the sale value of materials used")
+    parser.add_argument("--character", help="scan character directory (name-surname) in the PvP realm")
     parser.add_argument("--keep", nargs="+", type=int, default=[], metavar="ITEM",
                         help="--owned: item ids to keep out of the crates, e.g. bars a profession still needs")
     parser.add_argument("--scan", action="store_true",
@@ -373,34 +436,31 @@ def main():
     data = addon_data(args.root)
     if not data.exists():
         sys.exit(f"Waylaid Auction Helper not found: {data}")
-    kinds = parse_crates(data.read_text(encoding="utf-8"), args.level)
-    levels, modified = ac.live_levels()
-    sources = [f"部落拍賣場 API 快照 {taiwan_time(modified)}"]
+    saved_db = max(forever_dir(args.root).glob("WTF/Account/*/SavedVariables/WaylaidHelper.lua"),
+                   key=lambda path: path.stat().st_mtime, default=None)
+    db = (lua_table(saved_db, "WaylaidHelperDB") or {}) if saved_db else {}
+    kinds = parse_crates(data.read_text(encoding="utf-8"), args.level, db.get("favorMoney"))
+    try:
+        levels, modified = ac.live_levels()
+        sources = [f"部落拍賣場 API 快照 {taiwan_time(modified)}"]
+    except (SystemExit, OSError, ValueError) as error:
+        if not (args.scan or args.auctionator):
+            raise
+        levels, modified = {}, None
+        sources = [f"部落 API 未取得（{error}）"]
     api_time = email.utils.parsedate_to_datetime(modified).timestamp() if modified else 0
-    looks, described = [], {}
-    if args.auctionator:
-        got = auctionator_levels(args.root)
-        if got:
-            # Only the lowest price is known: one unit at it, the rest at that price or more.
-            looks.append((got[0], "Auctionator", {i: ([(rows[0][0], 1)], rows[0][1] - 1) for i, rows in got[1].items()}))
-            described["Auctionator"] = f"Auctionator 完整掃描 {local_time(got[0])}（只有最低價與件數）"
-        else:
-            sources.append("找不到 Auctionator 存檔")
-    if args.scan:
-        got = addon_scan(args.root)
-        if got:
-            looks.append((got[1], "插件掃描", got[2]))
-            described["插件掃描"] = f"遭攔截木箱助手掃描 {local_time(got[1])}（{len(got[2])} 樣）"
-        else:
-            sources.append("找不到遭攔截木箱助手的掃描")
-    levels, scanned, skipped = merge_sources(levels, api_time, looks)
-    sources += [text + ("，比 API 舊或時間不明，未採用" if label in skipped else "") for label, text in described.items()]
+    scanned, newest = {}, api_time
+    if args.scan or args.auctionator:
+        levels, scanned, reports, newest = scan_prices(args.root, "favor", levels, api_time,
+                                                      args.auctionator, args.scan, args.character)
+        sources.extend(reports)
+        if not levels:
+            sys.exit("沒有可估價的部落掛單：" + "、".join(sources))
     warning = None
     if args.owned:
         owned, saved = owned_items(args.root), inventory_time(args.root)
         levels = with_owned(levels, owned, kinds, set(args.keep))
         sources.append(f"自有庫存：Syndicator 全部角色（存檔 {local_time(saved)}）")
-        newest = max([api_time] + [when for when, label, _ in looks if label not in skipped])
         if saved - newest > STALE_AFTER:
             warning = f"庫存存檔比最新的價格（{local_time(newest)}）晚 10 分鐘以上：之後買走的掛單可能還算在裡面，買之前先重掃。"
     meta = ac.load_market(args.cache, 6).get("meta", {})
@@ -410,7 +470,7 @@ def main():
         row = meta.get(str(item))
         return row[0] if row else english.get(item, str(item))
 
-    rows, result = overview(kinds, levels), plan(kinds, levels, args.goal)
+    rows, result = overview(kinds, levels), plan(kinds, levels, args.goal, cash_first=args.cash)
     line = import_line(result, name_of, args.list or f"木箱貢獻{args.goal}")
     if args.json:
         print(json.dumps({"snapshot": modified, "sources": sources, "warning": warning, "overview": rows, "plan": result, "import": line},
@@ -419,6 +479,8 @@ def main():
 
     print("價格：" + "；".join(sources) + "（台灣時間）"
           + (f"\n只算 {args.level} 級能填的木箱" if args.level else "") + (f"\n注意：{warning}" if warning else ""))
+    if args.cash:
+        print("購物清單以 AH 付款最少優先，同價時保留較值錢的材料。")
     if args.top:
         print("\n每 100 點貢獻的成本（一箱＋最便宜的一組，扣掉繳交退款）：")
         for r in rows[:args.top]:
@@ -449,6 +511,7 @@ def main():
     short = "，拍賣場的貨不夠達標" if result["favor"] < args.goal else ""
     print(f"合計 {result['favor']} 點，現金 {gold(result['cash'])}，退 {gold(result['refund'])}，"
           f"自有材料市值 {gold(result['value'])}，淨 {gold(result['net'])}{short}")
+    print(f"交箱後現金淨支出 {gold(result['cash'] - result['refund'])}")
     if line:
         print("\n拍賣小幫手匯入：\n" + line)
 

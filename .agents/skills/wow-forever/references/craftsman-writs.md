@@ -1,6 +1,6 @@
 # 工匠令狀與補給聲望
 
-可信度：本機插件原始碼與 Auctionator 完整掃描實測（2026-11-24）。取得來源、聲望獎勵整理自 [ConquestCapped 補給聲望](https://conquestcapped.com/guides/wow-forever/wow-forever-durotar-supply-and-logistics-reputation/)與[工匠令狀](https://conquestcapped.com/guides/wow-forever/wow-forever-craftsmans-writs/)攻略，兩篇對掉落來源和價格說法不一，回答時標明是攻略說法。
+可信度：2026-12-01 核對 Waylaid Auction Helper 1.3.2 的 150 種令狀、聲望分頁掃描與分身庫存。取得來源、聲望獎勵整理自 [ConquestCapped 補給聲望](https://conquestcapped.com/guides/wow-forever/wow-forever-durotar-supply-and-logistics-reputation/)與[工匠令狀](https://conquestcapped.com/guides/wow-forever/wow-forever-craftsmans-writs/)攻略，兩篇對掉落來源和價格說法不一，回答時標明是攻略說法。
 
 ## 機制
 
@@ -20,18 +20,19 @@
 ```sh
 python3 '<skill-dir>/scripts/craftsman_writs.py' --root '<WoW 根目錄>' --owned
 python3 '<skill-dir>/scripts/craftsman_writs.py' --root '<WoW 根目錄>' --owned --max 1.2 --zone 塔納利斯 菲拉斯
-python3 '<skill-dir>/scripts/craftsman_writs.py' --root '<WoW 根目錄>' --owned --api --goal <還需要的聲望> --done <今天交過的令狀名或 ID…>
+python3 '<skill-dir>/scripts/craftsman_writs.py' --root '<WoW 根目錄>' --owned --api --scan --character '<名-姓>' --goal <還需要的聲望> --done <今天交過的令狀名或 ID…>
 python3 '<skill-dir>/scripts/craftsman_writs.py' --root '<WoW 根目錄>' --api --json
 ```
 
-- 預設用 Auctionator 最近一次完整掃描（一次涵蓋所有令狀與物品，只有最低價和件數；掃描當天沒看到的舊價不採用），`--api` 改向官方 API 取一次即時快照。使用者說「我掃描了」時，先確認 `Auctionator.lua` 的存檔時間晚於掃描。
-- 一份的成本是令狀最低價加物品最低價乘數量，排序依每 100 聲望的金額。物品無掛單的列在最後標「缺價」，多半是只能自己做的高等製造品。
-- `--owned` 從 Syndicator 讀全部角色的令狀和物品，有就算 0 元並標「自有」。這是現金觀點：自有物品若能賣，回答時一併提賣價。
+- 玩家剛掃完部落 AH 時，用 `--scan --character '<名-姓>'` 讀該角色的 `WaylaidHelperCharDB.markets.rep`（聲望分頁），搭配無限副本手冊的完整價階與 Auctionator 部落最低價。加 `--api` 即比較官方快照時間。單用 Auctionator 的預設模式僅能按最低單價粗估。同一物品掃到的總件數可能跨多個價位。來源合併規則見[木箱掃描](waylaid-crates.md)。
+- 一份令狀的現金支出＝還要買的令狀＋缺少交貨物的買足成本。`--owned` 會扣掉 Syndicator 記錄的部落 PvP 分身庫存，持有部分材料只買差額。價階件數不足時列為缺價。報告分列令狀價、成品需買件數、最高單價與交付區。拾取綁定的交付物只計入指定角色的庫存；令狀與材料有一部分在其他角色時，分開列寄件人與數量。掃描角色與交付角色不同時要另核對綁定物的位置。
 - 開頭是密封令狀的價格與總張數、「每天每種各交一份」在不同每 100 聲望上限下的份數與總價，以及開密封令狀的期望成本。`--zone` 用繁中地區名篩選（Riverglades 是永恆新地區，保留英文）。
 
 ### 密封令狀與目標聲望（`--goal`）
 
-使用者給插件「聲望」分頁的「還需 N」時，用 `--goal N`。已交過的令狀腳本讀不到，先問使用者，再用 `--done` 排除。
+使用者給插件「聲望」分頁的「還需 N」時，用 `--goal N`。若玩家已說今天尚未交，直接計算。若已交，依提供的名稱或 ID 用 `--done` 排除，每種每天一次。
+
+先列所選方案內「令狀與成品都備齊」的聲望小計，再列缺額與最便宜的具名令狀組合。核對角色背包、銀行、信箱的位置，尤其注意已買待領的成品。尚無實測聲望加成時用基礎值，先交備齊的，再看面板缺額才購買最後一份。聲望可以超過目標；以達標總花費比較。若同時規劃木箱，檢查兩張清單是否共用庫存或同一檔便宜貨。
 
 - 算法：每種令狀機率均等（假設，還沒在遊戲內驗證），抽到物品不超過門檻的才交，其餘當成 0 元。門檻取期望成本最低的那個，同一種一天只算一次，所以交越多份、後面越難抽。抽剩的具名令狀可以掛拍賣，這筆收入沒算。
 - 輸出兩份方案：只買具名令狀，以及具名加一個階級的密封令狀。已用名字買的種類不會再算進密封令狀可交的清單。「八成在 X～Y」是 4,000 次模擬的第 10～90 百分位，第 90 百分位寫「密封令狀賣完」時，拍賣場的張數可能不夠。

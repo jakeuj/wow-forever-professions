@@ -60,6 +60,12 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(result["favor"], 60)
         self.assertEqual(result["cost"], 1500 + 3 * (500 + 2000 - 500))
 
+    def test_cash_mode_counts_upfront_spending_even_when_both_refunds_cover_it(self):
+        levels = {1: [(100, 1)], 11: [(95, 10, True)], 2: [(20, 3)], 21: [(0, 60, True)]}
+        result = plan(self.kinds, levels, 30, cash_first=True)
+        self.assertEqual((result["favor"], result["cash"], result["refund"]), (30, 60, 1500))
+        self.assertEqual(result["picks"][0]["kind"]["id"], 2)
+
     def test_import_line_carries_quantity_and_max_price(self):
         result = plan(self.kinds, self.levels, 60)
         line = import_line(result, lambda i: f"物品{i}", "木箱")
@@ -131,9 +137,22 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(corrected(api, [(750, 1)], 60), [(750, 1), (788, 16)])
         # The lowest price is unchanged: the same units, none counted twice.
         self.assertEqual(corrected(api, [(500, 1)], 51), [(500, 1), (500, 7), (700, 28), (788, 16)])
-        # A complete look replaces everything; with nothing older the lowest price is all there is.
+        # A complete look replaces everything; unknown quantities must not be priced at the known minimum.
         self.assertEqual(corrected(api, [(600, 2)], 0), [(600, 2)])
-        self.assertEqual(corrected([], [(600, 1)], 9), [(600, 1), (600, 9)])
+        self.assertEqual(corrected([], [(600, 1)], 9), [(600, 1)])
+        self.assertEqual(corrected(api, [], 10), [])  # only own/guessed listings
+        self.assertEqual(corrected(api, [], 0), [])  # sold out
+
+    def test_partial_look_caps_old_depth_and_complete_scan_removes_missing_items(self):
+        levels, _, _ = merge_sources({1: [(50, 8)], 2: [(60, 8)]}, 0, [
+            (10, "complete", {}), (11, "helper", {1: ([(50, 1)], 2)})], {"complete": {1}})
+        self.assertEqual(levels, {1: [(50, 1), (50, 2)]})
+
+    def test_rep_market_is_independent_of_favor(self):
+        market = {"time": 7, "ladders": {1: {1: {"price": 10, "qty": 2}}}}
+        table = {"markets": {"rep": market}}
+        self.assertEqual(parse_addon_ladders(table, "rep"), (7, {1: ([(10, 2)], 0)}))
+        self.assertEqual(parse_addon_ladders(table), (None, {}))
 
     def test_auctionator_leaves_out_what_sold_out_before_the_scan(self):
         started = datetime.datetime(2026, 11, 24, 0, 38).timestamp()
