@@ -58,7 +58,10 @@
     <section id="disenchant" class="section-wrap tool-panel" aria-labelledby="disenchant-title">
       <h2 id="disenchant-title">分解價差排行</h2>
       <p class="tool-note">每件價差 ＝ 分解期望值 − 裝備最低一口價。期望值依 Auctionator 357 的分解機率與部落材料掛單價估算，未扣拍賣手續費。單次分解的材料與數量會變動。</p>
-      <label class="mk-check"><input type="checkbox" disabled>顯示全部（含零與負價差）</label>
+      <div class="tool-form">
+        <label>最低一口價低於（金）<input name="buyoutLimit" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="不限" disabled></label>
+        <label class="mk-check"><input type="checkbox" disabled>顯示全部（含零與負價差）</label>
+      </div>
       <p role="status" class="mk-summary">正在讀取部落行情…</p>
       <table class="eg-table" aria-labelledby="disenchant-title" hidden>
         <thead><tr><th scope="col">裝備名稱</th><th scope="col">每件價差</th><th scope="col">分解期望值</th><th scope="col">最低一口價</th><th scope="col">最低價件數</th></tr></thead>
