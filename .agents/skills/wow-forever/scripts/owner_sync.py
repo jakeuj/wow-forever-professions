@@ -382,9 +382,9 @@ def require_secret(account):
     return value
 
 
-def worker(url, token, method="GET", snapshot=None):
+def worker(url, token, method="GET", snapshot=None, path="/owner-snapshot.json"):
     body = None if snapshot is None else json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=list).encode()
-    request = urllib.request.Request(url.rstrip("/") + "/owner-snapshot.json", data=body, method=method, headers={
+    request = urllib.request.Request(url.rstrip("/") + path, data=body, method=method, headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
@@ -419,7 +419,8 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", nargs="?", default="push", choices=("push", "status", "setup", "mcp-url"))
+    parser.add_argument("command", nargs="?", default="push", choices=("push", "status", "setup", "mcp-url",
+                                                                      "discord-status", "discord-test", "discord-confirm-test", "discord-check"))
     parser.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
     parser.add_argument("--character", help="main character's API slug 名字-姓氏 (default: API 角色 slug in local.md)")
     parser.add_argument("--url", default=os.environ.get("DAWNBLADE_PUBLISH_URL", PUBLISH_URL), help="Publisher Worker URL")
@@ -440,6 +441,12 @@ def main():
             print(f"已複製私人 MCP 網址到剪貼簿（{args.reader.rstrip('/')}/mcp/…）。網址本身就是鑰匙，不要貼到公開的地方。")
         else:
             print(address)
+        return None
+    if args.command.startswith("discord-"):
+        action = args.command.removeprefix("discord-")
+        result = worker(args.url, require_secret("push"), "GET" if action == "status" else "POST",
+                        path=f"/discord-alerts/{action}")
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return None
     if args.command == "status":
         token = require_secret("push")

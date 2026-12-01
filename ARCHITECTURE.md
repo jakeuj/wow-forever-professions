@@ -24,6 +24,10 @@ flowchart TD
     R -->|"公開價階、公會與軍械庫"| F
     R -->|"公開或私人唯讀 MCP"| M["Gemini 連接器"]
     M --> Q["手機 Gemini ＋線上 skill"]
+    P -->|"收到快照或定時檢查"| D["DiscordAlerts · Durable Object"]
+    K -->|"行情與站主庫存"| D
+    H -->|"七天掛價"| D
+    D -->|"新買點，每日最多兩則"| C["指定的私人 Discord 頻道"]
     F --> V["手機瀏覽器"]
     G -->|"專案 wow-forever skill"| L["本機 Codex、Claude Code、Antigravity"]
     S --> L
@@ -80,11 +84,11 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 
 ## 手機情報優化順序
 
-以下是建置建議。現有 `check_price_alerts` 每次被呼叫才比價，`get_my_ah_brief` 已能計算個人採買。這兩個介面可直接作為通知判斷的基礎。
+手機可以在 Gemini 主動查價。站主也能在指定的 Discord 頻道收到個人買點。各來源的新鮮度與自動同步仍有以下改善空間。
 
 1. **先看得出資料落後在哪裡。** 建議新增唯讀私人 MCP 工具 `get_my_data_status`，列出行情、庫存、裝備、星號、專業與任務的來源時間，以及各自可做的更新動作。本機在偵測存檔寫完後合併短時間內的變更，僅於相關資料變動時排一次同步。失敗可重試，跨機器沿用逐段保留新檔的規則。驗收用兩台電腦先後推送，並讓手機在電腦關機後再查一次。
-2. **共用一份個人採買判斷。** 收到新價階或新私人存檔時，用現有採買規則重算。先收「確有缺額且到低點的消耗品」、「現在可穿且值得換的裝備」及「玩家已指定地區、成本到達自訂上限的令狀」。固定價格追蹤仍走 `check_price_alerts`。個人資料落後到無法確認缺額、缺價階、令狀地區或上限未設定時，相應項目留給主動查詢。
-3. **Discord 即時、Gemini 可追問。** 建議將同一輪的新機會合併成一則送到私人 Discord 頻道，每個台灣日最多兩則。按角色與物品／令狀記錄是否已提醒，連續命中只發一次；恢復正常後再度命中才重新計算。重試沿用同一筆事件。過期報價和空結果都略過，下次有新報價再判斷。Webhook 存在 Worker secret，手機點公開行情連結可複查價格。Gemini 隨時查同批機會，另可選每日一次摘要。Google 說明排程產生回覆時會通知，啟用前要用該帳戶實測未命中時的行為。[Discord Webhook](https://docs.discord.com/developers/resources/webhook) · [Gemini 排程通知](https://support.google.com/gemini/answer/16316416)
+2. **收新快照就重算買點。** Publisher 在更新官方價階、收到私人存檔或每 15 分鐘排程時，使用與私人 MCP 共用的規則。練功消耗品須缺貨且達到七天低價門檻，裝備須目前可穿且值得升級。行情與歷史有效三小時，庫存與裝備資料有效一天。只知道最低單價、無法核對掛單件數時，留待下輪。令狀需先指定地圖及每百聲望的成本上限。固定品項可隨時用 `check_price_alerts` 查價。[採買計算](market/leveling-brief.mjs) · [通知篩選](guild/worker/discord.mjs)
+3. **Discord 主動提醒，Gemini 隨時追問。** Publisher 用 Worker secret 裡的 Webhook 把同輪買點合成一則訊息。Durable Object 在送出前先保存物品及額度，持續到價只提醒一次，每個台灣日最多兩則買點。第一則串接測試獨立計數。若 Discord 收件狀態不明，保留該筆以免重發。手機可開訊息裡的行情頁複查，也可以直接問 Gemini。Gemini 每日摘要另由帳戶安排。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook) · [Gemini 排程通知](https://support.google.com/gemini/answer/16316416)
 
 | 下一批值得做的工具 | 已可重用 | 還需要什麼、適合放哪裡 |
 | --- | --- | --- |
@@ -107,6 +111,6 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 | 正式 Reader 與私人 MCP | 已驗證。公開 `tools/list` 列五個工具，私人列八個。私人 `get_my_ah_brief` 的星號查詢成功，含分開的庫存、星號與行情時間 | 對正式 Reader 執行公開與私人唯讀呼叫，各比對工具清單。私人回應只在私人環境檢查。 |
 | 手機指南網頁 | 已用 360px 瀏覽器視窗驗證從首頁兩次點擊進入、複製問法與剪貼簿拒絕後手動複製 | 從首頁開「玩家工具」，再點「手機情報指南」。關閉 JavaScript 後仍可閱讀與展開說明。 |
 | 手機 Gemini App | 待帳戶實機確認 | 要求 Gemini 查磁石庫存與存檔時間，確認實際使用「黎明之劍」的私人工具。只回公開現價，就先檢查連接器帳戶與授權。 |
-| 個人機會推播 | Discord 待建置；Gemini 背景到達與未命中時的行為待實機確認 | 先測一次命中、下一輪持續命中、空結果、行情過期，再核對鎖屏到達、去重與單日上限。 |
+| 個人機會推播 | 正式 Publisher 已啟用，站主確認指定 Discord 頻道收到測試。持續命中、空結果、過期資料與單日上限已通過自動測試。手機鎖屏到達與 Gemini 背景摘要待實機確認 | 用 `owner_sync.py discord-status` 查上次檢查與當日額度。對照指定頻道及手機通知設定。 |
 
 改工具時先同步 Worker 的工具清單與手機 skill；改價格時效時一起核對網站、MCP 與此表。Pages、Reader、Publisher 有各自的發布入口。[部署方式與驗證指令](README.md#驗證)

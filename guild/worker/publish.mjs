@@ -1,6 +1,8 @@
 import { SNAPSHOT_KEYS, marketExpiry, readSnapshot, snapshotExpiry } from './snapshots.mjs';
 import { collectAuctionIfNeeded } from './dispatch.mjs';
-import { ownerSnapshotResponse } from './owner.mjs';
+import { ownerSnapshotResponse, sameSecret } from './owner.mjs';
+import { dispatchDiscord } from './discord.mjs';
+export { DiscordAlerts } from './discord.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const encoder = new TextEncoder();
@@ -14,13 +16,25 @@ function authenticated(request, token) {
 
 export default {
   async scheduled(controller, env) {
-    await collectAuctionIfNeeded(controller, env);
+    await Promise.all([collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check')]);
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
+    if (path.startsWith('/discord-alerts/')) {
+      const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1];
+      if (!sameSecret(token, env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
+      const action = path.slice('/discord-alerts/'.length);
+      if (!['status', 'test', 'confirm-test', 'check'].includes(action)) return new Response(null, { status: 404, headers });
+      if (request.method !== (action === 'status' ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
+      return dispatchDiscord(env, action);
+    }
     // The owner's own saves have their own token (OWNER_PUSH_TOKEN), kept on their computer.
-    if (path === '/owner-snapshot.json') return ownerSnapshotResponse(request, env, headers);
+    if (path === '/owner-snapshot.json') {
+      const result = await ownerSnapshotResponse(request, env, headers);
+      if (result.ok && request.method === 'PUT') ctx?.waitUntil(dispatchDiscord(env, 'check'));
+      return result;
+    }
     if (!authenticated(request, env.PUBLISH_TOKEN)) return new Response(null, { status: 401, headers });
     if (path === '/battle-net-token.json') {
       if (request.method !== 'PUT') return new Response(null, { status: 405, headers });
@@ -66,6 +80,7 @@ export default {
       const previous = await env.SNAPSHOTS.get(key, 'json');
       if (!(marketExpiry(previous) > now && Date.parse(previous.updatedAt) >= stamp)) {
         await env.SNAPSHOTS.put(key, JSON.stringify(snapshot), { expiration: Math.floor(expires / 1000) });
+        ctx?.waitUntil(dispatchDiscord(env, 'check'));
       }
       return new Response(null, { status: 204, headers });
     }

@@ -578,6 +578,18 @@ async function getMyAhBrief(ctx, args) {
   const zone = textArg(args.zone, 'zone', 40) ?? '';
   const done = args.doneWrits ?? [];
   if (!Array.isArray(done) || done.length > 150 || !done.every(Number.isSafeInteger)) throw new ToolError('doneWrits 必須是令狀物品 ID 陣列。');
+  const { brief, sources } = await buildOwnerBrief(ctx, category, zone, done);
+  const watchCount = brief.watch.length;
+  brief.watch = brief.watch.slice(0, category === '全部' ? 8 : 150);
+  return { ...brief, watchCount, sources, market: '台區 PvP 部落 113' };
+}
+
+// The notifier runs inside the Publisher. It needs the full watchlist to tell when an alert clears.
+export function notificationBrief(env, zone = '') {
+  return buildOwnerBrief({ env, owner: true, fetch, now: Date.now, marketUrl: MARKET_URL, auctionsUrl: AUCTIONS_URL }, '全部', zone, []);
+}
+
+async function buildOwnerBrief(ctx, category, zone, done) {
   const [owner, view, record, catalog] = await Promise.all([
     readOwnerOnce(ctx), priceView(ctx),
     cachedJson(ctx, ctx.auctionsUrl, AUCTIONS_TTL, data => data).catch(() => null),
@@ -591,10 +603,7 @@ async function getMyAhBrief(ctx, args) {
   };
   const brief = levelingBrief({ record, pick, owner, character, zone, category, done, privateView: true, now: ctx.now(),
     nameOf: id => catalog?.byId.get(id)?.name || String(id) });
-  const watchCount = brief.watch.length;
-  // The default mobile answer shows five actionable items; a focused query also shows its watchlist.
-  brief.watch = brief.watch.slice(0, category === '全部' ? 8 : 150);
-  return { ...brief, watchCount, sources: view?.header.sources ?? [], market: '台區 PvP 部落 113' };
+  return { brief, character, sources: view?.header.sources ?? [], marketAt: view?.updatedAt ?? null };
 }
 
 const itemQuery = {

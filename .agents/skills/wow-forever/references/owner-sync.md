@@ -36,10 +36,24 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 問「手機為什麼還是昨天的」時，先確認當次可用的工具。私人 `get_my_ah_brief` 回傳 `sources` 與 `inventoryAt`、`gearAt`、`favoritesAt`、`professionsAt`、`questsAt`，只列問題涉及的來源並轉成台灣時間。庫存落後時確認該角色開過銀行或信箱，再寫檔、推送；星號落後時先開 AH；專業與任務看角色 API 的更新時間。只有公開工具時可查行情或開[手機指南](https://jakeuj.com/wow-forever-professions/mobile/)。
 
-問「會通知我嗎」時，固定物品到價用 `check_price_alerts`，個人採買用 `get_my_ah_brief`。這兩個工具在呼叫時回報結果。回答背景送達、Discord 或自動同步的進度前，先看[維護與驗證紀錄](../../../../ARCHITECTURE.md#維護與驗證紀錄)；端點測通、手機 App 實測及背景通知各有自己的驗證結果。
+問「會通知我嗎」時，固定物品到價用 `check_price_alerts`，個人採買用 `get_my_ah_brief`。這兩個工具在呼叫時回報結果。站主自己的 Discord 買點另由 Publisher 自動檢查。手機 App 與背景通知的驗證情形見[維護與驗證紀錄](../../../../ARCHITECTURE.md#維護與驗證紀錄)。
+
+## Discord 買點通知
+
+在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
+
+初次串接時，在 Discord 指定頻道建立 Webhook，在 repo 根目錄執行 `npx wrangler secret put DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`，於提示貼上網址。部署 Publisher 後，以站主的推送憑證執行下列指令。
+
+| `owner_sync.py` 子命令 | 作用 |
+| --- | --- |
+| `discord-test` | 傳第一則測試。收到 Discord 訊息編號後開始檢查買點。測試獨立計數，已送達或送達未明時重跑都會保留原結果。 |
+| `discord-confirm-test` | 當狀態是 `delivery_unknown` 且站主已在指定頻道看到測試訊息時，記錄人工確認並啟用排程。此操作不發訊息。 |
+| `discord-check` | 立即重算一次，有新買點就會真的發送。同輪合併，每個台灣日最多兩則，持續命中只提醒一次。 |
+
+令狀需在 Publisher 的 `[vars]` 設定 `DISCORD_WRIT_ZONE`（繁中地圖名）與 `DISCORD_WRIT_MAX_PER_100_COPPER`（每 100 聲望最多付幾銅），重新部署後生效。兩欄留空時，令狀仍可透過 Gemini 主動查詢。若要停用 Discord 推播，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
 
 ## 隱私
 
 快照只存在 KV 的 `owner-snapshot`，公開路徑沒有任何一段：Reader 的 `/mcp` 不帶金鑰時，工具與輸出和原本相同。私人網址 `…/mcp/<OWNER_MCP_KEY>` 本身就是鑰匙，只貼在 Gemini 的連接器設定，不寫進 repo、頁面或對話紀錄；外流時重設 `OWNER_MCP_KEY`。支援自訂標頭的客戶端改用 `/mcp` 加 `Authorization: Bearer <OWNER_MCP_KEY>`。
 
-兩把鑰匙分開：`OWNER_PUSH_TOKEN` 只能寫快照，存在 Publisher 和本機；`OWNER_MCP_KEY` 只能讀，存在 Reader 和 Gemini。macOS 由 `owner_sync.py setup` 產生並存進鑰匙圈（service `wow-forever-owner-sync`，帳號 `push`、`mcp`），`mcp-url` 把私人網址複製到剪貼簿。其他系統設環境變數 `WOW_FOREVER_OWNER_PUSH_TOKEN`、`WOW_FOREVER_OWNER_MCP_KEY`。local.md 只記鑰匙圈位置。
+`OWNER_PUSH_TOKEN` 存在 Publisher 和站主本機，用於管理私人快照與 Discord 通知。`OWNER_MCP_KEY` 存在 Reader 和 Gemini，提供私人唯讀查詢。macOS 由 `owner_sync.py setup` 產生並存進鑰匙圈（service `wow-forever-owner-sync`，帳號 `push`、`mcp`），`mcp-url` 把私人網址複製到剪貼簿。其他系統設環境變數 `WOW_FOREVER_OWNER_PUSH_TOKEN`、`WOW_FOREVER_OWNER_MCP_KEY`。local.md 只記鑰匙圈位置。

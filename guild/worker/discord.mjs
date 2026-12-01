@@ -1,0 +1,144 @@
+import { formatTaipei } from '../data-source.mjs';
+import { money } from '../../market/quotes.mjs';
+import { notificationBrief } from './mcp.mjs';
+
+const hour = 3600_000;
+const eligible = new Set(['救急', '料理', '藥劑', '營地', '裝備']);
+const clearsAlert = new Set(['庫存已足', '等價格回落', 'NPC 較便宜', '自製材料較便宜', '目前無掛單']);
+const guide = 'https://jakeuj.com/wow-forever-professions/market/#leveling-ah';
+const dayOf = now => new Date(now + 8 * hour).toISOString().slice(0, 10);
+const fresh = (stamp, now, hours) => Date.parse(stamp) <= now && now - Date.parse(stamp) < hours * hour;
+const price = copper => money(copper).replace(/^0金 /u, '').replace(/^0銀 /u, '');
+
+// Preserve the previous alert across incomplete observations. Only an actual change in price,
+// stock or need ends an episode. The same item can be eligible again after that.
+export function opportunities({ brief, character, marketAt }, env, now) {
+  if (!fresh(brief.inventoryAt, now, 24) || !fresh(brief.historyAt, now, 3) || !fresh(marketAt, now, 3)) return null;
+  const cleared = new Set();
+  const matches = new Map();
+  for (const row of [...brief.watch, ...brief.buy]) {
+    if (!eligible.has(row.category) || !fresh(row.at, now, 3) || row.depthUnknown) continue;
+    if (row.category === '裝備' && (!fresh(brief.gearAt, now, 24) || row.level > brief.level)) continue;
+    const key = character + '/item/' + row.id;
+    if (clearsAlert.has(row.status)) cleared.add(key);
+    if (row.status === '可買' && row.quantity > 0 && row.total > 0 && row.low <= row.limit) {
+      matches.set(key, row.name + ' ×' + row.quantity + '，合計 ' + price(row.total) + '，單價上限 ' + price(row.limit)
+        + '（' + row.purpose + '，掛價 ' + formatTaipei(row.at, true) + '）');
+    }
+  }
+  const cap = Number(env.DISCORD_WRIT_MAX_PER_100_COPPER);
+  for (const writ of brief.supplies?.writs ?? []) {
+    if (!env.DISCORD_WRIT_ZONE || writ.zone !== env.DISCORD_WRIT_ZONE || !Number.isSafeInteger(cap) || cap < 1) continue;
+    const key = character + '/writ/' + writ.id;
+    if (!writ.cost || writ.per100 > cap) { cleared.add(key); continue; }
+    const purchases = writ.lines.filter(line => line.quantity > 0);
+    if (!purchases.length || purchases.some(line => !fresh(line.at, now, 3))) continue;
+    matches.set(key, writ.zone + ' · ' + writ.name + '，需付 ' + price(writ.cost) + '，每百聲望 ' + price(writ.per100)
+      + '。今天尚未交過再買。');
+  }
+  // Duplicate entries (e.g. two candidates with the same base item) must agree it has cleared.
+  for (const key of matches.keys()) cleared.delete(key);
+  return { matches, cleared };
+}
+
+async function discordPost(secret, content) {
+  let url;
+  try { url = new URL(secret); } catch { return 'invalid_webhook'; }
+  if (url.origin !== 'https://discord.com' || !/^\/api\/webhooks\/\d+\/[\w-]+$/u.test(url.pathname)) return 'invalid_webhook';
+  url.searchParams.set('wait', 'true');
+  try {
+    const response = await fetch(url.href, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+    if (response.ok) {
+      const message = await response.json();
+      return /^\d+$/u.test(message?.id) ? 'sent' : 'delivery_unknown';
+    }
+    return response.status >= 500 ? 'delivery_unknown' : 'discord_http_' + response.status;
+  } catch { return 'delivery_unknown'; } // Discord may already have received a timed-out POST.
+}
+
+export class DiscordAlerts {
+  constructor(ctx, env) {
+    this.storage = ctx.storage;
+    this.env = env;
+    this.queue = Promise.resolve();
+  }
+
+  fetch(request) {
+    const run = this.queue.then(() => this.handle(new URL(request.url).pathname));
+    this.queue = run.catch(() => {});
+    return run;
+  }
+
+  async handle(path) {
+    const now = Date.now();
+    const db = this.storage;
+    const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
+    if (state.day !== dayOf(now)) { state.day = dayOf(now); state.count = 0; }
+    const report = () => Response.json({ test: state.test, testAt: state.testAt ?? null, testConfirmedBy: state.testConfirmedBy ?? null, day: state.day,
+      budgetUsed: state.count, lastCheck: state.lastCheck ?? null, result: state.result ?? null,
+      lastDelivery: state.lastDelivery ?? null, sources: state.sources ?? null }, { headers: { 'Cache-Control': 'no-store' } });
+    const save = async () => { await db.put('alerts', state); return report(); };
+    if (path === '/status') return report();
+    if (!this.env.DISCORD_WEBHOOK_URL) return new Response(null, { status: 503 });
+    if (path === '/confirm-test') {
+      if (state.test === 'sent') return report();
+      if (state.test !== 'delivery_unknown') return new Response(null, { status: 409 });
+      state.test = 'sent';
+      state.testConfirmedBy = 'owner';
+      return save();
+    }
+    if (path === '/test') {
+      if (state.test === 'sent' || state.test === 'delivery_unknown') return report();
+      state.test = 'delivery_unknown';
+      state.testAt = new Date(now).toISOString();
+      await db.put('alerts', state);
+      state.test = await this.post('黎明之劍 AH 測試｜Discord 推播已接通。之後只在出現個人買點時通知，每天最多兩則。');
+      if (state.test === 'sent') state.testConfirmedBy = 'discord';
+      return save();
+    }
+    if (path !== '/check') return new Response(null, { status: 404 });
+    if (state.test !== 'sent') return report();
+    state.lastCheck = new Date(now).toISOString();
+    let input;
+    try { input = await this.brief(); } catch { state.result = 'data_unavailable'; return save(); }
+    state.sources = { marketAt: input.marketAt, historyAt: input.brief.historyAt, inventoryAt: input.brief.inventoryAt };
+    const picks = opportunities(input, this.env, now);
+    if (!picks) { state.result = 'stale_or_missing_data'; return save(); }
+    if (Date.parse(input.marketAt) < (state.marketTime ?? 0) || Date.parse(input.brief.inventoryAt) < (state.inventoryTime ?? 0)) {
+      state.result = 'older_snapshot'; return save();
+    }
+    state.marketTime = Date.parse(input.marketAt);
+    state.inventoryTime = Date.parse(input.brief.inventoryAt);
+    state.sent = state.sent.filter(key => !picks.cleared.has(key));
+    const batch = [...picks.matches].filter(([key]) => !state.sent.includes(key));
+    if (!batch.length || state.count >= 2) {
+      state.result = batch.length ? 'daily_limit' : 'no_new_match';
+      return save();
+    }
+    const before = state.sent.slice();
+    state.sent.push(...batch.map(([key]) => key));
+    state.count++;
+    state.result = 'delivery_unknown';
+    // Reserve durably before any external effect, including in the event of a Worker restart.
+    await db.put('alerts', state);
+    const content = ['**黎明之劍｜AH 練功買點**', ...batch.map(([, line]) => '• ' + line),
+      '庫存 ' + formatTaipei(input.brief.inventoryAt, true) + ' 台灣時間', '<' + guide + '>'].join('\n');
+    state.result = await this.post(content);
+    if (state.result === 'sent') state.lastDelivery = state.lastCheck;
+    else if (state.result !== 'delivery_unknown') {
+      state.sent = before;
+      state.count--;
+    }
+    return save();
+  }
+
+  brief() { return notificationBrief(this.env, this.env.DISCORD_WRIT_ZONE ?? ''); }
+  post(content) { return discordPost(this.env.DISCORD_WEBHOOK_URL, content); }
+}
+
+export function dispatchDiscord(env, action) {
+  if (!env.DISCORD_ALERTS || !env.DISCORD_WEBHOOK_URL) return Promise.resolve(new Response(null, { status: 503 }));
+  const stub = env.DISCORD_ALERTS.get(env.DISCORD_ALERTS.idFromName('owner'));
+  return stub.fetch('https://alerts.internal/' + action, { method: action === 'status' ? 'GET' : 'POST' });
+}
