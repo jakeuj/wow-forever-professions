@@ -200,6 +200,14 @@ python3 '<skill-dir>/scripts/auction_brief.py'
 - **依最新掃描或官方快照報價。** 歷史最低價用來比較。發現替代圖紙缺貨就重選可取得的配方，急練時提供替代段。大宗材料按實際價階報買足成本，數量跟著重選後的路線更新。
 - 2026-11-25 的例子是[秘銀符文戰錘圖紙](https://wowamobi.com/items/8028)。15:26 部落官方快照有一張 2.38 金，重選鍛造 244→260 時可用它省掉紅寶石。16:08 的完整掃描已無掛單。每次依最新行情與當前需求發掘同類買點。
 
+### Auction Star 星號收藏
+
+[Auction Star 1.2.0（永恆服）](https://www.curseforge.com/wow/addons/auction-star/files/9627483) 直接讀取暴雪原生拍賣場的 ⭐ 最愛。2026-12-01 台服實測可從存檔匯出，也能保留當時缺貨的收藏。
+
+- **確認有沒有資料。** 先查 `_forever_/WTF/Account/<帳號>/SavedVariables/AuctionStar.lua`。只有插件安裝目錄時，請玩家用加星號的角色開拍賣場，點 ⭐ 等清單出現，再輸入 `/reload` 或登出。玩家回報做完後，重新讀檔。
+- **選角色與時間。** `AuctionStarDB.data` 依「伺服器|陣營|角色」分組，伺服器欄可能是空字串。讀目標角色的 `favorites`，以該組 `lastScan` 回報最後掃描時間，每筆行情則用自己的 `updated`。兩者都是 Unix 秒，轉為台灣時間。
+- **匯出 CSV。** 可用技能內 `scripts/auctionator_prices.py` 的 `LuaReader` 解析以 UTF-8 讀入的 `AuctionStarDB` 表。每個收藏鍵輸出一列，保留原鍵、`itemID`、`name`、`minPrice`（銅）、`quantity`（架上數量）與 `updated`，以 UTF-8 BOM 寫出供 Excel 開啟。同一物品 ID 可能有不同等級或隨機屬性。數量為 0 仍計入收藏，顯示「無掛單」；缺值留空。核對 CSV 資料列數等於該角色的收藏筆數，私人清單存於 repo 外。
+
 ### 收藏清單截圖
 
 價格欄是單件最低一口價（金・銀・銅），「可用」是掛單件數，灰字「沒有可購買物品」是這間拍賣場目前沒貨。主城看到的是自家陣營拍賣場，中立拍賣場不在截圖裡。

@@ -46,10 +46,11 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 | 任務 | 參考 |
 | --- | --- |
-| 主角色懲戒練到 60、今天 AH 要注意什麼、AH 原生星號、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)。另指定專業路線、期貨或全市場異動時，走下一列的行情快訊。 |
+| 主角色懲戒練到 60、今天 AH 要注意什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 預設先跑[聖騎練功採買](references/leveling-ah.md)。另指定專業路線、期貨或全市場異動時，走下一列的行情快訊。 |
 | AH 有什麼值得注意、現在買什麼、掃描後看買點 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
+| 查 AH 加星號的物品、確認收藏有沒有存到或匯出 CSV | 讀 [Auction Star 星號收藏](references/auction-market.md#auction-star-星號收藏)，從該角色的存檔取得清單。 |
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |
 | 漂流木箱（遭攔截的木箱）、商人貢獻點：用部落 AH 掃描和分身庫存，比較最低現金支出與填料市值 | [遭攔截的木箱](references/waylaid-crates.md) |
