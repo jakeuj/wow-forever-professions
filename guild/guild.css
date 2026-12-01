@@ -78,6 +78,8 @@
 
 .guild-actions .button { min-height: 46px; }
 
+.guild-tool-shortcuts { display: none; }
+
 .guild-scene {
   position: relative;
   margin: 0;
@@ -522,6 +524,27 @@
     gap: 0 clamp(10px, 3vw, 18px);
   }
   .guild-home .site-header nav a { font-size: .75rem; }
+
+  .guild-tool-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .guild-tool-shortcuts a {
+    display: grid;
+    place-items: center;
+    flex: 1 1 5em;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: .4em .6em;
+    font-size: 1rem;
+    border: 1px solid #61503e;
+    color: var(--gold-bright);
+    background: #221b17;
+  }
+
   .guild-announcements, .guild-tools, .guild-about, .guild-overview { padding-block: 24px 32px; }
   .guild-overview-facts, .guild-overview-breakdowns { grid-template-columns: 1fr; }
   .guild-contacts { padding: 22px 17px 10px; }
