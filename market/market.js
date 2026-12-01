@@ -1,6 +1,6 @@
 import { scanRequest } from './page-data.mjs';
 import { itemNameButton } from './tools.mjs';
-import { mountDisenchantPanel } from './disenchant-panel.mjs';
+import { mountDisenchantPanel } from './disenchant-panel.mjs?v=20261201-buyout';
 import { mountLevelingPanel } from './leveling-panel.mjs';
 import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
 
