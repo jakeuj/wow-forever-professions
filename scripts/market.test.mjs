@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { change, marketItems, priceAt, sortMarketItems } from '../market/model.mjs';
+import { change, loadMarketListings, marketItems, priceAt, sortMarketItems } from '../market/model.mjs';
 
 const scan = {
   latestDay: '2026-11-20',
@@ -61,4 +61,52 @@ test('走勢保留缺貨時段，排序保留價格缺值與品質的既有順�
   assert.deepEqual(order('count'), [3, 2, 1]);
   assert.deepEqual(order('name'), [2, 1, 3]);
   assert.deepEqual(items.map(item => item.id), [1, 2, 3]);
+});
+
+const catalog = { data: scan, names: new Map(scan.items.map(([id, name]) => [id, name])) };
+
+test('官方行情仍在下載時先提供掃描價，抵達後才更新同一份目錄', async () => {
+  const auctions = Promise.withResolvers();
+  const listings = [];
+  const loaded = loadMarketListings(Promise.resolve(catalog), auctions.promise, (data, listing) => {
+    assert.equal(data, scan);
+    listings.push(listing);
+  });
+  await Promise.resolve();
+  assert.deepEqual(listings.map(result => result.items[0].now), [100]);
+  auctions.resolve(official);
+  assert.deepEqual(await loaded, { names: catalog.names, record: official });
+  assert.deepEqual(listings.map(result => result.items[0].now), [100, 120]);
+});
+
+test('官方行情先到時只顯示一次合併結果', async () => {
+  const scanner = Promise.withResolvers();
+  const prices = [];
+  const loaded = loadMarketListings(scanner.promise, Promise.resolve(official),
+    (_, listing) => prices.push(listing.items[0].now));
+  await Promise.resolve();
+  assert.deepEqual(prices, []);
+  scanner.resolve(catalog);
+  await loaded;
+  assert.deepEqual(prices, [120]);
+});
+
+test('延遲的官方資料過期或取得失敗時保留掃描列表', async () => {
+  for (const fails of [true, false]) {
+    const auctions = Promise.withResolvers();
+    const listings = [];
+    const loaded = loadMarketListings(Promise.resolve(catalog), auctions.promise, (_, listing) => listings.push(listing));
+    await Promise.resolve();
+    if (fails) auctions.reject(new Error('官方讀取失敗'));
+    else auctions.resolve({ ...official, updatedAt: '2026-11-20T08:59:59+08:00' });
+    await loaded;
+    assert.deepEqual(listings.map(result => result.items[0].now), [100]);
+  }
+});
+
+test('站內快照失敗時立即回報錯誤', async () => {
+  const auctions = Promise.withResolvers();
+  await assert.rejects(loadMarketListings(Promise.reject(new Error('掃描讀取失敗')), auctions.promise,
+    () => assert.fail('沒有物品目錄時不應顯示列表')), /掃描讀取失敗/);
+  auctions.resolve(official);
 });

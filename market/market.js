@@ -2,7 +2,7 @@ import { scanRequest } from './page-data.mjs';
 import { itemNameButton } from './tools.mjs';
 import { mountDisenchantPanel } from './disenchant-panel.mjs?v=20261201-returns';
 import { mountLevelingPanel } from './leveling-panel.mjs';
-import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
+import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mjs?v=20261201-scan-first';
 
 // Personal market page: renders market/data.json (built by scripts/build-market-data.py
 // from the owner's Auctionator scan) as a searchable, sortable price list. Items the
@@ -127,7 +127,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search);
   };
 
-  const apply = () => {
+  const renderResults = (limit = PAGE) => {
     const q = form.elements.q.value.trim();
     const cat = form.elements.cat.value;
     const quality = form.elements.quality.value;
@@ -147,9 +147,13 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     filtered = sortMarketItems(matching, form.elements.sort.value);
     list.replaceChildren();
     shown = 0;
-    renderMore();
-    writeHash();
+    renderMore(limit);
     updateFavorites();
+  };
+
+  const apply = () => {
+    renderResults();
+    writeHash();
   };
 
   const updateFavorites = () => {
@@ -214,6 +218,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
   const renderRow = item => {
     const li = document.createElement('li');
     li.className = 'mk-row';
+    li.dataset.itemId = item.id;
     if (!item.listed) li.classList.add('is-stale');
 
     const iconLink = document.createElement('a');
@@ -303,8 +308,8 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
     return li;
   };
 
-  const renderMore = () => {
-    const slice = filtered.slice(shown, shown + PAGE);
+  const renderMore = (count = PAGE) => {
+    const slice = filtered.slice(shown, shown + count);
     const fragment = document.createDocumentFragment();
     slice.forEach(item => fragment.append(renderRow(item)));
     list.append(fragment);
@@ -334,7 +339,7 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
   let timer;
   form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(apply, 150); });
   form.addEventListener('submit', event => { event.preventDefault(); apply(); });
-  more.addEventListener('click', renderMore);
+  more.addEventListener('click', () => renderMore());
 
   favShare.addEventListener('click', async () => {
     const ids = [...favorites].sort((a, b) => a - b);
@@ -470,39 +475,52 @@ import { change, marketItems, priceAt, sortMarketItems } from './model.mjs';
   // On a local preview, ?auctions=<url> points the page at a test file.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const auctionsUrl = (local && new URLSearchParams(location.search).get('auctions')) || AUCTIONS;
-  const auctionsRequest = getJson(auctionsUrl).catch(() => null);
+  const showListing = (data, listing) => {
+    items = listing.items;
+    apiHour = listing.apiHour;
+    // ISO strings carry the owner's +08:00 offset; show them as written.
+    const stamp = iso => iso ? `${iso.slice(0, 10).replaceAll('-', '.')} ${iso.slice(11, 16)}` : '';
+    const scan = data.scanStartedAt ? stamp(data.scanStartedAt) : data.latestDay.replaceAll('-', '.');
+    const saved = data.savedAt ? stamp(data.savedAt) : '';
+    const savedShort = saved.slice(0, 10) === scan.slice(0, 10) ? saved.slice(11) : saved;
+    const { apiUpdatedAt, apiNewer } = listing;
+    if (apiUpdatedAt) {
+      const apiChip = $('[data-market-api]');
+      apiChip.textContent = `${apiNewer ? '官方 API' : '官方走勢'} ${stamp(apiUpdatedAt).slice(5)}`;
+      apiChip.hidden = false;
+    }
+    $('[data-market-generated]').textContent = `完整掃描 / ${scan}${saved ? `・存檔 ${savedShort}` : ''}`
+      + `${apiUpdatedAt ? `・官方 API ${stamp(apiUpdatedAt)}` : ''}・客戶端 ${data.build}`;
 
-  scanRequest
-    .then(async ({ data, names }) => {
+    if (form.hidden) {
       classes = data.classes;
       subclasses = data.subclasses;
-      const record = await auctionsRequest;
-      const listing = marketItems(data, record);
-      mountLevelingPanel(record, names, () => favorites);
-      items = listing.items;
-      apiHour = listing.apiHour;
-      const { apiUpdatedAt, apiNewer } = listing;
       itemIds = new Set(items.map(item => item.id));
-      // ISO strings carry the owner's +08:00 offset; show them as written, not in the viewer's zone.
-      const stamp = iso => iso ? `${iso.slice(0, 10).replaceAll('-', '.')} ${iso.slice(11, 16)}` : '';
-      const scan = data.scanStartedAt ? stamp(data.scanStartedAt) : data.latestDay.replaceAll('-', '.');
-      const saved = data.savedAt ? stamp(data.savedAt) : '';
-      const savedShort = saved.slice(0, 10) === scan.slice(0, 10) ? saved.slice(11) : saved;
-
       $('[data-market-scan]').textContent = `完整掃描 ${scan}`;
       $('[data-market-total]').textContent = `${items.length.toLocaleString('zh-TW')} 件物品`;
-      const apiChip = $('[data-market-api]');
-      if (apiChip && apiUpdatedAt) {
-        apiChip.textContent = `${apiNewer ? '官方 API' : '官方走勢'} ${stamp(apiUpdatedAt).slice(5)}`;
-        apiChip.hidden = false;
-      }
-      $('[data-market-generated]').textContent = `完整掃描 / ${scan}${saved ? `・存檔 ${savedShort}` : ''}`
-        + `${apiUpdatedAt ? `・官方 API ${stamp(apiUpdatedAt)}` : ''}・客戶端 ${data.build}`;
       fillCategories();
       readHash();
       form.hidden = false;
       apply();
-    })
+      return;
+    }
+
+    // A price update can reorder the rows while a player is using the keyboard.
+    const focused = document.activeElement;
+    const row = list.contains(focused) && focused.closest('[data-item-id]');
+    const controls = 'a, button';
+    const controlIndex = row ? [...row.querySelectorAll(controls)].indexOf(focused) : -1;
+    renderResults(Math.max(shown, PAGE));
+    if (controlIndex >= 0) {
+      const updated = list.querySelector(`[data-item-id="${row.dataset.itemId}"]`);
+      (updated?.querySelectorAll(controls)[controlIndex] ?? form.elements.q).focus({ preventScroll: true });
+    } else if (focused === more && more.hidden) {
+      form.elements.q.focus({ preventScroll: true });
+    }
+  };
+
+  loadMarketListings(scanRequest, getJson(auctionsUrl), showListing)
+    .then(({ names, record }) => mountLevelingPanel(record, names, () => favorites))
     .catch(() => {
       summary.textContent = '行情資料讀取失敗，請重新整理頁面。';
       document.querySelector('#leveling-status').textContent = '物品資料暫時無法讀取，請重新整理頁面。';

@@ -54,6 +54,22 @@ export function marketItems(scan, official) {
   return { items, apiHour, apiNewer, apiUpdatedAt: auctions?.updatedAt ?? null };
 }
 
+// The scan supplies the item catalog. Official history can arrive on either side of it.
+export async function loadMarketListings(scanRequest, officialRequest, showListing) {
+  let record = null;
+  const officialReady = officialRequest.then(value => { record = value; }).catch(() => {});
+  const { data, names } = await scanRequest;
+  const firstRecord = record;
+  showListing(data, marketItems(data, firstRecord));
+
+  await officialReady;
+  if (record && record !== firstRecord) {
+    const listing = marketItems(data, record);
+    if (listing.apiUpdatedAt) showListing(data, listing);
+  }
+  return { names, record };
+}
+
 export function change(item) {
   return item.base && item.now != null ? (item.now - item.base) / item.base : null;
 }
