@@ -78,7 +78,7 @@ function equipped(data) {
 
 function skills(data) {
   return (data?.primaries || []).map(row => {
-    const tiers = [...(row.tiers || [])].sort((a, b) => (b.skill_points || 0) - (a.skill_points || 0));
+    const tiers = (row.tiers || []).toSorted((a, b) => (b.skill_points || 0) - (a.skill_points || 0));
     const recipes = new Map(tiers.flatMap(tier => (tier.known_recipes || []).map(recipe => [recipe.id, name(recipe.name)])));
     return { id: row.profession?.id, name: name(row.profession?.name), skill: tiers[0]?.skill_points ?? 0,
       maxSkill: tiers[0]?.max_skill_points ?? 0, recipes: [...recipes] };
