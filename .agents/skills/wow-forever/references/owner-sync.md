@@ -42,6 +42,15 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
 
+回答「今天怎麼沒收到」時先做唯讀查詢。把 `lastCheck` 轉成台灣時間，再依 `result` 回答。手機 Gemini 只能用 `get_my_ah_brief` 複查價格與缺額，當日額度與投遞結果要從站主本機讀取。
+
+| 上次檢查結果 | 怎麼回答 |
+| --- | --- |
+| `no_new_match` | 這輪沒有新的買點。已提醒且仍持續低價的物品也會得到這個結果。 |
+| `daily_limit` | 有新買點，但當天兩則額度已用完或保留。隔天重新比價。 |
+| `data_unavailable`、`older_snapshot` | 本輪無法取得採買資料，或收到的快照比已處理的舊。以後續更新為準。 |
+| `sent`、`delivery_unknown` | 前者表示 Discord 已確認收件，後者保留額度以免重送。要判斷手機是否顯示通知，需看頻道與手機設定。 |
+
 初次串接時，在 Discord 指定頻道建立 Webhook，在 repo 根目錄執行 `npx wrangler secret put DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`，於提示貼上網址。部署 Publisher 後，以站主的推送憑證執行下列指令。
 
 | `owner_sync.py` 子命令 | 作用 |
