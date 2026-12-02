@@ -10,7 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../market/tools.css">
-  <script type="module" src="./raid.mjs?v=20261202-navigation"></script>
+  <link rel="stylesheet" href="./raid.css">
+  <script type="module" src="./raid.mjs?v=20261202-editor"></script>
   <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body>
@@ -113,32 +114,53 @@
 
     <section id="raid-shopping" class="tool-panel" aria-labelledby="raid-shopping-title">
       <h2 id="raid-shopping-title">依職責準備一晚的物資</h2>
-      <p>以 2～3 小時開荒估量。載入基本物資後，可按專精加上 10 份料理、藥劑與武器油，或依團隊需求調整數量。</p>
-      <div id="raid-presets" hidden>
-        <div class="tool-actions">
-          <button class="button-compact" type="button" data-raid-preset="onyxia">載入奧妮克希亞物資</button>
-          <button class="button-compact" type="button" data-raid-preset="hyjal">載入海加爾兩本物資</button>
+      <p id="raid-fallback" class="tool-note">互動清單需啟用 JavaScript。預覽本機版本時，請透過 HTTP 開啟。 <a class="text-link" href="https://jakeuj.com/wow-forever-professions/raid/#raid-shopping">開啟正式團本頁</a></p>
+      <div id="raid-planner" hidden>
+        <p id="raid-status" class="tool-note" role="status"></p>
+        <div id="raid-list-panel">
+          <p>以 2～3 小時開荒估量。選好團本與職責後，勾選已備妥的物品。</p>
+          <div class="raid-filters">
+            <div>
+              <span id="raid-preset-label">團本範本</span>
+              <div class="tool-actions" id="raid-presets" role="group" aria-labelledby="raid-preset-label">
+                <button class="button-compact" type="button" data-raid-preset="onyxia" aria-pressed="true">奧妮克希亞</button>
+                <button class="button-compact" type="button" data-raid-preset="hyjal" aria-pressed="false">海加爾兩本</button>
+              </div>
+            </div>
+            <form class="tool-form" id="raid-role">
+              <label>我的職責<select name="role"><option value="tank">坦克</option><option value="healer">治療</option><option value="damage">輸出</option></select></label>
+            </form>
+          </div>
+          <div class="raid-panel-header">
+            <h3 id="raid-checklist-title" tabindex="-1"></h3>
+            <div class="tool-actions">
+              <button class="button button-gold" type="button" id="raid-edit" aria-controls="raid-editor-panel">編輯清單</button>
+              <div id="raid-share"></div>
+            </div>
+          </div>
+          <div id="raid-checklist"></div>
+          <div id="raid-quote" aria-live="polite"></div>
+        </div>
+        <div id="raid-editor-panel" hidden>
+          <div class="raid-panel-header">
+            <h3 id="raid-editor-title" tabindex="-1">編輯清單</h3>
+            <button class="button-compact" type="reset" form="raid-editor">從空白開始</button>
+          </div>
+          <p id="raid-editor-help">每列填「物品名稱：數量」或「物品 ID：數量」，例如「極效治療藥水：5」。可依專精加入料理、藥劑與武器油。全團與職責的相同物品會合併。</p>
+          <form class="tool-form" id="raid-editor" aria-labelledby="raid-editor-title" aria-describedby="raid-editor-help">
+            <label>清單名稱（必填）<input name="title" maxlength="60" required></label>
+            <label>全團共用<textarea name="common" rows="4" maxlength="4000"></textarea></label>
+            <label>坦克加帶<textarea name="tank" rows="4" maxlength="4000"></textarea></label>
+            <label>治療加帶<textarea name="healer" rows="4" maxlength="4000"></textarea></label>
+            <label>輸出加帶<textarea name="damage" rows="4" maxlength="4000"></textarea></label>
+            <p id="raid-editor-status" class="tool-note" role="status" tabindex="-1"></p>
+            <div class="tool-actions raid-editor-actions">
+              <button class="button button-gold" type="submit">套用清單</button>
+              <button class="button-compact" type="button" id="raid-cancel">取消</button>
+            </div>
+          </form>
         </div>
       </div>
-      <p id="raid-status" class="tool-note" role="status"></p>
-      <form class="tool-form" id="raid-role" hidden>
-        <label>我的職責<select name="role"><option value="tank">坦克</option><option value="healer">治療</option><option value="damage">輸出</option></select></label>
-      </form>
-      <div id="raid-checklist"></div>
-      <div id="raid-quote" aria-live="polite"></div>
-      <details id="raid-editor-panel" open>
-        <summary>編輯與分享團本清單</summary>
-        <p>每列填「物品名稱：數量」或「物品 ID：數量」。全團與職責的相同物品會合併。</p>
-        <form class="tool-form" id="raid-editor">
-          <label>清單名稱<input name="title" value="團本備戰" maxlength="60" required></label>
-          <label>全團共用<textarea name="common" rows="4" maxlength="4000"></textarea></label>
-          <label>坦克加帶<textarea name="tank" rows="4" maxlength="4000"></textarea></label>
-          <label>治療加帶<textarea name="healer" rows="4" maxlength="4000"></textarea></label>
-          <label>輸出加帶<textarea name="damage" rows="4" maxlength="4000"></textarea></label>
-          <button class="button-compact">產生清單</button>
-        </form>
-        <div class="tool-actions" id="raid-share"></div>
-      </details>
       <ul class="tool-steps">
         <li><strong>全員</strong>　帶 10 條厚符文布繃帶、5 瓶極效治療藥水，修好裝備並補齊職業施法材料。暴雪 12/1 熱修將繃帶和治療藥水的回復量提高 25%。 <a class="text-link" href="https://www.wowhead.com/forever/item=14530/heavy-runecloth-bandage">繃帶</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=13446">治療藥水</a> · <a class="text-link" href="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026">回復量熱修</a></li>
         <li><strong>奧妮克希亞</strong>　一般團員帶 5 瓶強效火焰防護藥水，坦克帶 8～10 瓶。一瓶吸收 1,950～3,250 點火焰傷害，持續 2 分鐘，等到預期會吃火傷時再喝。 <a class="text-link" href="https://www.wowhead.com/forever/item=13457/greater-fire-protection-potion">永恆藥水效果</a> · <a class="text-link" href="../professions/alchemy/#fire-protection">配方與材料</a></li>
