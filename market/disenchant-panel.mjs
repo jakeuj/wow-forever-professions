@@ -54,10 +54,19 @@ export async function mountDisenchantPanel(notify) {
   const grid = panel.querySelector('table');
   const headings = Array.from(grid.tHead.rows[0].cells, cell => cell.textContent);
   const status = panel.querySelector('[role="status"]');
-  const toggle = panel.querySelector('input[type="checkbox"]');
+  const controls = panel.querySelectorAll('.tool-form input, .tool-form select');
+  const includeNonPositive = panel.querySelector('[name="includeNonPositive"]');
   const buyoutLimit = panel.querySelector('[name="buyoutLimit"]');
+  const minimumRate = panel.querySelector('[name="minimumRate"]');
+  const minimumSpread = panel.querySelector('[name="minimumSpread"]');
+  const quality = panel.querySelector('[name="gearQuality"]');
   const mode = panel.querySelector('[name="valuationMode"]');
-  const more = panel.querySelector('button');
+  const more = panel.querySelector('.mk-more');
+  const numericFilters = [
+    [buyoutLimit, '一口價請輸入非負金額，最多四位小數（1 銅）'],
+    [minimumRate, '回本率請輸入 0～100，最多一位小數'],
+    [minimumSpread, '期望價差請輸入非負金額，最多四位小數（1 銅）'],
+  ];
   const pageSize = 20;
   let limit = pageSize;
 
@@ -80,20 +89,26 @@ export async function mountDisenchantPanel(notify) {
 
     function render() {
       const current = currentDepth(snapshot);
-      toggle.disabled = !current || !rows.length;
-      buyoutLimit.disabled = toggle.disabled;
-      mode.disabled = toggle.disabled;
+      for (const control of controls) control.disabled = !current || !rows.length;
+      const invalid = numericFilters.find(([field]) => !field.validity.valid);
       const limitCopper = buyoutLimit.value === '' ? Infinity : Math.round(buyoutLimit.valueAsNumber * 10000);
-      const visible = current && buyoutLimit.validity.valid
-        ? rows.filter(row => row.price < limitCopper && (toggle.checked || row.spread > 0)) : [];
+      const spreadCopper = minimumSpread.value === '' ? -Infinity : Math.round(minimumSpread.valueAsNumber * 10000);
+      // Compare with the same one-decimal percentage shown in the table.
+      const rateTenths = minimumRate.value === '' ? 0 : Math.round(minimumRate.valueAsNumber * 10);
+      const visible = current && !invalid ? rows.filter(row => (
+        row.price < limitCopper && row.spread >= spreadCopper &&
+        Math.round(row.breakEvenRate * 1000) >= rateTenths &&
+        (!quality.value || row.quality === Number(quality.value)) &&
+        (includeNonPositive.checked || row.spread > 0)
+      )) : [];
       more.hidden = limit >= visible.length;
       grid.hidden = !visible.length;
       let note = '';
       if (current) {
         if (visible.length) note = ` · 顯示 ${Math.min(limit, visible.length)} / ${visible.length} 種裝備`;
         else if (!rows.length) note = ' · 目前沒有可完整估價的在售裝備';
-        else if (!buyoutLimit.validity.valid) note = ' · 請輸入非負金額，最多四位小數（1 銅）';
-        else if (buyoutLimit.value !== '') note = ' · 沒有符合篩選條件的裝備';
+        else if (invalid) note = ' · ' + invalid[1];
+        else if (quality.value || numericFilters.some(([field]) => field.value !== '')) note = ' · 沒有符合篩選條件的裝備';
         else note = ' · 目前沒有正價差裝備';
       }
       status.textContent = quoteLabel(current) + note;
@@ -118,8 +133,12 @@ export async function mountDisenchantPanel(notify) {
     }
 
     function resetPage() { limit = pageSize; render(); }
-    toggle.addEventListener('change', resetPage);
-    buyoutLimit.addEventListener('input', resetPage);
+    includeNonPositive.addEventListener('change', resetPage);
+    quality.addEventListener('change', resetPage);
+    for (const [field] of numericFilters) {
+      field.addEventListener('input', () => { if (field.validity.valid) resetPage(); });
+      field.addEventListener('blur', () => { if (!field.validity.valid) resetPage(); });
+    }
     mode.addEventListener('change', updateMode);
     more.addEventListener('click', () => { limit += pageSize; render(); });
     updateMode();

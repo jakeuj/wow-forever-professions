@@ -86,6 +86,8 @@ try {
   watchGuildSnapshot(snapshot, () => { status.textContent = `${summary} · 待更新`; }, showUnavailable);
 
   for (const [id, name] of Object.entries(snapshot.professions)) profession.add(new Option(name, id));
+  const selectedProfession = new URLSearchParams(location.search).get('profession');
+  if (Object.hasOwn(snapshot.professions, selectedProfession)) profession.value = selectedProfession;
   let matches = [];
   let displayed = 0;
 
@@ -112,7 +114,13 @@ try {
     form.hidden = false;
     form.addEventListener('submit', event => { event.preventDefault(); render(); });
     search.addEventListener('input', render);
-    profession.addEventListener('change', render);
+    profession.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (profession.value) url.searchParams.set('profession', profession.value);
+      else url.searchParams.delete('profession');
+      history.replaceState(history.state, '', url);
+      render();
+    });
     more.addEventListener('click', showMore);
     render();
   } else {

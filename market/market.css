@@ -110,6 +110,10 @@
 #leveling-results summary span, #leveling-results summary small { display: inline-block; margin-inline-start: .8rem; }
 #leveling-results p { overflow-wrap: anywhere; }
 
+#disenchant .tool-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#disenchant .tool-form > label { min-width: 0; }
+#disenchant .tool-form :is(input:not([type="checkbox"]), select), #disenchant .mk-check { min-height: 44px; }
+#disenchant .tool-form input:user-invalid { border-color: #e08a7a; }
 #disenchant table[hidden] { display: none; }
 #disenchant .de-spread, #disenchant .de-positive { font-weight: 700; }
 #disenchant .de-positive { color: #8fcf7a; }
@@ -119,6 +123,9 @@
 .de-outcomes ul { list-style: none; margin: 0; padding: 0; }
 .de-outcomes li { display: grid; grid-template-columns: 1.3fr .65fr 1.3fr 1.3fr; gap: 4px 12px; padding-block: 3px; }
 @media (max-width: 640px) {
+  #disenchant .tool-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #disenchant .tool-form :is(input, select) { font-size: 1rem; }
+  #disenchant .mk-check { grid-column: 1 / -1; }
   .eg-table .de-outcomes td { display: block; }
   .eg-table .de-outcomes td::before { content: none; }
   .de-outcomes li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 6px; }
