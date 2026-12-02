@@ -51,7 +51,7 @@ node --test scripts/disenchant.test.mjs
 
 ## 公會招募
 
-首頁以營火橫幅與劍徽呈現「篝火旁還有位置」，主入口是 Discord，也提供巴哈招生文及遊戲內聯絡方式。公開聯絡人與開場訊息以根目錄 `index.html` 為準。角色名稱、已公開的 BattleTag 與開場訊息可分別複製。停用 JavaScript 時仍可閱讀和選取文字。 [巴哈招生文](https://forum.gamer.com.tw/C.php?bsn=5219&snA=681451)
+首頁以工坊招生橫幅與劍徽呈現「篝火旁還有位置」，主入口是 Discord，也提供巴哈招生文及遊戲內聯絡方式。公開聯絡人與開場訊息以根目錄 `index.html` 為準。角色名稱、已公開的 BattleTag 與開場訊息可分別複製。停用 JavaScript 時仍可閱讀和選取文字。 [巴哈招生文](https://forum.gamer.com.tw/C.php?bsn=5219&snA=681451)
 
 ## 公會概況與工匠名冊
 
@@ -163,7 +163,7 @@ node --test scripts/*.test.mjs
 python -m unittest discover -s scripts
 ```
 
-專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會首頁的分享圖 `assets/social-guild.jpg` 由營火橫幅縮放為 1200 × 675。
+專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會首頁的分享圖 `assets/social-guild-v2.jpg` 由工坊招生橫幅縮放為 1200 × 675（舊版營火橫幅與 `assets/social-guild.jpg` 留存相容）。
 
 在桌機與 360px 手機版檢查首頁、專業頁與三個工具入口。驗證舊分享網址、里程碑保存、剪貼簿成功與手動備援、停用 JavaScript 後的招募與預設分工，以及行情收藏與購物清單匯出。
 
