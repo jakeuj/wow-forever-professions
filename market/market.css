@@ -136,3 +136,12 @@
   .mk-head .mk-name, .mk-star { min-inline-size: 44px; min-block-size: 44px; }
   .mk-star { margin-top: 0; }
 }
+
+#risers { scroll-margin-top: 5rem; }
+.mk-riser-group { margin-block: .85rem; }
+.mk-riser-group + .mk-riser-group { padding-top: .75rem; border-top: 1px solid var(--line); }
+.mk-riser-group summary { padding-block: .4rem; cursor: pointer; color: var(--gold-bright); }
+.mk-riser-group summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.mk-riser-group table { font-variant-numeric: tabular-nums; }
+.mk-riser-group tbody th { white-space: normal; }
+.mk-riser-group tbody td { overflow-wrap: anywhere; }

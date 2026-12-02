@@ -56,6 +56,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
+| 最近哪些 AH 物品漲得快、今日漲幅排行 | 跑[近期急漲](references/auction-market.md#近期急漲)，核對多輪前 20 件均價、單件掛單與單輪跳價。 |
 | 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
 | 懲戒騎的法傷鎧甲、雙手武器會比力量或攻強裝便宜嗎 | 依[法傷與物理後綴比價](references/auction-market.md#法傷與物理後綴比價)配對同一件裝的掛單，分別查板甲與雙手武器的現價及近期價差。 |
 | 查 AH 加星號的物品、確認收藏有沒有存到或匯出 CSV | 讀 [Auction Star 星號收藏](references/auction-market.md#auction-star-星號收藏)，從該角色的存檔取得清單。 |

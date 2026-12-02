@@ -19,7 +19,7 @@
 | 軍械庫與練等匯入 | `guild/worker/armory.mjs` 讀角色資料，`players/players.mjs` 提供匯入操作，`crafting-leveling/state.mjs` 管理練等計畫。端點規則見 [Battle.net API（永恆）](.agents/skills/wow-forever/references/battlenet-api.md#角色與公會)。 |
 | 專業與傳承 | `professions/` 內的 `data.mjs` 定義方案、配對及點數規則，`planner.mjs` 控制切換與分享，`milestones.mjs` 讀寫進度。 |
 | 六項製造升級 | `crafting-leveling/planner.mjs` 控制網頁試算，`auto-search.mjs` 搜尋自動路線。Python 建置入口為 `scripts/build-crafting-leveling.py`，各模組和產物見[練等來源與產物](#練等來源與產物)。 |
-| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差頁由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。行情規則可用 `node --test scripts/market.test.mjs` 驗證。 |
+| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差頁由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
 | 團本攻略與備戰 | `raid/index.html` 是攻略與附魔清單，`raid/model.mjs` 定義首晚物資預設，`raid/raid.mjs` 負責編輯、分享與估價。查證依[團本開荒與備戰](.agents/skills/wow-forever/references/raid-preparation.md)。 |
 | 防騎坦克巨集 | `paladin-tank/index.html` 是巨集與仇恨插件的內容來源，`paladin-tank.js` 只處理複製按鈕。技能名稱與實測狀態同步 [職業巨集與仇恨顯示](.agents/skills/wow-forever/references/class-macros-and-threat.md)。 |
 
@@ -38,6 +38,10 @@
 - 配方目錄依 ID 收錄，名稱依繁中配方名、繁中成品名和英文配方名補足。練等建置使用已核對的官方材料與固定產量，產量區間另外顯示。重新核對後可用 `python scripts/build-crafting-leveling.py --battle-net-audit <本機核對報告>` 更新建置資料，再重建練等配方庫。
 - 軍械庫可匯入角色的已學配方、目前技能和技能上限，練等計畫按角色與專業保存在瀏覽器。更換自動選路配方庫後，將 Reader 的 `recipes.json` 存在本機，再執行 `python scripts/build-crafting-leveling.py --battle-net-catalog <本機快照路徑>` 重建配方 ID 對照。
 - 正式發布順序為 Publisher、Reader、資料排程、Pages。Publisher 沿用 `PUBLISH_TOKEN`。每小時拍賣排程使用現有 GitHub Secrets 向 Battle.net 取得應用程式 token，透過有認證的 Publisher 放進私人 KV，三小時後到期。Reader 只在伺服器端使用 token，也可選擇設定 `BLIZZARD_CLIENT_ID` 和 `BLIZZARD_CLIENT_SECRET` 直接授權。執行 `guild-collect.yml` 的 `refresh` 初始化撤下清單及配方，執行 `auction-collect.yml` 取得新價階。於正式 Pages 開放入口前驗證 Workers 的 `/market-depth.json`、`/recipes.json` 與角色查詢。
+
+### 近期急漲
+
+[行情頁的近期急漲](market/#risers)比較亞服 PvP 部落最新與前一天同時段的官方掛單。材料與消耗品採最便宜 20 件均價，單件掛單採最低一口價，單輪跳價另有清單。頁面沿用現有的 `auctions.json` 與 `hourly/*.jsonl`，接近區塊時才載入小時資料。口徑與命令見[技能的近期急漲](.agents/skills/wow-forever/references/auction-market.md#近期急漲)。
 
 ### 分解價差排行
 

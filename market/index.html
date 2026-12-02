@@ -17,17 +17,17 @@
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261119-guild">
   <link rel="stylesheet" href="../endgame/endgame.css?v=20261119-inline-links">
-  <link rel="stylesheet" href="./market.css?v=20261202-disenchant-filters">
+  <link rel="stylesheet" href="./market.css?v=20261202-risers">
   <link rel="stylesheet" href="./tools.css">
   <script type="module" src="./bulk.mjs?v=20261201-suggestions"></script>
   <script src="../endgame/ah-copy.js?v=20261119-shopping" defer></script>
-  <script type="module" src="./market.js?v=20261202-disenchant-filters"></script>
+  <script type="module" src="./market.js?v=20261202-risers"></script>
 </head>
 <body>
   <a class="skip-link" href="#prices">跳至行情列表</a>
   <header class="site-header">
     <a class="brand" href="../" aria-label="回黎明之劍公會首頁"><img src="../assets/crest.svg" alt="" width="34" height="38"><span><span class="brand-guild">黎明之劍</span><span class="brand-divider"> / </span>專業議事廳<small>WOW FOREVER · HORDE GUILD</small></span></a>
-    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#disenchant"><span class="nav-full">分解價差</span><span class="nav-short">分解</span></a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
+    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#disenchant"><span class="nav-full">分解價差</span><span class="nav-short">分解</span></a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#risers"><span class="nav-full">近期急漲</span><span class="nav-short">急漲</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
   </header>
 
   <main id="top">
@@ -85,6 +85,45 @@
         <button class="button-compact" type="submit" disabled>試算採買</button>
       </form>
       <div id="bulk-result" aria-live="polite"></div>
+    </section>
+
+    <section id="risers" class="section-wrap tool-panel" aria-labelledby="risers-title">
+      <h2 id="risers-title">近期急漲</h2>
+      <p class="tool-note">台服 PvP 部落。比較最近 6 小時與前一天相同時段，每段至少有 5 筆有效掛價。近 6 小時中位數與最新價格都須高於基準至少 25%、每件至少多 5 銀。</p>
+      <p class="mk-summary" role="status">正在讀取官方快照…</p>
+      <noscript><p>開啟 JavaScript 即可比較每小時掛單。</p></noscript>
+      <div data-riser-groups hidden>
+        <div class="mk-riser-group" data-riser-stackables>
+          <h3 id="riser-stackables-title">可堆疊物品</h3>
+          <p class="tool-note">每輪至少在架 20 件，取最便宜 20 件的平均單價。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-stackables-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </div>
+        <details class="mk-riser-group" data-riser-singles>
+          <summary id="riser-singles-title">單件掛單</summary>
+          <p class="tool-note">取最低一口價，最新快照至少在架 3 件。隨機詞綴裝備按物品 ID 合計。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-singles-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">最低一口價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </details>
+        <details class="mk-riser-group" data-riser-spikes>
+          <summary id="riser-spikes-title">單輪急漲</summary>
+          <p class="tool-note">最新前 20 件均價已達急漲門檻，較上一輪至少翻倍、每件多 5 銀。近 6 小時中位數仍低於急漲門檻。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-spikes-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">上一輪均價</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </details>
+      </div>
     </section>
 
     <section id="market-report" class="section-wrap mk-report" aria-labelledby="market-report-title">

@@ -1,7 +1,9 @@
-import { scanRequest } from './page-data.mjs';
+import { depthRequest, scanRequest } from './page-data.mjs';
 import { itemNameButton } from './tools.mjs';
 import { mountDisenchantPanel } from './disenchant-panel.mjs?v=20261202-disenchant-filters';
 import { mountLevelingPanel } from './leveling-panel.mjs';
+import { mountRisersPanel } from './risers-panel.mjs';
+import { auctionDataUrl } from './risers.mjs';
 import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mjs?v=20261201-scan-first';
 
 // Personal market page: renders market/data.json (built by scripts/build-market-data.py
@@ -14,7 +16,6 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   const PAGE = 120;
   const QUALITY = ['粗糙', '普通', '優秀', '精良', '史詩', '傳說', '神器', '傳家寶'];
   const ICON = 'https://wow.zamimg.com/images/wow/icons/medium/';
-  const AUCTIONS = 'https://raw.githubusercontent.com/jakeuj/wow-forever-professions/refs/heads/auction-data/auctions.json';
   const TREND_HOURS = 7 * 24;
   const $ = selector => document.querySelector(selector);
   const form = $('[data-market-form]');
@@ -474,7 +475,10 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   });
   // On a local preview, ?auctions=<url> points the page at a test file.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const auctionsUrl = (local && new URLSearchParams(location.search).get('auctions')) || AUCTIONS;
+  const auctionsUrl = (local && new URLSearchParams(location.search).get('auctions')) || auctionDataUrl + 'auctions.json';
+  const officialRequest = getJson(auctionsUrl);
+  const risers = $('#risers');
+  if (risers) mountRisersPanel(risers, { officialRequest, scanRequest, depthRequest, notify });
   const showListing = (data, listing) => {
     items = listing.items;
     apiHour = listing.apiHour;
@@ -519,7 +523,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     }
   };
 
-  loadMarketListings(scanRequest, getJson(auctionsUrl), showListing)
+  loadMarketListings(scanRequest, officialRequest, showListing)
     .then(({ names, record }) => mountLevelingPanel(record, names, () => favorites))
     .catch(() => {
       summary.textContent = '行情資料讀取失敗，請重新整理頁面。';
