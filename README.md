@@ -21,7 +21,7 @@
 | 六項製造升級 | `crafting-leveling/planner.mjs` 控制網頁試算，`auto-search.mjs` 搜尋自動路線。Python 建置入口為 `scripts/build-crafting-leveling.py`，各模組和產物見[練等來源與產物](#練等來源與產物)。 |
 | 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差頁由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
 | 團本攻略與備戰 | `raid/index.html` 是攻略與附魔清單，`raid/model.mjs` 定義首晚物資預設，`raid/raid.mjs` 負責編輯、分享與估價。查證依[團本開荒與備戰](.agents/skills/wow-forever/references/raid-preparation.md)。 |
-| 鍛造武器大師 | [武器大師比較](endgame/index.html#weaponsmithing)收錄專屬武器屬性、聖騎三系選擇和商人貢獻點武器圖紙。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
+| 鍛造武器大師 | [武器大師比較](endgame/index.html#weaponsmithing)收錄專屬與共通武器、聖騎三系選擇和貢獻點圖紙。[武器成本表](endgame/index.html#weapon-costs)在 `endgame/index.html` 維護材料和歷史快照，`endgame/weapon-costs.mjs` 讀台區 PvP 部落價階重算。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
 | 防騎坦克巨集 | `paladin-tank/index.html` 是巨集與仇恨插件的內容來源，`paladin-tank.js` 只處理複製按鈕。技能名稱與實測狀態同步 [職業巨集與仇恨顯示](.agents/skills/wow-forever/references/class-macros-and-threat.md)。 |
 
 新增工具時沿用目錄下的 `index.html` 和站內相對連結。分享網址、錨點與瀏覽器儲存鍵都屬於既有介面，變更時先驗證舊資料與連結。
@@ -111,7 +111,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 - 物品名稱以 `<span data-ah="遊戲內完整名稱">` 標記，`endgame/ah-copy.js` 會把它們變成點一下就複製的按鈕，方便貼到拍賣場搜尋；剪貼簿被拒時改為選取文字。沒有 JavaScript 時仍是一般文字。
 - 頁面寫了觸發價的物品另加 `data-ah-buy-below="金額"`。技能的 `scripts/auction_brief.py` 據此比對部落現價（官方 API 與本機完整掃描取較新的），先列出現在該買或該賣的幾項，見[行情快訊](.agents/skills/wow-forever/references/auction-market.md#行情快訊現在該買賣什麼)。
 - 標了 `data-ah-list="清單名稱"` 的表格或區塊會變成拍賣小幫手（Auctionator）的購物清單；頁首面板可複製這頁、複製全部頁面或下載 `.txt`，到插件「購買」分頁按「匯入」貼上。名稱加引號做完全比對，套裝前綴加 `data-ah-prefix`；`.is-skip` 的列不列入。行情頁收藏的物品是另一份清單「行情-收藏」，「全部頁面」會一起帶上；行情頁也能把拍賣小幫手匯出的清單貼回來加入收藏。
-- 價格與角色進度是手動更新的快照，更新時同步頁面上的快照日期。
+- 個人採購筆記的價格與角色進度是手動更新的快照，更新時同步頁面上的日期。武器成本表優先讀三小時內的價階，資料不完整時列缺料，讀不到新價階或停用 JavaScript 時保留有日期的歷史快照。
 - 行情頁讀 `market/data.json`。在遊戲內完整掃描後輸入 `/reload`，再執行 `python3 scripts/build-market-data.py`。程式優先選 `PvP Horde` 資料庫，無限副本手冊的完整快照與拍賣小幫手的掃描相隔 30 分鐘內時，採用快照的最低價與在售量。舊資料保留給收藏與分享，直到再次掃到前顯示為歷史掛單。名稱、分類與圖示取自遊戲資料表和 Wowhead。
 - 官方拍賣價由 `.github/workflows/auction-collect.yml` 執行 `scripts/collect-auctions.py`，把亞服 PvP 部落拍賣場（TW 區 113 號）單件掛單及 `/commodities` 的最低單價與上架件數寫進 `auction-data` 分支的 `auctions.json`。兩個端點都取得同一小時的資料才更新。最近 7 天逐小時，更早每天留一個最低價，共保留 90 天。行情頁從 `raw.githubusercontent.com` 讀這個檔，讀不到或比掃描舊 3 小時以上就改用掃描價格。憑證放在 repo Secrets 的 `BLIZZARD_CLIENT_ID`、`BLIZZARD_CLIENT_SECRET`。手動執行 `auction-probe.yml` 可重新確認部落拍賣場編號。要看某段期間的漲跌或直接取各價位件數，用技能的 `scripts/auction_changes.py`。 [官方拍賣 API 每小時資料](.agents/skills/wow-forever/references/auction-market.md#官方拍賣-api-每小時資料)
   - Publisher Worker 每小時 :12、:27、:42、:57 先讀 KV。:12 補上一小時，其餘查本小時。已有目標小時或更新的有效快照就跳過。價階落後時，Actions 帶上次成功發布的 `Last-Modified` 發出 `If-Modified-Since`。Battle.net 回 304 就跳過價階和歷史寫入。KV 無有效快照時，Actions 改用一般 GET 補建。設定與檢查見 [公會概況與工匠名冊](#公會概況與工匠名冊) 的 Worker 段落。

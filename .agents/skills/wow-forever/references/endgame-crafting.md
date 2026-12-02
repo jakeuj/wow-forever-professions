@@ -55,11 +55,27 @@
 
 2026-12-02 核對。查成品等級、單雙手、傷害、攻速、DPS、屬性與特效，讀[站內 18 把對照](../../../../endgame/index.html#weaponsmithing)。各列連到永恆版物品提示。問取得時另查當前台服圖紙與材料，尤其夜幕、黑色衛士、黑檀木手需要的熔岩之核或熾熱之核。提示框的效果與實際觸發率分開。
 
-- **雙天賦常坦或補**：優先鑄劍。聖劍 59 級可裝備，+94 法傷與治療、攻速 1.80，防護配盾拉仇恨、神聖可共用。防護要招架可比較黑色衛士。切懲戒可用腐蝕或奧金勇士劍，腐蝕成品拾取後綁定。[聖劍與鑄劍需求](https://www.wowhead.com/forever/item=22389/plans-sageblade) · [腐蝕](https://www.wowhead.com/forever/tw/item=12782/腐蝕)
+- **雙天賦常坦或補**：想自製聖劍再選鑄劍。聖劍 59 級可裝備，+94 法傷與治療、攻速 1.80，防護配盾拉仇恨、神聖可共用。比較代工與[共通武器](#聖騎坦補輸出的共通武器)。防護要招架可比較黑色衛士。切懲戒可用腐蝕或奧金勇士劍，腐蝕成品拾取後綁定。[聖劍與鑄劍需求](https://www.wowhead.com/forever/item=22389/plans-sageblade) · [腐蝕](https://www.wowhead.com/forever/tw/item=12782/腐蝕)
 - **主懲戒且想自做雙手斧**：鑄斧解鎖奧金斧（3.80、+62 攻強）與夜幕（67.00 武器 DPS，物品提示為法術易傷 +15%、5 秒）。殲滅者是單手斧，永恆每層降護甲 165，最多三層。[夜幕配方](https://www.wowhead.com/forever/tw/spell=23653/夜幕) · [殲滅者](https://www.wowhead.com/forever/tw/item=12798/殲滅者)
 - **鑄錘選擇**：防護可比較 1.60 攻速的精工風暴戰錘、耐力與火抗的黑檀木手。懲戒用魔化戰錘過渡，或選 3.80 攻速、擊中可暈眩的泰坦之錘。[精工風暴戰錘](https://www.wowhead.com/forever/tw/item=12794/精工風暴戰錘) · [泰坦之錘](https://www.wowhead.com/forever/tw/item=12796/泰坦之錘)
 - **自製或代工**：分支決定能學哪些圖紙。聖劍、奧金勇士劍、奧金斧及泰坦之錘成品裝備後綁定，可請對應大師代工。樹林防衛者斧頭的鍛造技能門檻是 300，三系都能學。問聖騎可用哪一把時，先確認角色滿等後最常擔任的副本角色，再比現裝。[永恆鍛造配方](https://www.wowhead.com/forever/tw/guide/professions/blacksmithing/overview)
 - **商人貢獻點（Merchant’s Favor）**：聲望解鎖圖紙，點數用來購買。武器圖紙共六張，均為一般鍛造配方。聖騎可裝瑟銀巨釘錘（90 點、尊敬、鍛造 250）和軍團鋼長勾刀（120 點、尊敬、鍛造 300），兩者成品拾取後綁定。其餘為拳套和三把投擲用鐵匠之錘。完整價格、聲望、技能與 NPC 座標見[貢獻點武器表](../../../../endgame/index.html#weapon-favor)。[部落商人實測清單](https://wowfah.com/npc/gormak-248197) · [聯盟商人實測清單](https://gitm.gg/guides/wow-forever-merchants-favor-recipes/#what-blacksmithing-recipes-can-you-buy-with-merchants-favor)
+
+#### 聖騎坦補輸出的共通武器
+
+查「三系都能用的武器」時，列出三個大師分支共通的鍛造配方，按防護、神聖、懲戒給候選。成品可交易時，補上代工選項。下列取得條件核對於 2026-12-02。
+
+- **防護**：44 級的秘銀符文戰錘（+7 耐力、+4 防禦）和幻影之刃（擊中可降護甲）都是 1.60 攻速的單手武器。60 級的鐵木之刃與綠錘都有 +12 耐力、+1% 命中，需鍛造 300、延展自然精華 ×2。圖紙拾取後綁定，取得來源待確認。[秘銀符文戰錘](https://www.wowhead.com/forever/item=8028/plans-runed-mithril-hammer) · [鐵木之刃](https://www.wowhead.com/forever/item=279308/plans-ironwood-blade) · [綠錘](https://www.wowhead.com/forever/item=279310/plans-greenhammer)
+- **神聖與坦補共用**：54 級聖騎職業任務可拿 Hammer of the Fallen Thane（單手、+68 法傷與治療、+10 智力、每 5 秒回 2 法力），52 級可刷黑石深淵七賢之箱的恩賜之錘（+124 治療、+41 法傷）。聖劍可代工。瑟銀巨釘錘、風暴刻刃、樹林防衛者斧頭也帶治療加成，適合臨時用雙手武器補血。[任務錘](https://www.wowhead.com/forever/item=227935/hammer-of-the-fallen-thane) · [任務](https://www.wowhead.com/forever/quest=84332/a-thanes-gratitude) · [恩賜之錘](https://www.wowhead.com/forever/item=11923/the-hammer-of-grace)
+- **懲戒**：47 級真銀聖劍、50 級瑟銀巨釘錘、52 級瑟銀長柄斧、58 級軍團鋼長勾刀或風暴刻刃、60 級樹林防衛者斧頭。瑟銀長柄斧圖紙由黑石深淵掉落且拾取後綁定，風暴刻刃在木喉要塞崇敬換圖，樹林防衛者斧頭要延展自然精華 ×4。真銀聖劍和幻影之刃有訓練師紀錄，遊戲內的學習條件待確認。[瑟銀長柄斧圖紙](https://www.wowhead.com/forever/item=251467/plans-thorium-poleaxe) · [風暴刻刃圖紙](https://www.wowhead.com/forever/item=251469/plans-stormcarver) · [精華來源](https://www.wowhead.com/forever/item=274030/malleable-essence-of-nature)
+
+#### 武器材料成本與拍賣價
+
+1. 從[武器成本表](../../../../endgame/index.html#weapon-costs)找武器，核對永恆品項 ID、配方數量與圖紙、成品各自的綁定類型。站內 11 把武器的材料可依成品 ID 對照 `crafting-leveling/auto-recipes.json` 的鍛造配方。
+2. 依[現價來源](auction-market.md#現價用哪個來源)，用 `scripts/auction_changes.py --ids <成品、可交易圖紙與材料的 ID> --live --json` 取台區 PvP 部落價階，按一把用量從低價買到高價，加總實付。缺貨時回報已可買的材料小計與缺口。掃描的價量未知另標，歷史掛單附日期。
+3. 分列材料、圖紙和成品最低一口價及該價件數。拾取後綁定列取得方式。比較自製與代工時把圖紙、手續或轉化費另計。聖劍用 12 奧金錠，另可用奧術水晶與瑟銀錠按 1:1 重算 12 次轉化的原料費。
+
+2026-12-02 14:41 官方價階範例。幻影之刃材料 9.17g、成品 30.83g（2 把）。瑟銀長柄斧 17.99g、瑟銀巨釘錘 23.25g，兩者買得到整份材料。聖劍材料 747.38g，改備轉化材料約 363.26g，另計轉化費。軍團鋼錠只有 8 根，長勾刀缺 7 根、風暴刻刃缺 12 根。以上是歷史掛單，答現價時重查。[部落逐時紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/auctions.json)
 
 ### 附加物品
 

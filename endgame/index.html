@@ -6,18 +6,19 @@
   <meta name="theme-color" content="#111514">
   <meta name="robots" content="noindex">
   <title>聖騎鐵匠的終局採購清單｜永恆・專業議事廳</title>
-  <meta name="description" content="《魔獸世界：永恆》聖騎坦補輸出的武器大師選擇、18 把專屬武器、商人貢獻點武器圖紙，以及鍛造與煉金的終局採購清單。">
+  <meta name="description" content="《魔獸世界：永恆》聖騎坦補輸出的武器大師選擇、共通武器的材料費與部落拍賣價、18 把專屬武器和商人貢獻點圖紙。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/endgame/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:site_name" content="永恆・專業議事廳">
   <meta property="og:title" content="聖騎鐵匠的終局採購清單｜魔獸世界：永恆">
-  <meta property="og:description" content="附加物品買成品、設計圖依專精挑、軍團鋼交給煉金朋友。亞服 PvP 部落 2026-11-20 行情快照。">
+  <meta property="og:description" content="比較聖騎坦補輸出的共通武器與武器大師配方，查看台區 PvP 部落的材料費、圖紙和成品掛單。">
   <meta property="og:url" content="https://jakeuj.com/wow-forever-professions/endgame/">
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261119-guild">
   <link rel="stylesheet" href="./endgame.css?v=20261119-inline-links">
   <script src="../endgame/ah-copy.js?v=20261119-shopping" defer></script>
+  <script type="module" src="./weapon-costs.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#blacksmithing">跳至鍛造清單</a>
@@ -82,7 +83,7 @@
         <article class="eg-card" aria-labelledby="spec-holy">
           <h3 id="spec-holy">神聖</h3><p>治療效果、智力與精神</p>
           <ul>
-            <li><strong><span data-ah="設計圖：聖劍">聖劍</span>（鑄劍大師）</strong>主手，治療與法傷 +94。部落 11/22 清晨第一次出現，現在 400g 有 1 張；聯盟 500.01g（阿莫比）。</li>
+            <li><strong><span data-ah="設計圖：聖劍">聖劍</span>（鑄劍大師）</strong>主手，治療與法傷 +94，成品可代工。<a class="text-link" href="#weapon-costs">比較材料費、圖紙與成品掛單</a>。</li>
             <li><strong><span data-ah="設計圖：救贖胸甲">救贖胸甲</span></strong>治療 +40、精神 +33。Blackmaw Hold 小怪掉。</li>
             <li><strong><span data-ah="設計圖：殉難者腿鎧">殉難者腿鎧</span></strong>治療 +73。來源未知。</li>
             <li><strong><span data-ah="設計圖：長青盾牌">長青盾牌</span></strong>物品等級 65，治療加爆擊 1%。</li>
@@ -146,7 +147,7 @@
     <section id="weaponsmithing" class="eg-section section-wrap" aria-labelledby="weaponsmithing-title">
       <div class="section-heading">
         <div><h2 id="weaponsmithing-title">聖騎士的武器大師選擇</h2></div>
-        <p>常切防護或神聖下副本，優先選鑄劍。聖劍加 94 法傷與治療，坦補都能配盾用。切懲戒還能自己做雙手劍。</p>
+        <p>想自己做坦補共用的聖劍，選鑄劍大師。聖劍加 94 法傷與治療，也能請人代工。等圖紙或材料時，可先拿聖騎職業任務錘。</p>
       </div>
       <table class="eg-table">
         <caption>武器大師專屬配方，依聖騎士在副本的角色比較</caption>
@@ -172,7 +173,89 @@
           </tr>
         </tbody>
       </table>
-      <p class="eg-note">大師分支決定能學的圖紙。下列成品除拾取後綁定的「腐蝕」外，皆可請對應大師代工。樹林防衛者斧頭只需鍛造 300，三系都能學。 <a class="text-link" href="#weapon-favor">貢獻點可換的武器圖紙 ↓</a></p>
+      <p class="eg-note">大師分支決定能學的圖紙。18 把專屬武器中，腐蝕成品拾取後綁定，其餘可請對應大師代工。 <a class="text-link" href="#shared-weapons">看三系共通武器</a> · <a class="text-link" href="#weapon-costs">查材料費與掛單</a> · <a class="text-link" href="#weapon-favor">查貢獻點圖紙</a></p>
+
+      <h3 id="shared-weapons" class="eg-subhead">三個武器大師分支的共通選擇</h3>
+      <div class="eg-spec-grid">
+        <article class="eg-card">
+          <h4>防護・單手配盾</h4>
+          <p>44 級可比較兩把 1.60 攻速的武器。秘銀符文戰錘有 7 耐力、4 防禦，幻影之刃擊中有機率降護甲。60 級的鐵木之刃和綠錘都有 12 耐力、1% 命中，需要團本精華。</p>
+        </article>
+        <article class="eg-card">
+          <h4>神聖・坦補共用主手</h4>
+          <p>54 級聖騎職業任務獎勵 <strong>Hammer of the Fallen Thane</strong>，有 68 法傷與治療、10 智力、每 5 秒回 2 法力。52 級也能刷黑石深淵的恩賜之錘，補量為 124，另有 41 法傷。 <a class="text-link" href="https://www.wowhead.com/forever/quest=84332/a-thanes-gratitude">聖騎任務</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=11923/the-hammer-of-grace">恩賜之錘</a></p>
+        </article>
+        <article class="eg-card">
+          <h4>懲戒・雙手輸出</h4>
+          <p>47 級有真銀聖劍，50 級可換圖做瑟銀巨釘錘，52 級可刷瑟銀長柄斧的圖紙。58 級可做軍團鋼長勾刀或風暴刻刃，60 級有樹林防衛者斧頭。瑟銀巨釘錘、風暴刻刃和樹林防衛者斧頭都帶法傷與治療，可臨時補血。</p>
+        </article>
+      </div>
+
+      <h3 id="weapon-costs" class="eg-subhead">武器材料費、圖紙和成品掛單</h3>
+      <p class="eg-note eg-note-lead">各列按台區 PvP 部落價階買足一把，再列出圖紙與成品的最低一口價和該價件數。圖紙與代工費另計。缺料時顯示能買到的材料費和缺口。</p>
+      <table class="eg-table" data-weapon-costs>
+        <caption aria-live="polite">台區 PvP 部落 · 2026/12/02 14:41 歷史快照</caption>
+        <thead><tr><th scope="col">武器</th><th scope="col">一把所需材料</th><th scope="col">材料費</th><th scope="col">圖紙／學習</th><th scope="col">成品 AH</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">秘銀符文戰錘<br><small>44 級・單手錘</small></th>
+            <td data-label="材料"><span data-material="3860" data-quantity="18">秘銀錠</span> ×18、<span data-material="7075" data-quantity="2">大地之核</span> ×2、<span data-material="7966" data-quantity="1">堅固的砂輪</span> ×1、<span data-material="4304" data-quantity="4">厚皮</span> ×4</td>
+            <td data-label="材料費" data-material-cost>2.66g</td>
+            <td data-label="圖紙／學習"><span data-auction-item="8028">無掛單</span><br><small>11/29 曾掛 0.38g</small></td>
+            <td data-label="成品 AH"><span data-auction-item="7946">無掛單</span><br><small>12/01 曾掛 2.17g</small></td></tr>
+          <tr><th scope="row">幻影之刃<br><small>44 級・單手劍</small></th>
+            <td data-label="材料"><span data-material="3860" data-quantity="28">秘銀錠</span> ×28、<span data-material="7081" data-quantity="6">風之氣息</span> ×6、<span data-material="6037" data-quantity="8">真銀錠</span> ×8、<span data-material="3823" data-quantity="2">次級隱形藥水</span> ×2、<span data-material="7909" data-quantity="6">青綠石</span> ×6、<span data-material="7966" data-quantity="4">堅固的砂輪</span> ×4、<span data-material="4304" data-quantity="2">厚皮</span> ×2</td>
+            <td data-label="材料費" data-material-cost>9.17g</td>
+            <td data-label="圖紙／學習">訓練師資料有列，遊戲內待確認</td>
+            <td data-label="成品 AH"><span data-auction-item="7961">30.83g ×2</span></td></tr>
+          <tr><th scope="row">聖劍<br><small>59 級・主手劍・鑄劍</small></th>
+            <td data-label="材料"><span data-material="12360" data-quantity="12">奧金錠</span> ×12、<span data-material="20725" data-quantity="2">聯結水晶</span> ×2、<span data-material="13512" data-quantity="2">超級能量精煉藥水</span> ×2、<span data-material="12810" data-quantity="4">魔化皮</span> ×4</td>
+            <td data-label="材料費" data-material-cost>747.38g</td>
+            <td data-label="圖紙／學習"><span data-auction-item="22389">無掛單</span><br><small>11/30 曾掛 150g</small></td>
+            <td data-label="成品 AH"><span data-auction-item="22383">無掛單</span></td></tr>
+          <tr><th scope="row">真銀聖劍<br><small>47 級・雙手劍</small></th>
+            <td data-label="材料"><span data-material="3860" data-quantity="30">秘銀錠</span> ×30、<span data-material="6037" data-quantity="16">真銀錠</span> ×16、<span data-material="7910" data-quantity="6">紅寶石</span> ×6、<span data-material="7081" data-quantity="4">風之氣息</span> ×4、<span data-material="7966" data-quantity="8">堅固的砂輪</span> ×8、<span data-material="4304" data-quantity="6">厚皮</span> ×6</td>
+            <td data-label="材料費" data-material-cost>19.17g</td>
+            <td data-label="圖紙／學習">訓練師資料有列，遊戲內待確認</td>
+            <td data-label="成品 AH"><span data-auction-item="7960">無掛單</span><br><small>11/28 曾掛 15g</small></td></tr>
+          <tr><th scope="row">瑟銀巨釘錘<br><small>50 級・雙手錘</small></th>
+            <td data-label="材料"><span data-material="12359" data-quantity="30">瑟銀錠</span> ×30、<span data-material="251291" data-quantity="4">沉重瑟銀錠</span> ×4、<span data-material="7076" data-quantity="4">大地精華</span> ×4、<span data-material="249726" data-quantity="10">艾澤源質錠</span> ×10、<span data-material="12644" data-quantity="2">緻密砂輪</span> ×2</td>
+            <td data-label="材料費" data-material-cost>23.25g</td>
+            <td data-label="圖紙／學習">尊敬、90 貢獻點</td>
+            <td data-label="成品 AH">拾取後綁定</td></tr>
+          <tr><th scope="row">瑟銀長柄斧<br><small>52 級・長柄</small></th>
+            <td data-label="材料"><span data-material="12359" data-quantity="20">瑟銀錠</span> ×20、<span data-material="251291" data-quantity="6">沉重瑟銀錠</span> ×6、<span data-material="249726" data-quantity="10">艾澤源質錠</span> ×10、<span data-material="12803" data-quantity="4">生命精華</span> ×4、<span data-material="8170" data-quantity="4">硬甲皮</span> ×4</td>
+            <td data-label="材料費" data-material-cost>17.99g</td>
+            <td data-label="圖紙／學習">黑石深淵掉落，拾取後綁定</td>
+            <td data-label="成品 AH"><span data-auction-item="250615">無掛單</span></td></tr>
+          <tr><th scope="row">軍團鋼長勾刀<br><small>58 級・長柄</small></th>
+            <td data-label="材料"><span data-material="251290" data-quantity="15">軍團鋼錠</span> ×15、<span data-material="251291" data-quantity="8">沉重瑟銀錠</span> ×8、<span data-material="249726" data-quantity="10">艾澤源質錠</span> ×10、<span data-material="248820" data-quantity="4">銅鈾雲母</span> ×4、<span data-material="248822" data-quantity="1">死亡蓮花</span> ×1</td>
+            <td data-label="材料費" data-material-cost>445.26g，缺軍團鋼錠 ×7</td>
+            <td data-label="圖紙／學習">尊敬、120 貢獻點</td>
+            <td data-label="成品 AH">拾取後綁定</td></tr>
+          <tr><th scope="row">風暴刻刃<br><small>58 級・雙手斧</small></th>
+            <td data-label="材料"><span data-material="251290" data-quantity="20">軍團鋼錠</span> ×20、<span data-material="249726" data-quantity="10">艾澤源質錠</span> ×10、<span data-material="12644" data-quantity="2">緻密砂輪</span> ×2</td>
+            <td data-label="材料費" data-material-cost>425.18g，缺軍團鋼錠 ×12</td>
+            <td data-label="圖紙／學習">木喉要塞崇敬，拾取後綁定</td>
+            <td data-label="成品 AH"><span data-auction-item="250617">無掛單</span></td></tr>
+          <tr><th scope="row">鐵木之刃<br><small>60 級・單手劍</small></th>
+            <td data-label="材料"><span data-material="274030" data-quantity="2">延展自然精華</span> ×2、<span data-material="251290" data-quantity="1">軍團鋼錠</span> ×1、<span data-material="251291" data-quantity="14">沉重瑟銀錠</span> ×14</td>
+            <td data-label="材料費" data-material-cost>57.33g，缺延展自然精華 ×2</td>
+            <td data-label="圖紙／學習">拾取後綁定，來源待確認</td>
+            <td data-label="成品 AH"><span data-auction-item="279259">無掛單</span></td></tr>
+          <tr><th scope="row">綠錘<br><small>60 級・單手錘</small></th>
+            <td data-label="材料"><span data-material="274030" data-quantity="2">延展自然精華</span> ×2、<span data-material="251290" data-quantity="1">軍團鋼錠</span> ×1、<span data-material="251291" data-quantity="16">沉重瑟銀錠</span> ×16</td>
+            <td data-label="材料費" data-material-cost>58.52g，缺延展自然精華 ×2</td>
+            <td data-label="圖紙／學習">拾取後綁定，來源待確認</td>
+            <td data-label="成品 AH"><span data-auction-item="279261">無掛單</span></td></tr>
+          <tr><th scope="row">樹林防衛者斧頭<br><small>60 級・雙手斧</small></th>
+            <td data-label="材料"><span data-material="274030" data-quantity="4">延展自然精華</span> ×4、<span data-material="251290" data-quantity="1">軍團鋼錠</span> ×1、<span data-material="251291" data-quantity="20">沉重瑟銀錠</span> ×20</td>
+            <td data-label="材料費" data-material-cost>60.90g，缺延展自然精華 ×4</td>
+            <td data-label="圖紙／學習">拾取後綁定，來源待確認</td>
+            <td data-label="成品 AH"><span data-auction-item="279260">無掛單</span></td></tr>
+        </tbody>
+      </table>
+      <p class="eg-note">12/02 14:41 的聖劍估價中，奧金錠 12 根花 518.90g，聯結水晶 2 顆花 176.30g。若改買 12 顆奧術水晶與 12 根瑟銀錠備料轉化，整把原料費約 363.26g，另計 12 次轉化的費用。 <a class="text-link" href="https://www.wowhead.com/forever/spell=27832/sageblade">聖劍配方</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=12958/recipe-transmute-arcanite">奧金轉化</a></p>
+      <p class="eg-note"><a class="text-link" href="https://github.com/jakeuj/wow-forever-professions/blob/auction-data/auctions.json">部落拍賣紀錄</a> · <a class="text-link" href="https://www.wowhead.com/forever/tw/guide/professions/blacksmithing/overview">永恆鍛造配方</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=274030/malleable-essence-of-nature">延展自然精華來源</a></p>
 
       <h3 class="eg-subhead">鑄劍大師</h3>
       <table class="eg-table">
@@ -342,7 +425,7 @@
         <a href="https://conquestcapped.com/guides/wow-forever/wow-forever-new-recipes/" target="_blank" rel="noopener noreferrer"><span>CONQUESTCAPPED</span><strong>商人青睞與職業套裝配方</strong><span>攻略 ↗</span></a>
         <a href="https://www.wow-professions.com/forever/blacksmithing-leveling-guide" target="_blank" rel="noopener noreferrer"><span>WOW-PROFESSIONS</span><strong>鍛造等級門檻</strong><span>攻略 ↗</span></a>
       </div>
-      <div class="scope-note"><span aria-hidden="true">✧</span><p>瑟銀買點用 2026-11-26 12:19 拍賣小幫手的部落完整掃描。其餘部落價格與件數來自 11/23 09:26 Blizzard 官方拍賣 API，週末走勢取自同一來源的每小時紀錄。聯盟與中立拍賣場的掛單取自阿莫比 11/23 01:11 全掃描。第三方攻略的首領掉落與未確認配方來源，以遊戲內為準。</p></div>
+      <div class="scope-note"><span aria-hidden="true">✧</span><p>武器成本表按表頭的快照時間計價。瑟銀買點用 2026-11-26 12:19 拍賣小幫手的部落完整掃描。其他部落價格與件數來自 11/23 09:26 Blizzard 官方拍賣 API，週末走勢取自同一來源的每小時紀錄。聯盟與中立拍賣場的掛單取自阿莫比 11/23 01:11 全掃描。第三方攻略的首領掉落與未確認配方來源，以遊戲內為準。</p></div>
       <a class="text-link eg-back" href="../professions/">回到專業與傳承分配規劃 <span aria-hidden="true">→</span></a>
     </section>
   </main>
