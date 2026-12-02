@@ -85,6 +85,14 @@
 
 公會概況在首頁 `#overview`，工匠名冊在 `/professions/artisans/`。資料排程、Cloudflare 快照與撤下角色的操作見 README 的「公會概況與工匠名冊」。
 
+### Discord 訊息同步
+
+**阿莫比實測（2026-12-02）。** 首頁載入時，前端向 `/api/discord` 取一次資料。API 當時回傳「💬｜閒聊交流」最近 50 則，首頁取前 10 則。獨立頻道頁在頁籤可見時每 60 秒重新取資料。Bot 讀取及後端快取的依據是公開 JavaScript 的註解。重新查證時，核對當前首頁引用的腳本、實際執行的函式和 API 回應欄位與筆數，避免把畫面的更新標籤當作輪詢行為。 [阿莫比首頁](https://wowamobi.com/) · [實測時的公開腳本](https://wowamobi.com/assets/discord.js?v=942174bd)
+
+**同類功能的做法。** 若需定期讀取 Discord 頻道，將 Bot 的 `VIEW_CHANNEL` 和 `READ_MESSAGE_HISTORY` 限在指定頻道，讀一般訊息正文時確認 `MESSAGE_CONTENT` 已啟用或取得核准。Worker 定時呼叫 `GET /channels/{channel_id}/messages`，Bot Token 存在 Worker Secret，前端透過 Reader 讀整理過的 JSON。GitHub Pages 沿用 `guild/data-source.mjs` 的 Reader 來源，與現有公會快照使用同一套部署方式。 [Discord 訊息 API](https://docs.discord.com/developers/resources/message#get-channel-messages) · [Message Content Intent](https://support-dev.discord.com/hc/en-us/articles/6207308062871-What-are-Privileged-Intents) · [Cloudflare Workers 排程](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+
+**黎明之劍的公開公告方案（待實作）。** 優先考慮讓發文者用 `/發布到網站` 主動公開公告或揪團文，並能撤下。公開 JSON 視同對外發布，依 Discord 開發者條款第 5 節處理資料分享與保留。公會頁可在[公會公告](../../../../guild/index.html#announcements)旁顯示已發布內容、發布時間及加入 Discord 的連結，訊息以純文字渲染。查站主收到的私人 AH 日報時，讀 [Discord 買點通知](owner-sync.md#discord-買點通知)。 [Discord 指令文件](https://docs.discord.com/developers/interactions/application-commands) · [Discord 開發者條款](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service)
+
 ### Cloudflare 對照
 
 網站用到 Cloudflare 的只有下列幾處（2026-11-23 依 `main` 盤點）；Worker 的部署與撤下角色步驟以 README 為準。
