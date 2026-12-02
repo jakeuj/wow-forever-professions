@@ -86,7 +86,9 @@ try {
   watchGuildSnapshot(snapshot, () => { status.textContent = `${summary} · 待更新`; }, showUnavailable);
 
   for (const [id, name] of Object.entries(snapshot.professions)) profession.add(new Option(name, id));
-  const selectedProfession = new URLSearchParams(location.search).get('profession');
+  const params = new URLSearchParams(location.search);
+  search.value = params.get('q') ?? '';
+  const selectedProfession = params.get('profession');
   if (Object.hasOwn(snapshot.professions, selectedProfession)) profession.value = selectedProfession;
   let matches = [];
   let displayed = 0;
@@ -110,15 +112,27 @@ try {
     showMore();
   }
 
+  function syncSearchUrl() {
+    const url = new URL(location.href);
+    const keyword = search.value.trim();
+    if (keyword) url.searchParams.set('q', keyword);
+    else url.searchParams.delete('q');
+    if (profession.value) url.searchParams.set('profession', profession.value);
+    else url.searchParams.delete('profession');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+
   if (groups.length) {
     form.hidden = false;
-    form.addEventListener('submit', event => { event.preventDefault(); render(); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      syncSearchUrl();
+      render();
+    });
     search.addEventListener('input', render);
+    search.addEventListener('change', syncSearchUrl);
     profession.addEventListener('change', () => {
-      const url = new URL(location.href);
-      if (profession.value) url.searchParams.set('profession', profession.value);
-      else url.searchParams.delete('profession');
-      history.replaceState(history.state, '', url);
+      syncSearchUrl();
       render();
     });
     more.addEventListener('click', showMore);

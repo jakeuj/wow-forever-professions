@@ -71,7 +71,7 @@ node --test scripts/disenchant.test.mjs
 
 [公會概況](https://jakeuj.com/wow-forever-professions/guild/#overview) 統計永恆台區全公會的角色、職業與等級。[公會工匠名冊](https://jakeuj.com/wow-forever-professions/professions/artisans/) 以配方 ID 關聯角色已學的六項製造配方，用繁中或原文搜尋。[資料使用與撤下](https://jakeuj.com/wow-forever-professions/guild/data-policy/) 說明公開欄位、資料來源與聯絡方式。
 
-工匠名冊網址可帶 `?profession=<專業 ID>`，例如 [直接查看附魔工匠](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=333)。切換製造專業時，網址會一併更新，可直接複製分享。
+首頁公會區的「查公會工匠」直達名冊。名冊網址可帶 `profession`（專業 ID）與 `q`（配方關鍵字），例如 [查會附魔灼熱武器的工匠](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=333&q=%E7%81%BC%E7%86%B1)。選擇專業或確認關鍵字後，可複製網址分享。
 
 `.github/workflows/guild-collect.yml` 每天台灣時間約 07:20 更新，也可手動執行 `refresh`。它復用 `BLIZZARD_CLIENT_ID` 和 `BLIZZARD_CLIENT_SECRET`，透過 `DAWNBLADE_PUBLISH_URL` repository variable 及 `DAWNBLADE_PUBLISH_TOKEN` secret 發布至公會的 Workers KV。公開 Reader 和需要憑證的 Publisher 共用該 namespace。Publisher 的 Cloudflare secret 為 `PUBLISH_TOKEN`，與 GitHub Actions 的值相同。兩支 Worker 的設定分別在 `guild/worker/wrangler.toml` 和 `guild/worker/wrangler.publish.toml`，變更後各自用 `wrangler deploy --config` 發布。
 
