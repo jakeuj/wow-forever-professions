@@ -19,23 +19,30 @@
   <meta property="og:image:alt" content="部落戰友在營火旁整理專業材料與工具">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/webp" href="./assets/guild-emblem.webp">
-  <link rel="stylesheet" href="./style.css?v=20261119-guild">
+  <link rel="stylesheet" href="./style.css?v=20261202-navigation">
   <link rel="stylesheet" href="./home.css?v=1">
   <script type="module" src="./home.mjs?v=1"></script>
   <script type="module" src="./news/feed.mjs?v=1"></script>
+  <script defer src="site-navigation.js?v=1"></script>
 </head>
 <body class="dashboard-page">
   <a class="skip-link" href="#top">跳至主要內容</a>
-  <header class="site-header section-wrap dashboard-header">
-    <a class="brand" href="./" aria-label="黎明之劍玩家工具首頁">
-      <img src="./assets/guild-emblem.webp" alt="" width="36" height="36">
+  <header class="site-header section-wrap dashboard-header global-header">
+    <a class="brand" href="./" aria-label="黎明之劍玩家工具首頁" aria-current="page">
+      <img src="assets/guild-emblem.webp" alt="" width="36" height="36">
       <span>黎明之劍</span>
     </a>
-    <nav aria-label="主要導覽">
-      <a href="./" aria-current="page">玩家工具</a>
-      <a href="./news/">最新消息</a>
-      <a href="./guild/">公會介紹</a>
-    </nav>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="market/">拍賣行情</a>
+        <a href="professions/">專業與製造</a>
+        <a href="players/">角色</a>
+        <a href="guides/">攻略</a>
+        <a href="news/">最新消息</a>
+        <a href="guild/">公會</a>
+      </nav>
+    </details>
   </header>
 
   <main id="top" class="section-wrap dashboard-main" tabindex="-1">
@@ -45,7 +52,7 @@
           <h1 id="home-title"><small>魔獸世界：永恆</small>玩家工具</h1>
         </header>
         <ul class="dashboard-tools" role="list">
-          <li><a href="./market/#prices"><strong>查部落拍賣價</strong><span>查一口價、庫存與價格走勢</span></a></li>
+          <li><a href="./market/"><strong>查部落拍賣價</strong><span>查一口價、庫存與價格走勢</span></a></li>
           <li><a href="./crafting-leveling/#calculator"><strong>算製造練等</strong><span>六項製造路線、材料與預算</span></a></li>
           <li><a href="./players/#armory-search"><strong>查台服角色</strong><span>看裝備、天賦與已學配方</span></a></li>
           <li><a href="./professions/recipes/"><strong>算配方成本</strong><span>比較直購、製造與代工</span></a></li>
@@ -73,7 +80,7 @@
           <h2 id="home-market-title">部落拍賣近期急漲</h2>
           <p class="dashboard-note">台區 PvP · 可堆疊物品前 20 件均價</p>
         </div>
-        <a class="dashboard-link" href="./market/#risers">完整排行 <span aria-hidden="true">→</span></a>
+        <a class="dashboard-link" href="./market/risers/">完整排行 <span aria-hidden="true">→</span></a>
       </div>
       <ul class="market-preview-items" role="list" data-market-items hidden></ul>
       <p class="dashboard-note market-status" data-market-status role="status">到部落拍賣行情查看最新官方快照與價格。</p>
@@ -85,25 +92,25 @@
         <section aria-labelledby="tools-market">
           <h3 id="tools-market">拍賣與貢獻</h3>
           <ul role="list">
+            <li><a href="./market/bulk/">批量採購試算</a></li>
+            <li><a href="./market/disenchant/">分解價差排行</a></li>
             <li><a href="./waylaid/">木箱貢獻試算</a></li>
-            <li><a href="./market/#disenchant">分解價差排行</a></li>
-            <li><a href="./cross-faction/">跨陣營價差</a></li>
           </ul>
         </section>
-        <section aria-labelledby="tools-characters">
-          <h3 id="tools-characters">角色與專業</h3>
+        <section aria-labelledby="tools-professions">
+          <h3 id="tools-professions">專業</h3>
           <ul role="list">
-            <li><a href="./leveling/">懲戒聖騎 40–60 練等</a></li>
-            <li><a href="./endgame/#weaponsmithing">鍛造武器大師比較</a></li>
-            <li><a href="./professions/artisans/">公會工匠名冊</a></li>
+            <li><a href="./leveling/">鍛造 225–300</a></li>
+            <li><a href="./alchemy-leveling/">煉金 1–300</a></li>
+            <li><a href="./professions/weaponsmithing/">鍛造武器大師</a></li>
           </ul>
         </section>
-        <section aria-labelledby="tools-play">
-          <h3 id="tools-play">遊戲設定與手機</h3>
+        <section aria-labelledby="tools-guides">
+          <h3 id="tools-guides">攻略</h3>
           <ul role="list">
-            <li><a href="./addons/">插件清單</a></li>
-            <li><a href="./paladin-tank/">防騎坦克巨集</a></li>
-            <li><a href="./mobile/">手機情報指南</a></li>
+            <li><a href="./guides/fishing-cooking/">釣魚與烹飪</a></li>
+            <li><a href="./mobile/">手機查價與攻略</a></li>
+            <li><a href="./guides/">所有攻略</a></li>
           </ul>
         </section>
       </div>
@@ -126,6 +133,7 @@
   <footer class="site-footer section-wrap dashboard-footer">
     <p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p>
     <a class="dashboard-link" href="https://github.com/jakeuj/wow-forever-professions">原始碼 <span aria-hidden="true">↗</span></a>
+  <a class="owner-notes-link" href="notes/">站主筆記</a>
   </footer>
 </body>
 </html>

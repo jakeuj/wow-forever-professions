@@ -1,4 +1,5 @@
 import { levelingBrief } from './leveling-brief.mjs';
+import { FAV_KEY } from './favorites.mjs';
 import { categories } from './leveling-guide.mjs';
 import { zones } from './leveling-supplies.mjs';
 import { depthRequest } from './page-data.mjs';
@@ -74,7 +75,13 @@ export function mountLevelingPanel(record, names, getStars) {
         more.append(element('summary', '等價與替代選項（' + brief.watch.length + '）'), ...brief.watch.map(itemRow));
         output.append(more);
       }
-      if (category === '星號' && !stars.length) output.append(element('p', '在下方行情列表點 ☆，即可在這裡追價。'));
+      if (category === '星號' && !stars.length) {
+        const hint = element('p', '在');
+        const link = element('a', '部落拍賣行情');
+        link.href = new URL('./', import.meta.url);
+        hint.append(link, '點 ☆，即可在這裡追價。');
+        output.append(hint);
+      }
       if (category === '圖紙工具') {
         for (const row of brief.training) output.append(element('p', row.name + ' · 採礦 ' + row.skill + ' · ' + row.location));
       }
@@ -92,7 +99,7 @@ export function mountLevelingPanel(record, names, getStars) {
     }
   }
   form.addEventListener('change', render);
-  window.addEventListener('wfp-market-stars', render);
+  window.addEventListener('storage', event => { if (event.key === FAV_KEY || event.key === null) render(); });
   render();
   depthRequest.then(data => {
     depth = data;

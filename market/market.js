@@ -1,17 +1,10 @@
-import { depthRequest, scanRequest } from './page-data.mjs';
-import { itemNameButton } from './tools.mjs';
-import { mountDisenchantPanel } from './disenchant-panel.mjs?v=20261202-disenchant-filters';
-import { mountLevelingPanel } from './leveling-panel.mjs';
-import { mountRisersPanel } from './risers-panel.mjs?v=20261202-home';
-import { auctionDataUrl } from './risers.mjs?v=20261202-home';
+import { loadItemData } from './quotes.mjs';
+import { itemNameButton, showToast } from './tools.mjs';
+import { readFavorites, parseFavoriteIds, FAV_KEY } from './favorites.mjs';
+import { loadAuctionHistory } from './history.mjs';
 import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mjs?v=20261201-scan-first';
 
-// Personal market page: renders market/data.json (built by scripts/build-market-data.py
-// from the owner's Auctionator scan) as a searchable, sortable price list. Items the
-// official auction API carries (the house's listings plus its /commodities, so stackables
-// too) use its hourly prices from auctions.json on the auction-data branch, written by
-// scripts/collect-auctions.py, with a 24-hour change and a 7-day trend line.
-// Starred items are kept in this browser's localStorage; #fav=<id.id...> shares a list.
+// Search and share listings from the site catalog and the official auction history.
 (() => {
   const PAGE = 120;
   const QUALITY = ['粗糙', '普通', '優秀', '精良', '史詩', '傳說', '神器', '傳家寶'];
@@ -34,9 +27,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   const sharedAdd = $('[data-shared-add]');
   const sharedExit = $('[data-shared-exit]');
   const ahBox = $('[data-market-ah]');
-  const ahBuy = $('[data-ah-buy]');
   const ahFav = $('[data-ah-fav]');
-  const ahAll = $('[data-ah-all]');
   const ahDownload = $('[data-ah-download]');
   const ahField = $('[data-ah-field]');
   const ahText = $('[data-ah-text]');
@@ -44,20 +35,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   const ahImport = $('[data-ah-import]');
   const ahImportResult = $('[data-ah-import-result]');
 
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  document.body.append(toast);
-  let toastTimer;
-  const notify = message => {
-    toast.textContent = message;
-    toast.classList.add('visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('visible'), 3200);
-  };
-
-  mountDisenchantPanel(notify);
+  const notify = showToast();
 
   const money = copper => {
     if (copper == null) return [['—', '', 'none']];
@@ -79,20 +57,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   let apiHour = null;
   let itemIds = new Set();
 
-  // Favorites: item ids in localStorage, which can be missing or blocked (private windows),
-  // so every access is guarded and the page works without it.
-  const FAV_KEY = 'wfp.market.favorites'; // endgame/ah-copy.js reads it for the full list export
-  const parseIds = text => [...new Set(String(text ?? '').split(/[.,\s]+/).map(Number)
-    .filter(id => Number.isInteger(id) && id > 0))].slice(0, 500);
-  const loadFavorites = () => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      return Array.isArray(stored) ? parseIds(stored.join('.')) : [];
-    } catch {
-      return [];
-    }
-  };
-  let favorites = new Set(loadFavorites());
+  let favorites = new Set(readFavorites());
   let favStored = true;
   const saveFavorites = () => {
     try {
@@ -101,7 +66,6 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     } catch {
       favStored = false;
     }
-    window.dispatchEvent(new Event('wfp-market-stars'));
   };
   let shared = null; // ids from a #fav= link, in the order they were shared
 
@@ -112,7 +76,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     if (!form.elements.sort.value) form.elements.sort.value = 'quality';
     form.elements.latest.checked = params.get('latest') === '1';
     form.elements.mine.checked = params.get('mine') === '1';
-    shared = params.has('fav') ? parseIds(params.get('fav')) : null;
+    shared = params.has('fav') ? parseFavoriteIds(params.get('fav')) : null;
   };
   const writeHash = () => {
     const params = new URLSearchParams();
@@ -160,15 +124,14 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
   const updateFavorites = () => {
     const count = favorites.size;
     favCount.textContent = count ? `（${count}）` : '';
-    favbar.hidden = false;
+    favbar.hidden = !count;
     favShare.disabled = !count;
     ahBox.hidden = false;
     ahFav.disabled = !count;
-    favHint.textContent = !count
-      ? '點物品名稱旁的 ☆ 收藏；收藏存在這個瀏覽器，也可以複製連結分享給朋友。'
-      : favStored
-        ? `已收藏 ${count} 件，存在這個瀏覽器。`
-        : `已收藏 ${count} 件，但這個瀏覽器不允許儲存，關掉頁面就會消失；請先複製分享連結保存。`;
+    ahDownload.disabled = !count;
+    favHint.textContent = favStored
+      ? `已收藏 ${count} 件，存在這個瀏覽器。`
+      : `已收藏 ${count} 件。瀏覽器無法儲存，可用分享連結保存。`;
     sharedBox.hidden = !shared;
     if (!shared) return;
     const known = shared.filter(id => itemIds.has(id)).length;
@@ -371,32 +334,17 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     shared = null;
     apply();
   });
-  // Auctionator shopping lists: the starred items as one exact-match list, alone or with the
-  // lists of the other personal pages (helpers from endgame/ah-copy.js).
-  const shopping = window.wfpShoppingLists;
-  const recommendationList = () => shopping?.pageLists || new Map();
-  const favoriteList = () => {
+  const favoriteListText = () => {
     const names = items.filter(item => favorites.has(item.id)).map(item => item.name)
       .sort((a, b) => a.localeCompare(b, 'zh-Hant-TW'));
-    const terms = shopping ? shopping.exactTerms(names) : [...new Set(names)].map(name => `"${name}"`);
-    return new Map(terms.length ? [[shopping ? shopping.FAV_LIST : '行情-收藏', terms]] : []);
+    return ['行情-收藏', ...[...new Set(names)].map(name => `"${name}"`)].join('^');
   };
-  const listText = shopping?.listsText || (lists => [...lists].map(([name, terms]) => [name, ...terms].join('^')).join('\n'));
-  const everyList = async () => {
-    if (!shopping) return favoriteList();
-    try {
-      return await shopping.allLists([...favoriteList().values()][0] || []);
-    } catch {
-      notify('讀不到其他頁面，先用本次採買清單與收藏');
-      return new Map([...recommendationList(), ...favoriteList()]);
-    }
-  };
-  const copyLists = async (lists, label) => {
-    const text = listText(lists);
+  const copyFavorites = async () => {
+    const text = favoriteListText();
     try {
       await navigator.clipboard.writeText(text);
       ahField.hidden = true;
-      notify(`已複製${label}，到拍賣小幫手「購買」分頁按「匯入」貼上`);
+      notify(`已複製收藏清單（${favorites.size} 件），到拍賣小幫手「購買」分頁按「匯入」貼上`);
     } catch {
       ahText.value = text;
       ahField.hidden = false;
@@ -405,16 +353,10 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
       notify('無法自動複製，已選取匯入文字，請按 Ctrl+C 或 ⌘C');
     }
   };
-  ahBuy?.addEventListener('click', () => copyLists(recommendationList(), '本次採買清單'));
-  ahFav.addEventListener('click', () => copyLists(favoriteList(), `收藏清單（${favorites.size} 件）`));
-  ahAll.addEventListener('click', async () => {
-    const lists = await everyList();
-    copyLists(lists, `全部 ${lists.size} 份清單`);
-  });
-  ahDownload.addEventListener('click', async () => {
-    const lists = await everyList();
-    const url = URL.createObjectURL(new Blob([listText(lists) + '\n'], { type: 'text/plain;charset=utf-8' }));
-    const link = Object.assign(document.createElement('a'), { href: url, download: 'auctionator-shopping-lists.txt' });
+  ahFav.addEventListener('click', copyFavorites);
+  ahDownload.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([favoriteListText() + '\n'], { type: 'text/plain;charset=utf-8' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'auctionator-favorites.txt' });
     document.body.append(link);
     link.click();
     link.remove();
@@ -469,16 +411,6 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     apply();
   });
 
-  const getJson = url => fetch(url, { cache: 'no-cache' }).then(response => {
-    if (!response.ok) throw new Error(response.status);
-    return response.json();
-  });
-  // On a local preview, ?auctions=<url> points the page at a test file.
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const auctionsUrl = (local && new URLSearchParams(location.search).get('auctions')) || auctionDataUrl + 'auctions.json';
-  const officialRequest = getJson(auctionsUrl);
-  const risers = $('#risers');
-  if (risers) mountRisersPanel(risers, { officialRequest, scanRequest, depthRequest, notify });
   const showListing = (data, listing) => {
     items = listing.items;
     apiHour = listing.apiHour;
@@ -523,10 +455,7 @@ import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mj
     }
   };
 
-  loadMarketListings(scanRequest, officialRequest, showListing)
-    .then(({ names, record }) => mountLevelingPanel(record, names, () => favorites))
-    .catch(() => {
-      summary.textContent = '行情資料讀取失敗，請重新整理頁面。';
-      document.querySelector('#leveling-status').textContent = '物品資料暫時無法讀取，請重新整理頁面。';
-    });
+  loadMarketListings(loadItemData({ cache: 'no-cache' }), loadAuctionHistory(), showListing).catch(() => {
+    summary.textContent = '行情資料讀取失敗，請重新整理頁面。';
+  });
 })();

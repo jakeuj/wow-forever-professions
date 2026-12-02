@@ -117,3 +117,17 @@ export function itemNameButton(item, notify) {
   });
   return name;
 }
+
+export function showToast() {
+  const toast = element('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let timer;
+  return message => {
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('visible'), 3200);
+  };
+}

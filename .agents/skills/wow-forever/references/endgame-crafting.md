@@ -47,13 +47,13 @@
 | --- | --- |
 | 護甲鍛造師 | 獅心頭盔、泰坦護腿、要塞護手、魔法瑟銀頭盔／護腿／胸甲、白魂頭盔、黎明使者護肩、熾熱鎧甲護手、魔鑄胸甲、黑鐵系（鎧甲、護腕、護腿、頭盔、護手、長靴）、熾熱鍊甲腰帶與護肩 |
 | 武器鑄造（任一大師都能學） | 覓心者、黑鐵粉碎者、黑鐵斬碎者、黑色赦免者、黑色怒火 |
-| 武器子專精 | [鑄劍 7 把、鑄斧 5 把、鑄錘 6 把](../../../../endgame/index.html#weaponsmithing) |
+| 武器子專精 | [鑄劍 7 把、鑄斧 5 把、鑄錘 6 把](../../../../professions/weaponsmithing/index.html#weaponsmithing) |
 
 客戶端另有一批 227xxx／228xxx 的專精設計圖，例如精緻奧金收割斧、強化要塞護手、無敵鎖甲、大酋長戰冠，是探索賽季留下的物品。Wowhead 永恆沒有來源，部分標著「Added in Season of Discovery. May not be in WoW: Forever」，不列入規劃。
 
 ### 武器大師與聖騎選擇
 
-2026-12-02 核對。問武器大師的長期選擇時，用下表比較 60 級終局 PvE，按鑄劍、鑄斧、鑄錘列出防護、神聖與懲戒可自製的專屬武器。查練等過渡、完整配方或單件數值時，讀[站內 18 把對照](../../../../endgame/index.html#weaponsmithing)，各列連到永恆版物品提示。
+2026-12-02 核對。問武器大師的長期選擇時，用下表比較 60 級終局 PvE，按鑄劍、鑄斧、鑄錘列出防護、神聖與懲戒可自製的專屬武器。查練等過渡、完整配方或單件數值時，讀[站內 18 把對照](../../../../professions/weaponsmithing/index.html#weaponsmithing)，各列連到永恆版物品提示。
 
 | 武器大師 | 防護・單手配盾 | 神聖・治療 | 懲戒 DD・雙手 |
 | --- | --- | --- | --- |
@@ -61,10 +61,10 @@
 | 鑄斧 | **殲滅者**（每層降 165 護甲，最多三層）、黑鐵戰斧†（火抗） | 無專屬治療武器 | **奧金斧**（3.80 攻速、+62 攻強）、夜幕†（67.00 武器 DPS、法術易傷） |
 | 鑄錘 | **精工風暴戰錘**（1.60 攻速、可觸發多目標傷害）、黑檀木手†（耐力、火抗） | 無專屬治療武器 | **泰坦之錘**（3.80 攻速、+15 力量、擊中可暈眩） |
 
-† 配方需要熔岩之核或熾熱之核，取得時另查當前台服的圖紙與材料。夜幕物品提示為擊中可觸發法術易傷 +15%、持續 5 秒。查效果以永恆提示為準，實際觸發率另行查證。[網站終局對照表](../../../../endgame/index.html#weapon-endgame) · [夜幕配方](https://www.wowhead.com/forever/tw/spell=23653/夜幕)
+† 配方需要熔岩之核或熾熱之核，取得時另查當前台服的圖紙與材料。夜幕物品提示為擊中可觸發法術易傷 +15%、持續 5 秒。查效果以永恆提示為準，實際觸發率另行查證。[網站終局對照表](../../../../professions/weaponsmithing/index.html#weapon-endgame) · [夜幕配方](https://www.wowhead.com/forever/tw/spell=23653/夜幕)
 
 - **自製或代工**：常切坦補且想自製主手時，優先鑄劍。聖劍、奧金勇士劍、奧金斧及泰坦之錘成品裝備後綁定，任一分支都可找對應大師代工。樹林防衛者斧頭的鍛造門檻是 300，三系都能學。比較自用升級時，依角色最常擔任的副本角色比現裝。[聖劍與鑄劍需求](https://www.wowhead.com/forever/item=22389/plans-sageblade) · [共通武器](#聖騎坦補輸出的共通武器) · [永恆鍛造配方](https://www.wowhead.com/forever/tw/guide/professions/blacksmithing/overview)
-- **商人貢獻點（Merchant’s Favor）**：聲望解鎖圖紙，點數用來購買。武器圖紙共六張，均為一般鍛造配方。聖騎可裝瑟銀巨釘錘（90 點、尊敬、鍛造 250）和軍團鋼長勾刀（120 點、尊敬、鍛造 300），兩者成品拾取後綁定。其餘為拳套和三把投擲用鐵匠之錘。完整價格、聲望、技能與 NPC 座標見[貢獻點武器表](../../../../endgame/index.html#weapon-favor)。[部落商人實測清單](https://wowfah.com/npc/gormak-248197) · [聯盟商人實測清單](https://gitm.gg/guides/wow-forever-merchants-favor-recipes/#what-blacksmithing-recipes-can-you-buy-with-merchants-favor)
+- **商人貢獻點（Merchant’s Favor）**：聲望解鎖圖紙，點數用來購買。武器圖紙共六張，均為一般鍛造配方。聖騎可裝瑟銀巨釘錘（90 點、尊敬、鍛造 250）和軍團鋼長勾刀（120 點、尊敬、鍛造 300），兩者成品拾取後綁定。其餘為拳套和三把投擲用鐵匠之錘。完整價格、聲望、技能與 NPC 座標見[貢獻點武器表](../../../../professions/weaponsmithing/index.html#weapon-favor)。[部落商人實測清單](https://wowfah.com/npc/gormak-248197) · [聯盟商人實測清單](https://gitm.gg/guides/wow-forever-merchants-favor-recipes/#what-blacksmithing-recipes-can-you-buy-with-merchants-favor)
 
 #### 聖騎坦補輸出的共通武器
 
@@ -76,7 +76,7 @@
 
 #### 武器材料成本與拍賣價
 
-1. 從[武器成本表](../../../../endgame/index.html#weapon-costs)找武器，核對永恆品項 ID、配方數量與圖紙、成品各自的綁定類型。站內 11 把武器的材料可依成品 ID 對照 `crafting-leveling/auto-recipes.json` 的鍛造配方。
+1. 從[武器成本表](../../../../professions/weaponsmithing/index.html#weapon-costs)找武器，核對永恆品項 ID、配方數量與圖紙、成品各自的綁定類型。站內 11 把武器的材料可依成品 ID 對照 `crafting-leveling/auto-recipes.json` 的鍛造配方。
 2. 依[現價來源](auction-market.md#現價用哪個來源)，用 `scripts/auction_changes.py --ids <成品、可交易圖紙與材料的 ID> --live --json` 取台區 PvP 部落價階，按一把用量從低價買到高價，加總實付。缺貨時回報已可買的材料小計與缺口。掃描的價量未知另標，歷史掛單附日期。
 3. 分列材料、圖紙和成品最低一口價及該價件數。拾取後綁定列取得方式。比較自製與代工時把圖紙、手續或轉化費另計。聖劍用 12 奧金錠，另可用奧術水晶與瑟銀錠按 1:1 重算 12 次轉化的原料費。
 
@@ -84,9 +84,9 @@
 
 #### 武器圖紙價格
 
-1. 核對圖紙 ID 與綁定。查[大師圖紙價格](../../../../endgame/index.html#weapon-plan-prices)與[共通武器成本表](../../../../endgame/index.html#weapon-costs)。例如聖劍圖紙是 `22389`，成品是 `22383`。腐蝕圖紙可交易，成品拾取後綁定。
+1. 核對圖紙 ID 與綁定。查[大師圖紙價格](../../../../professions/weaponsmithing/index.html#weapon-plan-prices)與[共通武器成本表](../../../../professions/weaponsmithing/index.html#weapon-costs)。例如聖劍圖紙是 `22389`，成品是 `22383`。腐蝕圖紙可交易，成品拾取後綁定。
 2. 對可交易圖紙跑 `scripts/auction_changes.py --ids <圖紙 ID…> --live --json`。按 `priceSource` 報台灣時間、最低一口價與該價張數。缺貨時可補最近一筆有價的日期。單張掛價明顯偏高時，加查七日紀錄。2026-12-02 14:47 部落掃描中，刺錘圖紙最低 228g（1 張），七日紀錄最低 40.01g。聖劍圖紙缺貨，11/30 曾掛 150g。[部落逐時紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/auctions.json)
-3. 拾取後綁定的圖紙列商人、貨幣和聲望，或對應任務與掉落。瑟銀巨釘錘與軍團鋼長勾刀分別是尊敬、90 與 120 貢獻點。風暴刻刃為木喉要塞崇敬，商人資料列 9g。黑鐵利劍、黑鐵戰斧查黑石深淵瑟銀兄弟會商人，基礎價各 22g，實付價待遊戲內核對。黎明之刃、閃耀輕劍、魔法戰錘是大師任務獎勵。[貢獻點圖紙](../../../../endgame/index.html#weapon-favor) · [木喉商人](https://www.wowhead.com/forever/item=251469/plans-stormcarver) · [瑟銀兄弟會商人](https://www.wowhead.com/forever/npc=12944/lokhtos-darkbargainer)
+3. 拾取後綁定的圖紙列商人、貨幣和聲望，或對應任務與掉落。瑟銀巨釘錘與軍團鋼長勾刀分別是尊敬、90 與 120 貢獻點。風暴刻刃為木喉要塞崇敬，商人資料列 9g。黑鐵利劍、黑鐵戰斧查黑石深淵瑟銀兄弟會商人，基礎價各 22g，實付價待遊戲內核對。黎明之刃、閃耀輕劍、魔法戰錘是大師任務獎勵。[貢獻點圖紙](../../../../professions/weaponsmithing/index.html#weapon-favor) · [木喉商人](https://www.wowhead.com/forever/item=251469/plans-stormcarver) · [瑟銀兄弟會商人](https://www.wowhead.com/forever/npc=12944/lokhtos-darkbargainer)
 
 ### 附加物品
 
@@ -114,7 +114,7 @@
 
 ### 永恆新增的 300 級取得方式
 
-- **商人貢獻點 120、尊敬**：充盈瑟銀頭盔、胸甲、護腿及軍團鋼長勾刀的圖紙。成品拾取後綁定，由自用角色換圖製作。其餘武器圖紙見[貢獻點武器表](../../../../endgame/index.html#weapon-favor)。
+- **商人貢獻點 120、尊敬**：充盈瑟銀頭盔、胸甲、護腿及軍團鋼長勾刀的圖紙。成品拾取後綁定，由自用角色換圖製作。其餘武器圖紙見[貢獻點武器表](../../../../professions/weaponsmithing/index.html#weapon-favor)。
 - **海加爾山守護者聲望**（攻略）：海加爾山的 Aisarra Nightmeadow 販售「正義」「榮耀」套裝設計圖，不收金幣、收延展自然精華；成品裝備後綁定。客戶端顯示：
   - 聖騎「正義」分三套，各有腿、手、肩、腳四個部位：**正義戰裝**（護腿、護手、肩甲、護脛，套裝效果偏懲戒）、**正義護甲**（腿鎧、手套、肩冑、足靴，偏神聖）、**正義戰甲**（腿甲、手甲、肩鎧、脛甲，偏防護）。戰士「榮耀」分戰裝與戰甲兩套。
   - 每件都標「僅可裝備一件：工匠級別（1）」，每個角色看來只能穿一件打造的套裝部位，其餘部位應來自團本掉落；職業內每個人都可能需要找鐵匠打一件。

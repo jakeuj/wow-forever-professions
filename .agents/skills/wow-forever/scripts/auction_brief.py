@@ -477,7 +477,7 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    paths = [args.repo / p / "index.html" for p in args.pages]
+    paths = [args.repo / ("notes" if p in PAGES else "") / p / "index.html" for p in args.pages]
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
         sys.exit("pages not found (run from the repo root or pass --repo): " + ", ".join(missing))

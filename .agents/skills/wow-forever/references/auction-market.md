@@ -34,7 +34,7 @@ node .agents/skills/wow-forever/scripts/disenchant_ah.mjs
 
 ## 分解採購
 
-在 repo 根目錄執行。玩家說「用本機資料」「我剛掃完」時用 `--local`，每次從遊戲存檔讀取台區 PvP 部落行情。省略 `--local` 時才取官方價階。兩種來源均使用三小時內的快照，與[分解價差排行](../../../../market/index.html#disenchant)共用拍賣出售模式，按每件期望淨利排序。
+在 repo 根目錄執行。玩家說「用本機資料」「我剛掃完」時用 `--local`，每次從遊戲存檔讀取台區 PvP 部落行情。省略 `--local` 時才取官方價階。兩種來源均使用三小時內的快照，與[分解價差排行](../../../../market/disenchant/)共用拍賣出售模式，按每件期望淨利排序。
 
 ```sh
 # 本機最新掃描，列每件期望淨利最高的十種裝備
@@ -89,7 +89,7 @@ node .agents/skills/wow-forever/scripts/disenchant_ah.mjs --budget 5 --skip '裝
 
 ```sh
 python3 '<skill-dir>/scripts/amobi_item_prices.py' '配方：貓鼬藥劑'
-python3 '<skill-dir>/scripts/amobi_item_prices.py' --from-html speculation/index.html alchemy/index.html endgame/index.html
+python3 '<skill-dir>/scripts/amobi_item_prices.py' --from-html speculation/index.html alchemy/index.html notes/endgame/index.html
 ```
 
 每項列出全服最低價、件數、日期與各拍賣場最近看到的最低價和時間；同名物品會標出品質與類型。快取預設 1 小時。
@@ -147,7 +147,7 @@ python3 '<skill-dir>/scripts/faction_spread.py' --json > <暫存>/spread.json
 站主在拍賣場按「完整掃描」到 100% 後，請他輸入 `/reload` 或登出；插件只在這時把資料寫進 `_forever_/WTF/Account/<帳號>/SavedVariables/Auctionator.lua`，遊戲還開著時檔案可能不存在或還是舊的。複製模式與摘要模式都會更新每種物品的最低價與件數，無限副本手冊 2.2.1 會提議關掉複製模式，兩種模式的差別見[取得完整行情](profession-addon-workflow.md)第 2 步。接著跑：
 
 ```sh
-python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/index.html alchemy/index.html endgame/index.html
+python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/index.html alchemy/index.html notes/endgame/index.html
 ```
 
 腳本只讀不寫，會解開壓縮資料並用阿莫比的物品清單補中文名稱；`--all` 列出整份掃描，`--json` 給後續計算，`--root` 指定其他安裝位置。輸出不含帳號與角色名稱，回報與頁面也不要寫進去。判讀時注意（插件 347 版實測，2026-11-18）：
@@ -175,7 +175,7 @@ curl -s https://raw.githubusercontent.com/jakeuj/wow-forever-professions/auction
 - **期間漲跌**：站主幾天沒上線問「物價有什麼要注意」，或更新個人頁之前，跑：
 
   ```sh
-  python3 '<skill-dir>/scripts/auction_changes.py' --from-html endgame/index.html alchemy/index.html speculation/index.html --since '2026-11-20 17' --live
+  python3 '<skill-dir>/scripts/auction_changes.py' --from-html notes/endgame/index.html alchemy/index.html speculation/index.html --since '2026-11-20 17' --live
   python3 '<skill-dir>/scripts/auction_changes.py' --movers --type 金屬 --min-price 0.05
   python3 '<skill-dir>/scripts/auction_changes.py' 秘銀錠 魔紋布 --ids 3859
   ```
@@ -186,7 +186,7 @@ curl -s https://raw.githubusercontent.com/jakeuj/wow-forever-professions/auction
 
 ### 近期急漲
 
-站主問「最近哪些 AH 物品漲得快」時，在 repo 根目錄執行。台服 PvP 部落的[近期急漲](https://jakeuj.com/wow-forever-professions/market/#risers)共用排行邏輯。
+站主問「最近哪些 AH 物品漲得快」時，在 repo 根目錄執行。台服 PvP 部落的[近期急漲](https://jakeuj.com/wow-forever-professions/market/risers/)共用排行邏輯。
 
 ```sh
 node .agents/skills/wow-forever/scripts/auction_risers.mjs --top 12

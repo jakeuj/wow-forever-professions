@@ -45,7 +45,7 @@ function renderQuote(rows, checked) {
   const total = estimates.reduce((sum, row) => sum + (row.estimate?.spent || 0), 0);
   quote.append(element('p', `${complete ? '缺料預估總價' : '缺料已知小計'} ${money(total)}`));
   quote.append(table(['待補物品', '需求', '可買', '已知價格'], estimates.map(row => [
-    row.id ? link(row.name, `../market/?item=${row.id}#bulk`) : row.name, row.quantity,
+    row.id ? link(row.name, `../market/bulk/?item=${row.id}`) : row.name, row.quantity,
     row.estimate && !row.estimate.unknown ? row.estimate.bought : '待查',
     row.estimate?.spent ? money(row.estimate.spent) : '—',
   ])));

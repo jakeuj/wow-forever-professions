@@ -1,99 +1,47 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#181512">
-  <title>手機情報指南｜黎明之劍．魔獸世界：永恆</title>
-  <meta name="description" content="在手機上查台區 PvP 部落的拍賣低點、裝備與順路令狀，或複製問法到 Gemini 比對自己的庫存與進度。">
+  <title>手機查價與攻略｜黎明之劍</title>
+  <meta name="description" content="上線前先查物品價格、角色裝備與專業材料。部落報價會標示行情來源和台灣時間。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/mobile/">
-  <meta property="og:title" content="手機情報指南｜黎明之劍">
-  <meta property="og:description" content="上線前查行情，出發前查缺料與順路任務。">
-  <meta property="og:url" content="https://jakeuj.com/wow-forever-professions/mobile/">
-  <meta property="og:image" content="https://jakeuj.com/wow-forever-professions/assets/social-guild-v2.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="675">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="黎明之劍公會工坊招生橫幅：十一位部落戰友在日出工坊打鐵、裁縫與煉金，畫面下方標示「黎明之劍」與「魔獸世界：永恆・亞服 PvP 部落公會」。">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://jakeuj.com/wow-forever-professions/assets/social-guild-v2.jpg">
-  <link rel="icon" type="image/webp" href="../assets/guild-emblem.webp">
-  <link rel="stylesheet" href="../style.css?v=20261119-guild">
-  <link rel="stylesheet" href="./guide.css">
-  <script type="module" src="./guide.mjs"></script>
+  <link rel="stylesheet" href="../style.css?v=20261202-navigation">
+  <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳至手機指南</a>
-  <header class="site-header">
-    <a class="brand" href="../"><img src="../assets/guild-emblem.webp" alt="" width="40" height="40"><span>黎明之劍<small>魔獸世界：永恆</small></span></a>
-    <nav aria-label="頁面導覽"><a href="#questions">常用問法</a><a href="#updates">資料時間</a></nav>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header global-header">
+    <a class="brand" href="../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../market/">拍賣行情</a>
+        <a href="../professions/">專業與製造</a>
+        <a href="../players/">角色</a>
+        <a href="../guides/" aria-current="location">攻略</a>
+        <a href="../news/">最新消息</a>
+        <a href="../guild/">公會</a>
+      </nav>
+    </details>
   </header>
-  <main id="main" class="section-wrap">
-    <section class="guide-hero" aria-labelledby="guide-title">
-      <div>
-        <p class="guide-realm">魔獸世界：永恆 · 台區 PvP 部落</p>
-        <h1 id="guide-title">手機情報指南</h1>
-        <p>上線前查哪些東西值得買，出發前看有哪些令狀能順路交。要比對自己的銀行、裝備或遊戲星號，就把下方問法貼到已連接「黎明之劍」的 Gemini。</p>
-        <div class="guide-actions"><a class="button button-gold" href="../market/#leveling-ah">看練功採買</a><a class="button" href="https://gemini.google.com/app">開啟 Gemini ↗</a></div>
-      </div>
-      <img src="../assets/guild-professions-640.webp" alt="" width="640" height="360">
+  <main id="main" tabindex="-1">
+    <section class="section-wrap site-intro">
+      <h1>手機查價與攻略</h1>
+      <p>上線前先查物品價格、角色裝備與專業材料。部落報價會標示行情來源和台灣時間。</p>
     </section>
-
-    <section id="questions" aria-labelledby="questions-title">
-      <h2 id="questions-title">常用問法</h2>
-      <div class="question-grid">
-        <article>
-          <h3>今天最值得補的三樣東西是什麼？請附可買件數、總價、單價上限與行情時間。</h3>
-          <p>私人練功採買會扣主角色庫存。這輪都貴或庫存夠用，回答應是「這輪可以等」。公開行情頁可選等級、比較七天掛價，並複製採買清單。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../market/#leveling-ah">練功採買</a></div>
-        </article>
-        <article>
-          <h3>我 AH 星號裡哪些太貴？哪個價位再買比較划算？</h3>
-          <p>請 Gemini 查遊戲星號，比對目前單價、七天低點與可買數量。網站的 ☆ 只代表這個瀏覽器收藏的物品。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../market/#prices">部落行情列表</a></div>
-        </article>
-        <article>
-          <h3>我的懲戒雙手武器現在值得換嗎？附近等級有任務獎勵或鍛造替代品嗎？</h3>
-          <p>私人裝備工具會比對目前裝備和 AH 候選，列出能穿的等級、提升幅度與價錢。看到隨機詞綴裝備時，核對詞綴是否相同。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../players/">角色軍械庫</a></div>
-        </article>
-        <article>
-          <h3>我要去菲拉斯，有哪些便宜又順路的令狀？想換商人貢獻點，哪種木箱划算？</h3>
-          <p>在練功採買選「令狀」和目的地，看交付材料與每百聲望成本。木箱則看扣回款後每百貢獻點的成本。今天已交的令狀可以一併告訴 Gemini。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../market/#leveling-ah">查令狀</a><a href="../waylaid/">算木箱</a></div>
-        </article>
-        <article>
-          <h3>我的秘銀外殼放在哪裡？之後哪個任務用得到，需要留幾個？</h3>
-          <p>私人庫存可分背包、銀行與信箱回報數量和存檔時間。練功採買的「任務備料」列出安戈洛 A-Me 01 等任務的材料與接取等級。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../market/#leveling-ah">查任務備料</a></div>
-        </article>
-        <article>
-          <h3>我想釣魚兼練烹飪，按我的技能該去哪釣？釣到的魚拿來煮還是賣？</h3>
-          <p>手機可先看釣點、有效釣魚技能和料理用途，再查對應魚價。本機技能能把攻略與行情一起比較；在 Gemini 先提供技能點數，或請它查角色專業。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../leveling/#fishing">釣點與技能</a><a href="../leveling/#cooking">烹飪路線</a></div>
-        </article>
-        <article>
-          <h3>鍛造練完後，哪些常用圖紙我還沒學？能找商人買或請公會工匠做嗎？</h3>
-          <p>練功採買的「圖紙工具」會用已同步配方篩選候選。網站可以先查成品與材料，再用工匠名冊找已會該配方的角色。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../professions/recipes/">查配方</a><a href="../professions/artisans/">找工匠</a></div>
-        </article>
-        <article>
-          <h3>為什麼手機看到的庫存還是昨天的？請分開報行情、庫存和星號的時間。</h3>
-          <p>私人採買結果帶有各來源的時間。先看哪一份落後，再決定要開銀行、重掃 AH，還是把最新存檔推上雲端。</p>
-          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="#updates">檢查更新方式</a></div>
-        </article>
-      </div>
-    </section>
-
-    <section id="updates" aria-labelledby="updates-title">
-      <h2 id="updates-title">資料時間怎麼看？</h2>
-      <details open><summary>電腦關機了，手機還能查什麼？</summary><p>官方行情由雲端約每小時收一輪。只要快照有效，手機照樣能查價。個人庫存和裝備會停在最後一次成功同步的存檔。報價超過三小時或只有最低價而缺少各價位件數時，先看歷史，等新行情再決定。</p></details>
-      <details><summary>剛領信或剛買完，庫存有變嗎？</summary><p>回到對應角色開啟銀行或信箱，讓 Syndicator 讀到物品。輸入 <code>/reload</code> 或登出後，在電腦執行 <code>owner_sync.py</code>。等到成功上傳再問 Gemini。剛交任務、剛學配方則要等 Battle.net 角色資料更新。</p></details>
-      <details><summary>有加遊戲星號，手機卻找不到？</summary><p>在該角色的 AH 確認 Auction Star 已讀到收藏，寫檔並同步後，請 Gemini 報星號筆數和時間。「零筆且有時間」代表讀到空清單；「尚未同步」則需要再查存檔或連接器。網站 ☆ 可以在各自的瀏覽器管理。</p></details>
-      <details><summary>第一次用 Gemini，個人資料怎麼接？</summary><p>站主在 Gemini 網頁版設定私人連接器，匯入線上技能，再用相同帳戶開手機 App，試問「我的磁石放在哪裡？請附存檔時間」。連接器開放條件依帳戶、地區與語言而異。一般玩家可直接用本站的行情與攻略。</p><p><a href="https://support.google.com/gemini/answer/17209137">Google 連接器設定</a> · <a href="https://support.google.com/gemini/answer/17094296">技能匯入說明</a></p></details>
-      <details><summary>哪些機會會收到手機提醒？</summary><p>站主的私人 Discord 每天台灣時間 10:00 收一份 AH 日報。沒有買點也會收到，可以查看官方快照時間、磁石等常用品掛價，以及上次買點檢查時間。資料晚到或庫存過期時，日報會說明原因。</p><p>即時買點另計，每天最多兩則。庫存不足又到低價的練功消耗品，以及目前可穿、值得換的裝備，都會一起比價。同一輪合併一則，同一項持續便宜只提醒一次。令狀另需指定地圖與每百聲望的成本上限。想隨時複查，可問 Gemini「有哪些採買機會仍然有效？」。</p></details>
+    <section class="section-wrap site-directory" aria-label="手機工具">
+      <ul>
+        <li><a href="../market/"><strong>查部落拍賣價</strong><span>搜尋物品、一口價、在售量和走勢。</span></a></li>
+        <li><a href="../market/bulk/"><strong>算批量採購</strong><span>依現在的各檔掛單算總價與缺貨。</span></a></li>
+        <li><a href="../players/"><strong>查台服角色</strong><span>看裝備、天賦與已學配方。</span></a></li>
+        <li><a href="../guides/fishing-cooking/"><strong>看釣魚與烹飪攻略</strong><span>查釣點、有效釣魚技能和料理路線。</span></a></li>
+      </ul>
     </section>
   </main>
-  <footer class="guide-footer section-wrap"><a href="../#tools">回公會玩家工具</a><a href="https://github.com/jakeuj/wow-forever-professions/blob/main/ARCHITECTURE.md">架構與驗證紀錄 ↗</a></footer>
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../notes/">站主筆記</a></footer>
 </body>
 </html>

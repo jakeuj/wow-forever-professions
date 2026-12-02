@@ -42,7 +42,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
 | 遊戲內自動選路、完整掃描與缺料清單 | [DungeonsForever＋Auctionator 專業衝等](references/profession-addon-workflow.md) |
 | 採礦升點、秘銀與真銀礦點、何時能挖或熔瑟銀 | [採礦 235 到 250](references/professions-and-legacy.md#採礦-235-到-250) |
-| 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀練等頁 `leveling/index.html` 的 `#fishing`、`#cooking` 分頁；本機落後 `origin/main` 時用 `git show origin/main:leveling/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
+| 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀釣魚與烹飪攻略 `guides/fishing-cooking/index.html`；本機落後 `origin/main` 時用 `git show origin/main:guides/fishing-cooking/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
 | 荊棘谷釣魚大賽：開賽時間、名額、等級需求、奧金釣魚竿與硬幣獎勵、稀有魚、賽前準備 | [荊棘谷釣魚大賽](references/fishing-extravaganza.md) |
 | 團本開放、首領打法、門任、火抗、附魔或首晚物資 | [團本開荒與備戰](references/raid-preparation.md) |
 | 鍛造武器大師、聖騎坦補輸出武器、武器材料費或圖紙價格 | 見[武器大師與聖騎選擇](references/endgame-crafting.md#武器大師與聖騎選擇)。查貢獻點、聲望商人與 AH 掛單，見[武器圖紙價格](references/endgame-crafting.md#武器圖紙價格)。 |
@@ -75,8 +75,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 使用 `forever_api.py` 或設定 DPAPI、macOS 鑰匙圈、環境變數 | [本機查詢與憑證](references/battlenet-local-tools.md) |
 | 端點可用性、參數與涵蓋率 | [實測與重新探測](references/battlenet-api-coverage.md) |
 | 客戶端資料表、Wowhead、飛行點／航線、論壇或外部資料整合 | [公開資料來源](references/public-data-sources.md) |
-| 公會官網、專業議事廳、個人整理頁、GitHub Pages、拍賣排程或 Cloudflare | [網站維護](references/profession-planner-site.md)。網站程式、來源與產物從 [README 維護地圖](../../../README.md#維護地圖)找。 |
-| 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 玩家問法與公開入口見[手機情報指南](https://jakeuj.com/wow-forever-professions/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
+| 網站導覽、公開玩家工具、站主筆記、GitHub Pages 或拍賣排程 | 依[網站維護與頁面分工](references/profession-planner-site.md#頁面分工)選入口，再用 [README 維護地圖](../../../README.md#維護地圖)找程式與產物。 |
+| 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 公開入口見[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)，私人問法見[站主同步筆記](https://jakeuj.com/wow-forever-professions/notes/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 站主在線上（Gemini）的 MCP 要用本機存檔：推送 `owner_sync.py`、私人 MCP 網址、工具回傳的 `source` 與各來源時間 | [站主存檔上線](references/owner-sync.md) |
 | Discord 今天 10 點的 AH 日報有沒有寄、即時買點發了幾則、為什麼沒收到 | 用 `owner_sync.py discord-status` 的 `daily` 查日報，`lastCheck`、`result` 和 `budgetUsed` 查即時買點。設定與收件確認見 [Discord 買點通知](references/owner-sync.md#discord-買點通知)。 |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

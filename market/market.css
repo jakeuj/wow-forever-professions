@@ -145,3 +145,10 @@
 .mk-riser-group table { font-variant-numeric: tabular-nums; }
 .mk-riser-group tbody th { white-space: normal; }
 .mk-riser-group tbody td { overflow-wrap: anywhere; }
+
+.market-intro .eg-chips { margin-block: .75rem; }
+.market-intro .site-related { margin-block: .75rem 0; }
+.market-search .mk-ah { padding: .625rem .875rem; }
+.market-search .mk-ah-title { margin: 0; cursor: pointer; }
+.market-search .mk-ah[open] .mk-ah-title { margin-bottom: .75rem; }
+.market-search .mk-summary { margin-block: .75rem; }

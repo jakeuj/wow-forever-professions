@@ -10,8 +10,8 @@ import { guide as levelingGuide } from '../../market/leveling-guide.mjs';
 const hour = 3600_000;
 const eligible = new Set(['救急', '料理', '藥劑', '營地', '裝備']);
 const clearsAlert = new Set(['庫存已足', '等價格回落', 'NPC 較便宜', '自製材料較便宜', '目前無掛單']);
-const guide = 'https://jakeuj.com/wow-forever-professions/market/#leveling-ah';
-const disenchantGuide = 'https://jakeuj.com/wow-forever-professions/market/#disenchant';
+const guide = 'https://jakeuj.com/wow-forever-professions/guides/paladin/supplies/';
+const disenchantGuide = 'https://jakeuj.com/wow-forever-professions/market/disenchant/';
 const disenchantPrefix = 'disenchant/';
 const copperPerGold = 10_000;
 const disenchantBuyoutLimit = 5 * copperPerGold;
@@ -341,7 +341,7 @@ export class DiscordAlerts {
     if (other.length) {
       lines.push('**主動 AH 建議**');
       shown.push(...appendMatches(lines, other.map(row => [row.key, row.text]), 650, 4));
-      footer.push('<https://jakeuj.com/wow-forever-professions/market/#risers>');
+      footer.push('<https://jakeuj.com/wow-forever-professions/market/risers/>');
     }
     if (personalBatch.length) {
       if (officialMatches) lines.push('**個人買點**');

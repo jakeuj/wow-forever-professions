@@ -4,9 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111514">
-  <meta name="robots" content="noindex">
   <title>部落拍賣行情｜永恆・專業議事廳</title>
-  <meta name="description" content="《魔獸世界：永恆》亞服 PvP 部落拍賣場的最低一口價：裝備、材料、藥水都用官方拍賣 API 每小時更新並附 7 天走勢，官方資料較舊時改用站主用拍賣小幫手（Auctionator）完整掃描的結果。">
+  <meta name="description" content="查《魔獸世界：永恆》台區 PvP 部落拍賣場的裝備、材料和藥水。提供最低一口價、在售量、七天走勢與收藏分享。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/market/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -15,154 +14,52 @@
   <meta property="og:description" content="亞服 PvP 部落拍賣場的最低一口價與 7 天走勢，不用進遊戲也能查。">
   <meta property="og:url" content="https://jakeuj.com/wow-forever-professions/market/">
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
-  <link rel="stylesheet" href="../style.css?v=20261119-guild">
+  <link rel="stylesheet" href="../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../endgame/endgame.css?v=20261119-inline-links">
-  <link rel="stylesheet" href="./market.css?v=20261202-risers">
+  <link rel="stylesheet" href="./market.css?v=20261202-navigation">
   <link rel="stylesheet" href="./tools.css">
-  <script type="module" src="./bulk.mjs?v=20261201-suggestions"></script>
-  <script src="../endgame/ah-copy.js?v=20261119-shopping" defer></script>
-  <script type="module" src="./market.js?v=20261202-home"></script>
+  <script type="module" src="./market.js?v=20261202-navigation"></script>
+  <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#prices">跳至行情列表</a>
-  <header class="site-header">
-    <a class="brand" href="../" aria-label="回黎明之劍公會首頁"><img src="../assets/crest.svg" alt="" width="34" height="38"><span><span class="brand-guild">黎明之劍</span><span class="brand-divider"> / </span>專業議事廳<small>WOW FOREVER · HORDE GUILD</small></span></a>
-    <nav aria-label="本頁導覽"><a href="#leveling-ah">練功採買</a><a href="#disenchant"><span class="nav-full">分解價差</span><span class="nav-short">分解</span></a><a href="#prices"><span class="nav-full">行情列表</span><span class="nav-short">行情</span></a><a href="#risers"><span class="nav-full">近期急漲</span><span class="nav-short">急漲</span></a><a href="#market-report"><span class="nav-full">市場觀察</span><span class="nav-short">觀察</span></a><a href="../speculation/"><span class="nav-full">配方期貨</span><span class="nav-short">期貨</span></a><a class="nav-secondary" href="#sources">資料依據</a></nav>
+  <header class="site-header global-header">
+    <a class="brand" href="../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="./" aria-current="page">拍賣行情</a>
+        <a href="../professions/">專業與製造</a>
+        <a href="../players/">角色</a>
+        <a href="../guides/">攻略</a>
+        <a href="../news/">最新消息</a>
+        <a href="../guild/">公會</a>
+      </nav>
+    </details>
   </header>
 
   <main id="top">
-    <section class="eg-hero section-wrap" aria-labelledby="market-title">
-      <p class="eyebrow"><span class="tiny-diamond" aria-hidden="true"></span>AUCTION HOUSE · HORDE FULL SCAN</p>
+    <section class="section-wrap site-intro market-intro" aria-labelledby="market-title">
       <h1 id="market-title">部落拍賣<span>行情</span></h1>
-      <p class="eg-lead">最低一口價與存量採用較新的官方拍賣 API 或部落完整掃描。官方資料另提供 24 小時漲跌與 7 天走勢。</p>
+      <p class="eg-lead">台區 PvP 部落最低一口價、在售量與七天走勢。</p>
       <ul class="eg-chips" aria-label="資料條件">
-        <li>部落・亞服 PvP（台灣）</li>
         <li data-market-scan>掃描日期讀取中</li>
         <li data-market-total>物品數讀取中</li>
         <li data-market-api hidden></li>
       </ul>
-      <p class="eg-privacy"><span aria-hidden="true">✧</span>價格是掛單價，不是成交價；掃描之後可能已經被買走。對面陣營與中立拍賣場的價格請看阿莫比。</p>
+      <nav class="site-related" aria-label="其他拍賣工具">
+        <a href="./bulk/">批量採購</a>
+        <a href="./risers/">近期急漲</a>
+        <a href="./disenchant/">分解價差</a>
+        <a href="../waylaid/">木箱貢獻試算</a>
+      </nav>
     </section>
 
-    <section id="leveling-ah" class="section-wrap tool-panel" aria-labelledby="leveling-title">
-      <h2 id="leveling-title">懲戒聖騎練功採買</h2>
-      <form id="leveling-filters" class="mk-controls">
-        <label>角色等級<input type="number" name="level" min="40" max="60" value="40" required></label>
-        <label>用途<select name="category"></select></label>
-        <label>令狀交付地區<select name="zone"><option value="">依練功等級</option></select></label>
-      </form>
-      <p id="leveling-status" role="status">正在讀取部落行情…</p>
-      <div id="leveling-results"></div>
-    </section>
-
-    <section id="disenchant" class="section-wrap tool-panel" aria-labelledby="disenchant-title">
-      <h2 id="disenchant-title">分解價差排行</h2>
-      <p class="tool-note">每件期望價差是平均材料估值減去最低一口價。單件回本率是拆一次時，材料估值能打平或超過買價的機率。兩者依 Auctionator 357 的插件權重與部落掛單價估算，未計入奧術拆解機加成。</p>
-      <p class="eg-note">投資有賺有賠，購買前請詳閱公開說明書</p>
-      <search class="tool-form" aria-label="篩選分解裝備">
-        <label>材料用途<select name="valuationMode" disabled><option value="sale">拍賣出售（扣 5%）</option><option value="use">材料自用</option></select></label>
-        <label>裝備品質<select name="gearQuality" disabled><option value="">全部品質</option><option value="4">史詩</option><option value="3">精良</option><option value="2">優秀</option></select></label>
-        <label>一口價低於（金）<input name="buyoutLimit" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="不限" disabled></label>
-        <label>單件回本率至少（%）<input name="minimumRate" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="不限" disabled></label>
-        <label>期望價差至少（金）<input name="minimumSpread" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="不限" disabled></label>
-        <label class="mk-check"><input name="includeNonPositive" type="checkbox" disabled>包含零與負價差</label>
-      </search>
-      <p role="status" class="mk-summary">正在讀取部落行情…</p>
-      <table class="eg-table" aria-labelledby="disenchant-title" hidden>
-        <thead><tr><th scope="col">裝備名稱</th><th scope="col">每件期望價差</th><th scope="col">單件回本率</th><th scope="col">分解期望值</th><th scope="col">最低一口價</th><th scope="col">最低價件數</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <button type="button" class="button-compact mk-more" hidden>顯示更多裝備</button>
-    </section>
-
-    <section id="bulk" class="section-wrap tool-panel" aria-labelledby="bulk-title">
-      <h2 id="bulk-title">批量採購</h2>
-      <p id="bulk-status" class="tool-note" role="status">讀取各價位在售量…</p>
-      <form id="bulk-form" class="tool-form">
-        <label>物品名稱或 ID<input name="item" list="bulk-items" required autocomplete="off"></label>
-        <datalist id="bulk-items"></datalist>
-        <label>需求件數<input name="amount" type="number" min="1" max="999999" value="100" required></label>
-        <button class="button-compact" type="submit" disabled>試算採買</button>
-      </form>
-      <div id="bulk-result" aria-live="polite"></div>
-    </section>
-
-    <section id="risers" class="section-wrap tool-panel" aria-labelledby="risers-title">
-      <h2 id="risers-title">近期急漲</h2>
-      <p class="tool-note">台服 PvP 部落。比較最近 6 小時與前一天相同時段，每段至少有 5 筆有效掛價。近 6 小時中位數與最新價格都須高於基準至少 25%、每件至少多 5 銀。</p>
-      <p class="mk-summary" role="status">正在讀取官方快照…</p>
-      <noscript><p>開啟 JavaScript 即可比較每小時掛單。</p></noscript>
-      <div data-riser-groups hidden>
-        <div class="mk-riser-group" data-riser-stackables>
-          <h3 id="riser-stackables-title">可堆疊物品</h3>
-          <p class="tool-note">每輪至少在架 20 件，取最便宜 20 件的平均單價。</p>
-          <p class="mk-summary" data-riser-count></p>
-          <table class="eg-table" aria-labelledby="riser-stackables-title" hidden>
-            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="button-compact mk-more" hidden></button>
-        </div>
-        <details class="mk-riser-group" data-riser-singles>
-          <summary id="riser-singles-title">單件掛單</summary>
-          <p class="tool-note">取最低一口價，最新快照至少在架 3 件。隨機詞綴裝備按物品 ID 合計。</p>
-          <p class="mk-summary" data-riser-count></p>
-          <table class="eg-table" aria-labelledby="riser-singles-title" hidden>
-            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">最低一口價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="button-compact mk-more" hidden></button>
-        </details>
-        <details class="mk-riser-group" data-riser-spikes>
-          <summary id="riser-spikes-title">單輪急漲</summary>
-          <p class="tool-note">最新前 20 件均價已達急漲門檻，較上一輪至少翻倍、每件多 5 銀。近 6 小時中位數仍低於急漲門檻。</p>
-          <p class="mk-summary" data-riser-count></p>
-          <table class="eg-table" aria-labelledby="riser-spikes-title" hidden>
-            <thead><tr><th scope="col">物品</th><th scope="col">上一輪均價</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <button type="button" class="button-compact mk-more" hidden></button>
-        </details>
-      </div>
-    </section>
-
-    <section id="market-report" class="section-wrap mk-report" aria-labelledby="market-report-title">
-      <div class="mk-report-heading">
-        <h2 id="market-report-title">市場觀察</h2>
-        <time datetime="2026-11-25">2026/11/25 快照</time>
-      </div>
-      <div class="eg-groups">
-        <section class="eg-group" aria-labelledby="price-index-title">
-          <h3 id="price-index-title">物價反彈，持續通膨仍待觀察</h3>
-          <p class="eg-note">阿莫比台服 PvP 物價指數為 <strong>61.2，近 7 天 +8.3%</strong>，兩週前為 63.0。草藥漲 45.6%，礦石和金屬錠漲 2.5%，藥水跌 16.0%。漲幅集中在部分品類。</p>
-          <p class="eg-note">指數涵蓋 41 項材料與藥水。<a href="https://wowamobi.com/market">查看阿莫比最新指數與算法</a></p>
-        </section>
-        <section class="eg-group" aria-labelledby="thorium-title">
-          <h3 id="thorium-title">瑟銀礦石回落，部落瑟銀錠仍偏貴</h3>
-          <p class="eg-note">阿莫比瑟銀礦石的掛單中位數由 11/24 的 37.29 銀回落至 11/25 的 <strong>14 銀</strong>。<a href="https://raw.githubusercontent.com/jakeuj/wow-forever-professions/d116bcfb4f6fd0654b6aba5b37fa175e07bddecb/auctions.json">11/25 15:26 的部落快照</a>已無瑟銀礦石一口價掛單，瑟銀錠則是 <strong>29 銀起、1,718 個在售</strong>。</p>
-          <p class="eg-note">要估鍛造材料的整批成本，可用上方<a href="#bulk">批量採購</a>依當前價階試算。</p>
-        </section>
-      </div>
-      <details class="mk-report-ore">
-        <summary>查看 7 種礦石的價格走勢</summary>
-        <table class="eg-table">
-          <caption>阿莫比台服 PvP 每日掛單中位數，單位為銀／個。11/25 最新全掃描為台灣時間 02:24。每日中位數採上架最多的拍賣場，依件數加權。</caption>
-          <thead><tr><th scope="col">礦石</th><th scope="col">11/18</th><th scope="col">11/23</th><th scope="col">11/24</th><th scope="col">11/25</th><th scope="col">7 天漲跌</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/2770">銅礦石</a></th><td data-label="11/18">3.88</td><td data-label="11/23">2.42</td><td data-label="11/24">4.28</td><td data-label="11/25">3.17</td><td data-label="7 天漲跌" class="mk-down">−18%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/2771">錫礦石</a></th><td data-label="11/18">1.50</td><td data-label="11/23">0.79</td><td data-label="11/24">0.84</td><td data-label="11/25">0.80</td><td data-label="7 天漲跌" class="mk-down">−47%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/2772">鐵礦石</a></th><td data-label="11/18">3.24</td><td data-label="11/23">2.30</td><td data-label="11/24">2.49</td><td data-label="11/25">3.38</td><td data-label="7 天漲跌" class="mk-up">+4%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/3858">秘銀礦石</a></th><td data-label="11/18">10.85</td><td data-label="11/23">25.55</td><td data-label="11/24">10.30</td><td data-label="11/25">14.50</td><td data-label="7 天漲跌" class="mk-up">+34%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/10620">瑟銀礦石</a></th><td data-label="11/18">9.98</td><td data-label="11/23">22.50</td><td data-label="11/24">37.29</td><td data-label="11/25">14.00</td><td data-label="7 天漲跌" class="mk-up">+40%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/7911">真銀礦石</a></th><td data-label="11/18">15.40</td><td data-label="11/23">53.99</td><td data-label="11/24">16.90</td><td data-label="11/25">25.00</td><td data-label="7 天漲跌" class="mk-up">+62%</td></tr>
-            <tr><th scope="row"><a href="https://wowamobi.com/items/11370">黑鐵礦石</a></th><td data-label="11/18">10.54</td><td data-label="11/23">13.99</td><td data-label="11/24">17.80</td><td data-label="11/25">25.00</td><td data-label="7 天漲跌" class="mk-up">+137%</td></tr>
-          </tbody>
-        </table>
-      </details>
-    </section>
-
-    <section id="prices" class="eg-section section-wrap" aria-labelledby="prices-title">
-      <div class="section-heading"><div><p class="eyebrow">01 / PRICES</p><h2 id="prices-title">拍賣場上的物品。</h2></div><p>點物品名稱可以複製遊戲內的完整名稱，到拍賣場搜尋欄貼上；點名稱旁的 ☆ 可以收藏，再用連結分享給朋友。</p></div>
+    <section id="prices" class="section-wrap market-search" tabindex="-1" aria-labelledby="prices-title">
+      <h2 id="prices-title" class="visually-hidden">物品搜尋</h2>
       <form class="mk-controls" data-market-form hidden>
         <label class="mk-search"><span class="mk-label">名稱</span><input type="search" name="q" placeholder="物品名稱，例如：貓鼬" autocomplete="off" enterkeyhint="search"></label>
         <label><span class="mk-label">類型</span><select name="cat"><option value="">全部類型</option></select></label>
@@ -182,26 +79,18 @@
         <button type="button" class="button-compact" data-fav-share>複製分享連結</button>
         <label class="mk-share-field" data-fav-field hidden><span class="mk-label">分享連結（無法自動複製，請手動複製）</span><input type="text" readonly data-fav-url></label>
       </div>
-      <div id="shopping"></div>
-      <div class="mk-ah" data-market-ah hidden>
-        <p class="mk-ah-title">拍賣小幫手購物清單</p>
+      <details id="shopping" class="mk-ah" data-market-ah hidden>
+        <summary class="mk-ah-title">拍賣小幫手購物清單</summary>
         <div class="mk-ah-actions">
-          <button type="button" class="button-compact" data-ah-buy>複製本次採買清單</button>
           <button type="button" class="button-compact" data-ah-fav>複製收藏清單</button>
-          <button type="button" class="button-compact" data-ah-all>複製全部清單</button>
-          <button type="button" class="button-compact" data-ah-download>下載 .txt</button>
+          <button type="button" class="button-compact" data-ah-download>下載收藏 .txt</button>
         </div>
-        <div data-ah-list="11-24 部落採買">
-          <p class="mk-ah-note"><strong>11/24 21:03 完整掃描</strong> · <span data-ah="瑟銀錠">瑟銀錠</span> 16 銀 50 銅有 1,065 個，急用先買缺口，跌到 16 銀再分批補。<span data-ah="瑟銀礦石">瑟銀礦石</span> 100 個約 12.00 金，會熔煉瑟銀就買礦。<span data-ah="厚重的石頭">厚重的石頭</span> 最低 3 銀 39 銅，<span data-ah="魔紋布">魔紋布</span> 最低 4 銀 75 銅，按缺口補。</p>
-          <p class="mk-ah-note"><span data-ah="配方：轉化軍團鋼">配方：轉化軍團鋼</span> 5 金以下有 2 張，<span data-ah="配方：貓鼬藥劑">配方：貓鼬藥劑</span> 3 金有 13 張，給近期要學的煉金師。<span data-ah="圖樣：魔暴龍護腿">圖樣：魔暴龍護腿</span> 6.45 金以下有 3 張，<span data-ah="設計圖：輻光護腿">設計圖：輻光護腿</span> 1.29 金有 10 張。</p>
-          <p class="mk-ah-note">先別補秘銀：礦石最低 18 銀 31 銅（近 7 天常見 10 銀），秘銀錠最低 31 銀 87 銅（常見約 12 銀）。礦石回到 10 銀左右再買。</p>
-        </div>
-        <p class="mk-ah-note">到拍賣小幫手的「購買」分頁，按左下「匯入」並貼上文字。同名清單會整份換成新的。「全部清單」會包含本次採買、各專業筆記與行情收藏。</p>
+        <p class="mk-ah-note">到拍賣小幫手的「購買」分頁，按左下「匯入」並貼上文字。同名收藏清單會整份換成新的。</p>
         <label class="mk-share-field" data-ah-field hidden><span class="mk-label">匯入文字（無法自動複製，請手動複製）</span><textarea readonly rows="4" data-ah-text></textarea></label>
         <details class="mk-ah-more">
           <summary>從拍賣小幫手匯入到收藏</summary>
           <p>在拍賣小幫手「購買」分頁按「匯出」，把清單文字貼在這裡；也可以一行貼一個物品名稱。加了引號的名稱要完全相同，沒加引號的會收藏所有名稱含有這段文字的物品。</p>
-          <label class="mk-share-field"><span class="mk-label">清單文字</span><textarea rows="4" data-ah-import-text placeholder="期貨-A買^&quot;配方：貓鼬藥劑&quot;^&quot;設計圖：瑟銀頭盔&quot;"></textarea></label>
+          <label class="mk-share-field"><span class="mk-label">清單文字</span><textarea rows="4" data-ah-import-text placeholder="收藏^&quot;配方：貓鼬藥劑&quot;^&quot;設計圖：瑟銀頭盔&quot;"></textarea></label>
           <button type="button" class="button-compact" data-ah-import>加入收藏</button>
           <p class="mk-ah-result" data-ah-import-result aria-live="polite"></p>
         </details>
@@ -209,7 +98,7 @@
           <summary>拍賣小幫手是什麼？</summary>
           <p>拍賣小幫手（Auctionator）是免費的拍賣場插件：可以完整掃描整間拍賣場、記錄每天的最低價，並用「購物清單」一次搜尋多樣物品，沒貨的也能留在清單裡盯著。到 <a href="https://www.curseforge.com/wow/addons/auctionator" target="_blank" rel="noopener noreferrer">CurseForge 下載 ↗</a>，用 CurseForge App 安裝時遊戲選 World of Warcraft 的永恆（Forever）版本；裝好後拍賣場下方會多出「購買／銷售／取消／拍賣小幫手」分頁，繁中介面就叫「拍賣小幫手」。搭配 <a href="https://www.curseforge.com/wow/addons/dungeonsforever" target="_blank" rel="noopener noreferrer">無限副本手冊（DungeonsForever）↗</a> 的專業練級路線規劃，完整掃描後就能用拍賣行價格排出最省錢的升級路線，步驟見<a href="../leveling/#addons">鍛造練等頁</a>。</p>
         </details>
-      </div>
+      </details>
       <p class="mk-summary" data-market-summary aria-live="polite">行情讀取中…</p>
       <noscript><p class="mk-summary">這頁需要 JavaScript 才能顯示行情列表。</p></noscript>
       <ol class="mk-list" data-market-list></ol>
@@ -230,6 +119,7 @@
     </section>
   </main>
 
-  <footer class="site-footer section-wrap"><a class="brand footer-brand" href="../professions/"><img src="../assets/crest.svg" alt="" width="26" height="30"><span>永恆・專業議事廳</span></a><p>由 jakeuj 整理 · 個人規劃筆記，非 Blizzard 官方網站</p><nav class="footer-links" aria-label="頁尾導覽"><a href="../professions/">專業與傳承</a><a href="../endgame/">鐵匠清單</a><a href="../alchemy/">煉金清單</a><a href="../speculation/">配方期貨</a><a href="../cross-faction/">跨陣營價差</a><a href="../waylaid/">木箱貢獻</a><a href="../leveling/">鍛造練等</a><a href="../alchemy-leveling/">煉金練等</a><a href="#sources">資料依據</a><a href="https://github.com/jakeuj/wow-forever-professions" target="_blank" rel="noopener noreferrer">原始碼 ↗</a></nav></footer>
+  <footer class="site-footer section-wrap"><a class="brand footer-brand" href="../professions/"><img src="../assets/crest.svg" alt="" width="26" height="30"><span>永恆・專業議事廳</span></a><p>由 jakeuj 整理 · 《魔獸世界：永恆》玩家社群</p><nav class="footer-links" aria-label="頁尾導覽"><a href="../professions/">專業與傳承</a><a href="../waylaid/">木箱貢獻</a><a href="../leveling/">鍛造練等</a><a href="../alchemy-leveling/">煉金練等</a><a href="#sources">資料依據</a><a href="https://github.com/jakeuj/wow-forever-professions" target="_blank" rel="noopener noreferrer">原始碼 ↗</a></nav><a class="owner-notes-link" href="../notes/">站主筆記</a>
+  </footer>
 </body>
 </html>

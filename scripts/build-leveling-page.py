@@ -10,10 +10,11 @@ a new route. Plan counts and the snapshot date come from --market.
 
     python3 .agents/skills/wow-forever/scripts/leveling_route.py --from 225 --to 300 \\
         --mining 250 --products disenchant --live --json > /tmp/route.json
-    python3 scripts/build-leveling-page.py /tmp/route.json --owned 12684,12704
+    python3 scripts/build-leveling-page.py /tmp/route.json
 
---prefix de- fills the second tab's markers (lv:de-card-2, ...) instead. --owned takes
-plan item IDs already bought: plain names outside the shopping list and plan total.
+--prefix de- fills the second tab's markers (lv:de-card-2, ...) instead.
+For a separate personal copy supplied with --page, --owned excludes those plan
+item IDs from its shopping list and plan total.
 --market also takes an official snapshot: {"source": "official", "updatedAt": ...,
 "fields": ["id", "price", "count"], "items": [...]}.
 """
@@ -62,7 +63,7 @@ def plan_card(plans, counts, owned):
     auction = [p for p in to_buy if not p["learn"].startswith("NPC ")]
     listed = [counts[p["plan_id"]] for p in auction if counts.get(p["plan_id"])]
     stock = (f"部落各只有 {min(listed)}～{max(listed)} 張在賣" if min(listed) != max(listed)
-             else f"部落各只有 {listed[0]} 張在賣") if listed else "部落目前沒貨" if auction else "拍賣場的都已買到"
+             else f"部落各只有 {listed[0]} 張在賣") if listed else "部落目前沒貨" if auction else "依商人來源取得" if len(to_buy) == len(plans) else "拍賣場的都已買到"
     price = sum(p["plan_price"] for p in to_buy)
     figure = f"還要買 {len(to_buy)} 張" if len(to_buy) < len(plans) else f"本路線 {len(plans)} 張"
     npc_price = round(sum(p["plan_price"] for p in plans if p["learn"].startswith("NPC ")))
@@ -187,6 +188,9 @@ def main():
     parser.add_argument("--owned", default="", help="plan item IDs already bought, comma-separated")
     args = parser.parse_args()
     owned = {int(i) for i in args.owned.split(",") if i.strip()}
+
+    if owned and args.page.resolve() == REPO / "leveling/index.html":
+        parser.error("--owned requires a separate personal copy passed to --page")
 
     route = json.loads(args.route.read_text(encoding="utf-8"))
     market = json.loads(args.market.read_text(encoding="utf-8"))

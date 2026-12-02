@@ -8,22 +8,29 @@
   <meta name="description" content="瀏覽魔獸世界：永恆的官方公告、熱修與台灣伺服器維護通知，直接閱讀暴雪原文。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/news/">
   <link rel="icon" type="image/webp" href="../assets/guild-emblem.webp">
-  <link rel="stylesheet" href="../style.css?v=20261119-guild">
+  <link rel="stylesheet" href="../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../home.css?v=1">
   <script type="module" src="./feed.mjs?v=1"></script>
+  <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body class="dashboard-page news-page">
   <a class="skip-link" href="#top">跳至主要內容</a>
-  <header class="site-header section-wrap dashboard-header">
+  <header class="site-header section-wrap dashboard-header global-header">
     <a class="brand" href="../" aria-label="黎明之劍玩家工具首頁">
       <img src="../assets/guild-emblem.webp" alt="" width="36" height="36">
       <span>黎明之劍</span>
     </a>
-    <nav aria-label="主要導覽">
-      <a href="../#tools">玩家工具</a>
-      <a href="./" aria-current="page">最新消息</a>
-      <a href="../guild/">公會介紹</a>
-    </nav>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../market/">拍賣行情</a>
+        <a href="../professions/">專業與製造</a>
+        <a href="../players/">角色</a>
+        <a href="../guides/">攻略</a>
+        <a href="./" aria-current="page">最新消息</a>
+        <a href="../guild/">公會</a>
+      </nav>
+    </details>
   </header>
 
   <main id="top" class="section-wrap dashboard-main" tabindex="-1">
@@ -46,6 +53,7 @@
   <footer class="site-footer section-wrap dashboard-footer">
     <p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p>
     <a class="dashboard-link" href="../#tools">回玩家工具 <span aria-hidden="true">→</span></a>
+  <a class="owner-notes-link" href="../notes/">站主筆記</a>
   </footer>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import { formatTaipei, guildDataOrigin, loadGuildSnapshot } from '../guild/data-source.mjs';
 import { copyButton, element, link, readLocal, saveLocal, table } from '../market/tools.mjs';
 import { countPoints, crafting, normalizeProgress, professions as professionList } from '../professions/data.mjs';
-import { gearComparison, slotLabel } from './gear.mjs';
+import { gearComparison, slotLabel } from './gear.mjs?v=20261202-navigation';
 import { characterKey, characterSlug, classNames, knownRecipeKey, professionIds } from './model.mjs';
 import { armoryLevelingPlan, levelingKey, levelingPlanKey, readLevelingPlan, writeLevelingPlan } from '../crafting-leveling/state.mjs';
 

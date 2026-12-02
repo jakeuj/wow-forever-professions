@@ -2,10 +2,15 @@
 // Markup: <span data-ah="配方：貓鼬藥劑">貓鼬藥劑</span>; without JavaScript it stays plain text.
 // Containers marked data-ah-list="清單名稱" also become Auctionator shopping lists
 // ("清單^\"名稱\"^..." per line); data-ah-prefix keeps a set prefix unquoted, and rows
-// marked .is-skip are left out. Items starred on the market page join the full export as
-// one more list, and window.wfpShoppingLists shares these helpers with market/market.js.
+// marked .is-skip are left out. The notes index can merge the article lists with favorites.
 (() => {
-  const PAGES = ['endgame', 'leveling', 'alchemy', 'alchemy-leveling', 'speculation', 'market'];
+  const PAGES = [
+    'notes/endgame/', 'notes/alchemy/', 'notes/speculation/', 'notes/market/',
+    'leveling/', 'alchemy-leveling/', 'guides/paladin/', 'guides/fishing-cooking/',
+    'professions/weaponsmithing/',
+  ];
+  const siteBase = new URL('../', document.currentScript.src);
+  const ownerIndex = document.body.hasAttribute('data-ah-owner-index');
   const FAV_KEY = 'wfp.market.favorites'; // written by market/market.js
   const FAV_LIST = '行情-收藏';
   const ADDON_URL = 'https://www.curseforge.com/wow/addons/auctionator';
@@ -50,7 +55,6 @@
 
   // Read the lists before the spans below turn into buttons.
   const pageLists = collectLists(document);
-  const currentPage = (location.pathname.match(/\/([^/]+)\/(?:index\.html)?$/) || [])[1];
 
   // Names of the items starred on the market page (ids in localStorage, names in its data.json).
   const favoriteNames = async () => {
@@ -61,7 +65,7 @@
       return [];
     }
     if (!Array.isArray(ids) || !ids.length) return [];
-    const response = await fetch(new URL('../market/data.json', location.href));
+    const response = await fetch(new URL('market/data.json', siteBase));
     if (!response.ok) return [];
     const data = await response.json();
     const id = data.fields.indexOf('id'), name = data.fields.indexOf('name');
@@ -69,27 +73,22 @@
     return ids.map(item => names.get(item)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-Hant-TW'));
   };
 
-  // Every page's lists plus the starred items; pass favoriteTerms to use ones already in hand.
-  const allLists = async favoriteTerms => {
+  const allLists = async () => {
+    const pageLists = await Promise.all(PAGES.map(async page => {
+      const response = await fetch(new URL(page, siteBase));
+      if (!response.ok) throw new Error(`${page}: ${response.status}`);
+      return collectLists(new DOMParser().parseFromString(await response.text(), 'text/html'));
+    }));
     const merged = new Map();
-    for (const page of PAGES) {
-      let lists = pageLists;
-      if (page !== currentPage) {
-        const response = await fetch(new URL(`../${page}/`, location.href));
-        if (!response.ok) throw new Error(`${page}: ${response.status}`);
-        lists = collectLists(new DOMParser().parseFromString(await response.text(), 'text/html'));
-      }
-      lists.forEach((terms, name) => merged.set(name, terms));
+    for (const list of pageLists) {
+      for (const [name, terms] of list) merged.set(name, [...new Set([...(merged.get(name) || []), ...terms])]);
     }
-    const favorites = favoriteTerms || exactTerms(await favoriteNames().catch(() => []));
+    const favorites = exactTerms(await favoriteNames().catch(() => []));
     if (favorites.length) merged.set(FAV_LIST, favorites);
     return merged;
   };
 
-  window.wfpShoppingLists = { FAV_LIST, ADDON_URL, listsText, exactTerms, pageLists, allLists };
-
   const items = document.querySelectorAll('[data-ah]');
-  if (!items.length) return;
 
   items.forEach(item => {
     const name = item.dataset.ah;
@@ -131,13 +130,14 @@
 
   const hint = document.querySelector('[data-ah-hint]');
   document.querySelectorAll('[data-ah-hint]').forEach(node => { node.hidden = false; });
-  if (!pageLists.size || !hint) return;
+  if (!hint || (!ownerIndex && !pageLists.size)) return;
 
   const panel = document.createElement('div');
   panel.className = 'eg-lists';
   const title = document.createElement('p');
   title.className = 'eg-lists-title';
-  title.textContent = '拍賣小幫手購物清單：' + [...pageLists].map(([name, terms]) => `${name}（${terms.length}）`).join('、');
+  title.textContent = ownerIndex ? '全部購物清單'
+    : '拍賣小幫手購物清單：' + [...pageLists].map(([name, terms]) => `${name}（${terms.length}）`).join('、');
   const actions = document.createElement('div');
   actions.className = 'eg-lists-actions';
   const makeButton = text => {
@@ -148,19 +148,19 @@
     actions.append(button);
     return button;
   };
-  const copyPage = makeButton('複製這頁清單');
-  const copyAll = makeButton('複製全部頁面');
-  const download = makeButton('下載全部 .txt');
+  const copy = makeButton(ownerIndex ? '複製全部清單' : '複製這頁清單');
+  const download = makeButton(ownerIndex ? '下載全部 .txt' : '下載這頁 .txt');
   const howto = document.createElement('p');
   howto.className = 'eg-lists-note';
-  howto.textContent = `在拍賣場打開「拍賣小幫手」的「購買」分頁，按左下「匯入」，貼上後再按「匯入」。同名清單會整份換成新的，你自己建的其他清單不受影響；搜尋全部就能看到沒貨的項目。「全部頁面」也會帶上在部落行情頁收藏的物品（清單「${FAV_LIST}」）。`;
+  howto.textContent = `在拍賣場打開「拍賣小幫手」的「購買」分頁，按左下「匯入」，貼上後再按「匯入」。同名清單會整份換成新的，你自己建的其他清單不受影響；搜尋全部就能看到沒貨的項目。`;
   const addon = document.createElement('p');
   addon.className = 'eg-lists-note';
   const addonLink = Object.assign(document.createElement('a'), { href: ADDON_URL, target: '_blank', rel: 'noopener noreferrer', textContent: 'CurseForge 下載 ↗' });
   addon.append('還沒裝的話：拍賣小幫手（Auctionator）是免費的拍賣場插件，可以完整掃描整間拍賣場、記錄每天的最低價，並用購物清單一次搜尋多樣物品；', addonLink, '，用 CurseForge App 安裝時遊戲選 World of Warcraft 的永恆（Forever）版本。');
   const details = document.createElement('details');
   const summary = document.createElement('summary');
-  summary.textContent = '顯示這頁的匯入文字';
+  summary.textContent = '顯示匯入文字';
+  details.hidden = ownerIndex;
   const textarea = document.createElement('textarea');
   textarea.className = 'eg-lists-text';
   textarea.readOnly = true;
@@ -177,6 +177,7 @@
       notify(`已複製${label}，到拍賣小幫手「購買」分頁按「匯入」貼上`);
     } catch {
       textarea.value = text;
+      details.hidden = false;
       details.open = true;
       textarea.focus();
       textarea.select();
@@ -184,23 +185,23 @@
     }
   };
 
-  copyPage.addEventListener('click', () => copyText(listsText(pageLists), `這頁的 ${pageLists.size} 份清單`));
-  copyAll.addEventListener('click', async () => {
+  const getLists = () => ownerIndex ? allLists() : Promise.resolve(pageLists);
+  const reportLoadFailure = () => notify('讀不到全部清單，請稍後重試或開啟個別筆記複製。');
+  copy.addEventListener('click', async () => {
     try {
-      const lists = await allLists();
-      await copyText(listsText(lists), `全部頁面共 ${lists.size} 份清單`);
+      const lists = await getLists();
+      await copyText(listsText(lists), `${lists.size} 份清單`);
     } catch {
-      notify('讀不到其他頁面，先改複製這頁的清單');
-      await copyText(listsText(pageLists), `這頁的 ${pageLists.size} 份清單`);
+      reportLoadFailure();
     }
   });
   download.addEventListener('click', async () => {
     let lists;
     try {
-      lists = await allLists();
+      lists = await getLists();
     } catch {
-      lists = pageLists;
-      notify('讀不到其他頁面，只下載這頁的清單');
+      reportLoadFailure();
+      return;
     }
     const url = URL.createObjectURL(new Blob([listsText(lists) + '\n'], { type: 'text/plain;charset=utf-8' }));
     const link = Object.assign(document.createElement('a'), { href: url, download: 'auctionator-shopping-lists.txt' });

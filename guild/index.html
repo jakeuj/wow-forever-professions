@@ -24,23 +24,30 @@
   <meta name="twitter:image" content="https://jakeuj.com/wow-forever-professions/assets/social-guild-v2.jpg">
   <meta name="twitter:image:alt" content="黎明之劍公會工坊招生橫幅：十一位部落戰友在日出工坊打鐵、裁縫與煉金，畫面下方標示「黎明之劍」與「魔獸世界：永恆・亞服 PvP 部落公會」。">
   <link rel="icon" type="image/webp" href="../assets/guild-emblem.webp">
-  <link rel="stylesheet" href="../style.css?v=20261119-guild">
+  <link rel="stylesheet" href="../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="./guild.css?v=20261202-page">
   <script src="./home.mjs?v=20261202-page" type="module"></script>
   <script src="./overview.mjs?v=1" type="module"></script>
+  <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body class="guild-home">
   <a class="skip-link" href="#top">跳至主要內容</a>
-  <header class="site-header">
+  <header class="site-header global-header">
     <a class="brand" href="../" aria-label="黎明之劍玩家工具首頁">
-      <img src="../assets/guild-emblem.webp" alt="" width="42" height="42">
-      <span>黎明之劍<small>魔獸世界：永恆</small></span>
+      <img src="../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
     </a>
-    <nav aria-label="主要導覽">
-      <a href="../#tools">玩家工具</a>
-      <a href="../news/">最新消息</a>
-      <a href="./" aria-current="page">公會介紹</a>
-    </nav>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../market/">拍賣行情</a>
+        <a href="../professions/">專業與製造</a>
+        <a href="../players/">角色</a>
+        <a href="../guides/">攻略</a>
+        <a href="../news/">最新消息</a>
+        <a href="./" aria-current="page">公會</a>
+      </nav>
+    </details>
   </header>
   <main id="top" tabindex="-1">
     <section id="guild" class="section-wrap guild-hero" aria-labelledby="guild-title">
@@ -244,6 +251,7 @@
       <a href="./data-policy/">資料使用說明</a>
       <a href="https://github.com/jakeuj/wow-forever-professions" target="_blank" rel="noopener noreferrer">原始碼 ↗</a>
     </nav>
+  <a class="owner-notes-link" href="../notes/">站主筆記</a>
   </footer>
 </body>
 </html>

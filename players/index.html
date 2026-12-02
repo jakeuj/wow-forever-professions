@@ -1,19 +1,35 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
+  <meta name="robots" content="noindex">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
   <title>台服軍械庫與角色規劃｜黎明之劍</title>
+  <meta name="description" content="查詢台服角色裝備、天賦和專業，並保存自己的分工與傳承進度。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/players/">
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../market/tools.css">
-  <script type="module" src="./players.mjs?v=1"></script>
+  <script type="module" src="./players.mjs?v=20261202-navigation"></script>
+  <script defer src="../site-navigation.js?v=1"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../"><img src="../assets/crest.svg" alt="" width="34" height="38"><span>黎明之劍<small>魔獸世界：永恆</small></span></a>
-    <nav aria-label="主要導覽"><a href="../professions/artisans/">工匠名冊</a><a href="#my-characters">我的角色</a></nav>
+  <header class="site-header global-header">
+    <a class="brand" href="../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../market/">拍賣行情</a>
+        <a href="../professions/">專業與製造</a>
+        <a href="./" aria-current="page">角色</a>
+        <a href="../guides/">攻略</a>
+        <a href="../news/">最新消息</a>
+        <a href="../guild/">公會</a>
+      </nav>
+    </details>
   </header>
   <main class="section-wrap">
     <section class="tool-panel" aria-labelledby="armory-title">
@@ -42,5 +58,6 @@
       <div id="character-list" class="tool-cards"></div>
     </section>
   </main>
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../notes/">站主筆記</a></footer>
 </body>
 </html>

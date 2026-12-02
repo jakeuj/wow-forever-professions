@@ -1,4 +1,4 @@
-// Leveling page: recompute material costs from the market page's data (../market/data.json,
+// Leveling page: recompute material costs from the market page's data (market/data.json,
 // built from the owner's Auctionator scan). The HTML already holds a snapshot, so the page
 // reads fine without JavaScript or when the data cannot be loaded.
 // Rows: <tr data-lv-id="item id" data-lv-qty="n bought at auction" data-lv-price="snapshot copper"
@@ -113,7 +113,8 @@
     if (dateChip && scanLabel && newerThan(routeSnapshot)) dateChip.textContent = scanLabel;
   };
 
-  fetch('../market/data.json', { cache: 'no-cache' })
+  const dataUrl = new URL('../market/data.json', document.currentScript.src);
+  fetch(dataUrl, { cache: 'no-cache' })
     .then(response => {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();

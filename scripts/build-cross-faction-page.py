@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill cross-faction/index.html from a faction_spread.py --json result.
+"""Fill notes/cross-faction/index.html from a faction_spread.py --json result.
 
 The page marks each generated region with <!-- cf:NAME --> ... <!-- /cf:NAME -->:
 the data chips, the table caption and rows, the list of older Alliance prices and
@@ -118,7 +118,7 @@ def build(page, data, min_spread, stale_count):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("spread", type=Path, help="output of faction_spread.py --json")
-    parser.add_argument("--page", type=Path, default=REPO / "cross-faction/index.html")
+    parser.add_argument("--page", type=Path, default=REPO / "notes/cross-faction/index.html")
     parser.add_argument("--min-spread", type=float, default=1, help="gold; smaller spreads are left out")
     parser.add_argument("--stale", type=int, default=12, help="older Alliance prices to list below the table")
     args = parser.parse_args()

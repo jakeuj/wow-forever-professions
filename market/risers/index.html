@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>部落拍賣近期急漲｜黎明之劍</title>
+  <meta name="description" content="比較台區 PvP 部落近 6 小時與前一天同時段的掛單。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/market/risers/">
+  <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
+  <link rel="stylesheet" href="../../endgame/endgame.css">
+  <link rel="stylesheet" href="../../market/market.css">
+  <link rel="stylesheet" href="../../market/tools.css">
+  <script type="module" src="../../market/risers-page.mjs"></script>
+  <script defer src="../../site-navigation.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header global-header">
+    <a class="brand" href="../../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../" aria-current="location">拍賣行情</a>
+        <a href="../../professions/">專業與製造</a>
+        <a href="../../players/">角色</a>
+        <a href="../../guides/">攻略</a>
+        <a href="../../news/">最新消息</a>
+        <a href="../../guild/">公會</a>
+      </nav>
+    </details>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="section-wrap site-intro">
+      <h1>部落拍賣近期急漲</h1>
+      <p>比較台區 PvP 部落近 6 小時與前一天同時段的掛單。</p>
+    </section>
+    <section id="risers" class="section-wrap tool-panel" aria-labelledby="risers-title">
+      <h2 id="risers-title">漲幅排行</h2>
+      <p class="tool-note">台服 PvP 部落。比較最近 6 小時與前一天相同時段，每段至少有 5 筆有效掛價。近 6 小時中位數與最新價格都須高於基準至少 25%、每件至少多 5 銀。</p>
+      <p class="mk-summary" role="status">正在讀取官方快照…</p>
+      <noscript><p>開啟 JavaScript 即可比較每小時掛單。</p></noscript>
+      <div data-riser-groups hidden>
+        <div class="mk-riser-group" data-riser-stackables>
+          <h3 id="riser-stackables-title">可堆疊物品</h3>
+          <p class="tool-note">每輪至少在架 20 件，取最便宜 20 件的平均單價。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-stackables-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </div>
+        <details class="mk-riser-group" data-riser-singles>
+          <summary id="riser-singles-title">單件掛單</summary>
+          <p class="tool-note">取最低一口價，最新快照至少在架 3 件。隨機詞綴裝備按物品 ID 合計。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-singles-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">昨天基準</th><th scope="col">最低一口價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </details>
+        <details class="mk-riser-group" data-riser-spikes>
+          <summary id="riser-spikes-title">單輪急漲</summary>
+          <p class="tool-note">最新前 20 件均價已達急漲門檻，較上一輪至少翻倍、每件多 5 銀。近 6 小時中位數仍低於急漲門檻。</p>
+          <p class="mk-summary" data-riser-count></p>
+          <table class="eg-table" aria-labelledby="riser-spikes-title" hidden>
+            <thead><tr><th scope="col">物品</th><th scope="col">上一輪均價</th><th scope="col">前 20 件均價</th><th scope="col">漲幅</th><th scope="col">在架</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button type="button" class="button-compact mk-more" hidden></button>
+        </details>
+      </div>
+    </section>
+    <p class="section-wrap site-related"><a class="text-link" href="../">回部落拍賣行情</a></p>
+  </main>
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../../notes/">站主筆記</a></footer>
+</body>
+</html>

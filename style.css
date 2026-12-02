@@ -568,3 +568,144 @@ h2 {
 @media print {
   .footer-links { display: none; }
 }
+
+/* Shared navigation and directories for the player tools. */
+.site-header.global-header {
+  position: relative;
+  gap: 1rem;
+}
+.global-header .brand img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.site-menu summary {
+  display: none;
+}
+.site-header .site-menu nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem clamp(.5rem, 1.4vw, 1.25rem);
+}
+.site-header .site-menu nav a {
+  display: block;
+  padding: .55rem .25rem;
+  font-size: .875rem;
+}
+.site-menu a[aria-current] {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.site-menu summary:focus-visible,
+.site-menu a:focus-visible,
+.site-directory a:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+.site-intro {
+  margin-block: clamp(1.5rem, 4vw, 3.5rem) 1.5rem;
+}
+.site-intro h1 {
+  font-size: clamp(1.9rem, 4.5vw, 3.25rem);
+  line-height: 1.18;
+  margin-block: 0 .6rem;
+}
+.site-intro p {
+  max-width: 54rem;
+  margin-block: .5rem;
+}
+.site-directory ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.site-directory a {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  height: 100%;
+  padding: 1.125rem;
+  border: 1px solid var(--line);
+}
+.site-directory a:hover {
+  border-color: var(--gold);
+}
+.site-directory strong {
+  color: var(--gold-bright);
+}
+.site-directory span {
+  color: #c0c4b9;
+  font-size: .875rem;
+}
+.site-related {
+  margin-block: 1rem;
+}
+nav.site-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+nav.site-related a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.site-footer .owner-notes-link,
+.guide-footer .owner-notes-link {
+  font-size: .8125rem;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 740px) {
+  .site-header.global-header {
+    min-height: 60px;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    padding-block: .5rem;
+  }
+  .site-menu {
+    justify-self: end;
+  }
+  .site-menu summary {
+    display: list-item;
+    padding: .65rem .75rem;
+    color: var(--gold-bright);
+    font-size: .875rem;
+    cursor: pointer;
+  }
+  .site-header .site-menu nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    background: #151917;
+  }
+  .site-header .site-menu nav a {
+    padding: .65rem .5rem;
+  }
+}
+
+@media print {
+  .site-header .site-menu { display: none; }
+}

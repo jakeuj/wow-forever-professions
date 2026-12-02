@@ -1,6 +1,6 @@
 import { priceAt } from './model.mjs?v=20261201-scan-first';
 
-export const auctionDataUrl = 'https://raw.githubusercontent.com/jakeuj/wow-forever-professions/refs/heads/auction-data/';
+export { auctionDataUrl } from './history.mjs';
 const hourMs = 3600e3;
 const hoursPerWindow = 6;
 const minimumSamples = 5;

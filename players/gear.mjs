@@ -132,7 +132,7 @@ export function gearComparison(profile) {
     const access = element('div');
     access.className = 'tool-actions';
     if (source) access.append(link(`掉落 · ${source.dungeon}`, `https://wowf.io/tw/dungeons/${source.slug}`));
-    if (candidate?.binding !== 'ON_ACQUIRE') access.append(link('查拍賣掛單', `../market/?item=${id}#bulk`));
+    if (candidate?.binding !== 'ON_ACQUIRE') access.append(link('查拍賣掛單', `../market/bulk/?item=${id}`));
     if (recipes.some(recipe => Number(recipe.product?.id) === Number(id))) {
       access.append(link('配方與公會代工', `../professions/recipes/?item=${id}`));
     }

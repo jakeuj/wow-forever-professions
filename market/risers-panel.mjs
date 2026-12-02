@@ -58,12 +58,12 @@ function showGroup(container, rows, { ready, baselineLabel, priceLabel, limit, n
   }, { once: true });
 }
 
-export function mountRisersPanel(panel, { officialRequest, scanRequest, depthRequest, notify }) {
+export function mountRisersPanel(panel, { loadRecord, scanRequest, depthRequest, notify }) {
   const status = panel.querySelector('[role="status"]');
   const groups = panel.querySelector('[data-riser-groups]');
   const load = async () => {
     try {
-      const record = await officialRequest;
+      const record = await loadRecord();
       const [hours, { names }, depth] = await Promise.all([
         loadRiserHours(record, getDay), scanRequest.catch(() => ({ names: new Map() })), depthRequest,
       ]);

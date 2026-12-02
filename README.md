@@ -2,11 +2,11 @@
 
 [玩家工具](https://jakeuj.com/wow-forever-professions/) · [最新消息](https://jakeuj.com/wow-forever-professions/news/) · [公會介紹](https://jakeuj.com/wow-forever-professions/guild/) · [專業與傳承分配規劃](https://jakeuj.com/wow-forever-professions/professions/) · [製造升級總覽](https://jakeuj.com/wow-forever-professions/crafting-leveling/) · [部落拍賣行情](https://jakeuj.com/wow-forever-professions/market/)
 
-《黎明之劍》是《魔獸世界：永恆》亞服 PvP 部落公會，歡迎新手、回鍋與老手。首頁提供行情、製造練等、軍械庫與團本備戰等玩家工具，包含站主的插件清單與[防騎坦克巨集](https://jakeuj.com/wow-forever-professions/paladin-tank/)。
+《黎明之劍》是《魔獸世界：永恆》亞服 PvP 部落公會，歡迎新手、回鍋與老手。首頁提供行情、製造練等、軍械庫與團本備戰等玩家工具，另可查閱[防騎坦克巨集](https://jakeuj.com/wow-forever-professions/paladin-tank/)。
 
 ## 維護地圖
 
-手機查價、看裝備、找順路任務可從[手機情報指南](https://jakeuj.com/wow-forever-professions/mobile/)開始。[系統架構與優化建議](ARCHITECTURE.md)整理 Battle.net、插件存檔、GitHub、Cloudflare、MCP 與各個 AI 客戶端的資料來源、時效及維護入口。
+手機查價、看裝備與找攻略可從[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)開始。[系統架構與優化建議](ARCHITECTURE.md)整理 Battle.net、插件存檔、GitHub、Cloudflare、MCP 與各個 AI 客戶端的資料來源、時效及維護入口。
 
 站主的私人 Discord 每天台灣時間 10:00 收一份 AH 日報，列出官方快照時間、常用品掛價與個人採買結果。即時買點另計，每天最多兩則。串接、查收件結果及停用方式見 [Discord 買點通知](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知)。
 
@@ -21,18 +21,18 @@
 | 軍械庫與練等匯入 | `guild/worker/armory.mjs` 讀角色資料，`players/players.mjs` 提供匯入操作，`crafting-leveling/state.mjs` 管理練等計畫。端點規則見 [Battle.net API（永恆）](.agents/skills/wow-forever/references/battlenet-api.md#角色與公會)。 |
 | 專業與傳承 | `professions/` 內的 `data.mjs` 定義方案、配對及點數規則，`planner.mjs` 控制切換與分享，`milestones.mjs` 讀寫進度。 |
 | 六項製造升級 | `crafting-leveling/planner.mjs` 控制網頁試算，`auto-search.mjs` 搜尋自動路線。Python 建置入口為 `scripts/build-crafting-leveling.py`，各模組和產物見[練等來源與產物](#練等來源與產物)。 |
-| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差頁由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
+| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。批量採購、分解價差與急漲使用各自的頁面入口。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差快照由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
 | 團本攻略與備戰 | `raid/index.html` 是攻略與附魔清單，`raid/model.mjs` 定義首晚物資預設，`raid/raid.mjs` 負責編輯、分享與估價。查證依[團本開荒與備戰](.agents/skills/wow-forever/references/raid-preparation.md)。 |
-| 鍛造武器大師 | [武器大師比較](endgame/index.html#weaponsmithing)收錄專屬與共通武器、聖騎三系選擇和貢獻點圖紙。在 `endgame/index.html` 維護[武器成本](endgame/index.html#weapon-costs)與[大師圖紙價格](endgame/index.html#weapon-plan-prices)的靜態資料，`endgame/weapon-costs.mjs` 讀台區 PvP 部落價階更新掛單。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
+| 鍛造武器大師 | [武器大師比較](professions/weaponsmithing/index.html#weaponsmithing)收錄專屬與共通武器、聖騎三系選擇和貢獻點圖紙。在 `professions/weaponsmithing/index.html` 維護[武器成本](professions/weaponsmithing/index.html#weapon-costs)與[大師圖紙價格](professions/weaponsmithing/index.html#weapon-plan-prices)的靜態資料，`endgame/weapon-costs.mjs` 讀台區 PvP 部落價階更新掛單。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
 | 防騎坦克巨集 | `paladin-tank/index.html` 是巨集與仇恨插件的內容來源，`paladin-tank.js` 只處理複製按鈕。技能名稱與實測狀態同步 [職業巨集與仇恨顯示](.agents/skills/wow-forever/references/class-macros-and-threat.md)。 |
 
 新增工具時沿用目錄下的 `index.html` 和站內相對連結。分享網址、錨點與瀏覽器儲存鍵都屬於既有介面，變更時先驗證舊資料與連結。
 
 ## 採買、軍械庫與團本工具
 
-[懲戒聖騎練功採買](market/index.html#leveling-ah)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
+[懲戒聖騎練功採買](guides/paladin/supplies/)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
 
-懲戒練等也會坦或補副本時，可用[聖騎三系共用裝備](leveling/index.html#shared-gear)比對肩甲、護手與雙手武器的詞綴，決定哪些值得買、哪些留現有裝備就夠。
+懲戒練等也會坦或補副本時，可用[聖騎三系共用裝備](guides/paladin/#shared-gear)比對肩甲、護手與雙手武器的詞綴，決定哪些值得買、哪些留現有裝備就夠。
 
 - 行情頁的批量估價、六項製造的互動試算、配方利潤和團本採買共用 `market-depth.json`。現有拍賣排程把同一輪台區 PvP 部落 113 號價階送到公會 Publisher，Reader 自 KV 提供三小時內的快照。維護端也可在完整站主掃描後跑 `python scripts/build-crafting-leveling.py --root <遊戲目錄> --scan-depth-out market/scan-depth.json`，提供三小時內的同市場備援。
 - 路線資料以 `python scripts/build-crafting-leveling.py --addon-zip <DungeonsForever ZIP>` 重建。現有繁中候選路線來自 [DungeonsForever 2.1.118](https://www.curseforge.com/wow/addons/dungeonsforever/files/9696731) 與 repo 的已核對路線修訂。SHA 或版本以發佈包為準，更新後重新驗證六項製造與中途起算。
@@ -44,11 +44,11 @@
 
 ### 近期急漲
 
-[行情頁的近期急漲](market/#risers)比較亞服 PvP 部落最新與前一天同時段的官方掛單。材料與消耗品採最便宜 20 件均價，單件掛單採最低一口價，單輪跳價另有清單。頁面沿用現有的 `auctions.json` 與 `hourly/*.jsonl`，接近區塊時才載入小時資料。口徑與命令見[技能的近期急漲](.agents/skills/wow-forever/references/auction-market.md#近期急漲)。
+[近期急漲](market/risers/)比較亞服 PvP 部落最新與前一天同時段的官方掛單。材料與消耗品採最便宜 20 件均價，單件掛單採最低一口價，單輪跳價另有清單。頁面沿用現有的 `auctions.json` 與 `hourly/*.jsonl`，接近區塊時才載入小時資料。口徑與命令見[技能的近期急漲](.agents/skills/wow-forever/references/auction-market.md#近期急漲)。
 
 ### 分解價差排行
 
-[行情頁的分解價差排行](market/#disenchant) 以同一份部落價階估算材料價值，預設按拍賣出售扣 5%，也可切換材料自用。每種分解結果的機率依該組 Auctionator 權重總和換算，單件回本率計入打平或超過最低一口價的結果。點「拆解明細」可看各種材料、數量、機率與損益。預設依每件期望價差排序並顯示正價差，可同時篩選裝備品質、一口價上限、最低回本率與最低期望價差。回本率門檻以表格顯示的小數一位為準。件數只取最低一口價的在售量，缺少材料價時略過該裝備。
+[分解價差排行](market/disenchant/) 以同一份部落價階估算材料價值，預設按拍賣出售扣 5%，也可切換材料自用。每種分解結果的機率依該組 Auctionator 權重總和換算，單件回本率計入打平或超過最低一口價的結果。點「拆解明細」可看各種材料、數量、機率與損益。預設依每件期望價差排序並顯示正價差，可同時篩選裝備品質、一口價上限、最低回本率與最低期望價差。回本率門檻以表格顯示的小數一位為準。件數只取最低一口價的在售量，缺少材料價時略過該裝備。
 
 更新目錄時，使用同一永恆 build 的繁中 `Item.csv`、`ItemSparse.csv`（可用行情建置的 Wago 快取）、[阿莫比物品目錄](https://wowamobi.com/api/market/items)的 JSON 及安裝的 Auctionator 目錄。本版採用 build `1.60.1.71139`、Auctionator 357。客戶端資料優先，阿莫比補齊伺服器下發的裝備。各材料的機率、數量與精華換價規則取自插件永恆版載入的 Classic 分解模組。
 
@@ -103,22 +103,15 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 
 ## 拍賣行情、採購與練等
 
-互相連結的終局採購與練等筆記，價格為亞服 PvP 部落拍賣場的日期快照：
+- [部落拍賣行情](https://jakeuj.com/wow-forever-professions/market/)提供物品搜尋、最低一口價、24 小時漲跌、七天走勢與收藏。批量採購、分解價差、近期急漲與木箱貢獻試算各有入口。
+- [專業與製造](https://jakeuj.com/wow-forever-professions/professions/)集中六項製造試算、配方估價、鍛造與煉金路線、武器大師比較。釣魚烹飪、聖騎配裝、練功採買、團本及手機工具從[攻略](https://jakeuj.com/wow-forever-professions/guides/)進入。
+- [站主筆記](https://jakeuj.com/wow-forever-professions/notes/)由全站頁尾開啟。聖騎鐵匠採買、煉金採買、配方期貨、插件設定、手機同步和有日期的市場快照在 `notes/`。跨陣營快照仍使用 `faction_spread.py --json` 和 `scripts/build-cross-faction-page.py <JSON>` 更新。
+- 公開工具與通用攻略的正式網址列入 `sitemap.xml`。站主筆記、軍械庫、工匠名冊與日期限定的團本頁使用 `noindex`。
 
-- [`endgame/`](https://jakeuj.com/wow-forever-professions/endgame/)：聖騎鐵匠的附加物品、依專精挑選的設計圖、聖騎職業套裝、軍團鋼瓶頸與材料。
-- [`alchemy/`](https://jakeuj.com/wow-forever-professions/alchemy/)：分享給煉金同伴的轉化、配方（AH／NPC／商人青睞／看到再收）與材料行情。
-- [`speculation/`](https://jakeuj.com/wow-forever-professions/speculation/)：配方期貨清單，依經典版經驗整理會漲的條件、可囤與不要囤的配方。
-- [`leveling/`](https://jakeuj.com/wow-forever-professions/leveling/)：鍛造 225→300 的最省路線（採礦 250 自熔瑟銀）、買錠走法、聖騎自用與[防騎法傷裝](https://jakeuj.com/wow-forever-professions/leveling/#prot)（30～50 級自製與拍賣場的坦裝）、[釣魚](https://jakeuj.com/wow-forever-professions/leveling/#fishing)（永恆實測漁獲的釣點比較、魚價與魚餌）、[烹飪 195→300](https://jakeuj.com/wow-forever-professions/leveling/#cooking)（買魚來煮與開上限任務），列出每段配方與次數，以及每種材料的數量、單價、小計與佔比長條。
-- [`alchemy-leveling/`](https://jakeuj.com/wow-forever-professions/alchemy-leveling/)：煉金 1→300 路線，照 wowf.io 的配方順序、用部落掃描價重算，列出每段次數、配方來源（拍賣場或 NPC）與每種材料的數量、單價、小計與佔比；材料費同樣由 `leveling/leveling.js` 讀 `market/data.json` 重算
-- [`cross-faction/`](https://jakeuj.com/wow-forever-professions/cross-faction/)：部落比聯盟便宜的物品，依價差由高到低排，附中立拍賣場轉賣淨利（經典版抽成 15% 估算）。部落價取官方 API 即時掛單，聯盟與中立價取阿莫比的掃描；技能的 `faction_spread.py --json` 產生資料，`python3 scripts/build-cross-faction-page.py <JSON>` 填頁面標記內的表格。
-- [`waylaid/`](https://jakeuj.com/wow-forever-professions/waylaid/)：遭攔截的木箱換商人貢獻點，哪一種每點最便宜，以及湊到目標點數（網址參數 `?goal=300&level=34`）要買的木箱與材料，可複製拍賣小幫手清單。開頁時讀 `market-depth.json` 的部落各價位件數重算，三小時內的資料都讀不到就不顯示價格。木箱、填法與貢獻點取自 [遭攔截木箱助手](https://www.curseforge.com/wow/addons/waylaid-auction-helper) v1.3.0 的 `Data.lua` 與 `Favor.lua`（MIT），插件改版時重新產生 `waylaid/data.mjs`，名稱用阿莫比物品清單的繁中名。
-- [`market/`](https://jakeuj.com/wow-forever-professions/market/)：部落拍賣行情，可依名稱、類型、品質查詢與排序。裝備、配方、材料、藥水都用官方拍賣 API 的每小時最低一口價（能堆疊的是單價），附 24 小時漲跌與 7 天走勢；官方資料裡沒有、或官方資料比掃描舊時，用站主拍賣小幫手完整掃描的價格。點名稱旁的 ☆ 可以收藏（存在瀏覽器的 localStorage），再複製 `#fav=物品ID.物品ID…` 的連結分享。
-
-- 部落行情從玩家工具首頁進入。七個個人採購、練等、價差與木箱頁位於專業頁尾，並可互相切換。這八頁保留 `noindex`，皆可用公開網址開啟。
 - 純靜態 HTML，沿用 `style.css`，各頁共用 `endgame/endgame.css`；所有連結為相對路徑。
 - 物品名稱以 `<span data-ah="遊戲內完整名稱">` 標記，`endgame/ah-copy.js` 會把它們變成點一下就複製的按鈕，方便貼到拍賣場搜尋；剪貼簿被拒時改為選取文字。沒有 JavaScript 時仍是一般文字。
 - 頁面寫了觸發價的物品另加 `data-ah-buy-below="金額"`。技能的 `scripts/auction_brief.py` 據此比對部落現價（官方 API 與本機完整掃描取較新的），先列出現在該買或該賣的幾項，見[行情快訊](.agents/skills/wow-forever/references/auction-market.md#行情快訊現在該買賣什麼)。
-- 標了 `data-ah-list="清單名稱"` 的表格或區塊會變成拍賣小幫手（Auctionator）的購物清單；頁首面板可複製這頁、複製全部頁面或下載 `.txt`，到插件「購買」分頁按「匯入」貼上。名稱加引號做完全比對，套裝前綴加 `data-ah-prefix`；`.is-skip` 的列不列入。行情頁收藏的物品是另一份清單「行情-收藏」，「全部頁面」會一起帶上；行情頁也能把拍賣小幫手匯出的清單貼回來加入收藏。
+- 標了 `data-ah-list="清單名稱"` 的區塊可匯出這頁的拍賣小幫手購物清單。站主筆記目錄可合併各頁與行情收藏。公開行情可將訪客自己的收藏匯出為「行情-收藏」或把插件清單匯入收藏。名稱加引號做完全比對，套裝前綴加 `data-ah-prefix`，標示 `.is-skip` 的列略過。
 - 個人採購筆記的價格與角色進度是手動更新的快照，更新時同步頁面上的日期。武器成本表優先讀三小時內的價階，資料不完整時列缺料，讀不到新價階或停用 JavaScript 時保留有日期的歷史快照。
 - 行情頁讀 `market/data.json`。在遊戲內完整掃描後輸入 `/reload`，再執行 `python3 scripts/build-market-data.py`。程式優先選 `PvP Horde` 資料庫，無限副本手冊的完整快照與拍賣小幫手的掃描相隔 30 分鐘內時，採用快照的最低價與在售量。舊資料保留給收藏與分享，直到再次掃到前顯示為歷史掛單。名稱、分類與圖示取自遊戲資料表和 Wowhead。
 - 官方拍賣價由 `.github/workflows/auction-collect.yml` 執行 `scripts/collect-auctions.py`，把亞服 PvP 部落拍賣場（TW 區 113 號）單件掛單及 `/commodities` 的最低單價與上架件數寫進 `auction-data` 分支的 `auctions.json`。兩個端點都取得同一小時的資料才更新。最近 7 天逐小時，更早每天留一個最低價，共保留 90 天。行情頁從 `raw.githubusercontent.com` 讀這個檔，讀不到或比掃描舊 3 小時以上就改用掃描價格。憑證放在 repo Secrets 的 `BLIZZARD_CLIENT_ID`、`BLIZZARD_CLIENT_SECRET`。手動執行 `auction-probe.yml` 可重新確認部落拍賣場編號。要看某段期間的漲跌或直接取各價位件數，用技能的 `scripts/auction_changes.py`。 [官方拍賣 API 每小時資料](.agents/skills/wow-forever/references/auction-market.md#官方拍賣-api-每小時資料)
@@ -181,7 +174,7 @@ python -m unittest discover -s scripts
 
 專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會介紹的分享圖 `assets/social-guild-v2.jpg` 由工坊招生橫幅縮放為 1200 × 675（舊版營火橫幅與 `assets/social-guild.jpg` 留存相容）。工具首頁分享圖 `assets/social-tools.jpg` 以 `assets/guild-professions-1280.webp` 縮製為 1200 × 675。
 
-在桌機與 360px 手機版檢查首頁、最新消息、公會介紹，以及首頁直達的工具入口。驗證舊分享網址、里程碑保存、剪貼簿成功與手動備援、停用 JavaScript 後的招募與預設分工，以及行情收藏與購物清單匯出。
+在桌機與 360px 手機檢查首頁、導覽、獨立工具與頁尾站主筆記。驗證收藏分享、里程碑保存、剪貼簿與手動備援、購物清單匯入匯出、帶入物品的批量採購，以及停用 JavaScript 後的招募與攻略。發布前核對 sitemap 與各頁 canonical。若同一批調整 Discord 通知網址，Pages 上線並確認目的地後再更新 Publisher。
 
 ## 發布
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分解價差排行｜黎明之劍</title>
+  <meta name="description" content="比較台區 PvP 部落裝備的分解期望價差與單件回本率。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/market/disenchant/">
+  <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
+  <link rel="stylesheet" href="../../endgame/endgame.css">
+  <link rel="stylesheet" href="../../market/market.css">
+  <link rel="stylesheet" href="../../market/tools.css">
+  <script type="module" src="../../market/disenchant-page.mjs"></script>
+  <script defer src="../../site-navigation.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header global-header">
+    <a class="brand" href="../../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../" aria-current="location">拍賣行情</a>
+        <a href="../../professions/">專業與製造</a>
+        <a href="../../players/">角色</a>
+        <a href="../../guides/">攻略</a>
+        <a href="../../news/">最新消息</a>
+        <a href="../../guild/">公會</a>
+      </nav>
+    </details>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="section-wrap site-intro">
+      <h1>分解價差排行</h1>
+      <p>比較台區 PvP 部落裝備的分解期望價差與單件回本率。</p>
+    </section>
+    <section id="disenchant" class="section-wrap tool-panel" aria-labelledby="disenchant-title">
+      <h2 id="disenchant-title">篩選與估價</h2>
+      <p class="tool-note">每件期望價差是平均材料估值減去最低一口價。單件回本率是拆一次時，材料估值能打平或超過買價的機率。兩者依 Auctionator 357 的插件權重與部落掛單價估算，未計入奧術拆解機加成。</p>
+      <search class="tool-form" aria-label="篩選分解裝備">
+        <label>材料用途<select name="valuationMode" disabled><option value="sale">拍賣出售（扣 5%）</option><option value="use">材料自用</option></select></label>
+        <label>裝備品質<select name="gearQuality" disabled><option value="">全部品質</option><option value="4">史詩</option><option value="3">精良</option><option value="2">優秀</option></select></label>
+        <label>一口價低於（金）<input name="buyoutLimit" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="不限" disabled></label>
+        <label>單件回本率至少（%）<input name="minimumRate" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="不限" disabled></label>
+        <label>期望價差至少（金）<input name="minimumSpread" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="不限" disabled></label>
+        <label class="mk-check"><input name="includeNonPositive" type="checkbox" disabled>包含零與負價差</label>
+      </search>
+      <noscript><p>開啟 JavaScript 後可讀取部落掛單與分解排行。</p></noscript>
+      <p role="status" class="mk-summary">正在讀取部落行情…</p>
+      <table class="eg-table" aria-labelledby="disenchant-title" hidden>
+        <thead><tr><th scope="col">裝備名稱</th><th scope="col">每件期望價差</th><th scope="col">單件回本率</th><th scope="col">分解期望值</th><th scope="col">最低一口價</th><th scope="col">最低價件數</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" class="button-compact mk-more" hidden>顯示更多裝備</button>
+    </section>
+    <p class="section-wrap site-related"><a class="text-link" href="../">回部落拍賣行情</a></p>
+  </main>
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../../notes/">站主筆記</a></footer>
+</body>
+</html>
