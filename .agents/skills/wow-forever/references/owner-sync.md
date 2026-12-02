@@ -44,7 +44,11 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
 
-回答「今天怎麼沒收到」時先做唯讀查詢。把 `lastCheck` 轉成台灣時間，再依 `result` 回答。手機 Gemini 只能用 `get_my_ah_brief` 複查價格與缺額，當日額度與投遞結果要從站主本機讀取。
+回答「今天怎麼沒收到」時先做唯讀查詢。若玩家沒指明哪種通知，一併報告日報與即時買點。
+
+- **10 點日報**。先比對 `daily.day` 與今天的台灣日期。日期是昨天或 `daily` 為空，代表今天還沒有投遞紀錄；10:00 前屬於尚未到排程時間。日期相符才引用 `daily.result`，並將 `daily.at` 轉為台灣時間。沒有買點或庫存過期時仍會寄日報。明確拒收時，10 點當小時的例行檢查會再嘗試。
+- **即時買點**。將 `lastCheck` 轉成台灣時間，依下表解讀 `result`，並報 `budgetUsed`。手機 Gemini 可用私人 `get_my_ah_brief` 複查目前機會；投遞與額度要以頻道訊息或相應的站主狀態欄位核對。
+- **日報行情**。09:41 是近期觀測到的快照時間，引用時以報告列出的官方時間為準。要看現在的報告內容，可用唯讀的 `discord-daily-preview`；要核對早上寄出的原文，查看該日 Discord 訊息。
 
 | 上次檢查結果 | 怎麼回答 |
 | --- | --- |
