@@ -77,6 +77,12 @@
 
 2026-12-02 14:41 官方價階範例。幻影之刃材料 9.17g、成品 30.83g（2 把）。瑟銀長柄斧 17.99g、瑟銀巨釘錘 23.25g，兩者買得到整份材料。聖劍材料 747.38g，改備轉化材料約 363.26g，另計轉化費。軍團鋼錠只有 8 根，長勾刀缺 7 根、風暴刻刃缺 12 根。以上是歷史掛單，答現價時重查。[部落逐時紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/auctions.json)
 
+#### 武器圖紙價格
+
+1. 核對圖紙 ID 與綁定。查[大師圖紙價格](../../../../endgame/index.html#weapon-plan-prices)與[共通武器成本表](../../../../endgame/index.html#weapon-costs)。例如聖劍圖紙是 `22389`，成品是 `22383`。腐蝕圖紙可交易，成品拾取後綁定。
+2. 對可交易圖紙跑 `scripts/auction_changes.py --ids <圖紙 ID…> --live --json`。按 `priceSource` 報台灣時間、最低一口價與該價張數。缺貨時可補最近一筆有價的日期。單張掛價明顯偏高時，加查七日紀錄。2026-12-02 14:47 部落掃描中，刺錘圖紙最低 228g（1 張），七日紀錄最低 40.01g。聖劍圖紙缺貨，11/30 曾掛 150g。[部落逐時紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/auctions.json)
+3. 拾取後綁定的圖紙列商人、貨幣和聲望，或對應任務與掉落。瑟銀巨釘錘與軍團鋼長勾刀分別是尊敬、90 與 120 貢獻點。風暴刻刃為木喉要塞崇敬，商人資料列 9g。黑鐵利劍、黑鐵戰斧查黑石深淵瑟銀兄弟會商人，基礎價各 22g，實付價待遊戲內核對。黎明之刃、閃耀輕劍、魔法戰錘是大師任務獎勵。[貢獻點圖紙](../../../../endgame/index.html#weapon-favor) · [木喉商人](https://www.wowhead.com/forever/item=251469/plans-stormcarver) · [瑟銀兄弟會商人](https://www.wowhead.com/forever/npc=12944/lokhtos-darkbargainer)
+
 ### 附加物品
 
 客戶端顯示以下物品都要有鍛造技能才能使用，非鐵匠用不了，所以成品通常比設計圖便宜得多（2026-11-17 部落：秘銀馬刺成品 80 銀、設計圖 10 金），建議直接買成品。經典版裡它們都佔用該部位的附魔欄，會覆蓋原有附魔；永恆未另行確認。

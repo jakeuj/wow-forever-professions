@@ -24,21 +24,23 @@ function materialCost(row, snapshot) {
   return missing.length ? `可買部分 ${gold(spent)}，缺 ${missing.join('、')}` : gold(spent);
 }
 
-async function updateWeaponCosts(table) {
+async function updateWeaponPrices(tables) {
   const snapshot = await loadDepth();
   if (!snapshot) return;
 
-  for (const row of table.tBodies[0].rows) {
-    row.querySelector('[data-material-cost]').textContent = materialCost(row, snapshot);
+  for (const table of tables) {
+    for (const cost of table.querySelectorAll('[data-material-cost]')) {
+      cost.textContent = materialCost(cost.closest('tr'), snapshot);
+    }
+    for (const listing of table.querySelectorAll('[data-auction-item]')) {
+      const ladder = snapshot.depth[Number(listing.dataset.auctionItem)];
+      const [lowest] = ladder || [];
+      listing.textContent = lowest ? `${gold(lowest[0])} ×${lowest[1]}`
+        : ladder === null ? '價量未確認' : '無掛單';
+    }
+    table.caption.textContent = quoteLabel(snapshot);
   }
-  for (const listing of table.querySelectorAll('[data-auction-item]')) {
-    const ladder = snapshot.depth[Number(listing.dataset.auctionItem)];
-    const [lowest] = ladder || [];
-    listing.textContent = lowest ? `${gold(lowest[0])} ×${lowest[1]}`
-      : ladder === null ? '價量未確認' : '無掛單';
-  }
-  table.caption.textContent = quoteLabel(snapshot);
 }
 
-const table = document.querySelector('[data-weapon-costs]');
-if (table) void updateWeaponCosts(table);
+const tables = document.querySelectorAll('[data-weapon-costs], [data-weapon-plan-prices]');
+if (tables.length) void updateWeaponPrices(tables);
