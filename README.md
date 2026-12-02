@@ -21,7 +21,7 @@
 | 軍械庫與練等匯入 | `guild/worker/armory.mjs` 讀角色資料，`players/players.mjs` 提供匯入操作，`crafting-leveling/state.mjs` 管理練等計畫。端點規則見 [Battle.net API（永恆）](.agents/skills/wow-forever/references/battlenet-api.md#角色與公會)。 |
 | 專業與傳承 | `professions/` 內的 `data.mjs` 定義方案、配對及點數規則，`planner.mjs` 控制切換與分享，`milestones.mjs` 讀寫進度。 |
 | 六項製造升級 | `crafting-leveling/planner.mjs` 控制網頁試算，`auto-search.mjs` 搜尋自動路線。Python 建置入口為 `scripts/build-crafting-leveling.py`，各模組和產物見[練等來源與產物](#練等來源與產物)。 |
-| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。批量採購、分解價差與急漲使用各自的頁面入口。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差快照由 `scripts/build-cross-faction-page.py` 填入。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
+| 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。批量採購、分解價差與急漲使用各自的頁面入口。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差由 `scripts/collect-cross-faction.py` 收集官方快照，`cross-faction/cross-faction.mjs` 顯示排名。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
 | 團本攻略與備戰 | `raid/index.html` 是攻略與附魔清單，`raid/model.mjs` 定義首晚物資預設，`raid/raid.mjs` 負責編輯、分享與估價。查證依[團本開荒與備戰](.agents/skills/wow-forever/references/raid-preparation.md)。 |
 | 鍛造武器大師 | [武器大師比較](professions/weaponsmithing/index.html#weaponsmithing)收錄專屬與共通武器、聖騎三系選擇和貢獻點圖紙。在 `professions/weaponsmithing/index.html` 維護[武器成本](professions/weaponsmithing/index.html#weapon-costs)與[大師圖紙價格](professions/weaponsmithing/index.html#weapon-plan-prices)的靜態資料，`endgame/weapon-costs.mjs` 讀台區 PvP 部落價階更新掛單。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
 | 防騎坦克巨集 | `paladin-tank/index.html` 是巨集與仇恨插件的內容來源，`paladin-tank.js` 只處理複製按鈕。技能名稱與實測狀態同步 [職業巨集與仇恨顯示](.agents/skills/wow-forever/references/class-macros-and-threat.md)。 |
@@ -105,7 +105,8 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 
 - [部落拍賣行情](https://jakeuj.com/wow-forever-professions/market/)提供物品搜尋、最低一口價、24 小時漲跌、七天走勢與收藏。批量採購、分解價差、近期急漲與木箱貢獻試算各有入口。
 - [專業與製造](https://jakeuj.com/wow-forever-professions/professions/)集中六項製造試算、配方估價、鍛造與煉金路線、武器大師比較。釣魚烹飪、聖騎配裝、練功採買、團本及手機工具從[攻略](https://jakeuj.com/wow-forever-professions/guides/)進入。
-- [站主筆記](https://jakeuj.com/wow-forever-professions/notes/)由全站頁尾開啟。聖騎鐵匠採買、煉金採買、配方期貨、插件設定、手機同步和有日期的市場快照在 `notes/`。跨陣營快照仍使用 `faction_spread.py --json` 和 `scripts/build-cross-faction-page.py <JSON>` 更新。
+- [站主筆記](https://jakeuj.com/wow-forever-professions/notes/)由全站頁尾開啟。聖騎鐵匠採買、煉金採買、配方期貨、插件設定、手機同步和有日期的市場快照在 `notes/`。
+- [跨陣營價差](https://jakeuj.com/wow-forever-professions/notes/cross-faction/) 由 `cross-faction-collect.yml` 每天台灣時間約 07:17 收集聯盟、部落與中立的官方拍賣快照，發布至 `cross-faction-data` 的 `cross-faction.json`。可手動執行同一支 workflow，並在 Actions 摘要查看三邊快照時間與排名筆數。收集失敗時沿用上次發布的資料。
 - 公開工具與通用攻略的正式網址列入 `sitemap.xml`。站主筆記、軍械庫、工匠名冊與日期限定的團本頁使用 `noindex`。
 
 - 純靜態 HTML，沿用 `style.css`，各頁共用 `endgame/endgame.css`；所有連結為相對路徑。

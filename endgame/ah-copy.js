@@ -88,9 +88,7 @@
     return merged;
   };
 
-  const items = document.querySelectorAll('[data-ah]');
-
-  items.forEach(item => {
+  const bindItemButton = item => {
     const name = item.dataset.ah;
     const button = document.createElement('button');
     button.type = 'button';
@@ -126,7 +124,10 @@
         setTimeout(() => hidden.remove(), 8000);
       }
     });
-  });
+  };
+  const bindItemButtons = root => root.querySelectorAll('[data-ah]:not(.ah-copy)').forEach(bindItemButton);
+  bindItemButtons(document);
+  document.addEventListener('ah:items-added', event => bindItemButtons(event.target));
 
   const hint = document.querySelector('[data-ah-hint]');
   document.querySelectorAll('[data-ah-hint]').forEach(node => { node.hidden = false; });

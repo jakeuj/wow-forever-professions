@@ -1,6 +1,8 @@
 /* Cross-faction spread table: rank, small sub-lines and the profit filter. */
 .cf-controls { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 16px; font-size: 12px; color: var(--muted); }
-.cf-controls[hidden] { display: none; }
+.cf-controls[hidden], .cf-table[hidden], [data-cf-archive][hidden] { display: none; }
+.cf-status { color: var(--muted); margin: 0 0 16px; }
+.cf-status:empty { display: none; }
 .cf-controls label { display: inline-flex; gap: 8px; align-items: center; color: var(--text); cursor: pointer; }
 .cf-controls input { accent-color: var(--gold); }
 .cf-rank { display: inline-block; min-width: 2.4em; font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--gold-dim); }
