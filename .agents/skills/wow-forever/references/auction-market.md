@@ -1,6 +1,6 @@
 # 拍賣行情與買賣快訊
 
-先確認伺服器規則、陣營與快照時間。查現價先看[現價用哪個來源](#現價用哪個來源)。站主與《黎明之劍》的預設市場是亞服 PvP 部落；跨陣營補查阿莫比。回報標明資料來源、時間、掛單價與件數。
+先確認伺服器規則、陣營與快照時間。查現價先看[現價用哪個來源](#現價用哪個來源)。站主與《黎明之劍》的預設市場是亞服 PvP 部落；聯盟與中立現價查官方快照。回報標明資料來源、時間、掛單價與件數。
 
 - [阿莫比分陣營價](#阿莫比分陣營價)查物品或更新整頁價格。
 - [阿莫比每日走勢](#阿莫比每日走勢)比較礦石等物品的掛單中位數。
@@ -68,7 +68,7 @@ node .agents/skills/wow-forever/scripts/disenchant_ah.mjs --budget 5 --skip '裝
 
 網站每小時紀錄（`auction-data` 分支）和 Cloudflare Worker 的 `market-depth.json` 都是 API 的副本，最多一樣新，不必另外比。行情頁不會自動讀到本機掃描，要重建 `market/data.json` 才會更新。
 
-輸出會寫「現價用無限副本手冊掃描 11/30 14:36，比 API 11/30 13:41 新」，回答時照寫來源與時間（JSON 在 `priceSource`）。`--source api` 或 `--source scan` 可強制來源，遊戲裝在別處時加 `--root`。掃描裡沒有的物品當作沒貨；掃描讀不出的列沿用 API。API 失敗時只接受三小時內的掃描。`faction_spread.py` 固定用 API，因為跨陣營頁標示的是官方時間。
+輸出會寫「現價用無限副本手冊掃描 11/30 14:36，比 API 11/30 13:41 新」，回答時照寫來源與時間（JSON 在 `priceSource`）。`--source api` 或 `--source scan` 可強制來源，遊戲裝在別處時加 `--root`。掃描裡沒有的物品當作沒貨；掃描讀不出的列沿用 API。API 失敗時只接受三小時內的掃描。聯盟與中立查價見[跨陣營價差](#跨陣營價差)。
 
 ## 法傷與物理後綴比價
 
@@ -126,19 +126,14 @@ curl -fsSL -A 'Mozilla/5.0' -H 'Accept: application/json' \
 
 ## 跨陣營價差
 
-問「部落比聯盟便宜的有哪些」「哪些東西搬去中立賣有賺」時，先查[跨陣營價差](https://jakeuj.com/wow-forever-professions/notes/cross-faction/)的三個官方快照時間。需要即時官方快照時，可在 repo 根目錄執行 `python3 scripts/collect-cross-faction.py --out <暫存>/cross-faction.json`，沿用 Battle.net API 憑證。台灣 PvP 聯盟 110、部落 113、中立 116 共用這套收集流程。
+- **每日排名。** 讀[官網排名](https://jakeuj.com/wow-forever-professions/notes/cross-faction/#rank)或[官方快照 JSON](https://raw.githubusercontent.com/jakeuj/wow-forever-professions/refs/heads/cross-faction-data/cross-faction.json)。`houseTimes` 是三個市場各自的官方快照時間。先核對時間再排序。回報列出轉賣淨利為正的品項、兩邊最低一口價與中立價、部落最低價件數，以及三邊台灣時間。快照超過 30 小時時，標明資料過期。
+- **即時排名。** 需要更新的官方價格時，在 repo 根目錄執行 `python3 scripts/collect-cross-faction.py --out <暫存>/cross-faction.json`。收集程式讀 `BLIZZARD_CLIENT_ID` 與 `BLIZZARD_CLIENT_SECRET`。若憑證存在 macOS 鑰匙圈或 Windows DPAPI，可用 `forever_api.credentials()` 取值，再透過 Python 的 `subprocess.run(..., env=...)` 傳給收集程式。輸出寫到暫存檔即可查價。 [本機憑證](battlenet-local-tools.md)
+- **單品查價。** 排名只包含聯盟、部落都有一口價且聯盟至少貴 1g 的物品。查指定品項的各陣營現價時，用 `forever_api.py get` 讀相應市場的單件端點和 `/commodities`，依 `item.id` 找最低一口價。台灣 PvP 用聯盟 110、部落 113、中立 116。 [拍賣 API](battlenet-api.md#拍賣場)
+- **轉賣估算。** 金額欄位單位是銅，部落 `hordeMinUnits` 是最低價的件數。估售價取聯盟與中立最低一口價較低者。中立欄為 `null` 時，用聯盟一口價估售。估售價扣 15% 後取整銅，再減部落買價，押金另計。掛價只能用來估算，成交以遊戲內為準。
 
-查阿莫比的歷史掛單或重建靜態歷史快照時，在 repo 根目錄跑：
+### 阿莫比掛單紀錄
 
-```sh
-python3 '<skill-dir>/scripts/faction_spread.py'                # 前 30 名
-python3 '<skill-dir>/scripts/faction_spread.py' --json > <暫存>/spread.json
-```
-
-- **做法**：部落價向官方 API 取一次即時掛單（要 Blizzard 憑證）；聯盟與中立價在這個腳本取自阿莫比物品頁，所以先篩再讀頁：阿莫比全服中位數明顯高於部落最低價的前 `--cap`（300）項，加上部落 `--min-horde`（5g）以上的全部掛單，約 600 頁。快取到阿莫比下一次全掃描，同一輪重跑不會再抓；一天跑一兩次就好。部落 5g 以下、掛單多半在部落的便宜物品可能漏掉。
-- **價差**＝聯盟最低一口價 − 部落最低一口價。部落玩家只能經中立拍賣場賣給聯盟，「轉賣淨利」用聯盟價與中立價較低者賣、扣 `--cut`（經典版 15%，沒算押金）；永恆的中立抽成還沒在遊戲內確認。
-- **新舊**：各陣營價都附阿莫比「看到」的時間。多數物品共有的時間就是那間拍賣場最近一次全掃描（2026-11-23 時聯盟 01:11、中立 11/22 18:45）；比它舊的價格那次沒看到，可能已賣掉。舊的聯盟價另外列出，舊的中立價只顯示、不壓低轉賣淨利（例：克羅之刃中立 300g 是 11/18 的掛單）。
-- **回答**：先講轉賣淨利為正的幾項，再給價差排名；寫明部落即時時間與聯盟掃描時間，提醒多數只有一兩件、聯盟那張可能是喊價過高。整份排名要放上網站時，見[網站維護](profession-planner-site.md)的跨陣營價差頁。
+補查阿莫比的歷史掛價時用 [阿莫比分陣營價](#阿莫比分陣營價)，並附每個陣營最近看到的時間。要更新頁面內建的歷史備援表格時，用 `faction_spread.py --json` 搭配 `scripts/build-cross-faction-page.py`。備援以部落官方價配阿莫比聯盟及中立掃描，先依阿莫比全服中位數篩選，再加列部落 5g 以上的掛單。比最近全掃描舊的聯盟價另列，較舊的中立價只供參考。 [跨陣營價差頁維護](profession-planner-site.md#跨陣營價差頁)
 
 ## 遊戲內資料與阿莫比對照
 
@@ -172,7 +167,7 @@ curl -s https://raw.githubusercontent.com/jakeuj/wow-forever-professions/auction
 
 - `updatedAt` 是最新快照的時間。`items[物品 ID]` 是 `[目前件數, [[時, 價], ...]]`，只記價格改變的時點：「時」是 UTC 的 Unix 時數（台灣時間加 8 小時），「價」是銅，`null` 表示從那時起沒貨，可能是賣掉也可能是到期。物品名稱與分類用 `market/data.json` 同一個 ID 對照。
 - `hourlyFrom` 之後是逐小時資料，`hours` 列出實際收到的快照；更早的每天在台灣午夜留一個點，值是當天最低價，最多保留 90 天。格式以 `scripts/collect-auctions.py` 開頭的說明為準。
-- 這是部落最新而且連續的價格，查部落裝備與配方的走勢、配方期貨買點時優先用它；對面陣營與中立拍賣場仍看阿莫比。
+- 查部落裝備、配方走勢與配方期貨買點時用這份逐時紀錄。聯盟與中立的現價查[跨陣營官方快照](#跨陣營價差)。
 - 2026-11-23 前只靠 GitHub 的每小時排程，常延遲或漏跑（11/20 到下午只跑了 00、01、08 時；11/21～11/23 週末三天只收到 9 次），那段期間每天只有 3～4 個點。之後改由 Publisher Worker 每小時觸發兩次（見 [profession-planner-site.md](profession-planner-site.md)），仍先看 `updatedAt`。要現價和各價位件數（判斷「1g 的只有 1 張」）時，用下面的 `auction_changes.py --live` 取 API 與完整掃描較新的一份，不寫任何檔案。要把現價寫進自己的 `auctions.json` 複本時，用 `forever_api.py` 的 `credentials()` 取得憑證，設成 `BLIZZARD_CLIENT_ID`／`BLIZZARD_CLIENT_SECRET` 後跑 `python3 scripts/collect-auctions.py --out <暫存複本>`；不加 `--publish-depth` 就不影響網站。網站要跟著更新時改跑 `gh workflow run auction-collect.yml`。
 - **期間漲跌**：站主幾天沒上線問「物價有什麼要注意」，或更新個人頁之前，跑：
 
@@ -290,6 +285,6 @@ python3 '<skill-dir>/scripts/auction_brief.py'
 ### 對照步驟
 
 1. 用 `amobi_item_prices.py` 查同樣的物品；更新個人頁時加 `--from-html` 一起查頁面上的所有物品。
-2. 遊戲內資料或官方每小時資料晚於阿莫比最近一次全掃描時，自家陣營價以較新的為準；阿莫比補上對面陣營與中立拍賣場的價格，截圖時還要補上截圖沒有的物品。
+2. 比對同一市場的遊戲內掃描與官方快照時間，採較新的價格。截圖以外的物品、聯盟與中立現價用相應市場的官方快照補查。需要補阿莫比的歷史紀錄時，附上最近看到的時間。
 3. 阿莫比有、遊戲內沒有的掛單，是中間被買走或下架；阿莫比較低、遊戲內較高，是低價那張被買走，表示那個價位有人接手（2026-11-18 魔暴龍護腿圖樣早上 15.81g，稍晚最低剩 18.81g）。同一個零頭的價格突然變成好幾十倍，多半是被買走後重掛（附魔手套 - 強效敏捷 0.53g → 55.53g）。好價沒在收藏清單裡時，提醒站主加進去。
-4. 回報與頁面上標明每個價格來自遊戲內掃描、截圖還是阿莫比，以及日期與掃描時間。
+4. 回報與頁面上標明每個價格來自官方 API、遊戲內掃描、截圖或阿莫比，以及日期與掃描時間。

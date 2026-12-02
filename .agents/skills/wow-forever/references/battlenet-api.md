@@ -179,6 +179,8 @@ TW 區實測（2026-11-18，`scripts/probe-auction-api.py`，在 GitHub Actions 
 - **能堆疊的物品在 `/commodities`**（2026-11-19 本次實測，修正後的 `probe-auction-api.py`，[run 44447472007](https://github.com/jakeuj/wow-forever-professions/actions/runs/44447472007)）：113 號有 8,050 筆單件掛單＋10,916 筆商品類，合計 2,841 種物品。與 10 小時前的拍賣小幫手完整掃描相比，商品類 342 件中 332 件、消耗品 527 件中 474 件、彈藥 16 件中 14 件出現在 API；各類別 API 最低價除以掃描價的中位數都是 1.00，所以 `unit_price` 是單價。`/commodities` 的 `Last-Modified` 與單間端點同時更新。
 - 掛單欄位：`id`、`item`（`id`、`bonus_lists`、`context`、`modifiers`）、`bid`、`buyout`、`quantity`、`time_left`。113 約 8,750 筆、2,075 種物品、1.9 MB；整區 15 間各抓一次共 35 次請求，約 35 秒。
 
+**2026-12-02 台灣 PvP 實測。** 聯盟 110、部落 113、中立黑水 116。以 `/data/wow/ruleset/1/auctions/{houseId}` 與各自的 `/commodities` 抓同批資料，六個端點皆有掛單。首輪公布的市場時間為 16:40:59 至 16:41:00（台灣時間）。 [拍賣場 ID 對照](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-auction-api-what-do-the-5-sets-of-auction-house/60822) · [首輪執行紀錄](https://github.com/jakeuj/wow-forever-professions/actions/runs/46845367723)
+
 ### 拍賣快照更新時間
 
 - **快照約每小時更新，分鐘數會漂移。** TW 區 PvP 部落（113 號）在 2026-11-18 曾落在 `:06`。11/24、11/25 的逐時快照都落在 `:26`，11/26 從 05:41 起的紀錄落在 `:40–:41`。這些是 `Last-Modified` 的觀測值，各區請以自己的 API 回應為準。 [11/24 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-24.jsonl) · [11/25 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-25.jsonl) · [11/26 紀錄](https://github.com/jakeuj/wow-forever-professions/blob/auction-data/hourly/2026-11-26.jsonl)

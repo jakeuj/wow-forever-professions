@@ -58,7 +58,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 最近哪些 AH 物品漲得快、今日漲幅排行 | 跑[近期急漲](references/auction-market.md#近期急漲)，核對多輪前 20 件均價、單件掛單與單輪跳價。 |
-| 現價、期間漲跌、跨陣營價差、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
+| 跨陣營價差、聯盟或中立的現價、部落買來轉賣 | 先查三個市場的官方快照。依[跨陣營價差](references/auction-market.md#跨陣營價差)選每日排名、即時比價或單品查價。 |
+| 現價、期間漲跌、時段分析、購物清單或掃描截圖 | 選讀 [拍賣行情](references/auction-market.md)的對應章節。 |
 | 懲戒騎的法傷鎧甲、雙手武器會比力量或攻強裝便宜嗎 | 依[法傷與物理後綴比價](references/auction-market.md#法傷與物理後綴比價)配對同一件裝的掛單，分別查板甲與雙手武器的現價及近期價差。 |
 | 查 AH 加星號的物品、確認收藏有沒有存到或匯出 CSV | 讀 [Auction Star 星號收藏](references/auction-market.md#auction-star-星號收藏)，從該角色的存檔取得清單。 |
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
@@ -71,6 +72,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 拍賣 API 快照何時更新、是否整點、如何判斷有新快照 | [拍賣快照更新時間](references/battlenet-api.md#拍賣快照更新時間) |
+| 跨陣營價差頁排程、資料沒更新、歷史快照或舊網址 | [跨陣營價差頁維護](references/profession-planner-site.md#跨陣營價差頁) |
 | Battle.net 端點、OAuth、namespace、HTTP 429 或核對配方材料、產量與設計圖學習技能 | [官方 API](references/battlenet-api.md) |
 | 使用 `forever_api.py` 或設定 DPAPI、macOS 鑰匙圈、環境變數 | [本機查詢與憑證](references/battlenet-local-tools.md) |
 | 端點可用性、參數與涵蓋率 | [實測與重新探測](references/battlenet-api-coverage.md) |
