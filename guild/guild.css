@@ -1,4 +1,4 @@
-/* Guild homepage and recruitment. Common controls and layout live in style.css. */
+/* Guild introduction and recruitment. Common controls and layout live in style.css. */
 
 .guild-home {
   --bg: #181512;
@@ -31,6 +31,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+.guild-home .site-header nav a[aria-current="page"] {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: .35em;
 }
 
 .guild-hero {
@@ -78,8 +84,6 @@
 
 .guild-actions .button { min-height: 46px; }
 
-.guild-tool-shortcuts { display: none; }
-
 .guild-scene {
   position: relative;
   margin: 0;
@@ -97,12 +101,12 @@
 
 .guild-scene img { display: block; width: 100%; height: auto; }
 
-.guild-announcements, .guild-tools, .guild-about, .guild-overview {
+.guild-announcements, .guild-about, .guild-overview {
   padding-block: 28px 42px;
   border-top: 1px solid var(--line);
 }
 
-.guild-announcements h2, .guild-tools h2, .guild-about h2, .guild-contact-heading h2 { margin: 0; }
+.guild-announcements h2, .guild-about h2, .guild-contact-heading h2 { margin: 0; }
 
 .guild-announcement-list {
   display: grid;
@@ -184,50 +188,21 @@
   color: var(--muted);
 }
 
-.guild-tool-list, .guild-stories {
-  display: grid;
-  margin: 20px 0 0;
-}
-
-.guild-tool-list {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  padding: 0;
-  list-style: none;
-}
-
-.guild-tool {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  height: 100%;
-  padding: 19px 20px;
-  border: 1px solid #61503e;
-  background: linear-gradient(135deg, #c19a6620, transparent), #221b17;
-  transition: border-color .2s, background-color .2s;
-}
-
-.guild-tool:hover, .guild-tool:focus-visible {
-  border-color: var(--gold);
-  background-color: #34251c;
-}
-
-.guild-tool h3, .guild-stories h3 {
+.guild-stories h3 {
   margin: 0 0 5px;
   color: var(--gold-bright);
   font: 600 1.12rem/1.6 var(--serif);
 }
 
-.guild-tool p, .guild-stories p {
+.guild-stories p {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
 }
 
-.guild-tool > span { color: var(--gold); font-size: 21px; }
-
 .guild-stories {
+  display: grid;
+  margin: 20px 0 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
@@ -474,8 +449,6 @@
 }
 
 @media (max-width: 1120px) {
-  .guild-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
   .guild-contact-seal {
     width: 36px;
     height: 44px;
@@ -491,7 +464,7 @@
 
   .guild-announcement-list { grid-template-columns: minmax(0, 1fr); }
   .guild-announcement-featured { grid-row: auto; }
-  .guild-tool-list, .guild-stories { grid-template-columns: 1fr; }
+  .guild-stories { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -508,27 +481,7 @@
   }
   .guild-home .site-header nav a { font-size: .75rem; }
 
-  .guild-tool-shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .guild-tool-shortcuts a {
-    display: grid;
-    place-items: center;
-    flex: 1 1 5em;
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    padding: .4em .6em;
-    font-size: 1rem;
-    border: 1px solid #61503e;
-    color: var(--gold-bright);
-    background: #221b17;
-  }
-
-  .guild-announcements, .guild-tools, .guild-about, .guild-overview { padding-block: 24px 32px; }
+  .guild-announcements, .guild-about, .guild-overview { padding-block: 24px 32px; }
   .guild-overview-facts, .guild-overview-breakdowns { grid-template-columns: 1fr; }
   .guild-contacts { padding: 20px 12px 10px; }
 

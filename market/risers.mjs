@@ -8,6 +8,12 @@ const minimumGain = 0.25;
 const minimumCopper = 500;
 const stackSize = 20;
 
+export function riserPriceText(copper) {
+  if (copper >= 10000) return `${(copper / 10000).toFixed(2)} 金`;
+  if (copper >= 100) return `${(copper / 100).toFixed(2)} 銀`;
+  return `${Number(copper.toFixed(1))} 銅`;
+}
+
 function windows(hour) {
   const endingAt = end => Array.from({ length: hoursPerWindow }, (_, index) => end - hoursPerWindow + 1 + index);
   return { recent: endingAt(hour), baseline: endingAt(hour - 24) };

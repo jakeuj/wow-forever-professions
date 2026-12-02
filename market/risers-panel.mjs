@@ -1,15 +1,10 @@
 import { formatTaipei } from '../guild/data-source.mjs';
-import { auctionDataUrl, loadRiserHours, rankRisers } from './risers.mjs';
+import { auctionDataUrl, loadRiserHours, rankRisers, riserPriceText } from './risers.mjs?v=20261202-home';
 import { element, itemNameButton } from './tools.mjs';
 
 const amount = new Intl.NumberFormat('zh-TW');
 const pct = new Intl.NumberFormat('zh-TW', { style: 'percent', signDisplay: 'always' });
 const dayText = at => formatTaipei(at, true);
-const priceText = copper => {
-  if (copper >= 10000) return `${(copper / 10000).toFixed(2)} 金`;
-  if (copper >= 100) return `${(copper / 100).toFixed(2)} 銀`;
-  return `${Number(copper.toFixed(1))} 銅`;
-};
 
 async function getDay(day) {
   const response = await fetch(`${auctionDataUrl}hourly/${day}.jsonl`, {
@@ -42,7 +37,7 @@ function showGroup(container, rows, { ready, baselineLabel, priceLabel, limit, n
       const stock = !showLowestUnits || item.lowestUnits == null
         ? amount.format(item.units)
         : `${amount.format(item.units)}（最低價 ${amount.format(item.lowestUnits)}）`;
-      const texts = [priceText(item.baseline), priceText(item.price), pct.format(item.gain), stock];
+      const texts = [riserPriceText(item.baseline), riserPriceText(item.price), pct.format(item.gain), stock];
       texts.forEach((text, i) => {
         const cell = row.insertCell();
         cell.dataset.label = labels[i];

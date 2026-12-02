@@ -2,8 +2,8 @@ import { depthRequest, scanRequest } from './page-data.mjs';
 import { itemNameButton } from './tools.mjs';
 import { mountDisenchantPanel } from './disenchant-panel.mjs?v=20261202-disenchant-filters';
 import { mountLevelingPanel } from './leveling-panel.mjs';
-import { mountRisersPanel } from './risers-panel.mjs';
-import { auctionDataUrl } from './risers.mjs';
+import { mountRisersPanel } from './risers-panel.mjs?v=20261202-home';
+import { auctionDataUrl } from './risers.mjs?v=20261202-home';
 import { change, loadMarketListings, priceAt, sortMarketItems } from './model.mjs?v=20261201-scan-first';
 
 // Personal market page: renders market/data.json (built by scripts/build-market-data.py

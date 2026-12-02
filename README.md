@@ -1,8 +1,8 @@
 # 黎明之劍公會｜魔獸世界：永恆
 
-[公會官網](https://jakeuj.com/wow-forever-professions/) · [專業與傳承分配規劃](https://jakeuj.com/wow-forever-professions/professions/) · [製造升級總覽](https://jakeuj.com/wow-forever-professions/crafting-leveling/) · [部落拍賣行情](https://jakeuj.com/wow-forever-professions/market/)
+[玩家工具](https://jakeuj.com/wow-forever-professions/) · [最新消息](https://jakeuj.com/wow-forever-professions/news/) · [公會介紹](https://jakeuj.com/wow-forever-professions/guild/) · [專業與傳承分配規劃](https://jakeuj.com/wow-forever-professions/professions/) · [製造升級總覽](https://jakeuj.com/wow-forever-professions/crafting-leveling/) · [部落拍賣行情](https://jakeuj.com/wow-forever-professions/market/)
 
-《黎明之劍》是《魔獸世界：永恆》亞服 PvP 部落公會，歡迎新手、回鍋與老手。首頁提供公會介紹、招募聯絡方式與玩家工具，包含站主的插件清單與[防騎坦克巨集](https://jakeuj.com/wow-forever-professions/paladin-tank/)。
+《黎明之劍》是《魔獸世界：永恆》亞服 PvP 部落公會，歡迎新手、回鍋與老手。首頁提供行情、製造練等、軍械庫與團本備戰等玩家工具，包含站主的插件清單與[防騎坦克巨集](https://jakeuj.com/wow-forever-professions/paladin-tank/)。
 
 ## 維護地圖
 
@@ -14,7 +14,9 @@
 
 | 功能 | 維護入口 |
 | --- | --- |
-| 公會首頁 | `index.html` 是招募文案、公開聯絡人與玩家工具入口的來源。複製互動和首頁舊網址在 `guild/`。 |
+| 玩家工具首頁 | `index.html` 提供工具入口、最新消息和部落拍賣急漲摘要。`guild/legacy-links.mjs` 處理舊首頁錨點。 |
+| 最新消息 | `news/editorial.mjs` 維護官網公告和熱修，台灣維護從 `news-data` 分支讀取。 |
+| 公會介紹 | `guild/index.html` 維護招募文案、公告與公開聯絡人，複製互動在 `guild/home.mjs`。 |
 | 公會資料 | `guild/overview.mjs` 顯示概況，`professions/artisans/` 提供配方搜尋。`scripts/collect_guild.py` 建立快照，`guild/worker/` 發布與讀取。`guild/worker/mcp.mjs` 是 MCP 端點（伺服器名稱 `dawnblade-wow-forever`，顯示名稱「黎明之劍」），`owner.mjs` 收發站主的私人存檔。 |
 | 軍械庫與練等匯入 | `guild/worker/armory.mjs` 讀角色資料，`players/players.mjs` 提供匯入操作，`crafting-leveling/state.mjs` 管理練等計畫。端點規則見 [Battle.net API（永恆）](.agents/skills/wow-forever/references/battlenet-api.md#角色與公會)。 |
 | 專業與傳承 | `professions/` 內的 `data.mjs` 定義方案、配對及點數規則，`planner.mjs` 控制切換與分享，`milestones.mjs` 讀寫進度。 |
@@ -55,13 +57,19 @@ python3 scripts/build-disenchant-catalog.py --tables <客戶端CSV目錄> --amob
 node --test scripts/disenchant.test.mjs
 ```
 
+## 最新消息與首頁摘要
+
+- 精選公告及熱修維護於 `news/editorial.mjs`，使用原文發布時間和官方網址。同一篇熱修更新時直接修改原項目。
+- `Refresh Taiwan maintenance notices` 每六小時從台灣官方論壇查詢並核對永恆維護公告。首次成功執行時會建立 `news-data` 分支。論壇請求失敗會保留已發布的清單。
+- `Collect Horde auction prices` 產出 `auction-data` 分支的 `home-risers.json`，使用完整急漲工具的可堆疊物品排名。首頁依官方快照時間判斷三小時效期。
+
 ## 公會招募
 
-首頁以工坊招生橫幅與劍徽呈現「篝火旁還有位置」，主入口是 Discord，也提供巴哈招生文及遊戲內聯絡方式。公開聯絡人與開場訊息以根目錄 `index.html` 為準。角色名稱、已公開的 BattleTag 與開場訊息可分別複製。停用 JavaScript 時仍可閱讀和選取文字。 [巴哈招生文](https://forum.gamer.com.tw/C.php?bsn=5219&snA=681451)
+公會介紹頁以工坊招生橫幅與劍徽呈現「篝火旁還有位置」，主入口是 Discord，也提供巴哈招生文及遊戲內聯絡方式。公開聯絡人與開場訊息以 `guild/index.html` 為準。角色名稱、已公開的 BattleTag 與開場訊息可分別複製。停用 JavaScript 時仍可閱讀和選取文字。 [巴哈招生文](https://forum.gamer.com.tw/C.php?bsn=5219&snA=681451)
 
 ## 公會概況與工匠名冊
 
-[公會概況](https://jakeuj.com/wow-forever-professions/#overview) 統計永恆台區全公會的角色、職業與等級。[公會工匠名冊](https://jakeuj.com/wow-forever-professions/professions/artisans/) 以配方 ID 關聯角色已學的六項製造配方，用繁中或原文搜尋。[資料使用與撤下](https://jakeuj.com/wow-forever-professions/guild/data-policy/) 說明公開欄位、資料來源與聯絡方式。
+[公會概況](https://jakeuj.com/wow-forever-professions/guild/#overview) 統計永恆台區全公會的角色、職業與等級。[公會工匠名冊](https://jakeuj.com/wow-forever-professions/professions/artisans/) 以配方 ID 關聯角色已學的六項製造配方，用繁中或原文搜尋。[資料使用與撤下](https://jakeuj.com/wow-forever-professions/guild/data-policy/) 說明公開欄位、資料來源與聯絡方式。
 
 工匠名冊網址可帶 `?profession=<專業 ID>`，例如 [直接查看附魔工匠](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=333)。切換製造專業時，網址會一併更新，可直接複製分享。
 
@@ -79,7 +87,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 
 面向《魔獸世界：永恆》玩家的台灣繁體中文專業規劃頁。預設推薦「雙採集主號＋雙製造小號」：法師裁縫／附魔、獵人製皮／煉金、戰士鍛造／工程，搭配德魯伊採草／剝皮與盜賊採礦。三位製造工匠集中六項製造，五種職業涵蓋九項專業；盜賊第二格可彈性保留。
 
-四版方案依序為：01 雙製造小號（`crafting`，預設）、02 雙採集後轉製造（`gathering`）、03 直接全專業分工（`balanced`）、04 聖騎士多路線（`paladin`）。包含九項專業覆蓋檢查、六項製造傳承里程碑記錄，以及可複製的分配表與方案連結。舊首頁上的 `#plan=...`、`#plans`、`#legacy`、`#principles`、`#sources` 會轉到專業頁，保留網址參數。舊 `#guild` 仍指向公會介紹。
+四版方案依序為：01 雙製造小號（`crafting`，預設）、02 雙採集後轉製造（`gathering`）、03 直接全專業分工（`balanced`）、04 聖騎士多路線（`paladin`）。包含九項專業覆蓋檢查、六項製造傳承里程碑記錄，以及可複製的分配表與方案連結。舊首頁上的 `#plan=...`、`#plans`、`#legacy`、`#principles`、`#sources` 會轉到專業頁，保留網址參數。舊 `/#guild`、`/#about`、`/#announcements`、`/#overview`、`/#join` 轉至公會頁的對應錨點。
 
 聖騎士方案提供五條可切換、可複製分享的路線：
 
@@ -106,7 +114,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 - [`waylaid/`](https://jakeuj.com/wow-forever-professions/waylaid/)：遭攔截的木箱換商人貢獻點，哪一種每點最便宜，以及湊到目標點數（網址參數 `?goal=300&level=34`）要買的木箱與材料，可複製拍賣小幫手清單。開頁時讀 `market-depth.json` 的部落各價位件數重算，三小時內的資料都讀不到就不顯示價格。木箱、填法與貢獻點取自 [遭攔截木箱助手](https://www.curseforge.com/wow/addons/waylaid-auction-helper) v1.3.0 的 `Data.lua` 與 `Favor.lua`（MIT），插件改版時重新產生 `waylaid/data.mjs`，名稱用阿莫比物品清單的繁中名。
 - [`market/`](https://jakeuj.com/wow-forever-professions/market/)：部落拍賣行情，可依名稱、類型、品質查詢與排序。裝備、配方、材料、藥水都用官方拍賣 API 的每小時最低一口價（能堆疊的是單價），附 24 小時漲跌與 7 天走勢；官方資料裡沒有、或官方資料比掃描舊時，用站主拍賣小幫手完整掃描的價格。點名稱旁的 ☆ 可以收藏（存在瀏覽器的 localStorage），再複製 `#fav=物品ID.物品ID…` 的連結分享。
 
-- 部落行情從公會首頁進入。七個個人採購、練等、價差與木箱頁位於專業頁尾，並可互相切換。這八頁保留 `noindex`，皆可用公開網址開啟。
+- 部落行情從玩家工具首頁進入。七個個人採購、練等、價差與木箱頁位於專業頁尾，並可互相切換。這八頁保留 `noindex`，皆可用公開網址開啟。
 - 純靜態 HTML，沿用 `style.css`，各頁共用 `endgame/endgame.css`；所有連結為相對路徑。
 - 物品名稱以 `<span data-ah="遊戲內完整名稱">` 標記，`endgame/ah-copy.js` 會把它們變成點一下就複製的按鈕，方便貼到拍賣場搜尋；剪貼簿被拒時改為選取文字。沒有 JavaScript 時仍是一般文字。
 - 頁面寫了觸發價的物品另加 `data-ah-buy-below="金額"`。技能的 `scripts/auction_brief.py` 據此比對部落現價（官方 API 與本機完整掃描取較新的），先列出現在該買或該賣的幾項，見[行情快訊](.agents/skills/wow-forever/references/auction-market.md#行情快訊現在該買賣什麼)。
@@ -122,7 +130,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 
 ## 六項製造升級總覽
 
-[`crafting-leveling/`](https://jakeuj.com/wow-forever-professions/crafting-leveling/) 可從公會首頁或專業頁的「我的製造里程碑」進入。各列是從技能 1 起步的累計金額，優先順序按各階段的追加支出估算。六項都練到 150 的總預算合併共用材料，再按同一批在售量報價。編排路線時優先比較配方來源與當次在售量。
+[`crafting-leveling/`](https://jakeuj.com/wow-forever-professions/crafting-leveling/) 可從玩家工具首頁或專業頁的「我的製造里程碑」進入。各列是從技能 1 起步的累計金額，優先順序按各階段的追加支出估算。六項都練到 150 的總預算合併共用材料，再按同一批在售量報價。編排路線時優先比較配方來源與當次在售量。
 
 確認無限副本手冊的專業模組已啟用，依[取得完整行情](.agents/skills/wow-forever/references/profession-addon-workflow.md)第 2 步在台灣 PvP 部落拍賣場取得它的完整掃描快照，再在遊戲內輸入 `/reload`。用實際安裝位置取代範例路徑：
 
@@ -171,9 +179,9 @@ node --test scripts/*.test.mjs
 python -m unittest discover -s scripts
 ```
 
-專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會首頁的分享圖 `assets/social-guild-v2.jpg` 由工坊招生橫幅縮放為 1200 × 675（舊版營火橫幅與 `assets/social-guild.jpg` 留存相容）。
+專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會介紹的分享圖 `assets/social-guild-v2.jpg` 由工坊招生橫幅縮放為 1200 × 675（舊版營火橫幅與 `assets/social-guild.jpg` 留存相容）。工具首頁分享圖 `assets/social-tools.jpg` 以 `assets/guild-professions-1280.webp` 縮製為 1200 × 675。
 
-在桌機與 360px 手機版檢查首頁、專業頁與三個工具入口。驗證舊分享網址、里程碑保存、剪貼簿成功與手動備援、停用 JavaScript 後的招募與預設分工，以及行情收藏與購物清單匯出。
+在桌機與 360px 手機版檢查首頁、最新消息、公會介紹，以及首頁直達的工具入口。驗證舊分享網址、里程碑保存、剪貼簿成功與手動備援、停用 JavaScript 後的招募與預設分工，以及行情收藏與購物清單匯出。
 
 ## 發布
 

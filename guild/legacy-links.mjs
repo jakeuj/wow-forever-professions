@@ -13,3 +13,15 @@ export function legacyPlannerUrl(homeUrl) {
   planner.hash = current.hash;
   return planner.href;
 }
+
+const guildAnchors = new Set(['#guild', '#about', '#announcements', '#overview', '#join']);
+
+export function legacyHomeUrl(homeUrl) {
+  const current = new URL(homeUrl);
+  if (!guildAnchors.has(current.hash)) return legacyPlannerUrl(current);
+
+  const guild = new URL('./guild/', current);
+  guild.search = current.search;
+  guild.hash = current.hash;
+  return guild.href;
+}
