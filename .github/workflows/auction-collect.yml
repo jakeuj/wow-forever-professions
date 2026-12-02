@@ -42,6 +42,19 @@ jobs:
           python3 scripts/collect-auctions.py --out auction-data/auctions.json
           --hourly-dir auction-data/hourly --publish-depth
           ${{ inputs.force_refresh && '--force-refresh' || '' }}
+      - name: Publish AH recommendation trends
+        if: ${{ hashFiles('auction-data/auctions.json') != '' }}
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          DAWNBLADE_PUBLISH_URL: ${{ vars.DAWNBLADE_PUBLISH_URL }}
+          DAWNBLADE_PUBLISH_TOKEN: ${{ secrets.DAWNBLADE_PUBLISH_TOKEN }}
+        run: |
+          if git -C auction-data diff --quiet -- auctions.json && [ "${{ inputs.force_refresh }}" != "true" ]; then
+            exit 0
+          fi
+          node scripts/collect-alert-trends.mjs --publish
       - name: Commit to the data branch
         working-directory: auction-data
         run: |

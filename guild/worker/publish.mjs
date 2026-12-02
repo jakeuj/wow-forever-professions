@@ -1,17 +1,12 @@
-import { SNAPSHOT_KEYS, marketExpiry, readSnapshot, snapshotExpiry } from './snapshots.mjs';
+import { SNAPSHOT_KEYS, MARKET_LIFETIME, marketExpiry, readSnapshot, snapshotExpiry } from './snapshots.mjs';
 import { collectAuctionIfNeeded } from './dispatch.mjs';
 import { ownerSnapshotResponse, sameSecret } from './owner.mjs';
 import { dispatchDiscord } from './discord.mjs';
 export { DiscordAlerts } from './discord.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
-const encoder = new TextEncoder();
-
 function authenticated(request, token) {
-  if (!token) return false;
-  const provided = encoder.encode(request.headers.get('Authorization') || '');
-  const expected = encoder.encode(`Bearer ${token}`);
-  return provided.length === expected.length && crypto.subtle.timingSafeEqual(provided, expected);
+  return !!token && sameSecret(request.headers.get('Authorization'), 'Bearer ' + token);
 }
 
 export default {
@@ -59,6 +54,24 @@ export default {
         return new Response(null, { status: 400, headers });
       }
       await env.SNAPSHOTS.put('character-exclusions', JSON.stringify(ids));
+      return new Response(null, { status: 204, headers });
+    }
+    if (path === '/market-alert-trends.json') {
+      if (request.method !== 'PUT') return new Response(null, { status: 405, headers });
+      const snapshot = await request.json().catch(() => null);
+      const stamp = Date.parse(snapshot?.updatedAt);
+      const now = Date.now();
+      if (snapshot?.schema !== 1 || snapshot.region !== 'tw' || snapshot.ruleset !== 1 || snapshot.house !== 113
+        || !snapshot.items || Array.isArray(snapshot.items) || typeof snapshot.items !== 'object'
+        || Object.keys(snapshot.items).length > 20_000 || !(stamp <= now && stamp + MARKET_LIFETIME >= now + 60_000)) {
+        return new Response(null, { status: 400, headers });
+      }
+      const previous = await env.SNAPSHOTS.get('market-alert-trends', 'json');
+      if (!(Date.parse(previous?.updatedAt) >= stamp)) {
+        await env.SNAPSHOTS.put('market-alert-trends', JSON.stringify(snapshot),
+          { expiration: Math.floor((stamp + MARKET_LIFETIME) / 1000) });
+        ctx?.waitUntil(dispatchDiscord(env, 'check'));
+      }
       return new Response(null, { status: 204, headers });
     }
     const key = SNAPSHOT_KEYS.get(path);

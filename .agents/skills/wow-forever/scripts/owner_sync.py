@@ -208,6 +208,7 @@ def syndicator_section(save):
                   "className": details.get("className"), "faction": details.get("faction"),
                   "money": character.get("money"), "level": None}
         parts = {}
+        tradable = {}
         for source, part in PART_OF.items():
             rows = si.ordered(character.get(source)) if source == "equipped" else si.slots(character.get(source))
             merged = parts.setdefault(part, {})
@@ -219,12 +220,17 @@ def syndicator_section(save):
                 if part == "equipped" and info and info[1]:
                     person["level"] = max(person["level"] or 0, info[1])  # links carry the owner's level
                 count = slot.get("itemCount") if isinstance(slot.get("itemCount"), int) else 1
+                if (part != "equipped" and not bonus and slot.get("isBound") is False
+                    and not slot.get("accountBound") and count > 0):
+                    item_id = slot["itemID"]
+                    tradable[item_id] = tradable.get(item_id, 0) + count
                 key = (slot["itemID"], bonus)
                 if key in merged:
                     merged[key][1] += count
                 else:
                     merged[key] = [slot["itemID"], count, info[3] if info else str(slot["itemID"])] + ([list(bonus)] if bonus else [])
         person.update({part: list(rows.values()) for part, rows in parts.items()})
+        person["tradable"] = list(sorted(tradable.items()))
         characters.append(person)
     return {"at": iso(save.stat().st_mtime), "characters": characters}
 
@@ -301,6 +307,26 @@ def gear_section(root, slug, cache, notes, workers=4, now=None, known=()):
     return {"at": max(times), "computedAt": iso(time.time() if now is None else now), "character": slug, "specs": specs}
 
 
+def active_route_needs(professions):
+    path = Path("~/.config/wow-forever/route.json").expanduser()
+    if not path.is_file() or not professions:
+        return []
+    route = json.loads(path.read_text(encoding="utf-8"))
+    start = re.search(r"（(\d+)→\d+", route.get("name", ""))
+    skill = professions["skills"].get("164", {}).get("skill")
+    if not start or int(start[1]) != skill or not route["name"].startswith("鍛造路線"):
+        return []
+    needs = {}
+    for group, field in [("buy", "qty"), ("hold", "use")]:
+        for row in route.get(group, []):
+            count = row.get(field)
+            if isinstance(count, int) and count > 0:
+                name = row["item"]
+                previous = needs.get(name, (0, None))
+                needs[name] = (previous[0] + count, row.get("vendor") or previous[1])
+    return [[name, count, limit] for name, (count, limit) in needs.items()]
+
+
 def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=False):
     """(snapshot, notes). A part whose save is missing or unreadable is null, with a note."""
     root = Path(root)
@@ -331,6 +357,13 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=Fal
     part("auctionator", lambda: auctionator_section(saves[0], suffixes) if saves else None)
     synd = si.find_saved_files(root)
     part("syndicator", lambda: syndicator_section(synd[0]) if synd else None)
+    if snapshot["syndicator"] and slug:
+        try:
+            for person in snapshot["syndicator"]["characters"]:
+                if person["slug"] == slug:
+                    person["routeNeeds"] = active_route_needs(snapshot.get("professions"))
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            notes.append(f"鍛造路線：{type(error).__name__} {error}")
     snapshot["gear"] = None
     if gear and slug and snapshot["auctionator"] and snapshot["syndicator"]:
         cache = cache or Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip"

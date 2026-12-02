@@ -11,6 +11,10 @@ id = "41656027e480400dbba01b2fa114d68c"
 [triggers]
 crons = ["12,27,42,57 * * * *", "0 2 * * *"] # Daily Discord report at 10:00 Asia/Taipei
 
+[vars]
+DISCORD_MARKET_ALERTS = true
+DISCORD_PRICE_WATCH = { id = 23203, name = "熱情聖契", maxCopper = 750000 }
+
 [[durable_objects.bindings]]
 name = "DISCORD_ALERTS"
 class_name = "DiscordAlerts"

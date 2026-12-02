@@ -603,7 +603,8 @@ async function buildOwnerBrief(ctx, category, zone, done) {
   };
   const brief = levelingBrief({ record, pick, owner, character, zone, category, done, privateView: true, now: ctx.now(),
     nameOf: id => catalog?.byId.get(id)?.name || String(id) });
-  return { brief, character, sources: view?.header.sources ?? [], marketAt: view?.updatedAt ?? null };
+  return { brief, character, owner, nameOf: id => catalog?.byId.get(id)?.name,
+    sources: view?.header.sources ?? [], marketAt: view?.updatedAt ?? null };
 }
 
 const itemQuery = {

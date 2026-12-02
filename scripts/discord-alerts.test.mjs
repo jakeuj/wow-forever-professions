@@ -13,7 +13,7 @@ function report(buy, watch = []) {
 function fixture() {
   const store = new Map();
   const storage = { get: async key => structuredClone(store.get(key)), put: async (key, value) => store.set(key, structuredClone(value)) };
-  const env = { DISCORD_WEBHOOK_URL: 'configured' };
+  const env = { DISCORD_WEBHOOK_URL: 'configured', SNAPSHOTS: { get: async () => null } };
   const server = new DiscordAlerts({ storage }, env);
   let input = report([]);
   const messages = [];
@@ -144,6 +144,13 @@ const morning = '2026-12-02T10:00:00+08:00';
 const auctionAt = '2026-12-02T09:41:00+08:00';
 const official = { schema: 1, region: 'tw', ruleset: 1, house: 113, source: 'official', updatedAt: auctionAt,
   depth: { 279960: [[500, 4]], 3928: null } };
+const disenchantDepth = {
+  647: [[27999, 2], [29000, 4]], 833: [[25000, 1]], 20725: [[40000, 3]],
+  811: [[28000, 1]], // After the sale fee, the expected profit is exactly 1 gold.
+  720: [[50000, 1]], 11084: [[70000, 2]], // Guaranteed profit, but the buyout is exactly 5 gold.
+  15324: [[37700, 1]], 16204: [[2428, 69]], 16203: [[46567, 10]], 14344: [[32099, 11]], // Some outcomes lose money.
+  754: [[10000, 1]], // Missing a material price.
+};
 function dailyFixture(t, buy = []) {
   t.mock.method(Date, 'now', () => Date.parse(morning));
   const f = fixture();
@@ -153,6 +160,127 @@ function dailyFixture(t, buy = []) {
   f.setInput(input);
   return { ...f, input };
 }
+
+test('庫存和歷史不可用時，日報與每次檢查仍以官方價階篩出拆解買點', async t => {
+  const f = dailyFixture(t);
+  f.server.brief = async () => { throw Error('個人存檔無法取得'); };
+  f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: disenchantDepth });
+  const { content } = await f.call('daily-preview');
+  const checkList = message => {
+    assert.match(message, /附魔拆解買點/u);
+    assert.match(message, /命運｜一口價 2金 79銀 99銅 ×2｜每件預期淨利 \+1金 0銀 1銅｜回本 100%/u);
+    assert.ok(message.includes('生命徽章') && message.indexOf('生命徽章') < message.indexOf('命運'));
+    assert.doesNotMatch(message, /密林戰斧|打鬥者手套|伯恩賽德步槍|復仇短劍/u);
+  };
+  checkList(content);
+  await f.call('test');
+  assert.equal((await f.call('daily')).daily.result, 'sent');
+  assert.equal(f.messages.at(-1), content);
+  const result = await f.call('check');
+  assert.equal(result.result, 'sent');
+  assert.equal(result.budgetUsed, 1);
+  assert.deepEqual(result.disenchant, { at: auctionAt, matches: 2 });
+  checkList(f.messages.at(-1));
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  assert.equal(f.messages.length, 3);
+});
+
+test('過期、倒退或缺材料行情不會重置已提醒品項，回漲後再次符合則會提醒', async t => {
+  const f = dailyFixture(t);
+  f.setInput(null);
+  let snapshot;
+  f.server.env.SNAPSHOTS.get = async () => snapshot;
+  const quote = (time, buyout, material = [[40000, 3]]) => ({ ...official, updatedAt: `2026-12-02T${time}:00+08:00`,
+    depth: { 647: [[buyout, 1]], 20725: material } });
+  await f.call('test');
+  snapshot = quote('07:00', 20000);
+  assert.match((await f.call('daily-preview')).content, /官方價階待更新/u);
+  assert.equal((await f.call('check')).disenchant, null);
+  snapshot = quote('09:40', 20000);
+  assert.equal((await f.call('check')).result, 'sent');
+  snapshot = quote('09:39', 35000);
+  assert.equal((await f.call('check')).result, 'older_snapshot');
+  snapshot = quote('09:41', 20000, null);
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  snapshot = quote('09:42', 20000);
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  snapshot = quote('09:43', 35000);
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  snapshot = quote('09:44', 20000);
+  assert.equal((await f.call('check')).result, 'sent');
+  assert.equal(f.messages.length, 3);
+});
+
+test('個人與拆解買點同則發送，拆解先列十種，後續檢查可列其餘', async t => {
+  const f = dailyFixture(t, [{ ...potion, at: auctionAt }]);
+  const ids = [647, 811, 833, 1168, 1263, 1443, 2099, 2244, 2245, 2246, 16982];
+  const depth = Object.fromEntries(ids.map((id, index) => [id, [[10000 + index, 1]]]));
+  f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: { ...depth, 20725: [[40000, 3]] } });
+  await f.call('test');
+  const { content } = await f.call('daily-preview');
+  assert.equal(content.match(/每件預期淨利 \+/gu).length, 10);
+  assert.ok(content.length <= 2000);
+  assert.equal((await f.call('check')).budgetUsed, 1);
+  assert.match(f.messages.at(-1), /治療藥水 ×2/u);
+  assert.match(f.messages.at(-1), /另有 1 種符合條件/u);
+  assert.doesNotMatch(f.messages.at(-1), /熔岩犬皮靴/u);
+  assert.ok(f.messages.at(-1).length <= 2000);
+  assert.equal((await f.call('check')).budgetUsed, 2);
+  assert.match(f.messages.at(-1), /熔岩犬皮靴/u);
+  assert.doesNotMatch(f.messages.at(-1), /命運|治療藥水/u);
+});
+
+const libramWatch = { id: 23203, name: '熱情聖契', maxCopper: 750000 };
+
+test('指定價達上限且有貨就通知，庫存過期仍可查，重複到價不通知', async t => {
+  const f = dailyFixture(t);
+  f.setInput(null);
+  f.server.env.DISCORD_PRICE_WATCH = libramWatch;
+  let quote = [[750001, 1]];
+  f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: { ...official.depth, 23203: quote } });
+  await f.call('test');
+  const preview = await f.call('daily-preview');
+  assert.match(preview.content, /熱情聖契　75金 0銀 1銅 ×1，等價格回落（上限 75金 0銀 0銅）/u);
+  assert.equal((await f.call('check')).budgetUsed, 0);
+  quote = [[750000, 2], [770000, 3]];
+  const status = await f.call('check');
+  assert.equal(status.result, 'sent');
+  assert.equal(status.budgetUsed, 1);
+  assert.deepEqual(status.priceWatch, { ...libramWatch, at: auctionAt, buyout: 750000, units: 2, status: '已到價' });
+  assert.match(f.messages.at(-1), /熱情聖契.*×2，已到價/u);
+  assert.match(f.messages.at(-1), /market\/#fav=23203/u);
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  assert.equal(f.messages.length, 2);
+});
+
+test('指定價與拆解同則並共用額度，缺價或倒退保留去重，確定缺貨後重新到價可再提醒', async t => {
+  const f = dailyFixture(t);
+  f.setInput(null);
+  f.server.env.DISCORD_PRICE_WATCH = libramWatch;
+  const snapshot = (time, depth) => ({ ...official, updatedAt: `2026-12-02T${time}:00+08:00`, depth });
+  const deal = [[740000, 1]];
+  let market = snapshot('09:40', { ...disenchantDepth, 23203: deal });
+  f.server.env.SNAPSHOTS.get = async () => market;
+  await f.call('test');
+  assert.equal((await f.call('check')).budgetUsed, 1);
+  assert.match(f.messages.at(-1), /指定價買點/u);
+  assert.match(f.messages.at(-1), /附魔拆解買點/u);
+  market = snapshot('09:39', { ...official.depth, 23203: [[760000, 1]] });
+  assert.equal((await f.call('check')).result, 'older_snapshot');
+  market = snapshot('09:41', { ...official.depth, 23203: null });
+  assert.equal((await f.call('check')).priceWatch.status, '價階無法判讀');
+  market = snapshot('09:42', { ...official.depth, 23203: deal });
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  market = snapshot('09:43', official.depth);
+  assert.equal((await f.call('check')).priceWatch.status, '無掛單');
+  market = snapshot('09:44', { ...official.depth, 23203: deal });
+  assert.equal((await f.call('check')).budgetUsed, 2);
+  market = snapshot('09:45', { ...official.depth, 23203: [[780000, 1]] });
+  await f.call('check');
+  market = snapshot('09:46', { ...official.depth, 23203: deal });
+  assert.equal((await f.call('check')).result, 'daily_limit');
+  assert.equal(f.messages.length, 3);
+});
 
 test('日報在沒有買點或當日買點額滿時照發，預覽唯讀，重複觸發同日只寄一次', async t => {
   const f = dailyFixture(t);
@@ -166,6 +294,7 @@ test('日報在沒有買點或當日買點額滿時照發，預覽唯讀，重�
   assert.match(content, /超強治療藥水　價階無法判讀/u);
   assert.match(content, /美味鹿肉小漢堡　無掛單/u);
   assert.match(content, /目前沒有符合條件的個人買點/u);
+  assert.match(content, /目前沒有符合條件的拆解買點/u);
   assert.equal((await f.call('status')).daily, null);
   await Promise.all([f.call('daily'), f.call('daily')]);
   assert.deepEqual(f.messages.slice(1), [content]);
@@ -221,4 +350,93 @@ test('02:00 UTC 只發日報，10 點時段例行檢查可補送，其他時段�
   assert.deepEqual(fired.splice(0), ['/check', '/daily']);
   await publisher.scheduled({ cron, scheduledTime: Date.parse('2026-12-02T09:57:00+08:00') }, env);
   assert.deepEqual(fired, ['/check']);
+});
+
+test('主動買點只採同行情資料，急漲一次，兩份有效回落快照後可重發', async () => {
+  const f = fixture();
+  await f.call('test');
+  const now = Date.now();
+  const sample = (minutes, itemPrice, marketPrice, movement) => {
+    const updatedAt = new Date(now + minutes * 60000).toISOString();
+    const snapshot = { schema: 1, source: 'official', region: 'tw', ruleset: 1, house: 113,
+      updatedAt, depth: { 13457: [[itemPrice, 8]] } };
+    const recommendation = { ...snapshot, items: { 13457: { low: 10000, median: 15000, high: 22000,
+      prior: 8000, current: marketPrice, movement, supply: -0.35 } } };
+    return [snapshot, recommendation];
+  };
+  f.server.env.DISCORD_RAID_PLAN = { preset: 'onyxia', role: 'tank', at: new Date(now + 60 * 60_000).toISOString() };
+  const input = { character: 'main', brief: { buy: [], watch: [], favoritesCount: 0, inventoryAt: at }, owner: {
+    syndicator: { at: new Date(now - 1000).toISOString(), characters: [{ slug: 'main', classId: 2, level: 60, money: 2_000_000 }] },
+  } };
+  const [first, firstTrends] = sample(-60, 12500, 12500, 'rise');
+  const [, mismatched] = sample(-70, 12500, 12500, 'rise');
+  f.server.notificationData = async () => [first, input, mismatched];
+  await f.call('check');
+  assert.equal(f.messages.length, 1);
+  f.server.notificationData = async () => [first, input, firstTrends];
+  assert.equal((await f.call('check')).recommendations.matches, 1);
+  assert.match(f.messages[1], /提早補貨｜強效火焰防護藥水/u);
+  await f.call('check');
+  assert.equal(f.messages.length, 2);
+  for (const minute of [-50, -40]) {
+    const [snapshot, trends] = sample(minute, 25000, 25000, 'rise');
+    f.server.notificationData = async () => [snapshot, input, trends];
+    await f.call('check');
+  }
+  const [next, nextTrends] = sample(-30, 12000, 12000, 'rise');
+  f.server.notificationData = async () => [next, input, nextTrends];
+  await f.call('check');
+  assert.equal(f.messages.length, 3);
+});
+
+test('分解掛價獲利而近期低價可能賠時只進日報，唯讀預覽不消耗額度', async () => {
+  const f = fixture();
+  await f.call('test');
+  const updatedAt = new Date(Date.now() - 1000).toISOString();
+  const snapshot = { schema: 1, source: 'official', region: 'tw', ruleset: 1, house: 113, updatedAt,
+    depth: { 833: [[25000, 1]], 20725: [[40000, 20]] } };
+  const trends = { ...snapshot, items: { 20725: { materialLow: 20000 } } };
+  f.server.notificationData = async () => [snapshot, null, trends];
+  const preview = await f.call('daily-preview');
+  assert.match(preview.content, /生命徽章.*近期低價估.*部分產物可能虧損/u);
+  const status = await f.call('check');
+  assert.equal(status.budgetUsed, 0);
+  assert.equal(status.disenchant.matches, 1);
+  assert.equal(f.messages.length, 1);
+});
+
+test('行情判讀只供經認證的 Publisher 寫入，接受已驗證新資料且忽略過期和倒退資料', async () => {
+  const now = Date.now();
+  const saved = new Map();
+  const env = { PUBLISH_TOKEN: 'publisher', SNAPSHOTS: { get: async key => saved.get(key),
+    put: async (key, body) => saved.set(key, JSON.parse(body)) } };
+  const request = (options, token = 'publisher') => new Request('https://publisher/market-alert-trends.json', {
+    headers: { Authorization: 'Bearer ' + token }, ...options,
+  });
+  const payload = minutes => JSON.stringify({ schema: 1, region: 'tw', house: 113, ruleset: 1,
+    updatedAt: new Date(now - minutes * 60000).toISOString(), items: {} });
+  const put = (minutes, token) => publisher.fetch(request({ method: 'PUT', body: payload(minutes) }, token), env);
+  assert.equal((await put(15, 'other')).status, 401);
+  assert.equal((await publisher.fetch(request({}), env)).status, 405);
+  assert.equal((await put(185)).status, 400);
+  assert.equal((await put(15)).status, 204);
+  assert.equal((await put(20)).status, 204);
+  assert.deepEqual(saved.get('market-alert-trends'), JSON.parse(payload(15)));
+});
+
+test('開啟主動建議後，價階先到時等同輪摘要，指定價仍獨立檢查', async () => {
+  const f = fixture();
+  await f.call('test');
+  f.server.env.DISCORD_MARKET_ALERTS = true;
+  const updatedAt = new Date(Date.now() - 1000).toISOString();
+  const snapshot = { schema: 1, source: 'official', region: 'tw', ruleset: 1, house: 113, updatedAt,
+    depth: { 833: [[25000, 1]], 20725: [[40000, 20]], 23203: [[750000, 1]] } };
+  f.server.notificationData = async () => [snapshot, null, null];
+  assert.equal((await f.call('check')).result, 'market_trends_pending');
+  assert.equal(f.messages.length, 1);
+  assert.match((await f.call('daily-preview')).content, /同行情的走勢判讀待更新/u);
+  f.server.env.DISCORD_PRICE_WATCH = { id: 23203, name: '熱情聖契', maxCopper: 750000 };
+  assert.equal((await f.call('check')).budgetUsed, 1);
+  assert.match(f.messages[1], /熱情聖契/u);
+  assert.doesNotMatch(f.messages[1], /生命徽章/u);
 });

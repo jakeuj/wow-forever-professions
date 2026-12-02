@@ -42,6 +42,24 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 每天台灣時間 10:00 有一份固定 AH 日報，即時買點另計、每天最多兩則。日報列出這輪實際讀到的官方快照時間、磁石等常用品的最低單價與件數，並說明個人買點或暫緩建議的原因。問「日報有沒有寄」時，用 `discord-status` 看 `daily.day`（台灣日期）、`daily.at`（嘗試時間）、`daily.result`（收件結果）。`sent` 表示 Discord 已回覆訊息編號，`delivery_unknown` 表示保留本日紀錄以免重複；`daily` 為空表示尚無日報投遞紀錄。`lastCheck` 與 `budgetUsed` 屬於即時買點。
 
+日報和每次買點檢查都使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算，即時推播和個人買點共用每天兩則的額度。`discord-status` 的 `disenchant.at` 和 `disenchant.matches` 分別記錄上次檢查採用的快照與符合條件的品項數。
+
+指定價提醒由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時符合。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。日報會列當前價與上限，觸發時與其他即時買點合併，共用每天兩則額度。持續到價只提醒一次，回漲超過上限或確認缺貨後再到價才重新提醒。
+
+查指定價用 `discord-status` 的 `priceWatch` 核對上次採用的快照、價位、該價件數與狀態。要確認目前看到的行情，可用唯讀的 `discord-daily-preview`。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
+
+### 主動買賣建議
+
+每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-status` 的 `recommendations.at`、`matches` 與 `top` 確認實際讀到的時間、即時命中數與判讀理由，`discord-daily-preview` 可唯讀看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
+
+自動找懲戒與防護升級、團本一晚耗材、鍛造路線缺料與可出售的多餘庫存。星號收藏可供個人查價。團本物資預設按奧妮克希亞、防護及一晚用量試算，可在 Publisher 的 `[vars]` 指定 `DISCORD_RAID_PLAN = { preset = "onyxia", role = "tank", at = "2026-12-10T20:00:00+08:00" }`。自選場次時間填在 `at`，`preset` 可填 `onyxia` 或 `hyjal`，`role` 可填 `tank` 或 `damage`。有指定的場次且已滿級，才會在 72 小時內把確認急漲、供給收縮且有缺口的品項列為提早補貨。自動採買建議整批最多使用可用金 15%。
+
+即時通知仍合併在每天兩則內。同一訊號經過兩輪有效快照確認離開條件後，才會在再次命中時提醒。日報區分可處理品項、近期低價試算的分解觀察和適合等待的價格變動。分解收益按材料掛價估算，材料缺成交證據時列觀察。新模式由 `DISCORD_MARKET_ALERTS` 控制。NPC 價差以 Battle.net 物品資料的售價確認，收集程序每輪最多查 24 個低價候選。
+
+從已下載的 `auction-data` 目錄回放，可執行 `node scripts/collect-alert-trends.mjs --data <資料路徑>`。帶 `--hour <官方小時序號>` 可重播指定一輪，純回放只輸出摘要。部署順序是 Publisher 後接行情收集 workflow，再查狀態及日報預覽。
+
+### 判讀通知狀態
+
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
 
 回答「今天怎麼沒收到」時先做唯讀查詢。若玩家沒指明哪種通知，一併報告日報與即時買點。
@@ -52,6 +70,7 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 | 上次檢查結果 | 怎麼回答 |
 | --- | --- |
+| `market_trends_pending` | 已有官方價階，等待同一輪的走勢摘要。指定價仍會照常判斷。 |
 | `no_new_match` | 這輪沒有新的買點。已提醒且仍持續低價的物品也會得到這個結果。 |
 | `daily_limit` | 有新買點，但當天兩則額度已用完或保留。隔天重新比價。 |
 | `data_unavailable`、`older_snapshot` | 本輪無法取得採買資料，或收到的快照比已處理的舊。以後續更新為準。 |
