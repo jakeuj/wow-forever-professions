@@ -74,5 +74,5 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 公會官網、專業議事廳、個人整理頁、GitHub Pages、拍賣排程或 Cloudflare | [網站維護](references/profession-planner-site.md)。網站程式、來源與產物從 [README 維護地圖](../../../README.md#維護地圖)找。 |
 | 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 玩家問法與公開入口見[手機情報指南](https://jakeuj.com/wow-forever-professions/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 站主在線上（Gemini）的 MCP 要用本機存檔：推送 `owner_sync.py`、私人 MCP 網址、工具回傳的 `source` 與各來源時間 | [站主存檔上線](references/owner-sync.md) |
-| Discord 買點有沒有啟用、今天發了幾則、為什麼沒收到通知 | 用 `owner_sync.py discord-status` 核對狀態與資料時間。設定、首次測試與收件確認見 [Discord 買點通知](references/owner-sync.md#discord-買點通知)。 |
+| Discord 今天 10 點的 AH 日報有沒有寄、即時買點發了幾則、為什麼沒收到 | 用 `owner_sync.py discord-status` 的 `daily` 查日報，`lastCheck`、`result` 和 `budgetUsed` 查即時買點。設定與收件確認見 [Discord 買點通知](references/owner-sync.md#discord-買點通知)。 |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

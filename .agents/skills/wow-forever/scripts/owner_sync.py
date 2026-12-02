@@ -392,7 +392,9 @@ def worker(url, token, method="GET", snapshot=None, path="/owner-snapshot.json")
             return json.loads(text) if text else None
     except urllib.error.HTTPError as error:
         hint = {401: "token 不符：Worker 的 OWNER_PUSH_TOKEN 和本機的不一樣，或還沒設定",
-                400: "Worker 拒收：格式或時間不對", 404: "Worker 沒有快照", 413: "快照太大"}.get(error.code, "")
+                400: "Worker 拒收：格式或時間不對",
+                404: "Worker 沒有快照" if path == "/owner-snapshot.json" else "找不到推播管理端點",
+                413: "快照太大"}.get(error.code, "")
         sys.exit(f"Publisher {method}: HTTP {error.code} {hint}")
 
 
@@ -420,7 +422,8 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="push", choices=("push", "status", "setup", "mcp-url",
-                                                                      "discord-status", "discord-test", "discord-confirm-test", "discord-check"))
+                                                                      "discord-status", "discord-test", "discord-confirm-test", "discord-check",
+                                                                      "discord-daily", "discord-daily-preview"))
     parser.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
     parser.add_argument("--character", help="main character's API slug 名字-姓氏 (default: API 角色 slug in local.md)")
     parser.add_argument("--url", default=os.environ.get("DAWNBLADE_PUBLISH_URL", PUBLISH_URL), help="Publisher Worker URL")
@@ -444,7 +447,7 @@ def main():
         return None
     if args.command.startswith("discord-"):
         action = args.command.removeprefix("discord-")
-        result = worker(args.url, require_secret("push"), "GET" if action == "status" else "POST",
+        result = worker(args.url, require_secret("push"), "GET" if action in ("status", "daily-preview") else "POST",
                         path=f"/discord-alerts/{action}")
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return None

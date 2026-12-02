@@ -40,6 +40,8 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 ## Discord 買點通知
 
+每天台灣時間 10:00 有一份固定 AH 日報，即時買點另計、每天最多兩則。日報列出這輪實際讀到的官方快照時間、磁石等常用品的最低單價與件數，並說明個人買點或暫緩建議的原因。問「日報有沒有寄」時，用 `discord-status` 看 `daily.day`（台灣日期）、`daily.at`（嘗試時間）、`daily.result`（收件結果）。`sent` 表示 Discord 已回覆訊息編號，`delivery_unknown` 表示保留本日紀錄以免重複；`daily` 為空表示尚無日報投遞紀錄。`lastCheck` 與 `budgetUsed` 屬於即時買點。
+
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
 
 回答「今天怎麼沒收到」時先做唯讀查詢。把 `lastCheck` 轉成台灣時間，再依 `result` 回答。手機 Gemini 只能用 `get_my_ah_brief` 複查價格與缺額，當日額度與投遞結果要從站主本機讀取。
@@ -58,6 +60,8 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 | `discord-test` | 傳第一則測試。收到 Discord 訊息編號後開始檢查買點。測試獨立計數，已送達或送達未明時重跑都會保留原結果。 |
 | `discord-confirm-test` | 當狀態是 `delivery_unknown` 且站主已在指定頻道看到測試訊息時，記錄人工確認並啟用排程。此操作不發訊息。 |
 | `discord-check` | 立即重算一次，有新買點就會真的發送。同輪合併，每個台灣日最多兩則，持續命中只提醒一次。 |
+| `discord-daily-preview` | 唯讀預覽此刻的日報內容。 |
+| `discord-daily` | 補送本日報告到指定頻道。已送達或收件未明時，保留原紀錄。 |
 
 令狀需在 Publisher 的 `[vars]` 設定 `DISCORD_WRIT_ZONE`（繁中地圖名）與 `DISCORD_WRIT_MAX_PER_100_COPPER`（每 100 聲望最多付幾銅），重新部署後生效。兩欄留空時，令狀仍可透過 Gemini 主動查詢。若要停用 Discord 推播，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
 

@@ -27,7 +27,7 @@ flowchart TD
     P -->|"收到快照或定時檢查"| D["DiscordAlerts · Durable Object"]
     K -->|"行情與站主庫存"| D
     H -->|"七天掛價"| D
-    D -->|"新買點，每日最多兩則"| C["指定的私人 Discord 頻道"]
+    D -->|"10:00 日報一份；另發新買點，每日最多兩則"| C["指定的私人 Discord 頻道"]
     F --> V["手機瀏覽器"]
     G -->|"專案 wow-forever skill"| L["本機 Codex、Claude Code、Antigravity"]
     S --> L
@@ -90,6 +90,8 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 2. **收新快照就重算買點。** Publisher 在更新官方價階、收到私人存檔或每 15 分鐘排程時，使用與私人 MCP 共用的規則。練功消耗品須缺貨且達到七天低價門檻，裝備須目前可穿且值得升級。行情與歷史有效三小時，庫存與裝備資料有效一天。只知道最低單價、無法核對掛單件數時，留待下輪。令狀需先指定地圖及每百聲望的成本上限。固定品項可隨時用 `check_price_alerts` 查價。[採買計算](market/leveling-brief.mjs) · [通知篩選](guild/worker/discord.mjs)
 3. **Discord 主動提醒，Gemini 隨時追問。** Publisher 用 Worker secret 裡的 Webhook 把同輪買點合成一則訊息。Durable Object 在送出前先保存物品及額度，持續到價只提醒一次，每個台灣日最多兩則買點。第一則串接測試獨立計數。若 Discord 收件狀態不明，保留該筆以免重發。手機可開訊息裡的行情頁複查，也可以直接問 Gemini。Gemini 每日摘要另由帳戶安排。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook) · [Gemini 排程通知](https://support.google.com/gemini/answer/16316416)
 
+每天台灣時間 10:00，Publisher 另外送一份 AH 日報（UTC cron `0 2 * * *`）。日報以官方快照標記時間，列出常用品最低單價與該價件數，再用私人庫存判斷買點。若尚未收到當天 09:00 以後的官方快照、行情無法讀取或角色庫存過期，日報仍會說明缺少的資料。Durable Object 按台灣日期獨立記錄日報收件狀態。10 點當小時的例行檢查可補送漏跑或明確拒收的日報；收件未明時保留紀錄以免重複。
+
 | 下一批值得做的工具 | 已可重用 | 還需要什麼、適合放哪裡 |
 | --- | --- | --- |
 | 「我今晚去菲拉斯，能一起辦哪些事？」 | 令狀地區、等級、已交任務、採礦與釣魚資料 | 補可核對的交付點、前置和採集區。Pages 顯示通用地圖路線，私人 MCP 按玩家指定地區與進度刪減。 |
@@ -106,11 +108,12 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 | 同個裝備連續兩輪都便宜 | 兩次查詢都可報最新掛價 | 整段連續命中只發一次 |
 | 這輪庫存已足或售價過高 | 回「這輪可以等」，指定品項可查等待價 | 沒有新機會，Discord 略過 |
 
-| 驗證層 | 2026-12-01 台灣時間的狀態 | 如何重驗 |
+| 驗證層 | 最近一次驗證狀態（台灣時間） | 如何重驗 |
 | --- | --- | --- |
 | 正式 Reader 與私人 MCP | 已驗證。公開 `tools/list` 列五個工具，私人列八個。私人 `get_my_ah_brief` 的星號查詢成功，含分開的庫存、星號與行情時間 | 對正式 Reader 執行公開與私人唯讀呼叫，各比對工具清單。私人回應只在私人環境檢查。 |
 | 手機指南網頁 | 已用 360px 瀏覽器視窗驗證從首頁兩次點擊進入、複製問法與剪貼簿拒絕後手動複製 | 從首頁開「玩家工具」，再點「手機情報指南」。關閉 JavaScript 後仍可閱讀與展開說明。 |
 | 手機 Gemini App | 待帳戶實機確認 | 要求 Gemini 查磁石庫存與存檔時間，確認實際使用「黎明之劍」的私人工具。只回公開現價，就先檢查連接器帳戶與授權。 |
 | 個人機會推播 | 正式 Publisher 已啟用，站主確認指定 Discord 頻道收到測試。持續命中、空結果、過期資料與單日上限已通過自動測試。手機鎖屏到達與 Gemini 背景摘要待實機確認 | 用 `owner_sync.py discord-status` 查上次檢查與當日額度。對照指定頻道及手機通知設定。 |
+| 固定 AH 日報 | 2026-12-02 已部署每天 10:00 排程；當日手動補送取得 Discord 收件回覆 | 查看 `discord-status` 的 `daily` 日期、嘗試時間和結果，對照頻道裡的「部落 AH 日報」。 |
 
 改工具時先同步 Worker 的工具清單與手機 skill；改價格時效時一起核對網站、MCP 與此表。Pages、Reader、Publisher 有各自的發布入口。[部署方式與驗證指令](README.md#驗證)

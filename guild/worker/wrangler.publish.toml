@@ -9,7 +9,7 @@ id = "41656027e480400dbba01b2fa114d68c"
 
 # Checks KV at :12, :27, :42 and :57. At :12, the target is the previous hour.
 [triggers]
-crons = ["12,27,42,57 * * * *"]
+crons = ["12,27,42,57 * * * *", "0 2 * * *"] # Daily Discord report at 10:00 Asia/Taipei
 
 [[durable_objects.bindings]]
 name = "DISCORD_ALERTS"

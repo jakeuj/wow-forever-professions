@@ -16,7 +16,14 @@ function authenticated(request, token) {
 
 export default {
   async scheduled(controller, env) {
-    await Promise.all([collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check')]);
+    if (controller.cron === '0 2 * * *') {
+      await dispatchDiscord(env, 'daily');
+      return;
+    }
+    const jobs = [collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check')];
+    // During the same Taipei morning hour, recover a missed trigger or a definitive Discord rejection.
+    if (new Date(controller.scheduledTime).getUTCHours() === 2) jobs.push(dispatchDiscord(env, 'daily'));
+    await Promise.all(jobs);
   },
 
   async fetch(request, env, ctx) {
@@ -25,8 +32,8 @@ export default {
       const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1];
       if (!sameSecret(token, env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
       const action = path.slice('/discord-alerts/'.length);
-      if (!['status', 'test', 'confirm-test', 'check'].includes(action)) return new Response(null, { status: 404, headers });
-      if (request.method !== (action === 'status' ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
+      if (!['status', 'test', 'confirm-test', 'check', 'daily', 'daily-preview'].includes(action)) return new Response(null, { status: 404, headers });
+      if (request.method !== (['status', 'daily-preview'].includes(action) ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
       return dispatchDiscord(env, action);
     }
     // The owner's own saves have their own token (OWNER_PUSH_TOKEN), kept on their computer.
