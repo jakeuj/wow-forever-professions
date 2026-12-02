@@ -1,5 +1,30 @@
 export const groups = ['common', 'tank', 'healer', 'damage'];
 
+const basicSupplies = [
+  { id: 14530, name: '厚符文布繃帶', quantity: 10 },
+  { id: 13446, name: '極效治療藥水', quantity: 5 },
+];
+const manaSupplies = [{ id: 13444, name: '極效法力藥水', quantity: 10 }];
+
+export const raidPresets = {
+  onyxia: {
+    schema: 1,
+    title: '奧妮克希亞基本物資',
+    common: [...basicSupplies, { id: 13457, name: '強效火焰防護藥水', quantity: 5 }],
+    tank: [{ id: 13457, name: '強效火焰防護藥水', quantity: 3 }],
+    healer: manaSupplies,
+    damage: [],
+  },
+  hyjal: {
+    schema: 1,
+    title: '海加爾兩本基本物資',
+    common: basicSupplies,
+    tank: [],
+    healer: manaSupplies,
+    damage: [],
+  },
+};
+
 export function mergeItems(rows) {
   const items = new Map();
   for (const row of rows) {

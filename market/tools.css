@@ -42,7 +42,7 @@
 .tool-cards article { padding: .8rem; border: 1px solid #665337; border-radius: 6px; }
 
 @media (max-width: 640px) {
-  :where(body:has(#prices, #armory-search, #calculator)) .site-header {
+  :where(body:has(#prices, #armory-search, #calculator, #raid-title)) .site-header {
     height: auto;
     min-height: 77px;
     padding-block: 8px;

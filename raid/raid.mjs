@@ -1,6 +1,6 @@
 import { buyFromDepth, currentDepth, loadDepth, loadItems, money, quoteLabel } from '../market/quotes.mjs';
 import { copyButton, element, link, readLocal, saveLocal, shoppingButtons, table } from '../market/tools.mjs';
-import { groups, mergeItems, verifyPlan } from './model.mjs';
+import { groups, mergeItems, raidPresets, verifyPlan } from './model.mjs';
 
 const editor = document.querySelector('#raid-editor');
 const roleForm = document.querySelector('#raid-role');
@@ -9,6 +9,7 @@ const list = document.querySelector('#raid-checklist');
 const quote = document.querySelector('#raid-quote');
 const share = document.querySelector('#raid-share');
 const panel = document.querySelector('#raid-editor-panel');
+const presets = document.querySelector('#raid-presets');
 const [items, initialDepth] = await Promise.all([loadItems().catch(() => new Map()), loadDepth()]);
 const ids = new Map();
 for (const [id, name] of items) {
@@ -75,7 +76,7 @@ function render() {
     row.append(label);
     checklist.append(row);
   }
-  list.replaceChildren(element('h2', plan.title), rows.length ? checklist : element('p', '這個職責沒有待辦項目。'));
+  list.replaceChildren(element('h3', plan.title), rows.length ? checklist : element('p', '這個職責沒有待辦項目。'));
   renderQuote(rows, checked);
 }
 
@@ -114,6 +115,15 @@ editor.addEventListener('submit', event => {
     status.textContent = error.message;
   }
 });
+for (const button of presets.querySelectorAll('[data-raid-preset]')) {
+  button.addEventListener('click', () => {
+    load(raidPresets[button.dataset.raidPreset]);
+    panel.open = false;
+    roleForm.elements.role.focus();
+  });
+}
+presets.hidden = false;
+
 if (location.hash.startsWith('#plan=')) {
   try {
     load(JSON.parse(decodeURIComponent(location.hash.slice(6))));

@@ -2,7 +2,7 @@
 
 查證日期：2026-11-17（Asia/Taipei）。用來判斷哪些配方值得先買或先拿。每項標註可信度：
 
-- **官方**：Blizzard 公告或熱修。
+- **官方**：Blizzard 公告、熱修或 Battle.net 台服物品 API。
 - **客戶端**：阿莫比從永恆客戶端解出的物品、配方與效果文字。
 - **攻略**：第三方網站（warcraft.wiki.gg、Zockify、ConquestCapped、Warcraft Tavern、Timesaver 等）；部分是封測資料，可能變動。
 - **經典版**：1.12／Classic Era 的用量與來源，只能當線索。
@@ -11,9 +11,9 @@
 
 ## 團本時程
 
-- **官方**（台服日期，11/26 核對）：首批團本於 2026-12-10 開放。地深獸穴 10 人、8 王，海加爾山之巔 20 人、13 王，奧妮克希亞的巢穴 40 人且需要龍火護符。台服公告特別提醒挑戰奧妮克希亞時準備火焰抗性。 [Blizzard 台服團本總覽](https://worldofwarcraft.blizzard.com/zh-tw/news/24303009)
-- **攻略**：2027 春季再開兩個新團本，2027 夏季有翻新的經典團本與專業更新。熔火之心、黑翼之巢、安其拉與納克薩瑪斯都還沒有公告日期。
-- 因此經典版依熔火之心、黑翼之巢、安其拉與納克薩瑪斯排出的抗性裝與抗性藥水優先序，不能直接套用。
+台服 2026-12-10 開地深獸穴、海加爾山之巔與奧妮克希亞巢穴。開放時刻、門任、火抗與首晚物資見[團本開荒與備戰](raid-preparation.md)。
+
+2027 春季預計再開兩個新團本，夏季有翻新的經典團本與專業更新。各團本日期依正式公告。 [暴雪路線圖回顧](https://news.blizzard.com/zh-tw/article/24303862)
 
 ## 材料瓶頸
 
@@ -107,24 +107,24 @@
 - **貓鼬藥劑**：敏捷職業每場團必喝；客戶端顯示永恆持續 30 分鐘，用量比經典版多。
 - **強效力量藥劑**（配方名「巨人藥劑」）、**強效秘法藥劑**、**暗影之力藥劑**、**強效怒氣藥水**：近戰、法系、術士與戰士的常備品。
   - 強效秘法藥劑是全系法傷 +35、持續 1 小時，不是法系最高：超級能量精煉藥水是 +150、2 小時、死亡後仍有效（需 300）；只加單一系的暗影之力、神聖之力（原強效火力）和永恆新增的自然之力是 +40。它的配方是 50～63 級怪物與寶箱的稀有掉落，沒有商人賣（[Wowhead 永恆](https://www.wowhead.com/forever/tw/item=13493)，2026-11-27）。
-- **強效火焰防護藥水**：經典版用量最大的抗性藥水；永恆開放奧妮克希亞後就有需求。經典版配方由黑石塔的火印類怪物掉落。
+- **強效火焰防護藥水**（Battle.net 台服物品 API，2026-12-02）：物品 `13457` 吸收 1,950～3,250 火焰傷害，持續與冷卻皆為 2 分鐘。配方 `13494` 要煉金 290，材料為元素火焰、夢葉草、水晶瓶。黑石塔火印類怪物可查配方掉落；自用先比較成品與材料。 [永恆藥水](https://www.wowhead.com/forever/item=13457/greater-fire-protection-potion) · [配方](https://www.wowhead.com/forever/tw/item=13494)
 - **極效法力藥水**：經典版用量最大的藥水；2026-11-17 成品掛價低於材料，開團前沒有利潤。配方：極效法力藥水在西瘟疫之地凱爾達隆 (68.0, 77.5) 的幽靈商人瑪格努斯·霜鳴有賣（2.70g），他也賣配方：點水成氣（需 275，1.35g；[Wowhead 永恆](https://www.wowhead.com/forever/tw/npc=11278)，2026-11-27）。瑪格努斯·霜鳴必須先以 **55 級以上**角色解通靈學院入口外伊娃·薩克霍夫的任務線拿到並裝備飾品「**鬼魂精華**」才看得到（2026-11-28 站主 37 級實測無飾品看不到），且他販售的配方皆為**拾取後綁定**，不能透過拍賣場或分身代買。
-- **精煉藥劑**（泰坦、智慧、超級能量、多重抗性）：攻略對永恆來源說法不一（首領掉落或商人 Pix Xizzix），以遊戲內為準。
+- **精煉藥劑**（Battle.net 台服物品 API，2026-12-02）：泰坦 `13510` +1,200 生命、智慧 `13511` +2,000 法力、超級能量 `13512` +150 法傷、多重抗性 `13513` +25 全抗。持續 2 小時、死亡後保留，同時只能有一種。配方來源用遊戲內或同版實測核對。
 
 ### 永恆新增與改動
 
-- **海加爾精煉藥劑**（客戶端）：自然精度、侵略、精準、迅捷四種，耐力 +60，並且在海加爾山、海加爾山之巔與地深獸穴時另有命中 +5%、爆擊 +4%、被閃躲或招架 -5% 或加速 +5%，持續 2 小時。材料含死亡蓮花與新草藥（魔鼠草、惡夢葉草）。配方來源未知；有攻略寫 +30／+2%，客戶端數字與此不同。
+- **海加爾精煉藥劑**（Battle.net 台服物品 API，2026-12-02）：自然精度、侵略、精準、迅捷 `274273`～`274276` 各 +30 耐力。在海加爾山、海加爾山之巔和地深獸穴分別額外給命中 +2%、致命一擊 +2%、攻擊被閃躲或招架的機率 -2%、加速 +2%。持續 2 小時、死亡後保留，同時只能有一種。舊資料表曾列較高數值，開團後再核遊戲內提示。材料含死亡蓮花、魔鼠草或惡夢葉草，配方來源待確認。 [自然精度提示](https://www.wowhead.com/forever/item=274273/flask-of-natural-accuracy)
 - **商人青睞配方**（客戶端）：部落在貧瘠之地藥劑師杜芮蕾（50.0, 29.5）、聯盟在赤脊山妮娜·定火換。240 青睞：灰熊藥劑（力量 +25、爆擊 +2%）、極效狂亂藥水；180 青睞：極效法爆藥水、極效治癒者藥水，以及方陣、靈巧、凶暴、鯨魚、賢者藥劑。商人青睞由裝滿野外掉落的物資箱換取。
 - **改名**（官方 11/10 熱修）：「配方：強效火力藥劑」的成品改為神聖之力藥劑，加神聖傷害；配方本身在官方 API 與客戶端資料表也改名為「配方：神聖之力藥劑」。
 - **治療藥水移到急救**（攻略，Blizzard Watch 2026-10-16）：煉金的治療藥水配方不必買。
 
 ### 優先序較低
 
-- 強效自然、暗影、冰霜防護藥水：經典版是安其拉與納克薩瑪斯的需求，永恆尚未公告這些團本。
+- 強效自然、暗影、冰霜防護藥水依新團本的首週傷害紀錄少量補。
 
 ## 來源
 
-- [Blizzard 台服團本總覽](https://worldofwarcraft.blizzard.com/zh-tw/news/24303009)、[Blizzard 2026-11-10 熱修](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-november-10-2026)
+- [Blizzard 台服團本總覽](https://news.blizzard.com/zh-tw/article/24303009)、[Blizzard 2026-11-10 熱修](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-november-10-2026)
 - [Blizzard Watch：永恆路線圖](https://blizzardwatch.com/2026/09/13/world-warcraft-forevers-roadmap-gives-us-ann-idea-expect-rest-2026-summer-2027/)、[治療藥水改為急救](https://blizzardwatch.com/2026/10/16/first-aid-getting-new-recipes-updates-world-warcraft-forever/)
 - [warcraft.wiki.gg：轉化：軍團鋼](https://warcraft.wiki.gg/wiki/Transmute:_Legionite)、[永恆煉金配方](https://warcraft.wiki.gg/wiki/Forever_alchemy_recipes)、[獅心頭盔](https://warcraft.wiki.gg/wiki/Lionheart_Helm)
 - [Zockify 永恆鍛造配方](https://www.zockify.com/forever/professions/blacksmithing/recipes/)、[ConquestCapped 永恆新配方](https://conquestcapped.com/guides/wow-forever/wow-forever-new-recipes/)、[Warcraft Tavern 永恆煉金](https://www.warcrafttavern.com/forever/guides/alchemy/)、[Timesaver 專業冷卻](https://timesaver.gg/blog/wow-forever-profession-cooldowns-gold)

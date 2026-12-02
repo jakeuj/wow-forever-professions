@@ -4,20 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>團本備戰清單｜黎明之劍</title>
+  <meta name="description" content="魔獸世界永恆台服 12/10 首批團本攻略、奧妮克希亞龍火護符與火抗裝，以及可估價、勾選和分享的消耗品清單。">
+  <title>12/10 團本備戰清單｜黎明之劍</title>
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../market/tools.css">
   <script type="module" src="./raid.mjs"></script>
 </head>
 <body>
+  <a class="skip-link" href="#raid-title">跳至團本備戰</a>
   <header class="site-header">
     <a class="brand" href="../"><img src="../assets/crest.svg" alt="" width="34" height="38"><span>黎明之劍<small>魔獸世界：永恆</small></span></a>
     <nav aria-label="主要導覽"><a href="../market/#bulk">批量採購</a><a href="../professions/recipes/">製造估價</a></nav>
   </header>
   <main class="section-wrap">
-    <section class="tool-panel" aria-labelledby="raid-title">
-      <h1 id="raid-title">團本備戰清單</h1>
+    <section class="tool-panel">
+      <h1 id="raid-title" tabindex="-1">12/10 團本備戰清單</h1>
+      <p>三座團本於 <time datetime="2026-12-10">12/10（台灣時間）</time>開放，皆要求 60 級，預計每週重置。<time datetime="2026-12-02">12/2</time> 核對時，確切開放時刻尚未公布。</p>
+      <p><strong>這週先跑龍火護符門任，再刷裝和備一晚的消耗品。</strong> 要坦奧妮克希亞的夥伴，可順路在黑石塔上層刷野火斗篷。</p>
+      <nav class="tool-actions" aria-label="團本攻略導覽">
+        <a class="text-link" href="#raid-shopping">消耗品清單</a>
+        <a class="text-link" href="#onyxia">黑龍門任與打法</a>
+        <a class="text-link" href="#raid-gear">火抗與附魔</a>
+      </nav>
+      <div class="tool-cards">
+        <article>
+          <h2>地深獸穴</h2>
+          <p><strong>10 人・8 王</strong>　海加爾山、冬泉谷、黑喉要塞都有入口。</p>
+          <p>前五王掉徽章碎片，要有足夠的守望者聲望才能重鑄徽章並打開內門。首晚可先打前五王，開團前約定碎片由誰收。</p>
+          <a class="text-link" href="https://www.youtube.com/watch?v=SiSLScfbQmQ">暴雪團本前瞻</a>
+        </article>
+        <article>
+          <h2>海加爾山之巔</h2>
+          <p><strong>20 人・13 王</strong>　從諾達希爾附近入場，先打遠古守衛，再選路線。</p>
+          <p>先開海加爾山飛點，分配打斷、驅散和副坦接怪。客戶端可查部分首領技能，詳細打法待開放驗證。</p>
+          <a class="text-link" href="https://umbralmarket.com/forever/guides/hyjal-summit">海加爾山之巔技能資料</a>
+        </article>
+        <article>
+          <h2>奧妮克希亞巢穴</h2>
+          <p><strong>40 人・1 王</strong>　塵泥沼澤。每位團員都要把龍火護符放在背包裡。</p>
+          <p>主坦與副坦先準備火抗換裝。全團備強效火焰防護藥水，並記熟深呼吸走位。</p>
+          <a class="text-link" href="#onyxia">部落門任與三階段打法</a>
+        </article>
+      </div>
+      <p><a class="text-link" href="https://news.blizzard.com/zh-tw/article/24303009">暴雪台服公告</a></p>
+    </section>
+
+    <section id="raid-shopping" class="tool-panel" aria-labelledby="raid-shopping-title">
+      <h2 id="raid-shopping-title">依職責準備一晚的物資</h2>
+      <p>以 2～3 小時開荒估量。載入基本物資後，可按專精加上 10 份料理、藥劑與武器油，或依團隊需求調整數量。</p>
+      <div id="raid-presets" hidden>
+        <div class="tool-actions">
+          <button class="button-compact" type="button" data-raid-preset="onyxia">載入奧妮克希亞物資</button>
+          <button class="button-compact" type="button" data-raid-preset="hyjal">載入海加爾兩本物資</button>
+        </div>
+      </div>
       <p id="raid-status" class="tool-note" role="status"></p>
       <form class="tool-form" id="raid-role" hidden>
         <label>我的職責<select name="role"><option value="tank">坦克</option><option value="healer">治療</option><option value="damage">輸出</option></select></label>
@@ -37,6 +78,43 @@
         </form>
         <div class="tool-actions" id="raid-share"></div>
       </details>
+      <ul class="tool-steps">
+        <li><strong>全員</strong>　帶 10 條厚符文布繃帶、5 瓶極效治療藥水，修好裝備並補齊職業施法材料。</li>
+        <li><strong>奧妮克希亞</strong>　一般團員帶 5 瓶強效火焰防護藥水，坦克帶 8～10 瓶。一瓶吸收 1,950～3,250 點火焰傷害，持續 2 分鐘，等到預期會吃火傷時再喝。 <a class="text-link" href="https://www.wowhead.com/forever/item=13457/greater-fire-protection-potion">藥水效果</a></li>
+        <li><strong>治療與耗藍職</strong>　帶 8～10 瓶極效法力藥水。補師可加法力之油和日昇歐姆蛋（+55 治療、+10 耐力），有餘裕再帶黑暗符文或惡魔符文。 <a class="text-link" href="https://www.wowhead.com/forever/item=238639">料理效果</a></li>
+        <li><strong>輸出</strong>　物理依專精選貓鼬或力量藥劑，料理可選沙漠肉丸子（+20 力量）或大魚片（+40 攻強）。法系可用強效秘法藥劑和巫師之油。貓鼬與常用武器油持續 30 分鐘，備 6～8 次用量。 <a class="text-link" href="https://www.wowhead.com/forever/item=13452">貓鼬藥劑</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=20750">巫師之油</a></li>
+        <li><strong>精煉藥劑</strong>　坦克按需求選泰坦（+1,200 生命）或多重抗性（+25 全抗）。海加爾兩本的自然系列先等配方來源確認。世界增益進團本會消失。 <a class="text-link" href="../alchemy/#flasks">煉金配方與效果</a> · <a class="text-link" href="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026">暴雪熱修</a></li>
+      </ul>
+    </section>
+
+    <section id="onyxia" class="tool-panel">
+      <h2>奧妮克希亞門任與打法</h2>
+      <h3>部落龍火護符</h3>
+      <ol class="tool-steps">
+        <li>從荒蕪之地卡加斯接「鮮血與雷霆」，進黑石塔下層完成「督軍的命令」。</li>
+        <li>回奧格瑪找伊崔格與索爾。找有晉升印章的人開門，到黑石塔<strong>上層</strong>擊敗雷德·黑手。</li>
+        <li>找淒涼之地的雷克薩、到西瘟疫之地找巫女米蘭達。收黑龍眼、用龍形護符見艾博斯塔夫，完成四個顱骨試煉。</li>
+        <li>再次打黑石塔上層，向達基薩斯將軍拿黑龍勇士之血。回雷克薩領龍火護符，每位團員都要帶在背包裡。</li>
+      </ol>
+      <p><a class="text-link" href="https://www.wowhead.com/forever/guide/raids/onyxias-lair-attunement-guide">完整門任與位置</a> · <a class="text-link" href="https://news.blizzard.com/zh-tw/article/24303009">暴雪部落與聯盟任務說明</a></p>
+      <h3>開荒三階段</h3>
+      <ol class="tool-steps">
+        <li><strong>地面</strong>　主坦先進並讓龍頭朝牆。隊伍站龍身兩側，避開龍頭與龍尾，等仇恨穩了再輸出。</li>
+        <li><strong>約 65% 起飛</strong>　遠程分散打王，副坦與近戰接幼龍。深呼吸出現就橫向離開吐息路線。接近落地時留手。</li>
+        <li><strong>約 40% 落地</strong>　等主坦接穩再打，回兩側走位、避開熔岩。部落先排好薩滿戰慄圖騰支援主坦。</li>
+      </ol>
+      <p>轉階血量與分工參考經典版及永恆客戶端資料，上線後以實戰為準。 <a class="text-link" href="https://umbralmarket.com/forever/guides/onyxias-lair/onyxia">首領技能比對</a></p>
+    </section>
+
+    <section id="raid-gear" class="tool-panel">
+      <h2>火抗、裝備與附魔</h2>
+      <ul class="tool-steps">
+        <li><strong>黑龍火抗</strong>　龍火護符 +15、野火斗篷 +20，加上一般披風火焰抗性 +12，共 47 火抗，尚未計團隊增益。強效披風火焰抗性 +15 再多 3 點。團隊可依實戰調整，暴雪尚未公布固定門檻。 <a class="text-link" href="https://www.wowhead.com/forever/tw/item=16309">護符</a> · <a class="text-link" href="https://foreverdb.net/item/12905-wildfire-cape">披風掉落</a> · <a class="text-link" href="https://www.wowhead.com/forever/tw/spell=13657">+12 火抗附魔</a></li>
+        <li><strong>團本前裝備</strong>　用高等地城藍裝補齊空缺。坦克先看盾牌、護甲、耐力與防禦，再補仇恨。物理輸出先補武器與命中，法系補法傷與命中，治療補治療量與續航。</li>
+        <li><strong>常用附魔</strong>　鞋子移速 +8% 有助走位。坦裝可在胸、腿或手上用蠻皮護甲片補 +4 防禦技能及 +10 耐力。預計會長期穿的裝備再補高價附魔。 <a class="text-link" href="https://www.wowhead.com/forever/item=289559/enchant-boots-speed">鞋子速度</a> · <a class="text-link" href="https://www.wowhead.com/forever/item=279258/wild-leather-armor-kit">蠻皮護甲片</a></li>
+        <li><strong>防騎</strong>　順路打黑上拿龍人之盾。火抗換裝後再確認血量、防禦與仇恨。若以免受 63 級首領近戰致命一擊為目標，可參考 440 總防禦技能。 <a class="text-link" href="../endgame/#soulforge">魂鑄護胸與防禦散件</a></li>
+      </ul>
+      <p>冰霜、自然、暗影抗性裝與防護藥水可等新團本的實戰紀錄再添購。</p>
     </section>
   </main>
 </body>
