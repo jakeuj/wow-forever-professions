@@ -28,6 +28,20 @@
 
 傳承條件可證明名單，出場順序、技能觸發、掉落與抗性門檻等開放後驗證。公開團本頁把名單放在可展開區塊。 [正式客戶端成就表 CSV](https://wago.tools/db2/Achievement/csv?build=1.60.1.71139&locale=zhTW) · [正式客戶端條件表 CSV](https://wago.tools/db2/CriteriaTree/csv?build=1.60.1.71139&locale=zhTW)
 
+## 開放前查插件與客戶端
+
+- 問裝什麼能讓助理**現在**多一個參考來源時，直接查 `_forever_/Interface/AddOns` 內已裝插件的 `.toc` 和資料檔。未安裝的插件可從作者的發佈頁取得指定版本 ZIP，在暫存位置唯讀檢視，或查同一版的公開原始碼。查資料本身無需進遊戲或安裝。 [插件版本辨識](addon-maintenance.md#查證版本與相容性)
+- 比對套件實際內容、資料來源與版本。靜態攻略可能沿用舊版機制。DBM 是戰鬥警示，查證時要找到對應團本模組，並核對它在 Forever 啟用的事件與計時。插件各版本的覆蓋範圍用下表當定位線索，下次查證時重看當期套件。
+
+| 12/2 查證的插件 | 可查資料與位置 |
+| --- | --- |
+| 無限副本手冊 DungeonsForever 2.2.9 | `Core/RaidUI.lua` 的 `RU.DETAILS` 只有黑龍首領詳情。`Core/Data/zhTW/Data_DungeonGuide.lua` 仍寫 65%／40% 的經典版轉階。`RaidUI.lua` 的 `unlockAt` 是寫在插件裡的日期設定，台服開放時刻查暴雪公告。 [DungeonsForever 發佈檔](https://www.curseforge.com/wow/addons/dungeonsforever/files/9951663) |
+| ForeverDB 0.81.1 | `/fdb december` 可按角色查龍火護符、相關任務進度與團本鎖定。公開 ZIP 的 `ForeverDB/Data/Raids.lua` 有兩座新團本的 21 個首領名，技能 `ab` 與掉落 `loot` 都是空表。 [ForeverDB 發佈檔](https://www.curseforge.com/wow/addons/foreverdb/files/9961174) |
+| DBM – Forever and Vanilla `r837` | 公開套件有奧妮克希亞模組，地深獸穴與海加爾山之巔當時沒有專用首領模組。 [DBM 模組目錄](https://github.com/DeadlyBossMods/DBM-Vanilla/tree/r837/DBM-Raids-Vanilla) |
+
+- **法術線索**：按台服 `wowf` build 取 `locale=zhTW` 的 `SpellName` 與 `Spell` CSV，以 `ID` 對照 `Name_lang`、`Description_lang`、`AuraDescription_lang`。同名法術可能有多個 ID。例：`1.60.1.71139` 的安娜拉‧冰風「晦影印記」`1271352` 在光環欄寫觸碰虛無會立即死亡，「奇異點」`1293989` 在說明欄寫墜入會立即死亡。法術記錄可引用為正式客戶端線索，實際有無施放、轉階、週期與傷害等台服實戰驗證。看到傷害類型也不能直接推算抗性門檻。 [繁中法術名稱表](https://wago.tools/db2/SpellName/csv?build=1.60.1.71139&locale=zhTW) · [繁中法術說明表](https://wago.tools/db2/Spell/csv?build=1.60.1.71139&locale=zhTW)
+- **聲望線索**：地深獸穴的無瑕貓頭鷹雕像 `275985` 觸發任務 `97267`。兩份永恆任務資料都列完成後給 **1,500 看守者聲望**。目前可作為團本內的聲望來源線索，實際取得方式、能否重交及重鑄胸針的聲望等級仍待台服驗證。 [Wowhead 永恆繁中任務](https://www.wowhead.com/forever/tw/quest=97267/unsullied-owl-statuette) · [Icy Veins 任務與版本紀錄](https://db.icy-veins.com/wow-forever/quests/97267)
+
 ## 阿莫比副本資料
 
 12/2 核對，阿莫比副本庫採永恆客戶端 `1.60.1.71037` 與伺服器修正，台服 TACT 回 `1.60.1.71139`，官方副本手冊索引仍空。阿莫比可查入口、地形與技能說明。地深獸穴與海加爾山之巔目前是公告摘要。黑龍頁的首領位置、施放邏輯、血量條件和未採樣掉落採經典版 1.12 參考。核對既有地城掉落時優先看標有永恆擊殺或掉落次數的紀錄，例如黑上的野火斗篷。 [阿莫比副本資料](https://wowamobi.com/dungeons) · [阿莫比黑龍頁](https://wowamobi.com/dungeons/249) · [野火斗篷掉落](https://wowamobi.com/items/12905)
