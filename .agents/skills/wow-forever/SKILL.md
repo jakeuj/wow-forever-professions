@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、團本開荒與備戰、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情與 AH 推薦、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、團本開荒與備戰、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -53,6 +53,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 | 任務 | 參考 |
 | --- | --- |
+| 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色懲戒練功、防護打本的武器和裝備。 |
 | 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，同時查主角色練等採買與買裝分解轉賣。玩家指定用途時依對應列查詢。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
