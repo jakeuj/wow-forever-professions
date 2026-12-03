@@ -7,9 +7,11 @@ workers_dev = true
 binding = "SNAPSHOTS"
 id = "41656027e480400dbba01b2fa114d68c"
 
-# Checks KV at :12, :27, :42 and :57. At :12, the target is the previous hour.
+# The AuctionClock Durable Object dispatches each collection from the last snapshot's time. The
+# cron at :12, :27, :42 and :57 is the fallback (a snapshot 15 minutes overdue) and also runs the
+# Discord deal check and the hourly report's refresh.
 [triggers]
-crons = ["12,27,42,57 * * * *", "0 2 * * *"] # Daily Discord report at 10:00 Asia/Taipei
+crons = ["12,27,42,57 * * * *"]
 
 [vars]
 DISCORD_MARKET_ALERTS = true
@@ -22,3 +24,11 @@ class_name = "DiscordAlerts"
 [[migrations]]
 tag = "discord-alerts-v1"
 new_sqlite_classes = ["DiscordAlerts"]
+
+[[durable_objects.bindings]]
+name = "AUCTION_CLOCK"
+class_name = "AuctionClock"
+
+[[migrations]]
+tag = "auction-clock-v1"
+new_sqlite_classes = ["AuctionClock"]

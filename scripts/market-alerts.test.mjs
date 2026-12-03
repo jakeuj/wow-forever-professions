@@ -98,3 +98,21 @@ test('成交資料缺漏不補數，量價變動要有多輪支持並辨認單�
     ...result, updatedAt: new Date(now - hour).toISOString(),
   }, null, null, now), null);
 });
+
+test('賣出合計各部落角色可交易庫存，逐項寫出角色、位置與一週內到期的信件', () => {
+  const fall = { ...common, movement: 'fall', down: true, supply: 0.3, current: 5000, prior: 9000 };
+  const soon = Math.floor((now + 3 * 24 * hour) / 1000);
+  const main = person({ name: '主角', faction: 'Horde', tradable: [[7075, 4]],
+    places: { 7075: [['bags', 3], ['bankBag2', 1], ['auctions', 5]] } });
+  const alt = { slug: 'alt', name: '小號', faction: 'Horde', tradable: [[7075, 5]],
+    places: { 7075: [['mail', 5, soon]] } };
+  const other = { slug: 'ally', name: '聯盟', faction: 'Alliance', tradable: [[7075, 50]] };
+  const result = alertRecommendations({ ...market, depth: { 7075: [[5000, 60]] } },
+    { ...market, items: { 7075: fall } }, {
+      character: 'main', nameOf: id => names[id], brief: { buy: [], watch: [], favoritesCount: 0 },
+      owner: { syndicator: { at, characters: [main, alt, other] } },
+    }, null, now);
+  const [row] = result.rows;
+  assert.equal(row.quantity, 3);
+  assert.match(row.text, /主角 背包 3、第2個銀行背包 1、拍賣掛單 5；小號 信箱 5（12\/12 到期）$/u);
+});

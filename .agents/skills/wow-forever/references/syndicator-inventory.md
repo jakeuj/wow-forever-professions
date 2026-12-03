@@ -7,7 +7,7 @@ Battle.net API 只給已穿裝備，背包、銀行與信箱要靠插件存檔�
 - **回報位置**：每項寫角色、位置（背包、銀行本體、第幾個銀行背包、信箱、拍賣場掛單）和各處件數，並附存檔時間。`bankTabs` 第 1 個是銀行本體，第 2 個起依序是銀行背包（2026-12-03 主角色：本體 48 格，四個背包各 14 格）。`auctions` 是自己的拍賣掛單，腳本不列，要用 `load_data` 讀原始資料。整合背包插件會把格子合併重排，存檔格號對不上畫面，只報到銀行本體或第幾個銀行背包。
 - **讀取**：`python '<skill-dir>/scripts/syndicator_inventory.py' --root '<WoW 安裝根目錄>'`，可加 `--character`、`--item` 篩選或 `--json`。`SYNDICATOR_DATA.Characters["名 姓-PvP"]` 下的 `bags` 是各背包的格子陣列，Forever 銀行在 `bankTabs[n].slots`（`bank` 是空的），`mail` 是物品平鋪陣列；每格有 `itemID`、`itemCount`、`quality`、`itemLink`，空格是 `{}`。
 - **用在哪**：`scripts/auction_brief.py` 讀同一份存檔，扣掉已有的再推薦買、找可以賣的，並寫出在哪個角色的背包、銀行或信箱，見[行情快訊](auction-market.md#行情快訊現在該買賣什麼)。[專業練等試算](leveling-route.md)也用庫存扣除已持有的材料與設計圖。
-- **線上**：`scripts/owner_sync.py` 把同一份存檔推到 Worker，站主在 Gemini 用私人 MCP 的 `get_my_inventory` 查，見[站主存檔上線](owner-sync.md)。
+- **線上**：`scripts/owner_sync.py` 把同一份存檔推到 Worker，站主在 Gemini 用私人 MCP 的 `get_my_inventory` 查，見[站主存檔上線](owner-sync.md)。推送時每個角色另帶 `places`（`syndicator_inventory.places` 依位置列出：背包、銀行本體、第 N 個銀行背包、信箱與到期時間、自己的拍賣掛單），Discord 整點報告的賣出建議用它寫出每項在哪隻角色的哪裡。
 - **信箱**：拍賣場買到的物品先寄到信箱。站主說買到了、存檔裡卻還在信箱時，提醒去領。
 - **信件到期**：經典版信件放 30 天。拍賣場寄的信（得標物、流標或取消退回、賣出金幣）到期時連附件一起刪除。玩家互寄的信到期退回寄件人，退回後再放 30 天才刪除。已刪除的信只能開客服單申請恢復，不保證找回。永恆沒公告不同規則，每封信的剩餘天數以遊戲內信箱為準。[Mail system](https://warcraft.wiki.gg/wiki/Mail_system)
   - 存檔 `mail` 每格的 `expirationTime` 是 Unix 秒。開信箱時，Syndicator 用 `time()` 加該信剩餘天數；寄給分身、退信和在拍賣場買到時，直接記成 30 天後。存檔沒有寄件人，分不出拍賣信和分身寄的信，提醒時兩種結果都要說。

@@ -1,24 +1,32 @@
 import { SNAPSHOT_KEYS, MARKET_LIFETIME, marketExpiry, readSnapshot, snapshotExpiry } from './snapshots.mjs';
 import { collectAuctionIfNeeded } from './dispatch.mjs';
 import { ownerSnapshotResponse, sameSecret } from './owner.mjs';
-import { dispatchDiscord } from './discord.mjs';
+import { READ_ONLY_ACTIONS, dispatchDiscord } from './discord.mjs';
+import { collectionStatus, scheduleCollection } from './collect-clock.mjs';
 export { DiscordAlerts } from './discord.mjs';
+export { AuctionClock } from './collect-clock.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 function authenticated(request, token) {
   return !!token && sameSecret(request.headers.get('Authorization'), 'Bearer ' + token);
 }
 
+const count = value => Number.isSafeInteger(value) && value >= 0;
+
+// Craft rows from collect-alert-trends.mjs; anything else is dropped, the trends kept.
+function validCrafts(crafts) {
+  return crafts === undefined || (crafts && Array.isArray(crafts.rows) && crafts.rows.length <= 400
+    && crafts.rows.every(row => row && Number.isSafeInteger(row.recipe) && Number.isSafeInteger(row.product)
+      && typeof row.name === 'string' && row.name.length <= 100 && typeof row.profession === 'string'
+      && [row.output, row.cost, row.low, row.units, row.profit].every(count)
+      && [row.low7, row.high7].every(value => value === null || count(value))
+      && (row.belowCost === null || (row.belowCost >= 0 && row.belowCost <= 1))));
+}
+
 export default {
   async scheduled(controller, env) {
-    if (controller.cron === '0 2 * * *') {
-      await dispatchDiscord(env, 'daily');
-      return;
-    }
-    const jobs = [collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check')];
-    // During the same Taipei morning hour, recover a missed trigger or a definitive Discord rejection.
-    if (new Date(controller.scheduledTime).getUTCHours() === 2) jobs.push(dispatchDiscord(env, 'daily'));
-    await Promise.all(jobs);
+    await Promise.all([collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check'),
+      dispatchDiscord(env, 'hourly')]);
   },
 
   async fetch(request, env, ctx) {
@@ -27,14 +35,20 @@ export default {
       const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1];
       if (!sameSecret(token, env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
       const action = path.slice('/discord-alerts/'.length);
-      if (!['status', 'test', 'confirm-test', 'check', 'daily', 'daily-preview'].includes(action)) return new Response(null, { status: 404, headers });
-      if (request.method !== (['status', 'daily-preview'].includes(action) ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
-      return dispatchDiscord(env, action);
+      if (!['status', 'test', 'confirm-test', 'check', 'hourly', 'hourly-preview', 'daily', 'daily-preview'].includes(action)) {
+        return new Response(null, { status: 404, headers });
+      }
+      if (request.method !== (READ_ONLY_ACTIONS.includes(action) ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
+      const response = await dispatchDiscord(env, action, { force: action === 'hourly' });
+      if (action !== 'status' || !response.ok) return response;
+      return Response.json({ ...await response.json(), collection: await collectionStatus(env) }, { headers });
     }
     // The owner's own saves have their own token (OWNER_PUSH_TOKEN), kept on their computer.
     if (path === '/owner-snapshot.json') {
       const result = await ownerSnapshotResponse(request, env, headers);
-      if (result.ok && request.method === 'PUT') ctx?.waitUntil(dispatchDiscord(env, 'check'));
+      if (result.ok && request.method === 'PUT') {
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly')]));
+      }
       return result;
     }
     if (!authenticated(request, env.PUBLISH_TOKEN)) return new Response(null, { status: 401, headers });
@@ -68,9 +82,10 @@ export default {
       }
       const previous = await env.SNAPSHOTS.get('market-alert-trends', 'json');
       if (!(Date.parse(previous?.updatedAt) >= stamp)) {
+        if (!validCrafts(snapshot.crafts)) delete snapshot.crafts;
         await env.SNAPSHOTS.put('market-alert-trends', JSON.stringify(snapshot),
           { expiration: Math.floor((stamp + MARKET_LIFETIME) / 1000) });
-        ctx?.waitUntil(dispatchDiscord(env, 'check'));
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly')]));
       }
       return new Response(null, { status: 204, headers });
     }
@@ -100,7 +115,8 @@ export default {
       const previous = await env.SNAPSHOTS.get(key, 'json');
       if (!(marketExpiry(previous) > now && Date.parse(previous.updatedAt) >= stamp)) {
         await env.SNAPSHOTS.put(key, JSON.stringify(snapshot), { expiration: Math.floor(expires / 1000) });
-        ctx?.waitUntil(dispatchDiscord(env, 'check'));
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly'),
+          scheduleCollection(env, snapshot.updatedAt)]));
       }
       return new Response(null, { status: 204, headers });
     }

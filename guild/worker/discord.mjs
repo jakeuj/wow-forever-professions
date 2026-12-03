@@ -6,6 +6,7 @@ import { notificationBrief } from './mcp.mjs';
 import { marketExpiry } from './snapshots.mjs';
 import { alertRecommendations, matchingAlertTrends } from '../../market/alert-recommendations.mjs';
 import { guide as levelingGuide } from '../../market/leveling-guide.mjs';
+import { knownCrafts } from '../../market/craft-profit.mjs';
 
 const hour = 3600_000;
 const eligible = new Set(['救急', '料理', '藥劑', '營地', '裝備']);
@@ -17,6 +18,9 @@ const copperPerGold = 10_000;
 const disenchantBuyoutLimit = 5 * copperPerGold;
 const disenchantProfitThreshold = copperPerGold;
 const discordContentLimit = 2000;
+const SUPPRESS_NOTIFICATIONS = 4096;
+// Wait this long after a snapshot for its trends before editing the hourly report without them.
+const trendsGrace = 15 * 60_000;
 const dayOf = now => new Date(now + 8 * hour).toISOString().slice(0, 10);
 const fresh = (stamp, now, hours) => Date.parse(stamp) <= now && now - Date.parse(stamp) < hours * hour;
 const price = copper => money(copper).replace(/^0金 /u, '').replace(/^0銀 /u, '');
@@ -130,16 +134,41 @@ function appendDisenchants(lines, entries, footer) {
   return appendMatches(lines, entries, maxChars, 10);
 }
 
-function morningReport(snapshot, input, state, env, now, summary) {
-  const day = dayOf(now);
-  const lines = ['**黎明之劍｜部落 AH 日報**', '產生 ' + formatTaipei(now, true) + '（台灣時間）'];
+function craftLines(trends, input, maxChars) {
+  const skills = input?.owner?.professions?.skills;
+  if (!trends?.crafts || !skills) return [];
+  const known = new Set(Object.values(skills).flatMap(row => row?.known ?? []));
+  const { picks, doubtful } = knownCrafts(trends.crafts, known);
+  const lines = ['**可做來賣（已學配方，淨利 ≥ 1金）**'];
+  const shown = [];
+  let room = maxChars - lines[0].length - 1;
+  for (const row of picks.slice(0, 3)) {
+    const history = row.low7 !== null ? '（7 天 ' + price(row.low7) + '～' + price(row.high7) + '）' : '';
+    const line = '• ' + row.name + (row.output > 1 ? '×' + row.output : '') + '｜一口價 ' + price(row.low)
+      + '（' + row.units + ' 件）｜材料 ' + price(row.cost) + '｜淨利 ' + price(row.profit) + history;
+    if (room < line.length + 1) break;
+    lines.push(line);
+    shown.push(row);
+    room -= line.length + 1;
+  }
+  if (!shown.length && picks.length) return [];
+  if (!picks.length) lines.push('已學配方目前沒有淨利 ≥ 1 金又穩定的。');
+  const rest = picks.length - shown.length;
+  const notes = [rest ? `另有 ${rest} 項` : '', doubtful.length ? `${doubtful.length} 項掛單少或常低於成本未列` : '']
+    .filter(Boolean).join('，');
+  if (notes && room >= notes.length + 1) lines.push(notes + '。');
+  return lines;
+}
+
+function hourlyReport(snapshot, input, state, env, now, summary) {
+  const lines = ['**黎明之劍｜部落 AH 整點報告**'];
   const expires = marketExpiry(snapshot);
   const hasMarket = Number.isFinite(expires) && Date.parse(snapshot.updatedAt) <= now;
   const current = hasMarket && expires > now;
+  const trends = current ? matchingAlertTrends(snapshot, summary) : null;
   const automatic = current && alertRecommendations(snapshot, summary, input, env.DISCORD_RAID_PLAN, now);
-  const morningAvailable = current && Date.parse(snapshot.updatedAt) >= Date.parse(day + 'T09:00:00+08:00');
-  lines.push('官方快照 ' + (hasMarket ? localTime(snapshot.updatedAt) : '尚無資料')
-    + (morningAvailable ? '' : '（上午 9 點起的新快照待確認）'));
+  lines.push('官方快照 ' + (hasMarket ? localTime(snapshot.updatedAt) + '｜下次約 '
+    + formatTaipei(Date.parse(snapshot.updatedAt) + hour, true).slice(-5) : '尚無資料') + '（台灣時間）');
   if (current) {
     lines.push('**常用品最低單價**');
     for (const { id, name } of dailyItems) {
@@ -156,7 +185,7 @@ function morningReport(snapshot, input, state, env, now, summary) {
   } else if (!fresh(input.brief.inventoryAt, now, 24)) {
     lines.push('個人庫存待更新，暫緩採買建議。請在遊戲 /reload 或登出，再同步存檔。');
   } else if (!automatic && !env.DISCORD_MARKET_ALERTS) {
-    const picks = morningAvailable && opportunities(input, env, now);
+    const picks = current && opportunities(input, env, now);
     if (!picks) lines.push('行情或歷史資料待更新，暫緩採買建議。');
     else if (picks.matches.size) {
       lines.push('**目前符合的個人買點**');
@@ -164,8 +193,9 @@ function morningReport(snapshot, input, state, env, now, summary) {
     }
     else lines.push('目前沒有符合條件的個人買點，這輪可以等。');
   }
-  const footer = ['上次買點檢查 ' + localTime(state.lastCheck) + '｜今日買點額度已用或保留 ' + state.count + '/2',
+  const footer = ['即時提醒今日 ' + state.count + '/2（會響）；這則每小時改寫、不響',
     '<' + guide + '>', '<' + disenchantGuide + '>'];
+  const room = () => discordContentLimit - [...lines, ...footer].join('\n').length - 32;
   if (automatic) {
     const dismantle = disenchantOpportunities(snapshot.depth, [], summary);
     const mainRows = automatic.rows.filter(row => row.id !== watch?.id);
@@ -173,29 +203,52 @@ function morningReport(snapshot, input, state, env, now, summary) {
     const actions = mainRows.filter(row => row.immediate).length;
     picks.splice(actions, 0, ...[...dismantle.observations].map(([key, text]) => [key, '分解觀察｜' + text]));
     lines.push('**主動 AH 建議**');
-    if (picks.length) appendMatches(lines, picks, discordContentLimit - [...lines, ...footer].join('\n').length - 32, 5);
+    if (picks.length) appendMatches(lines, picks, room(), 8);
     else lines.push('本輪沒有值得處理的品項。');
   } else if (current && env.DISCORD_MARKET_ALERTS) {
     lines.push('**主動 AH 建議**', '同行情的走勢判讀待更新。');
   } else if (current) appendDisenchants(lines, [...disenchantOpportunities(snapshot.depth).matches], footer);
   else lines.push('**附魔拆解買點**', '官方價階待更新，暫無法試算。');
-  return [...lines, ...footer].join('\n');
+  lines.push(...craftLines(trends, input, room()));
+  return { content: [...lines, ...footer].join('\n'), waiting: current && !!env.DISCORD_MARKET_ALERTS && !trends
+    && now - Date.parse(snapshot.updatedAt) < trendsGrace };
 }
 
-async function discordPost(secret, content) {
+function webhook(secret) {
   let url;
-  try { url = new URL(secret); } catch { return 'invalid_webhook'; }
-  if (url.origin !== 'https://discord.com' || !/^\/api\/webhooks\/\d+\/[\w-]+$/u.test(url.pathname)) return 'invalid_webhook';
+  try { url = new URL(secret); } catch { return null; }
+  if (url.origin !== 'https://discord.com' || !/^\/api\/webhooks\/\d+\/[\w-]+$/u.test(url.pathname)) return null;
+  return url;
+}
+
+async function discordPost(secret, content, flags = 0) {
+  const url = webhook(secret);
+  if (!url) return { result: 'invalid_webhook' };
   url.searchParams.set('wait', 'true');
   try {
     const response = await fetch(url.href, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, allowed_mentions: { parse: [] }, ...(flags ? { flags } : {}) }) });
     if (response.ok) {
       const message = await response.json();
-      return /^\d+$/u.test(message?.id) ? 'sent' : 'delivery_unknown';
+      return /^\d+$/u.test(message?.id) ? { result: 'sent', id: message.id } : { result: 'delivery_unknown' };
     }
+    return { result: response.status >= 500 ? 'delivery_unknown' : 'discord_http_' + response.status };
+  } catch { return { result: 'delivery_unknown' }; } // Discord may already have received a timed-out POST.
+}
+
+// Edit a message this webhook sent. 'not_found' means it was deleted: post a new one.
+async function discordEdit(secret, id, content) {
+  const url = webhook(secret);
+  if (!url || !/^\d+$/u.test(id)) return 'invalid_webhook';
+  url.pathname += '/messages/' + id;
+  try {
+    const response = await fetch(url.href, { method: 'PATCH', redirect: 'manual', signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+    if (response.ok) return 'sent';
+    if (response.status === 404) return 'not_found';
     return response.status >= 500 ? 'delivery_unknown' : 'discord_http_' + response.status;
-  } catch { return 'delivery_unknown'; } // Discord may already have received a timed-out POST.
+  } catch { return 'delivery_unknown'; }
 }
 
 export class DiscordAlerts {
@@ -206,12 +259,13 @@ export class DiscordAlerts {
   }
 
   fetch(request) {
-    const run = this.queue.then(() => this.handle(new URL(request.url).pathname));
+    const url = new URL(request.url);
+    const run = this.queue.then(() => this.handle(url.pathname, url.searchParams.get('force') === '1'));
     this.queue = run.catch(() => {});
     return run;
   }
 
-  async handle(path) {
+  async handle(path, force = false) {
     const now = Date.now();
     const db = this.storage;
     const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
@@ -219,21 +273,33 @@ export class DiscordAlerts {
     const report = () => Response.json({ test: state.test, testAt: state.testAt ?? null, testConfirmedBy: state.testConfirmedBy ?? null, day: state.day,
       budgetUsed: state.count, lastCheck: state.lastCheck ?? null, result: state.result ?? null,
       lastDelivery: state.lastDelivery ?? null, sources: state.sources ?? null, disenchant: state.disenchant ?? null,
-      priceWatch: state.priceWatch ?? null, recommendations: state.recommendations ?? null, daily: state.daily ?? null }, { headers: { 'Cache-Control': 'no-store' } });
+      priceWatch: state.priceWatch ?? null, recommendations: state.recommendations ?? null, hourly: state.hourly ?? null }, { headers: { 'Cache-Control': 'no-store' } });
     const save = async () => { await db.put('alerts', state); return report(); };
     if (path === '/status') return report();
     if (!this.env.DISCORD_WEBHOOK_URL) return new Response(null, { status: 503 });
-    if (path === '/daily' || path === '/daily-preview') {
-      const send = path === '/daily';
-      if (send && (state.test !== 'sent' || (state.daily?.day === state.day
-        && ['sent', 'delivery_unknown'].includes(state.daily.result)))) return report();
+    // The old daily report's commands now refresh the hourly report.
+    if (path === '/daily') { path = '/hourly'; force = true; }
+    if (path === '/daily-preview') path = '/hourly-preview';
+    if (path === '/hourly' || path === '/hourly-preview') {
+      const send = path === '/hourly';
+      if (send && state.test !== 'sent') return report();
       const [snapshot, input, summary] = await this.notificationData();
-      const content = morningReport(snapshot, input, state, this.env, now, summary);
-      if (!send) return Response.json({ content }, { headers: { 'Cache-Control': 'no-store' } });
-      // Reserve today's report before contacting Discord, independently of instant deal alerts.
-      state.daily = { day: state.day, at: new Date(now).toISOString(), result: 'delivery_unknown' };
-      await db.put('alerts', state);
-      state.daily.result = await this.post(content);
+      const { content, waiting } = hourlyReport(snapshot, input, state, this.env, now, summary);
+      if (!send) return Response.json({ content, waiting }, { headers: { 'Cache-Control': 'no-store' } });
+      const previous = state.hourly ?? {};
+      if (!force && waiting) {
+        state.hourly = { ...previous, result: previous.result ?? 'waiting_trends', waitingSince: snapshot.updatedAt };
+        return save();
+      }
+      if (!force && previous.messageId && previous.result === 'sent' && await db.get('hourly-content') === content) return report();
+      let result = previous.messageId ? await this.edit(previous.messageId, content) : 'not_found';
+      let messageId = previous.messageId ?? null;
+      if (result === 'not_found' || result === 'invalid_webhook') {
+        ({ result, id: messageId = null } = await this.postSilent(content));
+      }
+      state.hourly = { messageId, result, at: new Date(now).toISOString(), snapshotAt: snapshot?.updatedAt ?? null,
+        inventoryAt: input?.brief.inventoryAt ?? null };
+      await db.put('hourly-content', result === 'sent' ? content : null);
       return save();
     }
     if (path === '/confirm-test') {
@@ -248,7 +314,7 @@ export class DiscordAlerts {
       state.test = 'delivery_unknown';
       state.testAt = new Date(now).toISOString();
       await db.put('alerts', state);
-      state.test = await this.post('黎明之劍 AH 測試｜Discord 推播已接通。台灣時間 10:00 收日報，練功、指定價與附魔拆解即時買點每天合計最多兩則。');
+      state.test = await this.post('黎明之劍 AH 測試｜Discord 推播已接通。整點報告每小時改寫同一則訊息、不響；練功、指定價、主動建議與附魔拆解的即時買點每天合計最多兩則，會響。');
       if (state.test === 'sent') state.testConfirmedBy = 'discord';
       return save();
     }
@@ -373,11 +439,16 @@ export class DiscordAlerts {
   }
 
   brief() { return notificationBrief(this.env, this.env.DISCORD_WRIT_ZONE ?? ''); }
-  post(content) { return discordPost(this.env.DISCORD_WEBHOOK_URL, content); }
+  post(content) { return discordPost(this.env.DISCORD_WEBHOOK_URL, content).then(({ result }) => result); }
+  postSilent(content) { return discordPost(this.env.DISCORD_WEBHOOK_URL, content, SUPPRESS_NOTIFICATIONS); }
+  edit(id, content) { return discordEdit(this.env.DISCORD_WEBHOOK_URL, id, content); }
 }
 
-export function dispatchDiscord(env, action) {
+export const READ_ONLY_ACTIONS = ['status', 'daily-preview', 'hourly-preview'];
+
+export function dispatchDiscord(env, action, { force = false } = {}) {
   if (!env.DISCORD_ALERTS || !env.DISCORD_WEBHOOK_URL) return Promise.resolve(new Response(null, { status: 503 }));
   const stub = env.DISCORD_ALERTS.get(env.DISCORD_ALERTS.idFromName('owner'));
-  return stub.fetch('https://alerts.internal/' + action, { method: ['status', 'daily-preview'].includes(action) ? 'GET' : 'POST' });
+  return stub.fetch('https://alerts.internal/' + action + (force ? '?force=1' : ''),
+    { method: READ_ONLY_ACTIONS.includes(action) ? 'GET' : 'POST' });
 }

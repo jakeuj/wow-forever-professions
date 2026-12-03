@@ -172,6 +172,8 @@ def main():
     parser.add_argument("--hourly-dir", type=Path, help="also append stackables' price and units to <dir>/<date>.jsonl")
     parser.add_argument("--hourly-keep-days", type=int, default=56, help="Taiwan days of --hourly-dir files kept")
     parser.add_argument("--first-units", type=int, default=20, help="units averaged for the third --hourly-dir value")
+    parser.add_argument("--depth-out", type=Path,
+                        help="also write the snapshot's full price ladder here (read by collect-alert-trends.mjs --depth)")
     args = parser.parse_args()
 
     token = get_token()
@@ -226,13 +228,17 @@ def main():
                   f"{listed_before} last time; skipped as incomplete")
         return
 
+    depth = auction_depth(single_rows, stackable_rows)
+    if args.depth_out:
+        args.depth_out.write_text(json.dumps({"updatedAt": modified.isoformat(), "depth": depth},
+                                             separators=(",", ":")), encoding="utf-8")
     validators_changed = False
     if publisher:
         try:
             publisher.send("market-depth", {
                 "schema": 1, "source": "official", "region": args.region, "ruleset": args.ruleset,
                 "house": args.house, "updatedAt": modified.isoformat(),
-                "depth": auction_depth(single_rows, stackable_rows),
+                "depth": depth,
             })
         except (SnapshotError, URLError, TimeoutError):
             summarize("::warning::Price ladder could not be published; continuing with market history.")

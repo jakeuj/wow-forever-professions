@@ -1,6 +1,7 @@
 import { marketExpiry } from './snapshots.mjs';
+import { ensureCollection, nextCollectAt } from './collect-clock.mjs';
 
-// The Publisher's cron trigger starts the collector if its target hour is missing.
+// Starts auction-collect.yml (workflow_dispatch).
 // GITHUB_DISPATCH_TOKEN is a fine-grained token for this repository with
 // Actions: Read and write; a failed request throws, so it shows up as an error
 // in the Worker's cron events.
@@ -26,19 +27,23 @@ export async function dispatchAuctionCollect(env, fetcher = fetch, { forceRefres
   }
 }
 
+// Cron fallback. The AuctionClock Durable Object normally starts each collection about a
+// minute after the snapshot is due; this dispatches only when the ladder is missing or a new
+// snapshot is 15 minutes overdue (Thursday maintenance, a lost alarm), and restarts the clock.
+export const OVERDUE = 15 * 60_000;
+
 export async function collectAuctionIfNeeded(controller, env, { fetcher = fetch, now = Date.now() } = {}) {
-  const scheduled = new Date(controller.scheduledTime);
-  const hoursAgo = scheduled.getUTCMinutes() === 12 ? 1 : 0;
-  const hour = 3_600_000;
-  const target = (Math.floor(controller.scheduledTime / hour) - hoursAgo) * hour;
   const snapshot = await env.SNAPSHOTS.get('market-depth', 'json');
   const valid = marketExpiry(snapshot) > now;
   const updatedAt = snapshot?.updatedAt ?? null;
-  const details = { scheduledAt: scheduled.toISOString(), targetHour: new Date(target).toISOString(), updatedAt };
-  if (valid && Date.parse(updatedAt) >= target) {
-    console.info('Auction snapshot already available', details);
-    return;
+  const dueAt = valid ? nextCollectAt(updatedAt) : null;
+  const details = { scheduledAt: new Date(controller.scheduledTime).toISOString(), updatedAt,
+    dueAt: dueAt ? new Date(dueAt).toISOString() : null };
+  if (valid && now - dueAt < OVERDUE) {
+    console.info('Auction snapshot not overdue', details);
+  } else {
+    await dispatchAuctionCollect(env, fetcher, { forceRefresh: !valid });
+    console.info('Auction collection dispatched', { ...details, forceRefresh: !valid });
   }
-  await dispatchAuctionCollect(env, fetcher, { forceRefresh: !valid });
-  console.info('Auction collection dispatched', { ...details, forceRefresh: !valid });
+  await ensureCollection(env);
 }

@@ -1,8 +1,10 @@
 # Hourly: add the latest Horde auction snapshot from the Battle.net API to
 # auctions.json on the `auction-data` branch, which the market page reads, and the
 # stackables' price and units to hourly/<Taiwan date>.jsonl for time-of-day studies.
-# The Publisher Worker checks KV at :12, :27, :42 and :57 and dispatches only
-# when the target hour is missing. The API refreshes once an hour (minute drifts).
+# The Publisher Worker's AuctionClock dispatches this about a minute after the next
+# snapshot is due (the last one's time + 1 h); its cron at :12, :27, :42 and :57 only
+# steps in when a snapshot is 15 minutes overdue. The API refreshes once an hour, at a
+# minute that stays the same all week and moves after the Thursday maintenance.
 # Credentials come from repo Secrets.
 name: Collect Horde auction prices
 
@@ -40,7 +42,7 @@ jobs:
           DAWNBLADE_PUBLISH_TOKEN: ${{ secrets.DAWNBLADE_PUBLISH_TOKEN }}
         run: >-
           python3 scripts/collect-auctions.py --out auction-data/auctions.json
-          --hourly-dir auction-data/hourly --publish-depth
+          --hourly-dir auction-data/hourly --publish-depth --depth-out "$RUNNER_TEMP/market-depth.json"
           ${{ inputs.force_refresh && '--force-refresh' || '' }}
       - name: Summarize current auction risers for the homepage
         continue-on-error: true
@@ -57,7 +59,7 @@ jobs:
           if git -C auction-data diff --quiet -- auctions.json && [ "${{ inputs.force_refresh }}" != "true" ]; then
             exit 0
           fi
-          node scripts/collect-alert-trends.mjs --publish
+          node scripts/collect-alert-trends.mjs --publish --depth "$RUNNER_TEMP/market-depth.json"
       - name: Commit to the data branch
         working-directory: auction-data
         run: |

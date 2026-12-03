@@ -5,6 +5,7 @@ import reader from '../guild/worker/index.mjs';
 import publisher from '../guild/worker/publish.mjs';
 import { SNAPSHOT_LIFETIME } from '../guild/worker/snapshots.mjs';
 import { AUCTION_DISPATCH_URL, collectAuctionIfNeeded, dispatchAuctionCollect } from '../guild/worker/dispatch.mjs';
+import { AuctionClock, nextCollectAt, retryDelay } from '../guild/worker/collect-clock.mjs';
 import { buildRecipeIndex, searchRecipes } from '../professions/artisans/search.mjs';
 
 const sample = {
@@ -106,24 +107,80 @@ test('排程觸發拍賣收集：帶 token 呼叫 workflow_dispatch，失敗時�
   assert.equal(typeof publisher.scheduled, 'function');
 });
 
-test('四個排程各讀一次 KV，午夜 :12 仍補上一天的 23 時', async () => {
+test('排程只在新快照逾時 15 分鐘才補派工，每次只讀一次 KV', async () => {
   const cases = [
-    ['12', '15:41', false], ['12', '14:41', true], ['12', '16:06', false],
-    ['27', '16:26', false], ['27', '15:41', true], ['42', '16:41', false],
-    ['42', '15:41', true], ['57', '16:41', false], ['57', '15:41', true],
+    ['17:58', '16:47:10', false], ['18:03', '16:47:10', true], ['18:03', '17:47:10', false], ['16:12', '14:41:00', true],
   ];
-  for (const [minute, snapshotTime, shouldDispatch] of cases) {
-    const scheduledTime = Date.parse(`2026-11-25T16:${minute}:00Z`);
-    const updatedAt = `2026-11-25T${snapshotTime}:00Z`;
+  for (const [time, snapshotTime, shouldDispatch] of cases) {
+    const now = Date.parse(`2026-11-25T${time}:00Z`);
+    const updatedAt = `2026-11-25T${snapshotTime}Z`;
     const snapshot = { schema: 1, region: 'tw', ruleset: 1, house: 113, source: 'official', updatedAt, depth: { 3: [[1600, 1]] } };
     const kvReads = [];
     const env = { GITHUB_DISPATCH_TOKEN: 'synthetic', SNAPSHOTS: { get: async (...args) => { kvReads.push(args); return snapshot; } } };
     const dispatches = [];
     const fetcher = async (_url, init) => { dispatches.push(JSON.parse(init.body)); return new Response(null, { status: 204 }); };
-    await collectAuctionIfNeeded({ scheduledTime }, env, { fetcher, now: scheduledTime + 2 * 60_000 });
+    await collectAuctionIfNeeded({ scheduledTime: now }, env, { fetcher, now });
     assert.deepEqual(kvReads, [['market-depth', 'json']]);
-    assert.deepEqual(dispatches, shouldDispatch ? [{ ref: 'main' }] : []);
+    assert.deepEqual(dispatches, shouldDispatch ? [{ ref: 'main' }] : [], `${time} / ${snapshotTime}`);
   }
+});
+
+function clockFixture(t, market) {
+  const store = new Map();
+  let alarm = null;
+  const storage = { get: async key => structuredClone(store.get(key)), put: async (key, value) => store.set(key, structuredClone(value)),
+    getAlarm: async () => alarm, setAlarm: async time => { alarm = time; } };
+  const env = { GITHUB_DISPATCH_TOKEN: 'synthetic', SNAPSHOTS: { get: async () => market.value } };
+  const clock = new AuctionClock({ storage }, env);
+  const dispatches = [];
+  clock.fetcher = async (_url, init) => { dispatches.push(JSON.parse(init.body)); return new Response(null, { status: 204 }); };
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  return { clock, dispatches, store, alarm: () => alarm, at: time => { now = Date.parse(time); },
+    fire: async () => { alarm = null; await clock.alarm(); } };
+}
+
+const official = time => ({ schema: 1, region: 'tw', ruleset: 1, house: 113, source: 'official', updatedAt: time, depth: { 3: [[1, 1]] } });
+
+test('依上次快照時間排下一輪：到點派工，沒出就每 2 分鐘重試，十次後每 10 分鐘，拿到就排下一輪', async t => {
+  assert.equal(nextCollectAt('2026-12-03T09:47:10Z'), Date.parse('2026-12-03T10:47:55Z'));
+  assert.deepEqual([retryDelay(0), retryDelay(9), retryDelay(10)], [120_000, 120_000, 600_000]);
+  const market = { value: official('2026-12-03T09:47:10Z') };
+  const f = clockFixture(t, market);
+  f.at('2026-12-03T09:49:00Z');
+  const scheduled = await (await f.clock.fetch(new Request('https://clock/schedule', { method: 'POST',
+    body: JSON.stringify({ updatedAt: market.value.updatedAt }) }))).json();
+  assert.equal(scheduled.alarm, '2026-12-03T10:47:55.000Z');
+  f.at('2026-12-03T10:47:55Z');
+  await f.fire();
+  assert.deepEqual(f.dispatches, [{ ref: 'main' }]);
+  assert.equal(f.alarm(), Date.parse('2026-12-03T10:49:55Z'));
+  market.value = official('2026-12-03T10:47:12Z');
+  f.at('2026-12-03T10:49:55Z');
+  await f.fire(); // the Publisher's /schedule was lost: the alarm picks the new snapshot up
+  assert.equal(f.dispatches.length, 1);
+  assert.equal(f.alarm(), Date.parse('2026-12-03T11:47:57Z'));
+  for (let attempt = 0; attempt < 11; attempt++) {
+    f.at(new Date(f.alarm()).toISOString());
+    await f.fire();
+  }
+  assert.equal(f.dispatches.length, 12);
+  assert.equal(f.alarm() - Date.parse(f.store.get('clock').dispatchedAt), 600_000);
+});
+
+test('超過預期三小時就停手交給排程；部署後 ensure 依 KV 補排，舊快照不重複排', async t => {
+  const market = { value: official('2026-12-03T09:47:10Z') };
+  const f = clockFixture(t, market);
+  f.at('2026-12-03T09:50:00Z');
+  await f.clock.fetch(new Request('https://clock/ensure', { method: 'POST' }));
+  assert.equal(f.alarm(), Date.parse('2026-12-03T10:47:55Z'));
+  await f.clock.schedule('2026-12-03T08:47:00Z');
+  assert.equal(f.alarm(), Date.parse('2026-12-03T10:47:55Z'));
+  f.at('2026-12-03T13:48:00Z');
+  await f.fire();
+  assert.deepEqual([f.dispatches.length, f.store.get('clock').result, f.alarm()], [0, 'gave_up', null]);
+  await f.clock.ensure();
+  assert.equal(f.alarm(), null);
 });
 
 test('KV 無有效價階時要求補建，讀取失敗時保留錯誤', async () => {

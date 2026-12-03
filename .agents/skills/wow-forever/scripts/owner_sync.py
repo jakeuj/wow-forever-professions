@@ -8,6 +8,8 @@ Run it on the computer with the game, after /reload (or logging out):
     python3 owner_sync.py status          # what the Worker holds now
     python3 owner_sync.py setup           # make both secrets, print the wrangler commands
     python3 owner_sync.py mcp-url         # copy the private MCP address (for Gemini)
+    python3 owner_sync.py autosync install    # macOS: push by itself after each /reload or logout
+    python3 owner_sync.py discord-hourly-preview  # the hourly Discord report as it would read now
 
 What goes up, as one JSON of a few hundred KB, each part with its own save time:
 - scan: DungeonsForever's complete Horde scan (price levels per item; ids it could not read are
@@ -15,7 +17,8 @@ What goes up, as one JSON of a few hundred KB, each part with its own save time:
 - auctionator: Auctionator's last full scan: lowest price and units of every item listed on that
   day, and random-stat gear per bonus id ("gr:<item>:<suffix>" mapped with Data_Forever/Suffixes.lua).
 - syndicator: every character's level (from its worn item links), money, worn items, bags, bank
-  and mail.
+  and mail, and where each tradable stack sits (places: bags, bank body, Nth bank bag, mail with
+  its expiry, own auction listings).
 - gear: auction_gear.py's upgrades for the main character (API 角色 slug in local.md), for each
   spec of its class, from the scan above and Syndicator.
 The Publisher keeps a stored part when the pushed one is older, so pushing from a computer whose
@@ -34,6 +37,7 @@ import email.utils
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
 import secrets
 import shutil
@@ -60,6 +64,8 @@ READER_URL = "https://dawnblade-guild-data.jakeuj.workers.dev"
 HORDE = "PvP Horde"
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 USER_AGENT = "wow-forever-owner-sync/1.0"
+AUTOSYNC_LABEL = "com.wow-forever.owner-sync"
+AUTOSYNC_LOG = Path("~/Library/Logs/wow-forever-owner-sync.log").expanduser()
 PART_OF = {"equipped": "equipped", "bags": "bags", "bankTabs": "bank", "bank": "bank", "mail": "mail"}
 WHERE = {"equipped": "身上", "bags": "背包", "bankTabs": "銀行", "bank": "銀行", "mail": "信箱", "之前穿著": "之前穿著"}
 
@@ -231,8 +237,32 @@ def syndicator_section(save):
                     merged[key] = [slot["itemID"], count, info[3] if info else str(slot["itemID"])] + ([list(bonus)] if bonus else [])
         person.update({part: list(rows.values()) for part, rows in parts.items()})
         person["tradable"] = list(sorted(tradable.items()))
+        person["places"] = item_places(character)
         characters.append(person)
     return {"at": iso(save.stat().st_mtime), "characters": characters}
+
+
+def item_places(character):
+    """{item id: [[place, count], ...]} for tradable stacks (no bonus id, not bound), and for the
+    character's own auction listings. Mail rows add the mail's expirationTime (Unix seconds):
+    [place, count, expires], one row per expiry. Places as in syndicator_inventory.places."""
+    found = {}
+    for place, slot in si.places(character):
+        if not isinstance(slot, dict) or not isinstance(slot.get("itemID"), int):
+            continue
+        count = slot.get("itemCount") if isinstance(slot.get("itemCount"), int) else 1
+        info = ag.link_info(si.utf8(slot.get("itemLink") or ""))
+        if count <= 0 or (info and info[2]):
+            continue
+        if place != "auctions" and (slot.get("isBound") is not False or slot.get("accountBound")):
+            continue
+        when = slot.get("expirationTime") if place == "mail" else None
+        key = (slot["itemID"], place, int(when) if isinstance(when, (int, float)) else None)
+        found[key] = found.get(key, 0) + count
+    out = {}
+    for (item, place, when), count in found.items():
+        out.setdefault(str(item), []).append([place, count] + ([when] if when is not None else []))
+    return out
 
 
 def compact_gear(out):
@@ -450,13 +480,65 @@ def setup():
               f"npx wrangler secret put {name} --config {config}")
 
 
+def autosync(mode, root):
+    """macOS LaunchAgent that runs `push` when the game writes SavedVariables (/reload, logout).
+
+    Watches every account's SavedVariables folder; launchd starts it at most once a minute, and
+    --settle waits for the game to finish writing every addon's save first."""
+    if sys.platform != "darwin" or not shutil.which("launchctl"):
+        sys.exit("autosync 只支援 macOS；其他電腦在 /reload 後手動執行 owner_sync.py")
+    plist = Path("~/Library/LaunchAgents").expanduser() / f"{AUTOSYNC_LABEL}.plist"
+    target = f"gui/{os.getuid()}/{AUTOSYNC_LABEL}"
+    if mode == "status":
+        shown = subprocess.run(["launchctl", "print", target], capture_output=True, text=True)
+        if shown.returncode:
+            print("未安裝（或未載入）")
+            return
+        for line in shown.stdout.splitlines():
+            if line.strip().startswith(("state =", "runs =", "last exit code =")):
+                print(line.strip())
+        if plist.is_file():
+            for path in plistlib.loads(plist.read_bytes()).get("WatchPaths", []):
+                print(f"監看 {path}")
+        if AUTOSYNC_LOG.is_file():
+            print(f"紀錄 {AUTOSYNC_LOG}（最後幾行）：")
+            print("\n".join(AUTOSYNC_LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-8:]))
+        return
+    subprocess.run(["launchctl", "bootout", target], capture_output=True)
+    if mode == "uninstall":
+        plist.unlink(missing_ok=True)
+        print("已移除自動同步")
+        return
+    root = Path(root)
+    forever = root if root.name == "_forever_" else root / "_forever_"
+    folders = sorted({str(path.parent) for path in si.find_saved_files(root)})
+    if not folders:
+        sys.exit(f"{forever} 下找不到 Syndicator.lua；先在遊戲裡 /reload 一次")
+    require_secret("push")
+    plist.parent.mkdir(parents=True, exist_ok=True)
+    AUTOSYNC_LOG.parent.mkdir(parents=True, exist_ok=True)
+    plist.write_bytes(plistlib.dumps({
+        "Label": AUTOSYNC_LABEL,
+        "ProgramArguments": [sys.executable, str(Path(__file__).resolve()), "push", "--root", str(root), "--settle", "20"],
+        "WatchPaths": folders, "ThrottleInterval": 60, "ProcessType": "Background",
+        "StandardOutPath": str(AUTOSYNC_LOG), "StandardErrorPath": str(AUTOSYNC_LOG),
+        "EnvironmentVariables": {"PYTHONUNBUFFERED": "1", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"},
+    }))
+    subprocess.run(["launchctl", "bootstrap", f"gui/{os.getuid()}", str(plist)], check=True)
+    print(f"已安裝自動同步：{plist}")
+    for folder in folders:
+        print(f"監看 {folder}")
+    print(f"紀錄寫在 {AUTOSYNC_LOG}。第一次執行若跳出鑰匙圈存取提示（{SERVICE}），請按「永遠允許」。")
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", nargs="?", default="push", choices=("push", "status", "setup", "mcp-url",
-                                                                      "discord-status", "discord-test", "discord-confirm-test", "discord-check",
-                                                                      "discord-daily", "discord-daily-preview"))
+    parser.add_argument("command", nargs="?", default="push", choices=(
+        "push", "status", "setup", "mcp-url", "autosync", "discord-status", "discord-test", "discord-confirm-test",
+        "discord-check", "discord-hourly", "discord-hourly-preview", "discord-daily", "discord-daily-preview"))
+    parser.add_argument("mode", nargs="?", choices=("install", "uninstall", "status"), help="for autosync")
     parser.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
     parser.add_argument("--character", help="main character's API slug 名字-姓氏 (default: API 角色 slug in local.md)")
     parser.add_argument("--url", default=os.environ.get("DAWNBLADE_PUBLISH_URL", PUBLISH_URL), help="Publisher Worker URL")
@@ -466,6 +548,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="build without uploading")
     parser.add_argument("--out", type=Path, help="also write the snapshot to this file")
     parser.add_argument("--delete", action="store_true", help="with status: remove the Worker's snapshot")
+    parser.add_argument("--settle", type=float, default=0, help="wait this many seconds before reading the saves")
     args = parser.parse_args()
 
     if args.command == "setup":
@@ -478,11 +561,14 @@ def main():
         else:
             print(address)
         return None
+    if args.command == "autosync":
+        return autosync(args.mode or "status", ap.resolve_wow_root(args.root))
     if args.command.startswith("discord-"):
-        action = args.command.removeprefix("discord-")
-        result = worker(args.url, require_secret("push"), "GET" if action in ("status", "daily-preview") else "POST",
+        # discord-daily and discord-daily-preview are the old names of the hourly report's commands.
+        action = args.command.removeprefix("discord-").replace("daily", "hourly")
+        result = worker(args.url, require_secret("push"), "GET" if action in ("status", "hourly-preview") else "POST",
                         path=f"/discord-alerts/{action}")
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(result["content"] if action == "hourly-preview" else json.dumps(result, ensure_ascii=False, indent=2))
         return None
     if args.command == "status":
         token = require_secret("push")
@@ -496,6 +582,9 @@ def main():
             print(f"- {line}")
         return None
 
+    if args.settle:
+        time.sleep(args.settle)
+        print(f"== {datetime.datetime.now(TAIPEI):%m/%d %H:%M:%S} 自動同步")
     root = ap.resolve_wow_root(args.root)
     slug = args.character
     if not slug:

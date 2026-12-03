@@ -31,17 +31,17 @@ flowchart TD
     K -->|"官方價階、站主庫存與裝備"| D
     H -->|"七天掛價"| D
     J -.->|"同輪走勢，用於主動買賣建議"| D
-    D -->|"10:00 日報，另發即時提醒，每日最多兩則"| C["指定的私人 Discord 頻道"]
+    D -->|"整點報告改寫同一則（不響）；即時提醒每日最多兩則"| C["指定的私人 Discord 頻道"]
     F --> V["手機瀏覽器"]
     G -->|"專案 wow-forever skill"| L["本機 Codex、Claude Code、Antigravity"]
     S --> L
 ```
 
-虛線標示已合併至 `main` 的主動買賣建議資料流，待正式 Publisher 部署。
+虛線是同輪走勢與製造利潤摘要，由行情收集送給 Publisher。
 
-**行情與歷史。** Publisher 每小時在 :12、:27、:42、:57 檢查 KV。:12 補查上一小時，其餘檢查本小時。Actions 取得台區 PvP 部落 113 號單件掛單與可堆疊商品，同輪資料才發布。價階記每個單價有幾件，歷史記最低掛價，用於估算相對低點。官方資料約每小時換一批，分鐘會漂移。公會概況、工匠與配方另由每日台灣時間 07:20 的排程收集，實際完成時間看快照。[觸發邏輯](guild/worker/dispatch.mjs) · [拍賣收集](.github/workflows/auction-collect.yml) · [公會收集](.github/workflows/guild-collect.yml) · [永恆 API 實測](.agents/skills/wow-forever/references/battlenet-api.md)
+**行情與歷史。** 官方快照每小時換一批，同一週分鐘數固定，每週四維護後跳一次。Publisher 的 Durable Object `AuctionClock` 在價階寫入後，排在該快照時間加 60 分 45 秒派 Actions 去抓；還沒出就每 2 分鐘重試，十次後每 10 分鐘，逾時 3 小時停手。:12、:27、:42、:57 的 cron 是備援，只在新快照逾時 15 分鐘時派工，並在 alarm 遺失時補排。Actions 取得台區 PvP 部落 113 號單件掛單與可堆疊商品，同輪資料才發布。價階記每個單價有幾件，歷史記最低掛價，用於估算相對低點。公會概況、工匠與配方另由每日台灣時間 07:20 的排程收集，實際完成時間看快照。[排程](guild/worker/collect-clock.mjs) · [備援](guild/worker/dispatch.mjs) · [拍賣收集](.github/workflows/auction-collect.yml) · [公會收集](.github/workflows/guild-collect.yml) · [永恆 API 實測](.agents/skills/wow-forever/references/battlenet-api.md)
 
-**主動買賣的走勢摘要。** 同一個 Actions 工作流程用新一輪行情與既有逐時掛價、掛量生成摘要，經認證寫入 KV 的 `market-alert-trends` 鍵。Discord 比對價階與摘要的官方時間，兩者須屬同一輪且在三小時內。[走勢收集](scripts/collect-alert-trends.mjs) · [Publisher](guild/worker/publish.mjs) · [買賣判斷](market/alert-recommendations.mjs)
+**主動買賣的走勢摘要。** 同一個 Actions 工作流程用新一輪行情與既有逐時掛價、掛量生成摘要，經認證寫入 KV 的 `market-alert-trends` 鍵。同一步也用完整價階算配方庫每個配方的製造淨利，淨利 ≥ 1 金的一起送出。Discord 比對價階與摘要的官方時間，兩者須屬同一輪且在三小時內。[走勢收集](scripts/collect-alert-trends.mjs) · [製造利潤](market/craft-profit.mjs) · [Publisher](guild/worker/publish.mjs) · [買賣判斷](market/alert-recommendations.mjs)
 
 **公開與私人讀取。** GitHub Pages 由 `main` 根目錄發布。訪客開行情頁後，瀏覽器讀公開快照及歷史，網站星號留在該瀏覽器。Reader 的公開路由提供行情、公會資料與角色軍械庫。私人 MCP 驗證成功才可讀站主快照；寫入快照另用 Publisher 憑證。手機離開家中網路或遊戲電腦關機後，公開收集照常運作，私人查詢沿用雲端尚有效的最後存檔。[Reader](guild/worker/index.mjs) · [私人存取與逐段合併](guild/worker/owner.mjs) · [GitHub 行情歷史](https://github.com/jakeuj/wow-forever-professions/tree/auction-data)
 
@@ -99,7 +99,7 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 2. **收新快照就重算買賣建議。** Publisher 在收到官方價階、同輪走勢摘要、私人存檔或每 15 分鐘排程時檢查。主動模式從可穿的裝備、團本耗材、鍛造缺料與可交易庫存找機會，即使星號清單為空也會評估。用近期掛價、掛量與時段變化區分短期震盪和連續漲跌，再判斷要買、提早補貨、先賣一部分或觀望。個人判斷採用 24 小時內的庫存與裝備，熱情聖契的 75 金指定價只看官方價階。固定品項也可隨時用 `check_price_alerts` 查價。[買賣判斷](market/alert-recommendations.mjs) · [通知篩選](guild/worker/discord.mjs)
 3. **Discord 主動提醒，Gemini 隨時追問。** Publisher 用 Worker secret 裡的 Webhook 把同輪即時訊號合成一則訊息。Durable Object 在送出前先保存訊號及額度，同一訊號持續符合條件時只提醒一次，每個台灣日最多兩則即時提醒。第一則串接測試獨立計數。若 Discord 收件狀態不明，保留該筆以免重發。手機可開訊息裡的行情頁複查，也可以直接問 Gemini。Gemini 每日摘要另由帳戶安排。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook) · [Gemini 排程通知](https://support.google.com/gemini/answer/16316416)
 
-每天台灣時間 10:00，Publisher 另外送一份 AH 日報（UTC cron `0 2 * * *`）。日報以官方快照標記時間，列出常用品最低單價與該價件數，再用私人庫存判斷買點。主動模式也把適合等待的價格變動、缺少成交證據的分解利潤估算列入日報。若尚未收到當天 09:00 以後的官方快照、行情無法讀取或角色庫存過期，日報仍會說明缺少的資料。Durable Object 按台灣日期獨立記錄日報收件狀態。10 點當小時的例行檢查可補送漏跑或明確拒收的日報。收件未明時保留紀錄以免重複。
+整點報告取代原本 10:00 的日報：每份新快照與同輪走勢到齊後，Publisher 改寫頻道裡同一則訊息（第一則以靜音旗標發出，之後只改寫，手機不響）。報告以官方快照標記時間與預計下一份，列常用品最低單價、指定價、主動買賣建議與已學配方淨利 ≥ 1 金的成品。賣出建議加總各部落角色的可交易庫存，逐項寫出在哪隻角色的哪裡。私人存檔同步後也會改寫；內容沒變就不動。走勢逾時 15 分鐘未到時照發不含建議的版本，行情無法讀取或角色庫存過期時寫出缺少的資料。這台 Mac 可用 `owner_sync.py autosync install` 在每次 `/reload` 後自動同步存檔。
 
 | 下一批值得做的工具 | 已可重用 | 還需要什麼、適合放哪裡 |
 | --- | --- | --- |

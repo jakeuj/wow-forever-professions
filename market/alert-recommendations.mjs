@@ -24,15 +24,42 @@ export function matchingAlertTrends(snapshot, trends) {
     && trends.items && typeof trends.items === 'object' && !Array.isArray(trends.items) ? trends : null;
 }
 
-function rowText(row) {
+const placeNames = { bags: '背包', bank: '銀行本體', mail: '信箱', auctions: '拍賣掛單' };
+const maxPlaces = 4;
+
+export function placeName(place) {
+  const bag = /^bankBag(\d+)$/u.exec(place);
+  return bag ? '第' + bag[1] + '個銀行背包' : placeNames[place] ?? place;
+}
+
+const shortDate = seconds => new Date(seconds * 1000 + 8 * hour).toISOString().slice(5, 10).replace('-', '/');
+
+// "名字 背包 5、信箱 2（12/05 到期）；名字 銀行本體 3": mail expiring within a week gets its date.
+export function whereText(where, now) {
+  if (!where?.length) return '';
+  const byOwner = new Map();
+  for (const spot of where.slice(0, maxPlaces)) {
+    const expiring = spot.place === 'mail' && spot.expires * 1000 - now < 7 * 24 * hour
+      ? '（' + shortDate(spot.expires) + ' 到期）' : '';
+    const list = byOwner.get(spot.owner) ?? [];
+    list.push(placeName(spot.place) + ' ' + spot.count + expiring);
+    byOwner.set(spot.owner, list);
+  }
+  return [...byOwner].map(([owner, list]) => owner + ' ' + list.join('、')).join('；')
+    + (where.length > maxPlaces ? ' 等' : '');
+}
+
+function rowText(row, now) {
   const prefix = row.action + '｜' + row.name;
   const percent = row.trend?.prior > 0 && row.trend?.current > 0
     ? Math.round((row.trend.current / row.trend.prior - 1) * 100) : null;
   const change = percent === null ? '' : '，較昨日同時段 ' + (percent > 0 ? '+' : '') + percent + '%';
+  const where = whereText(row.where, now);
+  const place = where ? '｜' + where : '';
   if (row.cost) return prefix + ' ×' + row.quantity + '，合計 ' + moneyText(row.cost)
-    + '，單價上限 ' + moneyText(row.limit) + '（' + row.reason + change + '）';
+    + '，單價上限 ' + moneyText(row.limit) + '（' + row.reason + change + '）' + place;
   return prefix + (row.quantity ? ' ×' + row.quantity : '')
-    + (row.price ? '，一口價 ' + moneyText(row.price) : '') + '（' + row.reason + change + '）';
+    + (row.price ? '，一口價 ' + moneyText(row.price) : '') + '（' + row.reason + change + '）' + place;
 }
 
 function compareRank(a, b) {
@@ -45,6 +72,23 @@ function ownerItems(person) {
     for (const [id, count] of person[part] ?? []) owned.set(id, (owned.get(id) ?? 0) + count);
   }
   return owned;
+}
+
+// Tradable stacks of every Horde character in the save, and where each one sits. The bank and
+// mail are as of each character's last visit there.
+function holdings(characters) {
+  const totals = new Map();
+  const where = new Map();
+  for (const person of characters) {
+    if (person.faction && person.faction !== 'Horde') continue;
+    for (const [id, count] of person.tradable ?? []) totals.set(id, (totals.get(id) ?? 0) + count);
+    for (const [key, rows] of Object.entries(person.places ?? {})) {
+      const list = where.get(Number(key)) ?? [];
+      for (const [place, count, expires] of rows) list.push({ owner: person.name ?? person.slug, place, count, expires });
+      where.set(Number(key), list);
+    }
+  }
+  return { totals, where };
 }
 
 function raidNeeds(level, plan, now) {
@@ -264,11 +308,13 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
       }
     }
 
-    // Reserve materials for the active route or other uses present in the personal brief.
-    for (const [id, count] of person.tradable ?? []) {
+    // Sell what every character holds, keeping the main character's reserves for the active route
+    // or other uses present in the personal brief.
+    const held = holdings(owner.syndicator.characters);
+    for (const [id, count] of held.totals) {
       if (picks.has(id)) continue;
       const row = sellCandidate(id, count, reserves.get(id) ?? 0, snapshot, trends.items, nameOf(id), vendorPrices);
-      if (row) picks.set(id, row);
+      if (row) picks.set(id, { ...row, where: held.where.get(id) });
     }
     for (const row of vendorCandidates(snapshot, nameOf, vendorPrices, budget)) {
       if (picks.has(row.id) || row.cost > budget) continue;
@@ -278,7 +324,7 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
   }
 
   const rows = [...picks.values()].sort(compareRank).map(row => ({
-    ...row, key: 'market/' + row.direction + '/' + row.id, text: rowText(row),
+    ...row, key: 'market/' + row.direction + '/' + row.id, text: rowText(row, now),
   }));
   return { at: trends.updatedAt, knownInventory: !!knownInventory, rows };
 }

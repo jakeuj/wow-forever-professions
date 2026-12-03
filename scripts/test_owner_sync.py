@@ -115,6 +115,23 @@ class SectionTest(unittest.TestCase):
         self.assertEqual(person["bank"], [[9966, 1, "能量之雕花鎧甲", [12733]], [2589, 3, "亞麻布"]])
         self.assertEqual(person["mail"], [[2592, 2, "毛料"]])
 
+    def test_places_split_bank_body_bags_mail_expiry_and_auctions(self):
+        raw = LINEN.encode("utf-8").decode("latin-1")  # as LuaReader returns save text
+        linen = {"itemID": 2589, "itemCount": 5, "itemLink": raw, "isBound": False}
+        character = {
+            "bags": {1: {1: dict(linen), 2: {"itemID": 2589, "itemCount": 1, "itemLink": raw, "isBound": True}}},
+            "bankTabs": {1: {"slots": {1: dict(linen, itemCount=7)}},
+                         2: {"slots": {1: {}}}, 3: {"slots": {1: dict(linen, itemCount=2)}}},
+            "mail": {1: dict(linen, itemCount=3, expirationTime=1_800_000_000.5),
+                     2: dict(linen, itemCount=4, expirationTime=1_800_000_000),
+                     3: dict(linen, itemCount=1, expirationTime=1_700_000_000)},
+            "auctions": {1: {"itemID": 2589, "itemCount": 20, "itemLink": raw}},
+        }
+        self.assertEqual(sync.item_places(character), {"2589": [
+            ["bags", 5], ["bank", 7], ["bankBag2", 2],
+            ["mail", 7, 1_800_000_000], ["mail", 1, 1_700_000_000], ["auctions", 20]]})
+        self.assertEqual(sync.si.place_name("bankBag2"), "第 2 個銀行背包")
+
     def test_snapshot_without_dungeonsforever_or_gear(self):
         snapshot, notes = sync.build_snapshot(self.root, gear=False, now=SCAN.timestamp() + 600)
         self.assertEqual(notes, [])

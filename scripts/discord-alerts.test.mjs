@@ -19,8 +19,11 @@ function fixture() {
   const messages = [];
   server.brief = async () => input;
   server.post = async text => { messages.push(text); return 'sent'; };
+  const hourly = [];
+  server.postSilent = async text => { messages.push(text); hourly.push(['post', text]); return { result: 'sent', id: String(900 + hourly.length) }; };
+  server.edit = async (id, text) => { messages.push(text); hourly.push(['edit', id, text]); return 'sent'; };
   const call = async action => (await server.fetch(new Request('https://internal/' + action))).json();
-  return { server, messages, store, call, setInput: value => { input = value; } };
+  return { server, messages, hourly, store, call, setInput: value => { input = value; } };
 }
 
 test('測試只發一次且先於買點，同時檢查合併命中，跨台灣日期不重發持續低價', async () => {
@@ -126,10 +129,11 @@ test('Webhook 要求收件回條、保留指定討論串，收到訊息編號才
   assert.equal(outbound.mock.callCount(), 1);
 });
 
-test('日報內容與發送操作只供站主，唯讀請求不會發訊息', async () => {
+test('整點報告內容與發送操作只供站主，唯讀請求不會發訊息', async () => {
   const base = 'https://publish.example/discord-alerts/';
   const env = { OWNER_PUSH_TOKEN: 'owner', PUBLISH_TOKEN: 'guild' };
-  for (const [action, method] of [['test', 'POST'], ['daily', 'POST'], ['daily-preview', 'GET']]) {
+  for (const [action, method] of [['test', 'POST'], ['hourly', 'POST'], ['hourly-preview', 'GET'],
+    ['daily', 'POST'], ['daily-preview', 'GET']]) {
     for (const token of ['', 'guild']) {
       const req = new Request(base + action, { method, headers: { Authorization: 'Bearer ' + token } });
       assert.equal((await publisher.fetch(req, env)).status, 401);
@@ -161,11 +165,11 @@ function dailyFixture(t, buy = []) {
   return { ...f, input };
 }
 
-test('庫存和歷史不可用時，日報與每次檢查仍以官方價階篩出拆解買點', async t => {
+test('庫存和歷史不可用時，整點報告與每次檢查仍以官方價階篩出拆解買點', async t => {
   const f = dailyFixture(t);
   f.server.brief = async () => { throw Error('個人存檔無法取得'); };
   f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: disenchantDepth });
-  const { content } = await f.call('daily-preview');
+  const { content } = await f.call('hourly-preview');
   const checkList = message => {
     assert.match(message, /附魔拆解買點/u);
     assert.match(message, /命運｜一口價 2金 79銀 99銅 ×2｜每件預期淨利 \+1金 0銀 1銅｜回本 100%/u);
@@ -174,7 +178,7 @@ test('庫存和歷史不可用時，日報與每次檢查仍以官方價階篩�
   };
   checkList(content);
   await f.call('test');
-  assert.equal((await f.call('daily')).daily.result, 'sent');
+  assert.equal((await f.call('hourly')).hourly.result, 'sent');
   assert.equal(f.messages.at(-1), content);
   const result = await f.call('check');
   assert.equal(result.result, 'sent');
@@ -194,7 +198,7 @@ test('過期、倒退或缺材料行情不會重置已提醒品項，回漲後�
     depth: { 647: [[buyout, 1]], 20725: material } });
   await f.call('test');
   snapshot = quote('07:00', 20000);
-  assert.match((await f.call('daily-preview')).content, /官方價階待更新/u);
+  assert.match((await f.call('hourly-preview')).content, /官方價階待更新/u);
   assert.equal((await f.call('check')).disenchant, null);
   snapshot = quote('09:40', 20000);
   assert.equal((await f.call('check')).result, 'sent');
@@ -217,7 +221,7 @@ test('個人與拆解買點同則發送，拆解先列十種，後續檢查可�
   const depth = Object.fromEntries(ids.map((id, index) => [id, [[10000 + index, 1]]]));
   f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: { ...depth, 20725: [[40000, 3]] } });
   await f.call('test');
-  const { content } = await f.call('daily-preview');
+  const { content } = await f.call('hourly-preview');
   assert.equal(content.match(/每件預期淨利 \+/gu).length, 10);
   assert.ok(content.length <= 2000);
   assert.equal((await f.call('check')).budgetUsed, 1);
@@ -239,7 +243,7 @@ test('指定價達上限且有貨就通知，庫存過期仍可查，重複到�
   let quote = [[750001, 1]];
   f.server.env.SNAPSHOTS.get = async () => ({ ...official, depth: { ...official.depth, 23203: quote } });
   await f.call('test');
-  const preview = await f.call('daily-preview');
+  const preview = await f.call('hourly-preview');
   assert.match(preview.content, /熱情聖契　75金 0銀 1銅 ×1，等價格回落（上限 75金 0銀 0銅）/u);
   assert.equal((await f.call('check')).budgetUsed, 0);
   quote = [[750000, 2], [770000, 3]];
@@ -282,74 +286,126 @@ test('指定價與拆解同則並共用額度，缺價或倒退保留去重，�
   assert.equal(f.messages.length, 3);
 });
 
-test('日報在沒有買點或當日買點額滿時照發，預覽唯讀，重複觸發同日只寄一次', async t => {
+test('整點報告首次靜音新發，之後改寫同一則；內容不變不改寫，存檔更新會改寫，不占即時額度', async t => {
   const f = dailyFixture(t);
-  await f.call('daily');
+  await f.call('hourly');
   assert.equal(f.messages.length, 0);
   await f.call('test');
   f.store.get('alerts').count = 2;
-  const { content } = await f.call('daily-preview');
-  assert.match(content, /官方快照 .*09:41/u);
+  const { content } = await f.call('hourly-preview');
+  assert.match(content, /官方快照 .*09:41｜下次約 10:41/u);
   assert.match(content, /磁石　5銀 0銅 ×4/u);
   assert.match(content, /超強治療藥水　價階無法判讀/u);
   assert.match(content, /美味鹿肉小漢堡　無掛單/u);
   assert.match(content, /目前沒有符合條件的個人買點/u);
   assert.match(content, /目前沒有符合條件的拆解買點/u);
-  assert.equal((await f.call('status')).daily, null);
-  await Promise.all([f.call('daily'), f.call('daily')]);
-  assert.deepEqual(f.messages.slice(1), [content]);
+  assert.match(content, /即時提醒今日 2\/2/u);
+  assert.equal((await f.call('status')).hourly, null);
+  await Promise.all([f.call('hourly'), f.call('hourly')]);
+  assert.deepEqual(f.hourly, [['post', content]]);
   const status = await f.call('status');
-  assert.equal(status.daily.day, '2026-12-02');
-  assert.equal(status.daily.result, 'sent');
-  assert.equal(status.lastDelivery, null);
+  assert.deepEqual([status.hourly.messageId, status.hourly.result, status.hourly.snapshotAt], ['901', 'sent', auctionAt]);
   assert.equal(status.budgetUsed, 2);
-  Date.now.mock.mockImplementation(() => Date.parse('2026-12-03T10:00:00+08:00'));
-  assert.equal((await f.call('daily')).daily.day, '2026-12-03');
-  assert.equal(f.messages.length, 3);
+  assert.equal(status.lastDelivery, null);
+  f.input.brief.inventoryAt = '2026-12-02T09:50:00+08:00';
+  await f.call('hourly');
+  assert.equal(f.hourly.length, 2);
+  assert.deepEqual(f.hourly[1].slice(0, 2), ['edit', '901']);
+  assert.match(f.hourly[1][2], /庫存 .*09:50/u);
+  await f.call('daily');
+  assert.deepEqual(f.hourly.map(([op]) => op), ['post', 'edit', 'edit']);
 });
 
-test('新資料列真正買點；庫存過期、官方上午批次晚到或來源故障都發有原因的日報', async t => {
+test('訊息被刪就重新靜音新發；明確拒收下次重試；同輪走勢未到先等，逾時照發', async t => {
+  const f = dailyFixture(t);
+  await f.call('test');
+  await f.call('hourly');
+  f.server.edit = async () => 'not_found';
+  f.input.brief.inventoryAt = '2026-12-02T09:50:00+08:00';
+  assert.equal((await f.call('hourly')).hourly.messageId, '902');
+  f.server.postSilent = async () => ({ result: 'discord_http_429' });
+  f.input.brief.inventoryAt = '2026-12-02T09:55:00+08:00';
+  assert.equal((await f.call('hourly')).hourly.result, 'discord_http_429');
+  f.server.postSilent = async text => { f.messages.push(text); return { result: 'sent', id: '950' }; };
+  assert.equal((await f.call('hourly')).hourly.messageId, '950');
+  f.server.env.DISCORD_MARKET_ALERTS = true;
+  const fresh = { ...official, updatedAt: '2026-12-02T09:55:00+08:00' };
+  f.server.env.SNAPSHOTS.get = async key => key === 'market-depth' ? fresh : null;
+  const waiting = await f.call('hourly');
+  assert.equal(waiting.hourly.messageId, '950');
+  assert.equal(waiting.hourly.waitingSince, fresh.updatedAt);
+  assert.equal(f.messages.length, 4); // the test message and three hourly posts
+  Date.now.mock.mockImplementation(() => Date.parse('2026-12-02T10:11:00+08:00'));
+  f.server.edit = async (id, text) => { f.messages.push(text); return 'sent'; };
+  assert.equal((await f.call('hourly')).hourly.result, 'sent');
+  assert.match(f.messages.at(-1), /同行情的走勢判讀待更新/u);
+});
+
+test('新資料列真正買點；庫存過期或來源故障都發有原因的整點報告', async t => {
   const f = dailyFixture(t, [{ ...potion, at: auctionAt }]);
-  assert.match((await f.call('daily-preview')).content, /治療藥水 ×2/u);
+  assert.match((await f.call('hourly-preview')).content, /治療藥水 ×2/u);
   f.input.brief.inventoryAt = '2026-12-01T10:00:00+08:00';
-  const stale = (await f.call('daily-preview')).content;
+  const stale = (await f.call('hourly-preview')).content;
   assert.match(stale, /庫存待更新/u);
   assert.match(stale, /磁石　5銀/u);
   assert.doesNotMatch(stale, /治療藥水 ×2/u);
   f.input.brief.inventoryAt = auctionAt;
   f.server.env.SNAPSHOTS.get = async () => ({ ...official, updatedAt: '2026-12-02T08:41:00+08:00' });
-  assert.match((await f.call('daily-preview')).content, /08:41（上午 9 點起的新快照待確認）/u);
+  assert.match((await f.call('hourly-preview')).content, /08:41｜下次約 09:41/u);
   f.server.env.SNAPSHOTS.get = f.server.brief = async () => { throw Error('資料無法取得'); };
   await f.call('test');
-  assert.equal((await f.call('daily')).daily.result, 'sent');
+  assert.equal((await f.call('hourly')).hourly.result, 'sent');
   assert.match(f.messages.at(-1), /官方快照 尚無資料/u);
   assert.doesNotMatch(f.messages.at(-1), /5銀|治療藥水 ×2/u);
 });
 
-test('日報明確拒收可重試，送達未明會保留且不占用即時買點額度', async t => {
-  const f = dailyFixture(t);
-  await f.call('test');
-  f.server.post = async () => 'discord_http_429';
-  assert.equal((await f.call('daily')).daily.result, 'discord_http_429');
-  f.server.post = async () => 'delivery_unknown';
-  assert.equal((await f.call('daily')).daily.result, 'delivery_unknown');
-  f.server.post = () => assert.fail('不得重送');
-  assert.equal((await f.call('daily')).budgetUsed, 0);
-});
-
-test('02:00 UTC 只發日報，10 點時段例行檢查可補送，其他時段維持原排程', async t => {
+test('每個排程都做買點檢查與整點報告備援，不再有 10:00 日報', async t => {
   const fired = [];
   const f = dailyFixture(t);
   const env = { ...f.server.env, DISCORD_ALERTS: { idFromName: () => 1, get: () => ({
     fetch: async url => { fired.push(new URL(url).pathname); return new Response(null); },
   }) } };
-  await publisher.scheduled({ cron: '0 2 * * *', scheduledTime: Date.parse(morning) }, env);
-  assert.deepEqual(fired.splice(0), ['/daily']);
   const cron = '12,27,42,57 * * * *';
-  await publisher.scheduled({ cron, scheduledTime: Date.parse('2026-12-02T10:12:00+08:00') }, env);
-  assert.deepEqual(fired.splice(0), ['/check', '/daily']);
-  await publisher.scheduled({ cron, scheduledTime: Date.parse('2026-12-02T09:57:00+08:00') }, env);
-  assert.deepEqual(fired, ['/check']);
+  for (const time of ['2026-12-02T10:12:00+08:00', '2026-12-02T09:57:00+08:00']) {
+    await publisher.scheduled({ cron, scheduledTime: Date.parse(time) }, env);
+    assert.deepEqual(fired.splice(0), ['/check', '/hourly']);
+  }
+});
+
+test('整點報告列已學配方淨利 ≥ 1 金，掛單少或常低於成本另計，Webhook 首發帶靜音旗標、之後 PATCH', async t => {
+  const f = dailyFixture(t);
+  await f.call('test');
+  f.server.env.DISCORD_MARKET_ALERTS = true;
+  f.server.env.DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/100/example?thread_id=200';
+  delete f.server.postSilent;
+  delete f.server.edit;
+  const trends = { ...official, items: {}, crafts: { minProfit: 10000, days: 7, rows: [
+    { recipe: 11, profession: 'blacksmithing', product: 9, name: '瑟銀護腿', output: 1, cost: 300000, low: 700000,
+      units: 6, profit: 365000, low7: 650000, high7: 900000, belowCost: 0 },
+    { recipe: 12, profession: 'blacksmithing', product: 8, name: '冷門盔甲', output: 1, cost: 10000, low: 90000,
+      units: 1, profit: 75500, low7: 90000, high7: 90000, belowCost: 0 },
+    { recipe: 13, profession: 'blacksmithing', product: 7, name: '沒學的', output: 1, cost: 1, low: 99999,
+      units: 9, profit: 94998, low7: null, high7: null, belowCost: null },
+  ] } };
+  f.input.owner = { professions: { skills: { 164: { skill: 300, cap: 300, known: [11, 12] } } } };
+  f.server.notificationData = async () => [official, f.input, trends];
+  const { content } = await f.call('hourly-preview');
+  assert.match(content, /可做來賣（已學配方，淨利 ≥ 1金）/u);
+  assert.match(content, /瑟銀護腿｜一口價 70金 0銀 0銅（6 件）｜材料 30金 0銀 0銅｜淨利 36金 50銀 0銅（7 天 65金 0銀 0銅～90金 0銀 0銅）/u);
+  assert.match(content, /1 項掛單少或常低於成本未列/u);
+  assert.doesNotMatch(content, /冷門盔甲|沒學的/u);
+  assert.ok(content.length <= 2000);
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (target, init) => {
+    const url = new URL(target);
+    calls.push([init.method, url.pathname, url.searchParams.get('thread_id'), JSON.parse(init.body).flags]);
+    return Response.json({ id: '777' });
+  });
+  await f.call('hourly');
+  f.input.brief.inventoryAt = '2026-12-02T09:50:00+08:00';
+  await f.call('hourly');
+  assert.deepEqual(calls, [['POST', '/api/webhooks/100/example', '200', 4096],
+    ['PATCH', '/api/webhooks/100/example/messages/777', '200', undefined]]);
 });
 
 test('主動買點只採同行情資料，急漲一次，兩份有效回落快照後可重發', async () => {
@@ -389,7 +445,7 @@ test('主動買點只採同行情資料，急漲一次，兩份有效回落快�
   assert.equal(f.messages.length, 3);
 });
 
-test('分解掛價獲利而近期低價可能賠時只進日報，唯讀預覽不消耗額度', async () => {
+test('分解掛價獲利而近期低價可能賠時只進整點報告，唯讀預覽不消耗額度', async () => {
   const f = fixture();
   await f.call('test');
   const updatedAt = new Date(Date.now() - 1000).toISOString();
@@ -397,7 +453,7 @@ test('分解掛價獲利而近期低價可能賠時只進日報，唯讀預覽�
     depth: { 833: [[25000, 1]], 20725: [[40000, 20]] } };
   const trends = { ...snapshot, items: { 20725: { materialLow: 20000 } } };
   f.server.notificationData = async () => [snapshot, null, trends];
-  const preview = await f.call('daily-preview');
+  const preview = await f.call('hourly-preview');
   assert.match(preview.content, /生命徽章.*近期低價估.*部分產物可能虧損/u);
   const status = await f.call('check');
   assert.equal(status.budgetUsed, 0);
@@ -434,7 +490,7 @@ test('開啟主動建議後，價階先到時等同輪摘要，指定價仍獨�
   f.server.notificationData = async () => [snapshot, null, null];
   assert.equal((await f.call('check')).result, 'market_trends_pending');
   assert.equal(f.messages.length, 1);
-  assert.match((await f.call('daily-preview')).content, /同行情的走勢判讀待更新/u);
+  assert.match((await f.call('hourly-preview')).content, /同行情的走勢判讀待更新/u);
   f.server.env.DISCORD_PRICE_WATCH = { id: 23203, name: '熱情聖契', maxCopper: 750000 };
   assert.equal((await f.call('check')).budgetUsed, 1);
   assert.match(f.messages[1], /熱情聖契/u);

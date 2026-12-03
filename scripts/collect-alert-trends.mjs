@@ -4,11 +4,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { summarizeAlertTrends } from '../market/alert-trends.mjs';
+import { MIN_PROFIT, profitableCrafts } from '../market/craft-profit.mjs';
 
 const { values } = parseArgs({ options: {
   data: { type: 'string', default: 'auction-data' },
   hour: { type: 'string' },
   publish: { type: 'boolean' },
+  depth: { type: 'string' },
 } });
 const record = JSON.parse(await readFile(join(values.data, 'auctions.json'), 'utf8'));
 if (record.region !== 'tw' || record.ruleset !== 1 || record.house !== 113) throw new Error('預期台服 PvP 部落官方行情');
@@ -23,6 +25,23 @@ for (const day of days) {
   snapshots.push(...data.trim().split('\n').filter(Boolean).map(line => JSON.parse(line)));
 }
 const trends = summarizeAlertTrends(record, snapshots, hour);
+
+// Craft profit of every library recipe at this snapshot's full ladder (collect-auctions.py
+// --depth-out); the Worker keeps the ones the owner has learned. Skipped when the ladder is
+// missing or from another snapshot.
+const ladder = values.depth ? await readFile(values.depth, 'utf8').then(JSON.parse).catch(() => null) : null;
+if (ladder && Math.floor(Date.parse(ladder.updatedAt) / 60000) === Math.floor(Date.parse(trends.updatedAt) / 60000)) {
+  const [library, catalog] = await Promise.all(['../crafting-leveling/auto-recipes.json', '../market/data.json']
+    .map(path => readFile(new URL(path, import.meta.url), 'utf8').then(JSON.parse)));
+  const [idField, nameField] = ['id', 'name'].map(field => catalog.fields.indexOf(field));
+  const names = new Map(catalog.items.map(item => [item[idField], item[nameField]]));
+  const nameOf = id => names.get(id) || (library.items?.[id]?.startsWith('物品 ') ? null : library.items?.[id]);
+  const rows = profitableCrafts({ library, depth: ladder.depth, record, nameOf });
+  trends.crafts = { minProfit: MIN_PROFIT, days: 7, rows };
+  console.error(`製造淨利 ≥ 1 金的配方 ${rows.length} 個`);
+} else if (values.depth) {
+  console.warn('價階檔讀不到或不是同一份快照，本輪不算製造利潤。');
+}
 
 if (values.publish) {
   const { DAWNBLADE_PUBLISH_URL: url, DAWNBLADE_PUBLISH_TOKEN: token } = process.env;

@@ -10,13 +10,15 @@
 
 `status` 看 Worker 現在存的時間，`status --delete` 刪掉整份快照；沒刪也會在最後一次推送 30 天後到期。
 
+**這台 Mac 自動推送。** `owner_sync.py autosync install` 裝一個 LaunchAgent，監看各帳號的 `SavedVariables` 資料夾。遊戲 `/reload` 或登出寫檔後，它等 20 秒讓各插件寫完，再執行一次推送，最多一分鐘一次。紀錄寫在 `~/Library/Logs/wow-forever-owner-sync.log`。`autosync status` 看狀態、監看的資料夾與最後幾行紀錄，`autosync uninstall` 移除。第一次推送若跳出鑰匙圈存取提示（`wow-forever-owner-sync`），請按「永遠允許」。Windows 仍在 `/reload` 後手動執行。
+
 推送內容與各部分時間：
 
 | 部分 | 來源 | 時間 |
 | --- | --- | --- |
 | `scan` | 無限副本手冊的部落完整快照（`auctionator_prices.latest_scan`）：各物品價階，加上沒讀到價階的 ID | 快照欄位 `t`。2.2.1（格式 v4）記錄完成時間 `completedAt` |
 | `auctionator` | 拍賣小幫手最近一次完整掃描（`last_full_scan`、`load_price_db`）：當天有件數的物品的最低價與件數；`gr:<物品>:<序號>` 照 `Data_Forever/Suffixes.lua` 換成 bonus ID 另外存。件數是當天看過最多，早上賣掉的晚上還在：同一趟有無限副本手冊快照時，刪掉快照沒列的並取快照件數（隨機屬性取兩者較小，詞綴仍可能已賣掉），沒有時 `mode` 註明可能含已賣掉的 | 掃描開始時間 |
-| `syndicator` | Syndicator 所有角色：等級（身上裝備連結）、金錢、身上、背包、銀行（`bankTabs` 併入）、信箱 | `Syndicator.lua` 存檔時間 |
+| `syndicator` | Syndicator 所有角色：等級（身上裝備連結）、金錢、身上、背包、銀行（`bankTabs` 併入）、信箱。`places` 依物品 ID 列可交易的那幾疊在哪：`bags`、`bank`（銀行本體）、`bankBag1`…（第 N 個銀行背包）、`mail`（附信件到期的 Unix 秒）、`auctions`（自己的拍賣掛單） | `Syndicator.lua` 存檔時間 |
 | `gear` | `auction_gear.analyze()` 對主角色（local.md 的 API 角色 slug）該職業每個專精的結果：角色用 Syndicator，掛單照 `auto` 取本機掃描與拍賣 API 較新的一份。掃描較新時，隨機屬性裝備能從掃描確認哪些後綴仍在架上的就用掃描，其餘改取 API（詞綴分得出來），`listings.label` 寫出各幾種。拍賣 API 只抓一次；抓不到時沿用掃描，`listings.label` 註明詞綴可能已賣掉。每件附 `search`，是拍賣場要搜的原名 | 掛單與角色兩者較新的時間 |
 
 Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家裡電腦的舊存檔不會蓋掉公司剛推的。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子；回答小號的庫存時一併說明。
@@ -40,33 +42,37 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 
 ## Discord 買點通知
 
-每天台灣時間 10:00 有一份固定 AH 日報，即時買點另計、每天最多兩則。日報列出這輪實際讀到的官方快照時間、磁石等常用品的最低單價與件數，並說明個人買點或暫緩建議的原因。問「日報有沒有寄」時，用 `discord-status` 看 `daily.day`（台灣日期）、`daily.at`（嘗試時間）、`daily.result`（收件結果）。`sent` 表示 Discord 已回覆訊息編號，`delivery_unknown` 表示保留本日紀錄以免重複；`daily` 為空表示尚無日報投遞紀錄。`lastCheck` 與 `budgetUsed` 屬於即時買點。
+整點報告每小時改寫指定頻道裡的同一則訊息，不響，凌晨也照常更新。第一則以靜音旗標發出，之後改寫同一則；訊息被刪時再靜音新發一則，建議把它釘選。它列官方快照時間與預計下一份快照、常用品最低單價與件數、指定價、主動 AH 建議（最多 8 列），以及已學配方的製造利潤。行情到了、同一輪走勢還沒到時先等，快照過 15 分鐘仍沒走勢就照發不含建議的版本。內容沒變不會改寫；存檔同步後會立刻改寫。整點報告不占即時買點的額度。2026-12-03 起取代每天 10:00 的日報。即時買點仍會響，每天最多兩則。
 
-日報和每次買點檢查都使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算，即時推播和個人買點共用每天兩則的額度。`discord-status` 的 `disenchant.at` 和 `disenchant.matches` 分別記錄上次檢查採用的快照與符合條件的品項數。
+整點報告和每次買點檢查都使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算，即時推播和個人買點共用每天兩則的額度。`discord-status` 的 `disenchant.at` 和 `disenchant.matches` 分別記錄上次檢查採用的快照與符合條件的品項數。
 
-指定價提醒由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時符合。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。日報會列當前價與上限，觸發時與其他即時買點合併，共用每天兩則額度。持續到價只提醒一次，回漲超過上限或確認缺貨後再到價才重新提醒。
+指定價提醒由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時符合。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。整點報告會列當前價與上限，觸發時與其他即時買點合併，共用每天兩則額度。持續到價只提醒一次，回漲超過上限或確認缺貨後再到價才重新提醒。
 
-查指定價用 `discord-status` 的 `priceWatch` 核對上次採用的快照、價位、該價件數與狀態。要確認目前看到的行情，可用唯讀的 `discord-daily-preview`。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
+查指定價用 `discord-status` 的 `priceWatch` 核對上次採用的快照、價位、該價件數與狀態。要確認目前看到的行情，可用唯讀的 `discord-hourly-preview`。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
 
 ### 主動買賣建議
 
-每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-status` 的 `recommendations.at`、`matches` 與 `top` 確認實際讀到的時間、即時命中數與判讀理由，`discord-daily-preview` 可唯讀看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
+每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-status` 的 `recommendations.at`、`matches` 與 `top` 確認實際讀到的時間、即時命中數與判讀理由，`discord-hourly-preview` 可唯讀看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
 
 自動找懲戒與防護升級、團本一晚耗材、鍛造路線缺料與可出售的多餘庫存。星號收藏可供個人查價。團本物資預設按奧妮克希亞、防護及一晚用量試算，可在 Publisher 的 `[vars]` 指定 `DISCORD_RAID_PLAN = { preset = "onyxia", role = "tank", at = "2026-12-10T20:00:00+08:00" }`。自選場次時間填在 `at`，`preset` 可填 `onyxia` 或 `hyjal`，`role` 可填 `tank` 或 `damage`。有指定的場次且已滿級，才會在 72 小時內把確認急漲、供給收縮且有缺口的品項列為提早補貨。自動採買建議整批最多使用可用金 15%。
 
-即時通知仍合併在每天兩則內。同一訊號經過兩輪有效快照確認離開條件後，才會在再次命中時提醒。日報區分可處理品項、近期低價試算的分解觀察和適合等待的價格變動。分解收益按材料掛價估算，材料缺成交證據時列觀察。新模式由 `DISCORD_MARKET_ALERTS` 控制。NPC 價差以 Battle.net 物品資料的售價確認，收集程序每輪最多查 24 個低價候選。
+賣出建議加總存檔裡所有部落角色的可交易庫存，扣掉主角色要留的量。每列後面寫出在哪隻角色的哪裡和各處件數，例如「背包 3、第2個銀行背包 1、拍賣掛單 5」；一週內到期的信件附到期日。銀行和信箱是各角色上次打開時的內容。買入仍只看主角色的庫存與金幣。
 
-從已下載的 `auction-data` 目錄回放，可執行 `node scripts/collect-alert-trends.mjs --data <資料路徑>`。帶 `--hour <官方小時序號>` 可重播指定一輪，純回放只輸出摘要。部署順序是 Publisher 後接行情收集 workflow，再查狀態及日報預覽。
+**已學配方製造利潤。** 行情收集那一輪用完整價階，照 `craft_profit.py` 的算法算配方庫每個配方的淨利，保留淨利 ≥ 1 金、材料買得到且成品有掛單的，連同走勢一起送到 Publisher。整點報告用存檔的 `professions.skills[*].known`（主角色）篩出已學的，最多列 3 項：成品、一口價（件數）、材料、淨利、7 天低～高。掛單 2 件以下或 7 天內 25% 以上時間低於成本的不列，只寫幾項未列。材料以 AH 現價計，不扣手上的庫存。
+
+即時通知仍合併在每天兩則內。同一訊號經過兩輪有效快照確認離開條件後，才會在再次命中時提醒。整點報告區分可處理品項、近期低價試算的分解觀察和適合等待的價格變動。分解收益按材料掛價估算，材料缺成交證據時列觀察。新模式由 `DISCORD_MARKET_ALERTS` 控制。NPC 價差以 Battle.net 物品資料的售價確認，收集程序每輪最多查 24 個低價候選。
+
+從已下載的 `auction-data` 目錄回放，可執行 `node scripts/collect-alert-trends.mjs --data <資料路徑>`。帶 `--hour <官方小時序號>` 可重播指定一輪，純回放只輸出摘要；加 `--depth <價階檔>`（`collect-auctions.py --depth-out` 寫的，或把 Reader 的 `/market-depth.json` 存成檔）會一起算製造利潤。部署順序是 Publisher 後接行情收集 workflow，再查狀態及整點報告預覽。
 
 ### 判讀通知狀態
 
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
 
-回答「今天怎麼沒收到」時先做唯讀查詢。若玩家沒指明哪種通知，一併報告日報與即時買點。
+回答「今天怎麼沒收到」時先做唯讀查詢。若玩家沒指明哪種通知，一併報告整點報告與即時買點。
 
-- **10 點日報**。先比對 `daily.day` 與今天的台灣日期。日期是昨天或 `daily` 為空，代表今天還沒有投遞紀錄；10:00 前屬於尚未到排程時間。日期相符才引用 `daily.result`，並將 `daily.at` 轉為台灣時間。沒有買點或庫存過期時仍會寄日報。明確拒收時，10 點當小時的例行檢查會再嘗試。
+- **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。
 - **即時買點**。將 `lastCheck` 轉成台灣時間，依下表解讀 `result`，並報 `budgetUsed`。手機 Gemini 可用私人 `get_my_ah_brief` 複查目前機會；投遞與額度要以頻道訊息或相應的站主狀態欄位核對。
-- **日報行情**。09:41 是近期觀測到的快照時間，引用時以報告列出的官方時間為準。要看現在的報告內容，可用唯讀的 `discord-daily-preview`；要核對早上寄出的原文，查看該日 Discord 訊息。
+- **抓行情時間**。`discord-status` 的 `collection` 是 AuctionClock：`snapshotAt` 上一份快照、`expectedAt` 下一份預計可讀的時間、`alarm` 下一次動作、`attempt` 重試次數、`result`（`waiting`、`dispatched`、`dispatch_failed`、`gave_up`）。見[系統架構](../../../../ARCHITECTURE.md)的行情段。
 
 | 上次檢查結果 | 怎麼回答 |
 | --- | --- |
@@ -83,8 +89,8 @@ Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家
 | `discord-test` | 傳第一則測試。收到 Discord 訊息編號後開始檢查買點。測試獨立計數，已送達或送達未明時重跑都會保留原結果。 |
 | `discord-confirm-test` | 當狀態是 `delivery_unknown` 且站主已在指定頻道看到測試訊息時，記錄人工確認並啟用排程。此操作不發訊息。 |
 | `discord-check` | 立即重算一次，有新買點就會真的發送。同輪合併，每個台灣日最多兩則，持續命中只提醒一次。 |
-| `discord-daily-preview` | 唯讀預覽此刻的日報內容。 |
-| `discord-daily` | 補送本日報告到指定頻道。已送達或收件未明時，保留原紀錄。 |
+| `discord-hourly-preview` | 唯讀印出此刻的整點報告內容。 |
+| `discord-hourly` | 立刻改寫整點報告（內容沒變也改寫）；還沒有那則訊息時靜音新發。舊名 `discord-daily`、`discord-daily-preview` 仍可用。 |
 
 令狀需在 Publisher 的 `[vars]` 設定 `DISCORD_WRIT_ZONE`（繁中地圖名）與 `DISCORD_WRIT_MAX_PER_100_COPPER`（每 100 聲望最多付幾銅），重新部署後生效。兩欄留空時，令狀仍可透過 Gemini 主動查詢。若要停用 Discord 推播，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
 

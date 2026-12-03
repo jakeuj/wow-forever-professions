@@ -69,6 +69,30 @@ def slots(part):
         yield from ordered(container)
 
 
+def places(character):
+    """(place, slot) for every item slot, by where it sits: "bags", "bank" (the bank body,
+    bankTabs[1], or the old flat bank), "bankBag1", "bankBag2"... (bankTabs[2], [3]...: the bank
+    bags in order), "mail" and "auctions" (the character's own listings)."""
+    for slot in slots(character.get("bags")):
+        yield "bags", slot
+    for index, tab in enumerate(ordered(character.get("bankTabs"))):
+        content = tab["slots"] if isinstance(tab, dict) and "slots" in tab else tab
+        for slot in ordered(content):
+            yield ("bank" if index == 0 else f"bankBag{index}"), slot
+    for part in ("bank", "mail", "auctions"):
+        for slot in slots(character.get(part)):
+            yield part, slot
+
+
+PLACE_NAMES = {"bags": "背包", "bank": "銀行本體", "mail": "信箱", "auctions": "拍賣掛單"}
+
+
+def place_name(place):
+    if place.startswith("bankBag"):
+        return f"第 {place.removeprefix('bankBag')} 個銀行背包"
+    return PLACE_NAMES.get(place, place)
+
+
 def summarise(character):
     """Item totals per part. Mail items also get "expires": the soonest expirationTime
     (Unix seconds) among the mails holding that item."""

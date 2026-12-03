@@ -8,7 +8,7 @@
 
 手機查價、看裝備與找攻略可從[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)開始。[系統架構與優化建議](ARCHITECTURE.md)整理 Battle.net、插件存檔、GitHub、Cloudflare、MCP 與各個 AI 客戶端的資料來源、時效及維護入口。
 
-站主的私人 Discord 每天台灣時間 10:00 收一份 AH 日報，列出官方快照時間、常用品掛價與個人採買結果。即時買點另計，每天最多兩則。串接、查收件結果及停用方式見 [Discord 買點通知](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知)。
+站主的私人 Discord 有一則每小時改寫、不響的 AH 整點報告，列出官方快照時間、常用品掛價、主動買賣建議（每項寫在哪隻角色的哪裡）與已學配方淨利 ≥ 1 金的成品。即時買點另計，會響，每天最多兩則。串接、查收件結果及停用方式見 [Discord 買點通知](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知)。
 
 網站使用靜態 HTML、CSS 和 ES modules，由 GitHub Pages 直接發布。各功能的程式與樣式放在自己的目錄，共用版面、導覽與控制項定義於 `style.css`。
 
@@ -116,7 +116,7 @@ Publisher 的 cron trigger 在缺少目標快照時啟動拍賣收集（見 `gui
 - 個人採購筆記的價格與角色進度是手動更新的快照，更新時同步頁面上的日期。武器成本表優先讀三小時內的價階，資料不完整時列缺料，讀不到新價階或停用 JavaScript 時保留有日期的歷史快照。
 - 行情頁讀 `market/data.json`。在遊戲內完整掃描後輸入 `/reload`，再執行 `python3 scripts/build-market-data.py`。程式優先選 `PvP Horde` 資料庫，無限副本手冊的完整快照與拍賣小幫手的掃描相隔 30 分鐘內時，採用快照的最低價與在售量。舊資料保留給收藏與分享，直到再次掃到前顯示為歷史掛單。名稱、分類與圖示取自遊戲資料表和 Wowhead。
 - 官方拍賣價由 `.github/workflows/auction-collect.yml` 執行 `scripts/collect-auctions.py`，把亞服 PvP 部落拍賣場（TW 區 113 號）單件掛單及 `/commodities` 的最低單價與上架件數寫進 `auction-data` 分支的 `auctions.json`。兩個端點都取得同一小時的資料才更新。最近 7 天逐小時，更早每天留一個最低價，共保留 90 天。行情頁從 `raw.githubusercontent.com` 讀這個檔，讀不到或比掃描舊 3 小時以上就改用掃描價格。憑證放在 repo Secrets 的 `BLIZZARD_CLIENT_ID`、`BLIZZARD_CLIENT_SECRET`。手動執行 `auction-probe.yml` 可重新確認部落拍賣場編號。要看某段期間的漲跌或直接取各價位件數，用技能的 `scripts/auction_changes.py`。 [官方拍賣 API 每小時資料](.agents/skills/wow-forever/references/auction-market.md#官方拍賣-api-每小時資料)
-  - Publisher Worker 每小時 :12、:27、:42、:57 先讀 KV。:12 補上一小時，其餘查本小時。已有目標小時或更新的有效快照就跳過。價階落後時，Actions 帶上次成功發布的 `Last-Modified` 發出 `If-Modified-Since`。Battle.net 回 304 就跳過價階和歷史寫入。KV 無有效快照時，Actions 改用一般 GET 補建。設定與檢查見 [公會概況與工匠名冊](#公會概況與工匠名冊) 的 Worker 段落。
+  - Publisher Worker 的 `AuctionClock` 在上一份快照時間加 60 分 45 秒派工，沒拿到就重試；:12、:27、:42、:57 的 cron 只在新快照逾時 15 分鐘時補派。價階落後時，Actions 帶上次成功發布的 `Last-Modified` 發出 `If-Modified-Since`。Battle.net 回 304 就跳過價階和歷史寫入。KV 無有效快照時，Actions 改用一般 GET 補建。設定與檢查見 [公會概況與工匠名冊](#公會概況與工匠名冊) 的 Worker 段落。
   - Gemini 排程可每輪呼叫一次 `check_price_alerts`，傳入最多 50 組 `{itemId, maxUnitPriceCopper}`。例如瑟銀錠 16 銀是 `{"items":[{"itemId":12359,"maxUnitPriceCopper":1600}]}`。只有 `match` 需要通知，可直接使用工具回傳的價格、門檻內件數及最低三檔 `[單價, 件數]`。Gemini 排每小時 :48 可沿用預設 `snapshotHour: "current"`，若要查上一小時則傳 `"previous"`。預設省略未命中價格，需要時傳 `includeNonMatches: true`。經站主私人網址呼叫時，價格工具改用官方 API 與站主上傳掃描中較新的一份，並附各來源時間，見[站主存檔上線](.agents/skills/wow-forever/references/owner-sync.md)。
   - 每小時件數：同一個 run 另把能堆疊物品的 `[最低單價, 上架件數, 最便宜 20 件均價]` 追加到 `auction-data` 分支的 `hourly/<台灣日期>.jsonl`（一行一次快照，約 20 KB；保留 56 天，格式見 `collect-auctions.py` 開頭）。行情頁不讀這些檔。累積一兩週後用技能的 `scripts/auction_hours.py` 比較各台灣時段（`--weekday` 比星期）的價格與件數，見[時段與星期的價格](.agents/skills/wow-forever/references/auction-market.md#時段與星期的價格)。
 - 官方 API 涵蓋率：手動執行的 `.github/workflows/api-probe.yml` 跑技能的 `scripts/forever_api_coverage.py`，把官方 Retail／Classic 文件列出的每個端點換成永恆路徑呼叫一次，結果寫進 Step Summary 與 `api-probe` artifact。選填的 repo Secret `FOREVER_PROBE_CHARACTER`（`名字-姓氏`）供角色端點取樣，輸出時會遮掉。操作見 [端點實測與探測](.agents/skills/wow-forever/references/battlenet-api-coverage.md)，個別查詢與憑證設定見 [本機查詢工具](.agents/skills/wow-forever/references/battlenet-local-tools.md)。
