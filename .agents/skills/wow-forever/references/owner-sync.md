@@ -23,6 +23,31 @@
 
 Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家裡電腦的舊存檔不會蓋掉公司剛推的。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子；回答小號的庫存時一併說明。
 
+### Windows 用 Wrangler 備援
+
+Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no OWNER_PUSH_TOKEN`，且 Wrangler 已登入公會的 Cloudflare 帳號並有 Workers KV 讀寫權限時，才用下面的方式直接更新私人快照。Discord 會在下一次既有排程讀取這份資料。
+
+1. 在 repo 根目錄用下面的命令建本機快照並讀遠端。`$localSnapshotPath` 與 `$mergedSnapshotPath` 指向 repo 外、目前使用者可讀寫的暫存檔。把 Wrangler 的讀取結果接到變數或檔案，回報時只列時間、件數和更新的部分。若遠端讀取失敗或現有快照格式不符，停止寫入並回報原因。
+
+   ```powershell
+   $env:PYTHONIOENCODING = 'utf-8'
+   python .agents/skills/wow-forever/scripts/owner_sync.py push --dry-run --out $localSnapshotPath
+   if ($LASTEXITCODE -ne 0) { throw '本機快照建置失敗' }
+   $kvTarget = @('--config', 'guild/worker/wrangler.publish.toml', '--binding', 'SNAPSHOTS', '--remote')
+   $cloudSnapshotJson = & npx wrangler kv key get owner-snapshot @kvTarget --text
+   if ($LASTEXITCODE -ne 0) { throw '雲端快照讀取失敗' }
+   ```
+
+2. 用 Node.js 匯入 [`guild/worker/owner.mjs`](../../../../guild/worker/owner.mjs) 的 `validOwnerSnapshot` 與 `mergeOwnerSnapshot`，從管線或暫存檔讀入快照。先驗證兩份快照，再用 `mergeOwnerSnapshot(雲端, 本機)` 取得 `merged` 和 `kept`。沿用 Publisher 的逐項時間比較，保留雲端較新或本機缺少的部分，星號收藏也套用原有的時間規則。若各部分已相同，回報雲端已有資料即可。否則驗證合併結果，確認大小符合 `OWNER_MAX_BYTES` 後用 UTF-8 寫到 `$mergedSnapshotPath`。
+3. 讀取、合併和寫入接續執行，避開其他電腦同時推送。用 `--path` 上傳合併檔，沿用 30 天有效期。
+
+   ```powershell
+   npx wrangler kv key put owner-snapshot @kvTarget --path $mergedSnapshotPath --ttl 2592000
+   if ($LASTEXITCODE -ne 0) { throw '雲端快照寫入失敗' }
+   ```
+
+4. 用相同的 `kv key get` 讀回並以 JSON 比對合併結果。遇到 KV 還回傳舊值時，每隔約 10 秒重讀，最多等約兩分鐘。讀回相符才回報已驗證，並列上傳時間、更新項目及沿用的雲端資料時間。若看到另一份更新或等不到預期結果，回報狀態，重新比對前先暫停覆寫。結束後清理這次的快照暫存檔。[Cloudflare KV 讀寫與同步時間](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
+
 ## MCP 回傳
 
 經私人網址呼叫時，原有工具多了來源欄位，另有以下私人工具：

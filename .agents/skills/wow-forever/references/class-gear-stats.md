@@ -57,6 +57,14 @@
 - **五人副本與練等兼坦。** 血線穩、隊友容易搶怪時，優先看法傷對憤怒聖印、奉獻與神聖之盾的仇恨收益。常因連續挨打倒坦時，先比盾牌、護甲、耐力與防禦。切回雙手懲戒後用單練權重重算。[防騎技能係數](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [懲戒練等屬性](#懲戒騎練等屬性)
 - **60 級準備坦 63 級團本首領。** 若目標是免受首領近戰致命一擊，看換裝後面板能否達到 **440 總防禦技能**。例如通靈學院的 Deathbone Chestplate 有 17 防禦，比防護版魂鑄護胸多 12 點。整套缺防禦時，這個差額可能比胸甲上的法傷更重要。回報 BiS（最佳部位裝備）時說明是仇恨、生存或兼顧兩者的選擇。[防禦技能與首領等級](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [團本前胸甲比較](https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear) · [Deathbone Chestplate](https://www.wowhead.com/forever/tw/item=14624)
 
+## 熱情聖契與十字軍審判
+
+2026-12-04 核對永恆台服。用 `forever_api.py --locale zh_TW get /data/wow/item/23203` 的 `preview_item` 查熱情聖契裝備效果。它是 60 級、裝備後綁定的聖物。十字軍聖印生效時多 48 近戰攻強，十字軍審判則多 33 點神聖傷害加成。依提示值，滿級審判的額外神聖傷害上限由 161 增至 194，個別技能的實際增傷依係數而異。[熱情聖契](https://www.wowhead.com/forever/item=23203/libram-of-fervor) · [滿級十字軍審判](https://www.wowhead.com/forever/spell=20303/judgement-of-the-crusader)
+
+- **懲戒打王。** 開場用十字軍聖印施放審判，再切回命令聖印輸出。點了神聖仲裁者時，神聖打擊可刷新目標身上的審判。依實際覆蓋率判斷加成，優先看能持續打同一目標的戰鬥。[暴雪聖騎士職業說明](https://news.blizzard.com/zh-tw/article/24302099) · [懲戒配裝](https://www.wowhead.com/forever/tw/guide/classes/paladin/retribution/bis-gear)
+- **防騎與替代品。** 單體首領戰看神聖傷害帶來的仇恨收益。五人本頻繁轉火、較少掛十字軍審判時，律法聖契（`272435`）的審判傷害 +4% 較容易用到，可用 50 枚黯淡的幽坑城真幣兌換。11 月 25 日熱修讓它也適用命令審判。[防騎配裝](https://www.wowhead.com/forever/tw/guide/classes/paladin/protection/bis-gear) · [律法聖契](https://www.wowhead.com/forever/tw/item=272435) · [暴雪熱修](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-november-25-2026)
+- **團隊共享與換裝。** 攻略對額外 33 點能否讓隊友受益的說法不一，施放後換掉聖契能否保留這筆加成也待永恆正式服實測。回答團隊配裝時，先區分審判本身與聖契再加的 33 點。有戰鬥紀錄可用時，比同一目標上、條件相同的非致命一擊傷害，分別核對隊友受益、換裝後及刷新審判後的數字。[懲戒配裝的機制說明](https://www.wowhead.com/forever/tw/guide/classes/paladin/retribution/bis-gear)
+
 ## 懲戒聖騎（練等）
 
 武器清單於 2026-11-30 依 40 級部落聖騎的提問核對。武器秒傷與屬性取自 Wowhead 永恆提示框，價格是當時部落拍賣場的參考。
