@@ -57,16 +57,88 @@ def ladder(levels, qty, cap=None):
     return cost, got
 
 
-def reagent_cost(qty, levels, offer=None):
-    """(copper, source) for qty units: listings first, an NPC offer (copper, pack, vendor) once
-    cheaper; (None, '無貨') when neither covers them."""
+def reagent_cost(qty, levels, offer=None, label="NPC"):
+    """(copper, source) for qty units: listings first, an unlimited offer (copper, pack, who) once
+    cheaper; (None, '無貨') when neither covers them. label names the offer: an NPC, or 自製."""
     unit = offer[0] / offer[1] if offer else None
     cost, got = ladder(levels, qty, unit)
     if got == qty:
         return cost, "AH"
     if offer:
-        return cost + (qty - got) * unit, "NPC" if not got else "AH+NPC"
+        return cost + (qty - got) * unit, label if not got else f"AH+{label}"
     return None, "無貨"
+
+
+def craft_offers(recipes, levels, supplies, base=None, passes=2):
+    """{product id: {unit, recipe, output, mats}} for recipes whose reagents can all be bought.
+
+    unit is copper per product unit, the cheapest recipe wins. After the first pass a reagent that
+    another recipe here (or in base, already priced offers) makes is priced at the cheaper of buying
+    it and making it: sharpening stones, rods. Bars are always bought; smelting is left out."""
+    offers = {}
+    for _ in range(passes):
+        made, makers = {}, {**(base or {}), **offers}
+        for r in recipes:
+            product, out = r.get("product"), r.get("output") or 1
+            if not product:
+                continue
+            mats, cost = [], 0
+            for item_id, qty in r["reagents"]:
+                offer, label = supplies.get(str(item_id)), "NPC"
+                sub = makers.get(item_id)
+                if sub and sub["recipe"] != r["name"] and (not offer or sub["unit"] < offer[0] / offer[1]):
+                    offer, label = (sub["unit"], 1, sub["recipe"]), "自製"
+                copper, source = reagent_cost(qty, levels.get(item_id), offer, label)
+                if copper is None:
+                    break
+                cost += copper
+                mats.append({"id": item_id, "qty": qty, "cost": copper, "source": source})
+            else:
+                unit = cost / out
+                if product not in made or unit < made[product]["unit"]:
+                    made[product] = {"unit": unit, "recipe": r["name"], "output": out, "mats": mats}
+        offers = made
+    return offers
+
+
+def load_learn(profession):
+    """{zhTW recipe name: wowf learn-skill row} (skill, faction, unobtainable), or {} without the file."""
+    path = Path(__file__).resolve().parent.parent / "data" / f"wowf-learn-skill-{profession}.json"
+    if not path.is_file():
+        return {}
+    return {r["name"]: r for r in json.loads(path.read_text(encoding="utf-8"))["recipes"]}
+
+
+def learnable(recipes, known, skill, learn=None, faction="部落"):
+    """Recipes the character could learn now: unknown, learn skill within skill, and neither the
+    other faction's nor unobtainable by the learn-skill data (learn, keyed by zhTW name)."""
+    if skill is None:
+        return []
+    other = "聯盟" if faction == "部落" else "部落"
+    out = []
+    for r in recipes:
+        row = (learn or {}).get(r["name"], {})
+        if (r.get("battle_net_recipe_id") in known or (r.get("learn") or 0) > skill
+                or row.get("faction") == other or row.get("unobtainable")):
+            continue
+        out.append(r)
+    return out
+
+
+def learn_cost(recipe, levels, formulas):
+    """(copper, where) to learn a recipe: the trainer's fee, or its plan's cheapest of the lowest
+    listing and an NPC offer (formulas: plan id -> (copper, pack, vendor)); (None, ...) when unknown."""
+    plan = recipe.get("formula")
+    if not plan:
+        fee = recipe.get("fee") or next((o.get("fee") for o in recipe.get("offers") or [] if not o.get("item")), None)
+        return fee or 0, "訓練師"
+    options = []
+    if levels.get(plan):
+        options.append((levels[plan][0][0], "拍賣場"))
+    offer = formulas.get(str(plan))
+    if offer:
+        options.append((offer[0] / offer[1], f"NPC {offer[2]}"))
+    return min(options) if options else (None, "設計圖目前拍賣場和 NPC 都買不到")
 
 
 def window(series, since, now):
@@ -131,18 +203,24 @@ def rank(rows):
     return listed, rest
 
 
-def known_recipes(slug, profession_id):
-    """(Battle.net recipe ids, skill, cap, Last-Modified) for one profession of one character."""
+def known_all(slug):
+    """({profession id: (Battle.net recipe ids, skill, cap)}, Last-Modified) for one character."""
     import forever_api
     res = forever_api.Api("tw").get(f"/profile/wow/character/{slug.strip().lower()}/professions")
     if res["status"] != 200:
         sys.exit(f"character {slug}: HTTP {res['status']} (Lv10+ and logged out once since)")
+    out = {}
     for p in (res["payload"].get("primaries") or []) + (res["payload"].get("secondaries") or []):
-        if p["profession"]["id"] == profession_id:
-            tier = (p.get("tiers") or [{}])[-1]
-            ids = {r["id"] for t in p.get("tiers") or [] for r in t.get("known_recipes") or []}
-            return ids, tier.get("skill_points"), tier.get("max_skill_points"), res["last_modified"]
-    return set(), None, None, res["last_modified"]
+        tier = (p.get("tiers") or [{}])[-1]
+        ids = {r["id"] for t in p.get("tiers") or [] for r in t.get("known_recipes") or []}
+        out[p["profession"]["id"]] = (ids, tier.get("skill_points"), tier.get("max_skill_points"))
+    return out, res["last_modified"]
+
+
+def known_recipes(slug, profession_id):
+    """(Battle.net recipe ids, skill, cap, Last-Modified) for one profession of one character."""
+    professions, modified = known_all(slug)
+    return (*professions.get(profession_id, (set(), None, None)), modified)
 
 
 def item_facts(ids, cache):

@@ -19,10 +19,17 @@ in only those whose item costs at most the best threshold, and keeps nothing for
 the rest. --goal finds the cheapest named writs for that much reputation and the
 cheapest mix of named and sealed ones; --done leaves out writs handed in today.
 
+--craft prices making the wanted items with the crafter's known recipes (craft_profit)
+next to buying them. Making takes a trip to the bank and an anvil, so the ranking uses
+it only when it saves --craft-margin gold or nothing is listed; every row still shows
+both prices and the gap. A craft list adds up the reagents, and a last section names
+unlearned recipes that would make an item cheaper, with what learning them costs.
+
     python3 craftsman_writs.py --root '<WoW root>'
     python3 craftsman_writs.py --root ... --owned --api --goal 925 --done 守護者披風
     python3 craftsman_writs.py --root ... --owned --max 1.2 --zone 塔納利斯 菲拉斯
     python3 craftsman_writs.py --root ... --api --json
+    python3 craftsman_writs.py --root ... --api --owned --craft --goal 1000
 """
 
 import argparse
@@ -37,12 +44,15 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import auction_changes as ac  # noqa: E402
+import craft_profit as cp  # noqa: E402
+from leveling_pricing import GATED_VENDORS  # noqa: E402
 from waylaid_crates import (addon_data, auctionator_levels, forever_dir, gold, inventory_time, local_time,
                             lua_table, owned_items, scan_prices, take)  # noqa: E402
 
 REP = {"journeyman": 75, "expert": 125, "artisan": 200}
 RANK = {"journeyman": "中級", "expert": "高級", "artisan": "專家級"}
 SEALED = {262887: "apprentice", 262888: "journeyman", 262889: "expert", 262890: "artisan"}
+MARGIN = 10000  # copper a writ's item must save when made rather than bought before ranking uses making
 WRIT = re.compile(r'\{id=(\d+),quest=(\d+),name="Craftsman\'s Writ: ([^"]*)",rank="(\w+)",item=(\d+),count=(\d+)'
                   r'(?:,zone=(\d+))?(,bop=true)?\}')
 # Data.lua's ns.Zones are English; the zhTW client names. Riverglades is new in Forever and stays English.
@@ -72,9 +82,15 @@ def parse_writs(text, rep=None):
     return writs
 
 
-def price(writs, levels, owned=None):
-    """Adds writ_price, item_price (None when unlisted and not owned), cost, per100 and owned flags to each writ."""
-    owned = owned or {}
+def price(writs, levels, owned=None, crafted=None, margin=MARGIN):
+    """Adds writ_price, item_price (None when unlisted and not owned), cost, per100 and owned flags to each writ.
+
+    crafted is craft_profit.craft_offers for the crafter. The missing items then get two prices: buy_price
+    (the listings) and craft_price (listings cheaper than making one, the rest made). Making takes a trip
+    to the bank and an anvil, so item_price uses craft_price only when it saves at least margin copper
+    (method "craft") or nothing is listed ("craft_only"); otherwise method stays "buy" and gap shows the
+    saving left on the table."""
+    owned, crafted = owned or {}, crafted or {}
     rows = []
     for w in writs:
         lw, li = levels.get(w["id"]), levels.get(w["item"])
@@ -84,14 +100,72 @@ def price(writs, levels, owned=None):
         own_item = missing == 0
         writ_price = 0 if own_writ else (lw[0][0] if lw else None)
         quote = (0, 0) if own_item else take(li or [], 0, missing)
-        item_price = quote[0] if quote else None
+        buy_price = quote[0] if quote else None
+        offer = None if own_item else crafted.get(w["item"])
+        craft_price = craft_count = gap = None
+        method = "buy"
+        if offer:
+            bought, got = cp.ladder(li, missing, offer["unit"])
+            craft_count = missing - got
+            # Every listing is cheaper than making one: show what making them all would cost instead.
+            craft_price = round(bought + craft_count * offer["unit"]) if craft_count else round(missing * offer["unit"])
+            if buy_price is None:
+                method = "craft_only"
+            else:
+                gap = buy_price - craft_price
+                method = "craft" if gap >= margin else "buy"
+        item_price = buy_price if method == "buy" else craft_price
         cost = None if writ_price is None or item_price is None else writ_price + item_price
         rows.append({**w, "writ_price": writ_price, "writ_units": sum(q for _, q in lw) if lw else 0,
                      "item_price": item_price, "owned_count": owned_count, "buy_count": missing,
                      "max_unit_price": quote[1] if quote else None, "own_writ": own_writ, "own_item": own_item, "cost": cost,
-                     "per100": None if cost is None or not w["rep"] else cost * 100 / w["rep"]})
+                     "per100": None if cost is None or not w["rep"] else cost * 100 / w["rep"],
+                     "buy_price": buy_price, "craft_price": craft_price, "craft_count": craft_count, "gap": gap,
+                     "method": method, "craft": offer})
     rows.sort(key=lambda r: (r["per100"] is None, r["per100"] or 0))
     return rows
+
+
+def craft_list(rows):
+    """What the rows that make their item need: (made [(row, units)], reagents {item: {qty, made}}, gap total).
+
+    made marks a reagent the crafter makes too (a sharpening stone) rather than buys. Each writ's
+    missing units are made in whole crafts of the recipe's output."""
+    made, reagents, gap = [], {}, 0
+    for r in rows:
+        if r["method"] == "buy" or not r["craft_count"]:
+            continue
+        made.append((r, r["craft_count"]))
+        crafts = math.ceil(r["craft_count"] / r["craft"]["output"])
+        for m in r["craft"]["mats"]:
+            entry = reagents.setdefault(m["id"], {"qty": 0, "made": False})
+            entry["qty"] += m["qty"] * crafts
+            entry["made"] = entry["made"] or "自製" in m["source"]
+        gap += r["gap"] or 0
+    return made, reagents, gap
+
+
+def learn_hints(rows, offers, levels, formulas):
+    """Writs whose item an unlearned recipe (offers: craft_offers of the learnable ones, with "source"
+    {recipe} attached) makes for less than the writ's item costs now: [{row, offer, price, saving,
+    learn, where, days}], unpriced items first, then by saving. days is the learning cost over one
+    turn-in's saving a day (each writ counts once a day)."""
+    hints = []
+    for r in rows:
+        offer = offers.get(r["item"])
+        if r["own_item"] or not offer:
+            continue
+        units = r["buy_count"]
+        new = round(units * offer["unit"])
+        saving = None if r["item_price"] is None else r["item_price"] - new
+        if saving is not None and saving <= 0:
+            continue
+        fee, where = cp.learn_cost(offer["source"], levels, formulas)
+        days = math.ceil(fee / saving) if saving and fee is not None else None
+        hints.append({"row": r, "offer": offer, "price": new, "saving": saving, "learn": fee, "where": where,
+                      "days": days})
+    hints.sort(key=lambda h: (h["saving"] is not None, -(h["saving"] or 0)))
+    return hints
 
 
 def daily(rows, limits=(1.0, 1.2, 1.5, 2.0)):
@@ -210,6 +284,38 @@ def saved_rep(root):
     return {}
 
 
+def crafting(args, levels):
+    """The crafter's known recipes priced as craft offers, plus offers from learnable unknown ones.
+
+    {slug, at (Last-Modified), skills [(zhTW profession, skill, known)], offers, learnable}; learnable
+    offers carry their recipe as "source" and leave out products a known recipe already makes."""
+    slug = args.craft
+    if not slug:
+        from leveling_route import local_slug
+        slug = local_slug(args.local)
+    if not slug:
+        sys.exit("--craft: no name-surname given and no main character slug in --local")
+    professions, modified = cp.known_all(slug)
+    lib = json.loads(cp.LIBRARY.read_text(encoding="utf-8"))
+    known, candidates, skills = [], [], []
+    for prof, pid in cp.PROFESSION_IDS.items():
+        recipes = list(lib["professions"].get(prof, {}).get("recipes", {}).values())
+        if pid not in professions or not recipes:
+            continue
+        ids, skill, _ = professions[pid]
+        known += [r for r in recipes if r.get("battle_net_recipe_id") in ids]
+        candidates += cp.learnable(recipes, ids, skill, cp.load_learn(prof))
+        skills.append((cp.NAMES[prof], skill, sum(r.get("battle_net_recipe_id") in ids for r in recipes)))
+    offers = cp.craft_offers(known, levels, lib["supplies"])
+    by_name = {r["name"]: r for r in candidates}
+    learnable = {}
+    for product, offer in cp.craft_offers(candidates, levels, lib["supplies"], base=offers).items():
+        if product not in offers:
+            learnable[product] = {**offer, "source": by_name[offer["recipe"]]}
+    return {"slug": slug, "at": modified, "skills": skills, "offers": offers, "learnable": learnable,
+            "formulas": lib.get("formulas", {}), "items": lib.get("items", {})}
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):  # zhTW output; Windows consoles default to cp950
         sys.stdout.reconfigure(encoding="utf-8")
@@ -224,6 +330,11 @@ def main():
     parser.add_argument("--rank", choices=sorted(REP), help="only this rank")
     parser.add_argument("--goal", type=int, default=0, help="reputation still needed: cheapest named writs, and with sealed ones")
     parser.add_argument("--done", nargs="+", default=[], help="writs handed in today (id, or words of the writ's name)")
+    parser.add_argument("--craft", nargs="?", const="", metavar="NAME-SURNAME",
+                        help="compare making the items with this crafter's known recipes (default: main character in --local)")
+    parser.add_argument("--craft-margin", type=float, default=MARGIN / 10000,
+                        help="gold making must save over buying before the ranking uses it (default 1: the trip costs time)")
+    parser.add_argument("--local", default="~/.config/wow-forever/local.md", help="local notes holding the main character's slug")
     parser.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "wowamobi-cache")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -255,7 +366,9 @@ def main():
     owned = owned_items(args.root, args.character, bound_items) if args.owned else {}
     if args.owned:
         source += f"，Syndicator 庫存 {local_time(inventory_time(args.root))}"
-    rows = price(writs, levels, owned)
+    crafter = crafting(args, levels) if args.craft is not None else None
+    margin = round(args.craft_margin * 10000)
+    rows = price(writs, levels, owned, crafter and crafter["offers"], margin)
     meta = ac.load_market(args.cache, 6).get("meta", {})
     name = lambda i: (meta.get(str(i)) or [None])[0]
     title = lambda r: (name(r["id"]) or r["name"]).replace("工匠令狀：", "")
@@ -277,16 +390,36 @@ def main():
         rows = [r for r in rows if r["per100"] is not None and r["per100"] <= args.max * 10000]
 
     sealed = {rank: (levels[i][0][0], sum(q for _, q in levels[i])) for i, rank in SEALED.items() if levels.get(i)}
+    # The plan worth making the items for: the goal's (sealed draws are left out), else every writ shown.
+    chosen = mixed if mixed and (not plain or mixed["cost"] < plain["cost"]) else plain
+    to_make = craft_list(chosen["named"] if args.goal > 0 and chosen else rows) if crafter else None
+    hints = learn_hints(rows, crafter["learnable"], levels, crafter["formulas"]) if crafter else []
+    item_name = lambda i: name(i) or (crafter and crafter["items"].get(str(i))) or f"物品 {i}"
 
     if args.json:
         for r in rows:
             r["writ_name"], r["item_name"] = name(r["id"]), name(r["item"])
+        extra = {}
+        if crafter:
+            extra = {"crafter": {k: crafter[k] for k in ("slug", "at", "skills")}, "craftMargin": margin,
+                     "craftList": {"writs": [r["id"] for r, _ in to_make[0]], "gap": to_make[2],
+                                   "reagents": {str(i): {**e, "owned": owned.get(i, 0)} for i, e in to_make[1].items()}},
+                     "learnHints": [{"writ": h["row"]["id"], "recipe": h["offer"]["recipe"], "price": h["price"],
+                                     "saving": h["saving"], "learn": h["learn"], "where": h["where"], "days": h["days"]}
+                                    for h in hints]}
         print(json.dumps({"source": source, "sealed": sealed, "sealed_deals": deals, "daily": totals, "writs": rows,
-                          "goal": {"named": plain, "mixed": mixed, "sealed_p10_p90": mixed_spread} if args.goal > 0 else None},
-                         ensure_ascii=False, indent=1))
+                          "goal": {"named": plain, "mixed": mixed, "sealed_p10_p90": mixed_spread} if args.goal > 0 else None,
+                          **extra}, ensure_ascii=False, indent=1))
         return
 
     print(f"價格：{source}")
+    if crafter:
+        when = (local_time(email.utils.parsedate_to_datetime(crafter["at"]).timestamp()) if crafter["at"] else "時間不明")
+        counts = {m: sum(r["method"] == m for r in rows) for m in ("craft", "craft_only")}
+        close = sum(r["method"] == "buy" and (r["gap"] or 0) > 0 for r in rows)
+        print(f"自製：{crafter['slug']} " + "、".join(f"{p} {s}（已學 {k}）" for p, s, k in crafter["skills"])
+              + f"（API {when}）；令狀物品自己做省 {args.craft_margin:g}g 以上 {counts['craft']} 種、只能自製 "
+              f"{counts['craft_only']} 種、省不到 {args.craft_margin:g}g 照買 {close} 種。材料照市價，錠用買的")
     if sealed:
         print("密封的令狀（打開隨機變成同階級一種）：" + "、".join(
             f"{RANK.get(rank, rank)} {gold(p)} 起（共 {u} 張，{REP.get(rank, '?')} 聲望）" for rank, (p, u) in sealed.items()))
@@ -303,7 +436,8 @@ def main():
         if ready:
             print(f"    已備齊 {ready} 聲望，交完按實際進度再補 {max(0, args.goal - ready)} 聲望（估計）")
         for r in sorted(plan["named"], key=lambda row: row["cost"]):
-            print(f"    {title(r)} {r['rep']}  {gold(r['cost'])}  @ {r['zone'] or '地點未知'}")
+            how = "（自製）" if r["method"] != "buy" else ""
+            print(f"    {title(r)} {r['rep']}  {gold(r['cost'])}{how}  @ {r['zone'] or '地點未知'}")
 
     if args.goal > 0:
         print(f"\n目標 {args.goal} 聲望（每種一天一份）")
@@ -324,16 +458,65 @@ def main():
             for r in deal["accept"]:
                 print(f"      {title(r)}：{name(r['item']) or r['item']}{' ×%d' % r['count'] if r['count'] > 1 else ''} "
                       f"{'自有' if r['own_item'] else gold(r['item_price'])}  @ {r['zone'] or '地點未知'}")
+    if to_make and to_make[0]:
+        made, reagents, gap = to_make
+        scope = "目標方案" if args.goal > 0 else "下列令狀"
+        print(f"\n自製清單（{scope}裡採自製與只能自製的 {len(made)} 份，一次去鐵砧做完；比照買省 {gold(gap)}）：")
+        for r, units in made:
+            mats = "、".join(f"{item_name(m['id'])}×{m['qty']}" for m in r["craft"]["mats"])
+            recipe = r["craft"]["recipe"]
+            via = f"（配方：{recipe}）" if recipe != item_name(r["item"]) and not recipe.startswith("物品 ") else ""
+            print(f"    {item_name(r['item'])} ×{units} ← {mats}{via}")
+        parts = []
+        for i, e in sorted(reagents.items(), key=lambda kv: -kv[1]["qty"]):
+            notes = (["自製"] if e["made"] else []) + ([f"已有 {owned.get(i, 0)}"] if args.owned else [])
+            parts.append(f"{item_name(i)}×{e['qty']}" + (f"（{'，'.join(notes)}）" if notes else ""))
+        print("    材料合計：" + "、".join(parts))
+
+    def item_text(r):
+        if r["own_item"]:
+            return "自有"
+        if r["craft_price"] is None:
+            text = "無掛單" if r["item_price"] is None else gold(r["item_price"])
+            if r["buy_count"] and r["item_price"] is not None:
+                text += f"（自有 {r['owned_count']}、買 {r['buy_count']}，最高單價 {gold(r['max_unit_price'])}）"
+            return text
+        made = f"做 {gold(r['craft_price'])}"
+        part = r["buy_count"] - r["craft_count"]
+        split_text = f"，其中 {part} 件買" if part and r["method"] != "buy" else ""
+        if r["method"] == "craft_only":
+            return f"沒貨／{made}（只能自製{split_text}）"
+        verdict = "採自製" if r["method"] == "craft" else "照買"
+        diff = f"省 {gold(r['gap'])}" if r["gap"] > 0 else f"做比買貴 {gold(-r['gap'])}"
+        return f"買 {gold(r['buy_price'])}／{made}（{diff}，{verdict}{split_text}）"
+
     print()
     for r in rows:
         per = "缺價" if r["per100"] is None else f"{gold(r['per100'])}/100"
         writ = "自有" if r["own_writ"] else ("—" if r["writ_price"] is None else f"{gold(r['writ_price'])}（{r['writ_units']} 張）")
-        item = "自有" if r["own_item"] else ("無掛單" if r["item_price"] is None else gold(r["item_price"]))
         count = f" ×{r['count']}" if r["count"] > 1 else ""
-        if r["buy_count"] and r["item_price"] is not None:
-            item += f"（自有 {r['owned_count']}、買 {r['buy_count']}，最高單價 {gold(r['max_unit_price'])}）"
         print(f"{per:>12}  {RANK[r['rank']]} {r['rep']}  {name(r['id']) or r['name']}  令狀 {writ} ＋ "
-              f"{name(r['item']) or r['item']}{count} {item}  @ {r['zone'] or '地點未知'}")
+              f"{name(r['item']) or r['item']}{count} {item_text(r)}  @ {r['zone'] or '地點未知'}")
+
+    if hints:
+        print("\n還沒學、學了會更便宜（不算進上面的排序）：")
+        for h in hints:
+            r, recipe = h["row"], h["offer"]["source"]
+            label = recipe["name"] if not recipe["name"].startswith("物品 ") else item_name(r["item"])
+            if h["learn"] is None:
+                learn = h["where"]
+            elif h["where"] == "訓練師":
+                learn = "訓練師" + (f" {gold(h['learn'])}" if h["learn"] else "")
+            else:
+                learn = f"{h['where']} {gold(h['learn'])}"
+            gate = GATED_VENDORS.get(h["where"].removeprefix("NPC "))
+            if gate:
+                learn += f"，{gate['note']}"
+            now = "現在買不到" if h["saving"] is None else f"現在 {gold(r['item_price'])}，每份省 {gold(h['saving'])}"
+            days = f"，約 {h['days']} 天回本" if h["days"] else ""
+            writ = "令狀沒貨" if r["writ_price"] is None else f"令狀 {gold(r['writ_price'])}"
+            print(f"    {label}（需 {recipe.get('learn')}，{learn}）：做 {gold(h['price'])}，"
+                  f"{now}{days}｜{title(r)} {RANK[r['rank']]} {r['rep']}、{writ} @ {r['zone'] or '地點未知'}")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from craft_profit import ladder, price_recipe, rank, reagent_cost, window  # noqa: E402
+from craft_profit import (craft_offers, ladder, learn_cost, learnable, price_recipe, rank,  # noqa: E402
+                          reagent_cost, window)
 
 
 class ReagentTest(unittest.TestCase):
@@ -57,6 +58,34 @@ class PriceTest(unittest.TestCase):
         self.assertEqual([r["profit"] for r in listed], [9, 5])
         self.assertEqual([r["vendorProfit"] for r in rest], [3, None])
 
+
+
+class CraftOfferTest(unittest.TestCase):
+    def test_cheapest_recipe_wins_and_made_reagents_feed_the_next_pass(self):
+        recipes = [{"name": "A", "product": 100, "reagents": [[1, 2]]},
+                   {"name": "B", "product": 100, "reagents": [[2, 1]]},
+                   {"name": "C", "product": 200, "output": 2, "reagents": [[100, 1], [3, 1]]},
+                   {"name": "D", "product": 300, "reagents": [[4, 1]]}]  # 4 is sold nowhere
+        levels = {1: [(50, 10)], 2: [(70, 10)], 100: [(500, 5)], 3: [(10, 5)]}
+        offers = craft_offers(recipes, levels, {})
+        self.assertEqual((offers[100]["recipe"], offers[100]["unit"]), ("B", 70))
+        self.assertEqual((offers[200]["unit"], offers[200]["mats"][0]["source"]), (40, "自製"))
+        self.assertNotIn(300, offers)
+
+    def test_learnable_skips_known_too_hard_other_faction_and_unobtainable(self):
+        recipes = [{"name": n, "battle_net_recipe_id": i, "learn": s}
+                   for n, i, s in (("會", 1, 10), ("難", 2, 250), ("聯", 3, 10), ("無", 4, 10), ("可", 5, 100))]
+        learn = {"聯": {"faction": "聯盟"}, "無": {"unobtainable": "掉落已移除"}}
+        self.assertEqual([r["name"] for r in learnable(recipes, {1}, 200, learn)], ["可"])
+        self.assertEqual(learnable(recipes, set(), None), [])
+
+    def test_learn_cost_from_trainer_listing_or_vendor(self):
+        self.assertEqual(learn_cost({"formula": 0, "fee": None, "offers": [{"item": 0, "fee": 100}]}, {}, {}),
+                         (100, "訓練師"))
+        plan = {"formula": 9}
+        self.assertEqual(learn_cost(plan, {9: [(5000, 1)]}, {"9": [3000, 1, "商人"]}), (3000.0, "NPC 商人"))
+        self.assertEqual(learn_cost(plan, {9: [(2000, 1)]}, {"9": [3000, 1, "商人"]}), (2000, "拍賣場"))
+        self.assertIsNone(learn_cost(plan, {}, {})[0])
 
 if __name__ == "__main__":
     unittest.main()

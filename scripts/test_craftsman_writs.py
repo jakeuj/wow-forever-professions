@@ -4,7 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from craftsman_writs import daily, mix, named_plans, parse_writs, price, sealed_deal, spread, walk  # noqa: E402
+from craftsman_writs import (craft_list, daily, learn_hints, mix, named_plans, parse_writs, price,  # noqa: E402
+                             sealed_deal, spread, walk)
 
 DATA = '''ns.Writs = {
 {id=1,quest=91,name="Craftsman's Writ: Steel Plate Helm",rank="expert",item=11,count=1,zone=3},
@@ -70,6 +71,62 @@ class PriceTest(unittest.TestCase):
         # per 100 rep: writ 2 costs 0.4g, writ 1 costs 1.04g
         self.assertEqual(daily(rows, (0.5, 1.1)), [(0.5, 1, 75, 3000), (1.1, 2, 200, 16000)])
 
+
+
+def offer(unit, mats, recipe="r", output=1, **extra):
+    return {"unit": unit, "recipe": recipe, "output": output, "mats": mats, **extra}
+
+
+class CraftTest(unittest.TestCase):
+    def setUp(self):
+        self.writs = parse_writs(DATA)
+        self.levels = {1: [(5000, 10)], 11: [(8000, 3)], 2: [(1000, 2)], 12: [(10, 900)], 3: [(10000, 1)]}
+        self.crafted = {11: offer(3000, [{"id": 50, "qty": 2, "source": "AH"}]),
+                        13: offer(4000, [{"id": 50, "qty": 3, "source": "AH"}, {"id": 51, "qty": 1, "source": "自製"}]),
+                        12: offer(20, [])}
+
+    def rows(self, owned=None, margin=10000):
+        return {r["id"]: r for r in price(self.writs, self.levels, owned, self.crafted, margin)}
+
+    def test_small_saving_keeps_buying_but_shows_the_gap(self):
+        r = self.rows()[1]
+        self.assertEqual((r["method"], r["item_price"], r["buy_price"], r["craft_price"], r["gap"]),
+                         ("buy", 8000, 8000, 3000, 5000))
+
+    def test_saving_past_the_margin_makes_it(self):
+        r = self.rows(margin=5000)[1]
+        self.assertEqual((r["method"], r["item_price"], r["cost"], r["craft_count"]), ("craft", 3000, 8000, 1))
+
+    def test_unlisted_item_can_only_be_made_and_gets_ranked(self):
+        r = self.rows()[3]
+        self.assertEqual((r["method"], r["item_price"], r["cost"], r["gap"]), ("craft_only", 4000, 14000, None))
+
+    def test_listings_cheaper_than_making_show_the_full_making_cost(self):
+        r = self.rows()[2]
+        self.assertEqual((r["method"], r["craft_count"], r["craft_price"], r["gap"]), ("buy", 0, 4000, -2000))
+
+    def test_owned_item_is_not_compared_and_no_offers_keep_the_old_prices(self):
+        r = self.rows({11: 1})[1]
+        self.assertEqual((r["own_item"], r["craft_price"], r["method"], r["cost"]), (True, None, "buy", 5000))
+        plain = {r["id"]: r for r in price(self.writs, self.levels)}
+        self.assertEqual((plain[1]["cost"], plain[1]["method"], plain[3]["cost"]), (13000, "buy", None))
+
+    def test_craft_list_adds_up_reagents_of_the_made_items(self):
+        made, reagents, gap = craft_list(list(self.rows(margin=5000).values()))
+        self.assertEqual(sorted(r["id"] for r, _ in made), [1, 3])
+        self.assertEqual(reagents, {50: {"qty": 5, "made": False}, 51: {"qty": 1, "made": True}})
+        self.assertEqual(gap, 5000)
+
+    def test_learn_hints_only_where_an_unlearned_recipe_is_cheaper(self):
+        rows = list(self.rows().values())
+        trainer = {"name": "x", "formula": 0, "fee": 500}
+        plan = {"name": "y", "formula": 99}
+        offers = {13: offer(1000, [], source=trainer), 11: offer(9000, [], source=trainer),
+                  14: offer(700, [], source=plan)}
+        hints = learn_hints(rows, offers, {99: [(2500, 1)]}, {})
+        self.assertEqual([h["row"]["id"] for h in hints], [4, 3])  # unpriced first
+        self.assertEqual((hints[0]["saving"], hints[0]["learn"], hints[0]["where"]), (None, 2500, "拍賣場"))
+        self.assertEqual((hints[1]["saving"], hints[1]["learn"], hints[1]["days"]), (3000, 500, 1))
 
 def row(i, item_price, cost=None, rank="expert", rep=125):
     return {"id": i, "rank": rank, "rep": rep, "item_price": item_price, "cost": cost}
