@@ -3,6 +3,8 @@
 Battle.net API 只給已穿裝備，背包、銀行與信箱要靠插件存檔。只想讓 agent 讀庫存、不換背包外觀時，單裝 Syndicator 即可；它只在提示框加各角色件數。[291，9632417](https://www.curseforge.com/wow/addons/syndicator/files/9632417)（2026-11-15）列 **Forever、1.60.1**，並修了 Forever 公會伺服器名稱。2026-11-20 站主單裝 291 後實測可讀；2026-11-23 本機已是 293，存檔照樣讀得到，也列在[插件清單](https://jakeuj.com/wow-forever-professions/addons/)上。
 
 - **記錄時機**：新插件要完全重開遊戲才載入，`/reload` 不夠。每個角色登入一次才有背包；銀行、信箱要各開一次；公會銀行只記到「去過」與金錢，沒有物品。資料在 `/reload` 或登出時寫進帳號層 `SavedVariables/Syndicator.lua`。
+- **銀行與信箱可能過期**：存檔裡的銀行、信箱，是該角色最後一次打開銀行、信箱時看到的內容。存檔時間只說明何時寫入，不代表銀行或信箱是那時的狀態。叫站主去銀行或信箱拿東西時，說明資料停在上次打開時。站主找不到時，請站主打開那個銀行或信箱後 `/reload`，重讀存檔再回報。遊戲寫存檔時會把前一份留成同目錄的 `Syndicator.lua.bak`，比對兩份就知道重開後變了什麼。2026-12-03 16:11 的存檔仍記著主角色銀行有 4 個青綠石，以及 11/30 前就學掉的設計圖：輻光護腿。站主開銀行後重存，青綠石和 83 個秘銀錠都已不在。
+- **回報位置**：每項寫角色、位置（背包、銀行本體、第幾個銀行背包、信箱、拍賣場掛單）和各處件數，並附存檔時間。`bankTabs` 第 1 個是銀行本體，第 2 個起依序是銀行背包（2026-12-03 主角色：本體 48 格，四個背包各 14 格）。`auctions` 是自己的拍賣掛單，腳本不列，要用 `load_data` 讀原始資料。整合背包插件會把格子合併重排，存檔格號對不上畫面，只報到銀行本體或第幾個銀行背包。
 - **讀取**：`python '<skill-dir>/scripts/syndicator_inventory.py' --root '<WoW 安裝根目錄>'`，可加 `--character`、`--item` 篩選或 `--json`。`SYNDICATOR_DATA.Characters["名 姓-PvP"]` 下的 `bags` 是各背包的格子陣列，Forever 銀行在 `bankTabs[n].slots`（`bank` 是空的），`mail` 是物品平鋪陣列；每格有 `itemID`、`itemCount`、`quality`、`itemLink`，空格是 `{}`。
 - **用在哪**：`scripts/auction_brief.py` 讀同一份存檔，扣掉已有的再推薦買、找可以賣的，並寫出在哪個角色的背包、銀行或信箱，見[行情快訊](auction-market.md#行情快訊現在該買賣什麼)。[專業練等試算](leveling-route.md)也用庫存扣除已持有的材料與設計圖。
 - **線上**：`scripts/owner_sync.py` 把同一份存檔推到 Worker，站主在 Gemini 用私人 MCP 的 `get_my_inventory` 查，見[站主存檔上線](owner-sync.md)。
