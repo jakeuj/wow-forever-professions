@@ -35,6 +35,14 @@ test('已備齊同類食物、已學圖紙、已交任務與未達等級均不�
   assert.deepEqual(run([8364, 7976, 10561, 9206], { owner: data }).buy, []);
 });
 
+test('已學的採礦訓練項目不再提醒', () => {
+  const training = known => run([], { owner: { ...owner,
+    professions: { character: person.slug, skills: { 186: { skill: 251, cap: 300, known } } } } }).training.map(r => r.name);
+  assert.deepEqual(training([]), ['熔煉瑟銀', '磁石']);
+  assert.deepEqual(training([8796]), ['磁石']);
+  assert.deepEqual(training([8796, 52643]), []);
+});
+
 test('缺歷史、只有最低價、過期與現金不足都不能建議購買', () => {
   assert.equal(run([8364], { record: null }).buy.length, 0);
   assert.equal(run([8364], { pick: () => ({ at, depthUnknown: true, ladder: [[80, 10]] }) }).buy.length, 0);

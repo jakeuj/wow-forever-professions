@@ -193,10 +193,11 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     return priority(a) - priority(b) || order(a, b);
   });
   return { level, category, zone, buy, watch, supplies,
+    // recipe 是 Battle.net 角色專業的 known_recipes ID，學過的訓練項目不再提醒。
     training: [
-      { profession: '採礦', skill: 250, name: '熔煉瑟銀', location: '奧格瑪榮譽谷，馬卡魯（73, 27）', source: '訓練師' },
-      { profession: '採礦', skill: 20, name: '磁石', location: '採礦訓練師', source: '訓練師' },
-    ].filter(r => !(r.name === '磁石' && learned.has(52643))),
+      { profession: '採礦', skill: 250, name: '熔煉瑟銀', recipe: 8796, location: '奧格瑪榮譽谷，馬卡魯（73, 27）', source: '訓練師' },
+      { profession: '採礦', skill: 20, name: '磁石', recipe: 52643, location: '採礦訓練師', source: '訓練師' },
+    ].filter(r => !learned.has(r.recipe)),
     quests: questNotes.filter(q => !completed.has(q.id)), inventoryAt: owner?.syndicator?.at ?? null,
     gearAt: spec?.characterData?.at ?? null, professionsAt: part('professions')?.at ?? null, questsAt: part('quests')?.at ?? null,
     favoritesAt: part('favorites')?.at ?? null, favoritesCount: favorites.length, ...(category === '星號' ? { favorites } : {}), historyAt: record?.updatedAt ?? null,
