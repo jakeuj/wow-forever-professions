@@ -64,6 +64,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 懲戒騎的法傷鎧甲、雙手武器會比力量或攻強裝便宜嗎 | 依[法傷與物理後綴比價](references/auction-market.md#法傷與物理後綴比價)配對同一件裝的掛單，分別查板甲與雙手武器的現價及近期價差。 |
 | 查 AH 加星號的物品、確認收藏有沒有存到或匯出 CSV | 讀 [Auction Star 星號收藏](references/auction-market.md#auction-star-星號收藏)，從該角色的存檔取得清單。 |
 | 阿莫比礦石走勢、物價通膨、現金／遊戲 G 比值 | 依題目查[阿莫比每日走勢](references/auction-market.md#阿莫比每日走勢)、[物價指數與通膨](references/auction-market.md#物價指數與通膨)或[現金與遊戲金幣比值](references/auction-market.md#現金與遊戲金幣比值)。 |
+| 製造利潤排行：已學配方做來賣哪個最賺、不裝插件看製造利潤 | 跑[已學配方的製造利潤排行](references/market-recipe-value.md#已學配方的製造利潤排行)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |
 | 漂流木箱（遭攔截的木箱）、商人貢獻點：用部落 AH 掃描和分身庫存，比較最低現金支出與填料市值 | [遭攔截的木箱](references/waylaid-crates.md) |
 | 工匠令狀、補給聲望（杜洛塔補給與物流）、密封令狀 | 每日交付上限與台服重置時間見[令狀機制](references/craftsman-writs.md#機制)。木箱助手的搜尋區域、依等級和部落鳥點選地圖，讀[交付區域篩選](references/craftsman-writs.md#交付區域篩選)。按聲望缺額先交備齊的令狀、用 AH 價階補差額，讀[每份令狀的成本](references/craftsman-writs.md#每份令狀的成本)。 |

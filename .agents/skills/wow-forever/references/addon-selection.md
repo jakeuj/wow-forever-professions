@@ -104,6 +104,7 @@ NodeSight 的 `Locales/zhTW.lua` 提供繁中線索；查證過的 `NodeSight/Sp
 Wago 的 [ForeverArtisan](https://addons.wago.io/addons/foreverartisan) 依搜尋摘要也有成本與利潤排序，但頁面由 JavaScript 載入，內容沒讀到；推薦前用瀏覽器重查。
 
 - 已裝 Auctionator 時，上表每款都能沿用它的完整掃描當價格來源。
+- 不裝插件時，用 `craft_profit.py` 以部落現價排已學配方的利潤，見[已學配方的製造利潤排行](market-recipe-value.md#已學配方的製造利潤排行)。
 - 這些插件排的是當前角色已學的配方，用本機掃描價計算。要跨專業比較、看自家陣營買得到的價格，或評估還沒學的配方值不值得買，改用 [market-recipe-value.md](market-recipe-value.md) 的腳本。
 - 除 SkillUp Forever 的機翻聲明外，專案頁都沒提中文；推薦給台服玩家前，依本檔開頭的原則核對 `zhTW`。
 
