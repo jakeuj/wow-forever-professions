@@ -5,20 +5,28 @@ Syndicator writes SYNDICATOR_DATA to
 _forever_/WTF/Account/<account>/SavedVariables/Syndicator.lua only on /reload or
 logout. A character appears after it logs in once with Syndicator loaded; its bank
 and mail appear after it opens them. Read-only: never writes into the game folder.
+
+Mail items carry Syndicator's expirationTime: time() plus the mail's days left when
+the mailbox was opened, or 30 days for mail sent to an alt, returned mail and AH buys.
+--expiring DAYS lists only mail expiring within DAYS, soonest first, in Taiwan time,
+one row per item and expiry.
 """
 
 import argparse
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from auctionator_prices import LuaReader, resolve_wow_root  # noqa: E402
 
 PARTS = ("bags", "bankTabs", "bank", "mail")
 LINK_NAME = re.compile(r"\[(.*?)\]")
+TAIWAN = timezone(timedelta(hours=8))
 
 
 def utf8(text):
@@ -62,9 +70,11 @@ def slots(part):
 
 
 def summarise(character):
+    """Item totals per part. Mail items also get "expires": the soonest expirationTime
+    (Unix seconds) among the mails holding that item."""
     out = {}
     for part in PARTS:
-        counts, names, used, total = Counter(), {}, 0, 0
+        counts, names, expires, used, total = Counter(), {}, {}, 0, 0
         for slot in slots(character.get(part)):
             total += 1
             if not isinstance(slot, dict) or not slot.get("itemID"):
@@ -74,11 +84,39 @@ def summarise(character):
             counts[item] += slot.get("itemCount", 1)
             link = LINK_NAME.search(utf8(slot.get("itemLink", "")))
             names[item] = (link.group(1) if link else str(item), slot.get("quality"))
+            when = slot.get("expirationTime")
+            if isinstance(when, (int, float)):
+                expires[item] = min(expires.get(item, when), when)
         if total or counts:
-            out[part] = {"used": used, "slots": total, "items": [
-                {"id": i, "name": names[i][0], "quality": names[i][1], "count": c}
-                for i, c in sorted(counts.items(), key=lambda t: (-(names[t[0]][1] or 0), names[t[0]][0]))]}
+            items = []
+            for i, c in sorted(counts.items(), key=lambda t: (-(names[t[0]][1] or 0), names[t[0]][0])):
+                items.append({"id": i, "name": names[i][0], "quality": names[i][1], "count": c})
+                if i in expires:
+                    items[-1]["expires"] = int(expires[i])
+            out[part] = {"used": used, "slots": total, "items": items}
     return out
+
+
+def mail_batches(character, cutoff):
+    """Mail items expiring by cutoff, one row per (item, expirationTime), soonest first."""
+    counts, names = Counter(), {}
+    for slot in slots(character.get("mail")):
+        if not isinstance(slot, dict) or not slot.get("itemID"):
+            continue
+        when = slot.get("expirationTime")
+        if not isinstance(when, (int, float)) or when > cutoff:
+            continue
+        item = slot["itemID"]
+        counts[item, int(when)] += slot.get("itemCount", 1)
+        link = LINK_NAME.search(utf8(slot.get("itemLink", "")))
+        names[item] = (link.group(1) if link else str(item), slot.get("quality"))
+    return [{"id": i, "name": names[i][0], "quality": names[i][1], "count": c, "expires": w}
+            for (i, w), c in sorted(counts.items(), key=lambda t: (t[0][1], names[t[0][0]][0]))]
+
+
+def expiry_text(when, now, label="到期"):
+    stamp = datetime.fromtimestamp(when, TAIWAN).strftime("%m/%d %H:%M")
+    return f"{label} {stamp}（剩 {(when - now) / 86400:.1f} 天）"
 
 
 def main():
@@ -89,6 +127,8 @@ def main():
     parser.add_argument("--file", type=Path, help="a specific Syndicator.lua (overrides --root)")
     parser.add_argument("--character", help="only characters whose 'Name Surname-Realm' key contains this")
     parser.add_argument("--item", help="only items whose name contains this")
+    parser.add_argument("--expiring", type=float, metavar="DAYS",
+                        help="only mail items expiring within DAYS days, soonest first")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -97,6 +137,7 @@ def main():
         sys.exit("Syndicator.lua not found; check --root or pass --file")
     data = load_data(files[0])
 
+    now = time.time()
     result = []
     for key, character in ordered_items(data.get("Characters", {})):
         name = utf8(key)
@@ -107,6 +148,11 @@ def main():
         if args.item:
             for part in parts.values():
                 part["items"] = [i for i in part["items"] if args.item in i["name"]]
+        if args.expiring is not None:
+            mail = parts.get("mail", {"used": 0, "slots": 0})
+            mail["items"] = [i for i in mail_batches(character, now + args.expiring * 86400)
+                             if not args.item or args.item in i["name"]]
+            parts = {"mail": mail}
         result.append({"character": name, "class": details.get("className"),
                        "money": character.get("money", 0), "parts": parts})
 
@@ -117,11 +163,13 @@ def main():
     for c in result:
         print(f"== {c['character']} {c['class']} {c['money'] / 10000:.2f}g")
         for part, info in c["parts"].items():
-            if args.item and not info["items"]:
+            if (args.item or args.expiring is not None) and not info["items"]:
                 continue
             print(f"-- {part}: {info['used']}/{info['slots']} slots used")
             for i in info["items"]:
-                print(f"   q{i['quality']} {i['name']} x{i['count']} ({i['id']})")
+                label = "到期" if args.expiring is not None else "最早到期"
+                when = f" {expiry_text(i['expires'], now, label)}" if "expires" in i else ""
+                print(f"   q{i['quality']} {i['name']} x{i['count']} ({i['id']}){when}")
 
 
 def ordered_items(table):
