@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { guildDataOrigin } from '../../../../guild/data-source.mjs';
-import { rankDisenchants } from '../../../../market/disenchant.mjs';
+import { rankDisenchants, recentMaterialPrices } from '../../../../market/disenchant.mjs';
+import { auctionDataUrl } from '../../../../market/history.mjs';
 import { currentDepth, money, quoteLabel } from '../../../../market/quotes.mjs';
 
 function goldLimit(input) {
@@ -29,6 +30,17 @@ async function getSnapshot(local, root) {
   return response.json();
 }
 
+// Official hourly record on the auction-data branch, used to cap materials at their recent typical price.
+async function getRecent(catalog) {
+  try {
+    const response = await fetch(auctionDataUrl + 'auctions.json', { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(String(response.status));
+    return recentMaterialPrices(await response.json(), catalog);
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: {
     local: { type: 'boolean' }, root: { type: 'string' }, top: { type: 'string' },
@@ -42,8 +54,10 @@ async function main() {
   const snapshot = await getSnapshot(values.local, values.root);
   if (!currentDepth(snapshot)) throw new Error(quoteLabel(snapshot) + '，需要三小時內的部落快照。');
   const catalog = JSON.parse(await readFile(new URL('../../../../market/disenchant.json', import.meta.url)));
-  const ranked = rankDisenchants(catalog, snapshot.depth, 'sale');
-  console.log(quoteLabel(snapshot) + '｜假設材料按估價售出，扣 5% 拍賣費。回本率只計分解結果的機率。');
+  const recent = await getRecent(catalog);
+  const ranked = rankDisenchants(catalog, snapshot.depth, 'sale', recent ?? {});
+  console.log(quoteLabel(snapshot) + '｜假設材料按估價售出，扣 5% 拍賣費。回本率只計分解結果的機率。'
+    + (recent ? '材料取現價與近七天部落最低價中位數的較低者。' : '近七天行情讀取失敗，材料按現價估，單張高價掛單可能撐高估值。'));
   let spent = 0;
   let expectedSpread = 0;
   let matches = 0;

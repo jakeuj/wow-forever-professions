@@ -1,18 +1,66 @@
+import { priceAt } from './model.mjs';
+
+// A material needs a day's worth of hourly samples before its recent price can cap the current one.
+const RECENT_HOURS = 168;
+const MIN_RECENT_SAMPLES = 24;
+
+function median(values) {
+  const sorted = values.slice().sort((a, b) => a - b);
+  const middle = (sorted.length - 1) / 2;
+  return Math.round((sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2);
+}
+
+// Median of the official hourly lowest buyouts over the last seven recorded days, per material.
+// One lingering expensive listing (a lone 1.99g shard that usually sells for 12s) cannot lift it.
+export function recentMaterialPrices(record, catalog) {
+  const hours = record?.hours ?? [];
+  const last = hours.at(-1);
+  if (!Number.isSafeInteger(last)) return {};
+  const window = hours.filter(hour => hour >= (record.hourlyFrom ?? 0) && hour > last - RECENT_HOURS);
+  const materials = new Set();
+  for (const outcomes of catalog.yields) {
+    for (let i = 2; i < outcomes.length; i += 3) materials.add(outcomes[i]);
+  }
+  for (const material of [...materials]) {
+    if (catalog.conversions[material]) materials.add(catalog.conversions[material]);
+  }
+  const recent = {};
+  for (const material of materials) {
+    const series = record.items?.[material]?.[1];
+    if (!series) continue;
+    const prices = window.map(hour => priceAt(series, hour)).filter(price => price > 0);
+    if (prices.length >= MIN_RECENT_SAMPLES) recent[material] = median(prices);
+  }
+  return recent;
+}
+
+// The lower of the current lowest buyout and the recent typical price.
+function unitPrice(id, depth, recent) {
+  const lowest = depth[id]?.[0]?.[0];
+  if (!(lowest > 0)) return null;
+  const typical = recent[id];
+  return typical > 0 && typical < lowest ? { price: typical, capped: true } : { price: lowest, capped: false };
+}
+
 // Auctionator stores triples of relative weight, quantity and material ID.
-function priceOutcomes(outcomes, depth, conversions, mode) {
+function priceOutcomes(outcomes, depth, conversions, mode, recent) {
   const details = [];
   let totalWeight = 0;
   let weightedValue = 0;
   for (let i = 0; i < outcomes.length; i += 3) {
     const [weight, quantity, material] = outcomes.slice(i, i + 3);
     if (!weight) continue;
-    let price = depth[material]?.[0]?.[0];
-    if (!(price > 0)) return null;
-    const greater = depth[conversions[material]]?.[0]?.[0];
-    if (greater > 0 && price * 3 > greater) price = Math.floor(greater / 3);
+    const unit = unitPrice(material, depth, recent);
+    if (!unit) return null;
+    let { price, capped } = unit;
+    const greater = unitPrice(conversions[material], depth, recent);
+    if (greater && price * 3 > greater.price) {
+      price = Math.floor(greater.price / 3);
+      capped = greater.capped;
+    }
     const gross = quantity * price;
     const value = mode === 'sale' ? Math.floor(gross * 95 / 100) : gross;
-    details.push({ material, quantity, weight, value });
+    details.push({ material, quantity, weight, value, capped });
     totalWeight += weight;
     weightedValue += weight * value;
   }
@@ -23,12 +71,13 @@ function priceOutcomes(outcomes, depth, conversions, mode) {
   return { value, totalWeight, details };
 }
 
-export function disenchantValue(outcomes, depth, conversions, mode = 'use') {
-  return priceOutcomes(outcomes, depth, conversions, mode)?.value ?? null;
+export function disenchantValue(outcomes, depth, conversions, mode = 'use', recent = {}) {
+  return priceOutcomes(outcomes, depth, conversions, mode, recent)?.value ?? null;
 }
 
-export function rankDisenchants(catalog, depth, mode = 'use') {
-  const rules = catalog.yields.map(outcomes => priceOutcomes(outcomes, depth, catalog.conversions, mode));
+// `recent` comes from recentMaterialPrices. Without it, materials are valued at the current lowest buyout.
+export function rankDisenchants(catalog, depth, mode = 'use', recent = {}) {
+  const rules = catalog.yields.map(outcomes => priceOutcomes(outcomes, depth, catalog.conversions, mode, recent));
   const rows = [];
   for (const [id, name, quality, rule] of catalog.gear) {
     const lowest = depth[id]?.[0];
@@ -37,9 +86,10 @@ export function rankDisenchants(catalog, depth, mode = 'use') {
     const [price, count] = lowest;
     const { value, totalWeight } = estimate;
     let breakEvenWeight = 0;
-    const details = estimate.details.map(({ material, quantity, weight, value }) => {
+    const details = estimate.details.map(({ material, quantity, weight, value, capped }) => {
       if (value >= price) breakEvenWeight += weight;
-      return { material, quantity, probability: weight / totalWeight, value, spread: value - price };
+      const detail = { material, quantity, probability: weight / totalWeight, value, spread: value - price };
+      return capped ? { ...detail, capped } : detail;
     });
     rows.push({ id, name, quality, price, count, value, spread: value - price,
       breakEvenRate: breakEvenWeight / totalWeight, details });

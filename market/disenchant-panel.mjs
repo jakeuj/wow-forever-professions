@@ -1,7 +1,8 @@
 import { currentDepth, money, quoteLabel, quoteLifetime } from './quotes.mjs';
 import { depthRequest, scanRequest } from './page-data.mjs';
 import { element, itemNameButton } from './tools.mjs';
-import { rankDisenchants } from './disenchant.mjs?v=20261201-returns';
+import { loadAuctionHistory } from './history.mjs';
+import { rankDisenchants, recentMaterialPrices } from './disenchant.mjs?v=20261203-recent-cap';
 
 const percent = new Intl.NumberFormat('zh-TW', {
   style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -30,11 +31,12 @@ function attachDetails(row, item, names, expanded) {
     button.setAttribute('aria-expanded', String(open));
     if (!open || cell.hasChildNodes()) return;
     const list = element('ul');
-    for (const { material, quantity, probability, value, spread } of item.details) {
+    for (const { material, quantity, probability, value, spread, capped } of item.details) {
       const line = element('li');
       const name = names.get(material) || fallbackNames.get(material) || '物品 #' + material;
       line.append(element('strong', name + ' ×' + quantity), element('span', percent.format(probability)),
-        element('span', '估值 ' + money(value)), element('span', '損益 ' + signedMoney(spread)));
+        element('span', '估值 ' + money(value) + (capped ? '（按近七天中位數）' : '')),
+        element('span', '損益 ' + signedMoney(spread)));
       list.append(line);
     }
     cell.append(list);
@@ -71,19 +73,21 @@ export async function mountDisenchantPanel(notify) {
   let limit = pageSize;
 
   try {
-    const [snapshot, catalog, names] = await Promise.all([
+    const [snapshot, catalog, names, record] = await Promise.all([
       depthRequest,
       fetch(new URL('./disenchant.json', import.meta.url)).then(response => {
         if (!response.ok) throw new Error('catalog');
         return response.json();
       }),
       scanRequest.then(scan => scan.names).catch(() => new Map()),
+      loadAuctionHistory().catch(() => null),
     ]);
+    const recent = record ? recentMaterialPrices(record, catalog) : null;
     const expanded = new Set();
     let rows;
 
     function updateMode() {
-      rows = snapshot ? rankDisenchants(catalog, snapshot.depth, mode.value) : [];
+      rows = snapshot ? rankDisenchants(catalog, snapshot.depth, mode.value, recent ?? {}) : [];
       resetPage();
     }
 
@@ -111,6 +115,7 @@ export async function mountDisenchantPanel(notify) {
         else if (quality.value || numericFilters.some(([field]) => field.value !== '')) note = ' · 沒有符合篩選條件的裝備';
         else note = ' · 目前沒有正價差裝備';
       }
+      if (current && !recent) note += ' · 近七天行情讀取失敗，材料暫按現價估';
       status.textContent = quoteLabel(current) + note;
       const body = grid.tBodies[0];
       body.replaceChildren();

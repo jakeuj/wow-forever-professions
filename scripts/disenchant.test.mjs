@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { disenchantValue, rankDisenchants } from '../market/disenchant.mjs';
+import { disenchantValue, rankDisenchants, recentMaterialPrices } from '../market/disenchant.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('../market/disenchant.json', import.meta.url)));
 function valueFor(id, prices) {
@@ -66,4 +66,52 @@ test('99.9 weight totals, break-even ties and the sale fee use the same outcome 
   assert.equal(disenchantValue([100, 2, 9], { 9: [[101, 1]] }, {}, 'sale'), 191);
   assert.equal(disenchantValue([100, 1, 22447], { 22447: [[200, 1]], 22446: [[500, 1]] }, catalog.conversions, 'sale'), 157);
   assert.deepEqual(rankDisenchants(rule, { 1: [[100, 1]] }, 'sale'), []);
+});
+
+test('a lone dear material listing is capped at the seven-day median of hourly lows', () => {
+  // 2026-12-03: one small glowing shard at 1.99g while the week's hourly lows centred on 12s.
+  const rule = { gear: [[2565, '熔岩魔棒', 3, 0]], yields: [[100, 1, 11138]], conversions: {} };
+  const depth = { 2565: [[6000, 2]], 11138: [[19900, 1]] };
+  const [plain] = rankDisenchants(rule, depth, 'sale');
+  assert.equal(plain.value, 18905);
+  assert.equal(plain.breakEvenRate, 1);
+  const [capped] = rankDisenchants(rule, depth, 'sale', { 11138: 1200 });
+  assert.equal(capped.value, 1140);
+  assert.equal(capped.spread, 1140 - 6000);
+  assert.equal(capped.breakEvenRate, 0);
+  assert.deepEqual(capped.details, [{ material: 11138, quantity: 1, probability: 1, value: 1140, spread: -4860, capped: true }]);
+  // A recent price above the current lowest leaves today's cheaper listing in charge.
+  const [cheap] = rankDisenchants(rule, depth, 'sale', { 11138: 30000 });
+  assert.deepEqual(cheap, plain);
+});
+
+test('the greater essence conversion uses its capped price too', () => {
+  const { conversions } = catalog;
+  const depth = { 22447: [[200, 1]], 22446: [[5000, 1]] };
+  assert.equal(disenchantValue([100, 1, 22447], depth, conversions), 200);
+  assert.equal(disenchantValue([100, 1, 22447], depth, conversions, 'use', { 22446: 450 }), 150);
+  const [row] = rankDisenchants({ gear: [[1, '測試', 2, 0]], yields: [[100, 1, 22447]], conversions },
+    { ...depth, 1: [[100, 1]] }, 'use', { 22446: 450 });
+  assert.equal(row.details[0].capped, true);
+});
+
+test('recent material prices need a day of hourly samples inside the last seven days', () => {
+  const rule = { yields: [[50, 1, 9, 50, 1, 8]], conversions: { 8: 7 } };
+  const last = 1000;
+  const hours = Array.from({ length: 200 }, (_, index) => last - 199 + index);
+  const record = {
+    hourlyFrom: last - 199, hours,
+    items: {
+      // 160 hours at 10, then 40 hours at 100: only the last 168 hours count, so the median stays 10.
+      9: [3, [[last - 199, 10], [last - 39, 100]]],
+      // Listed only in the last 20 hours: too few samples to trust.
+      8: [1, [[last - 300, null], [last - 19, 50]]],
+      // The greater essence it converts into: 68 hours at 300 inside the window, then 10 hours at 900.
+      7: [2, [[last - 199, 300], [last - 99, null], [last - 9, 900]]],
+    },
+  };
+  assert.deepEqual(recentMaterialPrices(record, rule), { 9: 10, 7: 300 });
+  assert.deepEqual(recentMaterialPrices({ hours: [] }, rule), {});
+  // Hours before hourlyFrom were folded daily lows, not hourly samples.
+  assert.deepEqual(recentMaterialPrices({ ...record, hourlyFrom: last - 10 }, rule), {});
 });
