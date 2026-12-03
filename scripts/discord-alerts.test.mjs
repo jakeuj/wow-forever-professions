@@ -496,3 +496,25 @@ test('開啟主動建議後，價階先到時等同輪摘要，指定價仍獨�
   assert.match(f.messages[1], /熱情聖契/u);
   assert.doesNotMatch(f.messages[1], /生命徽章/u);
 });
+
+test('新快照或走勢寫入後若 KV 還是舊的，一分鐘後重讀再改寫，最多五次', async t => {
+  const f = dailyFixture(t);
+  let alarm = null;
+  f.server.storage.setAlarm = async time => { alarm = time; };
+  await f.call('test');
+  const fresh = { ...official, updatedAt: '2026-12-02T09:55:00+08:00' };
+  const call = expect => f.server.fetch(new Request('https://internal/hourly?expect=' + encodeURIComponent(expect))).then(r => r.json());
+  const status = await call(fresh.updatedAt);
+  assert.equal(status.hourly, null);
+  assert.equal(alarm, Date.parse(morning) + 60_000);
+  assert.equal(f.hourly.length, 0);
+  f.server.env.SNAPSHOTS.get = async () => fresh;
+  await f.server.alarm();
+  assert.equal(f.hourly.length, 1);
+  assert.match(f.hourly[0][1], /09:55｜下次約 10:55/u);
+  f.server.env.SNAPSHOTS.get = async () => official;
+  for (let i = 0; i < 5; i++) await call('2026-12-02T10:55:00+08:00');
+  assert.equal(f.hourly.length, 1);
+  await call('2026-12-02T10:55:00+08:00');
+  assert.equal(f.hourly.length, 2);
+});

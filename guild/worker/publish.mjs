@@ -85,7 +85,8 @@ export default {
         if (!validCrafts(snapshot.crafts)) delete snapshot.crafts;
         await env.SNAPSHOTS.put('market-alert-trends', JSON.stringify(snapshot),
           { expiration: Math.floor((stamp + MARKET_LIFETIME) / 1000) });
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly')]));
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
+          dispatchDiscord(env, 'hourly', { expect: snapshot.updatedAt })]));
       }
       return new Response(null, { status: 204, headers });
     }
@@ -115,8 +116,8 @@ export default {
       const previous = await env.SNAPSHOTS.get(key, 'json');
       if (!(marketExpiry(previous) > now && Date.parse(previous.updatedAt) >= stamp)) {
         await env.SNAPSHOTS.put(key, JSON.stringify(snapshot), { expiration: Math.floor(expires / 1000) });
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly'),
-          scheduleCollection(env, snapshot.updatedAt)]));
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
+          dispatchDiscord(env, 'hourly', { expect: snapshot.updatedAt }), scheduleCollection(env, snapshot.updatedAt)]));
       }
       return new Response(null, { status: 204, headers });
     }

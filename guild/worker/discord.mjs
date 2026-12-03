@@ -21,6 +21,10 @@ const discordContentLimit = 2000;
 const SUPPRESS_NOTIFICATIONS = 4096;
 // Wait this long after a snapshot for its trends before editing the hourly report without them.
 const trendsGrace = 15 * 60_000;
+// KV can serve the previous value for about a minute after a write elsewhere: re-read this often.
+const kvRetry = 60_000;
+const kvRetries = 5;
+const minuteOf = stamp => Math.floor(Date.parse(stamp) / 60_000);
 const dayOf = now => new Date(now + 8 * hour).toISOString().slice(0, 10);
 const fresh = (stamp, now, hours) => Date.parse(stamp) <= now && now - Date.parse(stamp) < hours * hour;
 const price = copper => money(copper).replace(/^0金 /u, '').replace(/^0銀 /u, '');
@@ -260,12 +264,19 @@ export class DiscordAlerts {
 
   fetch(request) {
     const url = new URL(request.url);
-    const run = this.queue.then(() => this.handle(url.pathname, url.searchParams.get('force') === '1'));
+    const run = this.queue.then(() => this.handle(url.pathname, url.searchParams.get('force') === '1',
+      Date.parse(url.searchParams.get('expect') ?? '')));
     this.queue = run.catch(() => {});
     return run;
   }
 
-  async handle(path, force = false) {
+  // A write of a new snapshot or its trends asks for the report with expect set to its time.
+  async alarm() {
+    const pending = (await this.storage.get('alerts'))?.hourlyPending;
+    if (pending) await this.fetch(new Request('https://alerts.internal/hourly?expect=' + encodeURIComponent(pending.expect)));
+  }
+
+  async handle(path, force = false, expect = NaN) {
     const now = Date.now();
     const db = this.storage;
     const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
@@ -284,6 +295,19 @@ export class DiscordAlerts {
       const send = path === '/hourly';
       if (send && state.test !== 'sent') return report();
       const [snapshot, input, summary] = await this.notificationData();
+      if (send && Number.isFinite(expect)) {
+        const wanted = Math.floor(expect / 60_000);
+        const behind = !(minuteOf(snapshot?.updatedAt) >= wanted)
+          || (!!this.env.DISCORD_MARKET_ALERTS && !(minuteOf(summary?.updatedAt) >= wanted));
+        const tries = state.hourlyPending?.expect === new Date(expect).toISOString() ? state.hourlyPending.tries : 0;
+        if (behind && tries < kvRetries) {
+          state.hourlyPending = { expect: new Date(expect).toISOString(), tries: tries + 1 };
+          await db.put('alerts', state);
+          await db.setAlarm?.(now + kvRetry);
+          return report();
+        }
+        delete state.hourlyPending;
+      }
       const { content, waiting } = hourlyReport(snapshot, input, state, this.env, now, summary);
       if (!send) return Response.json({ content, waiting }, { headers: { 'Cache-Control': 'no-store' } });
       const previous = state.hourly ?? {};
@@ -446,9 +470,10 @@ export class DiscordAlerts {
 
 export const READ_ONLY_ACTIONS = ['status', 'daily-preview', 'hourly-preview'];
 
-export function dispatchDiscord(env, action, { force = false } = {}) {
+export function dispatchDiscord(env, action, { force = false, expect = null } = {}) {
   if (!env.DISCORD_ALERTS || !env.DISCORD_WEBHOOK_URL) return Promise.resolve(new Response(null, { status: 503 }));
   const stub = env.DISCORD_ALERTS.get(env.DISCORD_ALERTS.idFromName('owner'));
-  return stub.fetch('https://alerts.internal/' + action + (force ? '?force=1' : ''),
+  const query = new URLSearchParams({ ...(force ? { force: '1' } : {}), ...(expect ? { expect } : {}) }).toString();
+  return stub.fetch('https://alerts.internal/' + action + (query ? '?' + query : ''),
     { method: READ_ONLY_ACTIONS.includes(action) ? 'GET' : 'POST' });
 }
