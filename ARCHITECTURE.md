@@ -124,7 +124,8 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 | 手機網頁入口 | 公開工具收在手機查價與攻略，Gemini 問法與同步步驟收在站主筆記 | 從攻略開查價指南，從頁尾站主筆記開同步步驟。核對問法複製與剪貼簿手動備援。 |
 | 手機 Gemini App | 待帳戶實機確認 | 要求 Gemini 查磁石庫存與存檔時間，確認實際使用「黎明之劍」的私人工具。只回公開現價，就先檢查連接器帳戶與授權。 |
 | 個人機會推播 | 正式 Publisher 已啟用，站主確認指定 Discord 頻道收到測試。持續命中、空結果、過期資料與單日上限已通過自動測試。手機鎖屏到達與 Gemini 背景摘要待實機確認 | 用 `owner_sync.py discord-status` 查上次檢查與當日額度。對照指定頻道及手機通知設定。 |
-| 主動買賣建議與指定價 | 2026-12-02 程式已合併至 `main`，正式 Publisher 待部署。正式 `discord-status` 尚無 `recommendations` 與 `priceWatch` 紀錄 | 部署後執行一輪行情收集，用 `discord-status` 核對摘要與指定價，再用 `discord-daily-preview` 預覽日報。 |
-| 固定 AH 日報 | 2026-12-02 已部署每天 10:00 排程；當日手動補送取得 Discord 收件回覆 | 查看 `discord-status` 的 `daily` 日期、嘗試時間和結果，對照頻道裡的「部落 AH 日報」。 |
+| 主動買賣建議與指定價 | 2026-12-03 18:49 正式 Publisher 已部署。`discord-status` 有 `recommendations`（18:47 快照，觀察 33 項、即時 2 項，賣出列寫出角色與位置）與 `priceWatch` | 用 `discord-status` 核對摘要與指定價，`discord-hourly-preview` 預覽整點報告。 |
+| 整點報告與依快照抓行情 | 2026-12-03 18:49 首次靜音發出，18:51 依 18:47 快照與 18:36 存檔改寫同一則，含已學配方淨利。`AuctionClock` 已排 19:48:07 派工，alarm 實際派工待下一輪確認 | `discord-status` 的 `hourly`（`messageId`、`snapshotAt`、`at`）與 `collection`（`snapshotAt`、`expectedAt`、`result`），對照頻道裡的「部落 AH 整點報告」。 |
+| 這台 Mac 自動同步存檔 | 2026-12-03 18:52 安裝 LaunchAgent，以 `launchctl kickstart` 手動觸發一次，推送成功（exit 0）。遊戲內 `/reload` 觸發待實機確認 | `owner_sync.py autosync status` 看執行次數與最後幾行紀錄，再對照 `discord-status` 的 `sources.inventoryAt`。 |
 
 改工具時先同步 Worker 的工具清單與手機 skill；改價格時效時一起核對網站、MCP 與此表。Pages、Reader、Publisher 有各自的發布入口。[部署方式與驗證指令](README.md#驗證)

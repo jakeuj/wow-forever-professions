@@ -114,5 +114,5 @@ test('賣出合計各部落角色可交易庫存，逐項寫出角色、位置�
     }, null, now);
   const [row] = result.rows;
   assert.equal(row.quantity, 3);
-  assert.match(row.text, /主角 背包 3、第2個銀行背包 1、拍賣掛單 5；小號 信箱 5（12\/12 到期）$/u);
+  assert.match(row.text, /主角：背包 3、第2個銀行背包 1、拍賣掛單 5；小號：信箱 5（12\/12 到期）$/u);
 });

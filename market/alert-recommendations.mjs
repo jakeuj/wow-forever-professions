@@ -34,7 +34,7 @@ export function placeName(place) {
 
 const shortDate = seconds => new Date(seconds * 1000 + 8 * hour).toISOString().slice(5, 10).replace('-', '/');
 
-// "名字 背包 5、信箱 2（12/05 到期）；名字 銀行本體 3": mail expiring within a week gets its date.
+// "名字：背包 5、信箱 2（12/05 到期）；名字：銀行本體 3": mail expiring within a week gets its date.
 export function whereText(where, now) {
   if (!where?.length) return '';
   const byOwner = new Map();
@@ -45,7 +45,7 @@ export function whereText(where, now) {
     list.push(placeName(spot.place) + ' ' + spot.count + expiring);
     byOwner.set(spot.owner, list);
   }
-  return [...byOwner].map(([owner, list]) => owner + ' ' + list.join('、')).join('；')
+  return [...byOwner].map(([owner, list]) => owner + '：' + list.join('、')).join('；')
     + (where.length > maxPlaces ? ' 等' : '');
 }
 
