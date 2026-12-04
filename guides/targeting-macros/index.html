@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111514">
+  <title>怪物選取巨集｜魔獸世界：永恆</title>
+  <meta name="description" content="用 /targetexact 選取指定名稱的怪物，或依優先順序搜尋多個目標。附可複製的巨集範例、指令對照與搜尋範圍限制。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/targeting-macros/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/crest.svg">
+  <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
+  <link rel="stylesheet" href="../../paladin-tank/paladin-tank.css?v=20261129-macros">
+  <script defer src="../../paladin-tank/paladin-tank.js?v=20261129-macros"></script>
+  <script defer src="../../site-navigation.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header global-header">
+    <a class="brand" href="../../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../../assets/guild-emblem.webp" alt="" width="36" height="36">
+      <span>黎明之劍</span>
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../../market/">拍賣行情</a>
+        <a href="../../professions/">專業與製造</a>
+        <a href="../../players/">角色</a>
+        <a href="../" aria-current="location">攻略</a>
+        <a href="../../news/">最新消息</a>
+        <a href="../../guild/">公會</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section-wrap site-intro">
+      <h1>怪物選取巨集</h1>
+      <p>在《魔獸世界：永恆》中，用 <code>/targetexact</code> 可以選取附近符合完整名稱的怪物。在遊戲中輸入 <code>/macro</code> 開啟巨集視窗，再貼上範例。</p>
+    </section>
+
+    <section class="tank-section section-wrap" aria-labelledby="examples-title">
+      <h2 id="examples-title">巨集範例</h2>
+      <div class="macro-grid">
+        <article class="macro-card" aria-labelledby="syntax-title">
+          <h3 id="syntax-title">按完整名稱選取</h3>
+          <p>把「怪物名稱」換成台服用戶端顯示的完整名稱。</p>
+          <pre><code id="code-exact">/targetexact 怪物名稱</code></pre>
+          <div class="macro-actions">
+            <button type="button" class="button-compact" data-copy-target="code-exact" aria-describedby="syntax-title" hidden><span data-copy-label>複製</span></button>
+            <p data-copy-status role="status"></p>
+          </div>
+        </article>
+
+        <article class="macro-card" aria-labelledby="hogger-title">
+          <h3 id="hogger-title">選取霍格</h3>
+          <pre><code id="code-hogger">/targetexact 霍格</code></pre>
+          <div class="macro-actions">
+            <button type="button" class="button-compact" data-copy-target="code-hogger" aria-describedby="hogger-title" hidden><span data-copy-label>複製</span></button>
+            <p data-copy-status role="status"></p>
+          </div>
+        </article>
+
+        <article class="macro-card" aria-labelledby="priority-title">
+          <h3 id="priority-title">依優先順序選取</h3>
+          <p>把「怪物A」、「怪物B」、「怪物C」換成遊戲內的完整名稱。巨集會先清除目前目標，再依序找 A、B、C，並保留第一個找到的目標。三種都找不到時，目標會留空。</p>
+          <pre><code id="code-priority">/cleartarget
+/targetexact 怪物A
+/targetexact [noexists] 怪物B
+/targetexact [noexists] 怪物C</code></pre>
+          <div class="macro-actions">
+            <button type="button" class="button-compact" data-copy-target="code-priority" aria-describedby="priority-title" hidden><span data-copy-label>複製</span></button>
+            <p data-copy-status role="status"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tank-section section-wrap" aria-labelledby="commands-title">
+      <h2 id="commands-title">指令與條件對照</h2>
+      <div class="tank-table-wrap">
+        <table class="tank-table" aria-labelledby="commands-title">
+          <thead>
+            <tr><th scope="col">指令或條件</th><th scope="col">功能</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>/target 名稱</code></th><td>可用部分名稱比對</td></tr>
+            <tr><th scope="row"><code>/targetexact 名稱</code></th><td>依完整名稱比對</td></tr>
+            <tr><th scope="row"><code>/targetenemy</code></th><td>輪流選取附近敵人</td></tr>
+            <tr><th scope="row"><code>/cleartarget</code></th><td>清除目前目標</td></tr>
+            <tr><th scope="row"><code>[noexists]</code></th><td>目前沒有目標時才執行該行指令</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tank-section section-wrap" aria-labelledby="range-title">
+      <h2 id="range-title">搜尋範圍</h2>
+      <p>巨集只能選取遊戲允許搜尋範圍內的目標。你無法指定搜尋半徑（例如 30 碼），也無法保證選到最近的同名怪物。</p>
+      <p><a class="text-link" href="https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L459-L518">永恆客戶端的指令原始碼</a> · <a class="text-link" href="https://www.wowhead.com/forever/tw/npc=448/%E9%9C%8D%E6%A0%BC">霍格的繁中資料</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../../notes/">站主筆記</a></footer>
+</body>
+</html>
