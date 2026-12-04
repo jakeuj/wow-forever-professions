@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111514">
   <title>怪物選取巨集｜魔獸世界：永恆</title>
-  <meta name="description" content="用 /targetexact 選取指定名稱的怪物，或依優先順序搜尋多個目標。附可複製的巨集範例、指令對照與搜尋範圍限制。">
+  <meta name="description" content="用 /targetexact 選取指定名稱的怪物，或依優先順序搜尋多個目標。附可複製的巨集範例、搜尋範圍限制與 Polestar 目標清單說明。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/targeting-macros/">
   <link rel="icon" type="image/svg+xml" href="../../assets/crest.svg">
   <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
@@ -37,6 +37,7 @@
     <section class="section-wrap site-intro">
       <h1>怪物選取巨集</h1>
       <p>在《魔獸世界：永恆》中，用 <code>/targetexact</code> 可以選取附近符合完整名稱的怪物。在遊戲中輸入 <code>/macro</code> 開啟巨集視窗，再貼上範例。</p>
+      <p><a class="text-link" href="#polestar">Polestar 目標清單</a></p>
     </section>
 
     <section class="tank-section section-wrap" aria-labelledby="examples-title">
@@ -98,6 +99,15 @@
       <h2 id="range-title">搜尋範圍</h2>
       <p>巨集只能選取遊戲允許搜尋範圍內的目標。你無法指定搜尋半徑（例如 30 碼），也無法保證選到最近的同名怪物。</p>
       <p><a class="text-link" href="https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L459-L518">永恆客戶端的指令原始碼</a> · <a class="text-link" href="https://www.wowhead.com/forever/tw/npc=448/%E9%9C%8D%E6%A0%BC">霍格的繁中資料</a></p>
+    </section>
+
+    <section id="polestar" class="tank-section section-wrap" aria-labelledby="polestar-title">
+      <h2 id="polestar-title">Polestar 目標清單</h2>
+      <p>Polestar 會從目前的指南步驟和順道目標整理怪物與 NPC。以「鋼齒土狼」為例，名字下方的「鋼齒土狼的肋骨 0/1」是任務物品的收集進度。</p>
+      <p><strong>選取目標。</strong> 點展開清單上的一列，遊戲就會透過暴雪的安全動作按鈕執行該名稱的 <code>/targetexact</code>。左側準星左鍵可收合或展開，右鍵可開設定。收合後的單列和目標快捷鍵可依順序試多個名字。選到屍體時，巨集用 <code>/cleartarget [dead]</code> 清掉它，再用 <code>[noexists]</code> 試下一個名字。</p>
+      <p><strong>附近提示。</strong> 遊戲在目前目標或姓名板上提供可讀的同名活目標時，清單會加上綠色高亮。綠色 NPC 名稱表示指南中的 NPC 類型。實際選取仍由遊戲的 <code>/targetexact</code> 決定。</p>
+      <p><strong>切換同名目標。</strong> 非戰鬥狀態下，已選到一隻活的同名怪時，再按同一列會嘗試切到下一隻。Polestar 會暫時省略巨集開頭的清除目標指令。戰鬥中沿用已套用的巨集，新的目標名單等離戰才套用。</p>
+      <p><a class="text-link" href="https://polestar.guide/docs/players/features#quests-and-the-map">Polestar 操作說明</a> · <a class="text-link" href="https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L2884-L2945">目標清單原始碼（v0.4.4.2）</a> · <a class="text-link" href="https://polestar.guide/docs/contributors/architecture/qol#pressing-again-moves-on">同名目標輪替</a></p>
     </section>
   </main>
 

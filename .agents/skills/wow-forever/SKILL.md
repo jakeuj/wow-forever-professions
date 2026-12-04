@@ -32,6 +32,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| 按名稱選怪、`/targetexact` 巨集或 Polestar 目標清單 | [Polestar 目標清單與選取巨集](references/class-macros-and-threat.md#polestar-目標清單與選取巨集)。 |
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比較智力、法傷、力量或攻強時看[練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)；考慮洗滿光之勇士或洗點後要買什麼，見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
 | 練等換裝、任務獎勵、拍賣比裝 | 問「照我的懲戒天賦，拍賣場有沒有比身上好的裝」，依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)查軍械庫、附魔、庫存與未評分掛單。一般部位升級見[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)，任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |

@@ -18,6 +18,19 @@
 - **標記目標用 `/tm N`**：巨集裡的 `/run` 會被標成 `ForceTaint_Strong`。`/run SetRaidTarget(...)` 會跳出「嘗試進行 Blizzard UI 專屬動作，遭到封鎖」（2026-11-28 玩家實測），按「忽略」即可，與插件無關。`/tm [@mouseover,harm,nodead][] 8` 這類條件寫法、以及對已有同一標記的目標重按會不會取消，都還沒實測。
 - **聊天圖示**：訊息裡用 `{rt1}`～`{rt8}`，依序是星星、圓圈、菱形、三角、月亮、方塊、叉叉、骷髏。各語系用戶端都認得。
 
+## Polestar 目標清單與選取巨集
+
+`/targetexact 完整名稱` 由永恆客戶端以完整名稱選取目標。要按順序找不同名字，先用 `/cleartarget` 清掉舊目標，第一個名字直接搜尋，後續用 `/targetexact [noexists] 名稱`。搜尋範圍與選到的同名個體由客戶端決定，巨集語法沒有搜尋半徑參數。 [永恆客戶端原始碼](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L458-L481)
+
+2026-12-04 依作者的 v0.4.3.1、v0.4.4.2 原始碼核對。查版本差異時，以對應 tag 的 `addon/Polestar/QoL/Buttons.lua` 為準。 [v0.4.3.1 原始碼](https://github.com/fitzforge/polestar/blob/v0.4.3.1/addon/Polestar/QoL/Buttons.lua) · [v0.4.4.2 原始碼](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua)
+
+- **清單資料**。 `TargetNames` 從指南未完成的目標和順道項目取得候選，收集目標也會查 `QuestDB` 的掉落來源。已知 NPC ID 用於本地化名字和頭像，選取仍用完整名稱。物品列的 `0/1` 是該任務目標的進度。 [候選名單來源](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L1596-L1657)
+- **按鈕與巨集**。展開時每列以 `SecureActionButtonTemplate` 執行該名字的 `macrotext`。左側準星可拖曳位置，左鍵收合與展開，右鍵開啟設定。目標快捷鍵和收合列可用一段巨集依序搜尋多個名字。 `TargetMacro` 開頭通常是 `/cleartarget [nocombat][dead]`，每個 `/targetexact` 後再加 `/cleartarget [dead]`，後續名字以 `[noexists]` 接續。標記及隊伍 Ping 依版本、設定和隊伍權限而定。 [目標清單架構](https://polestar.guide/docs/contributors/architecture/qol#target-list) · [巨集產生器](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L2057-L2096)
+- **附近高亮**。用目前目標及 `nameplate1` 到 `nameplate40` 讀取可讀的同名活怪或 NPC，更新列的底色與邊框。綠色 NPC 名稱來自類型配色。遊戲執行選取時採用自己的搜尋範圍。 [附近判定](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L2460-L2497) · [類型配色](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L2262-L2269)
+- **同名與戰鬥**。離戰且目前目標是名單中的同名活目標時，`PreClick` 暫時省略起始清除，讓 `/targetexact` 嘗試切到下一個同名個體，`PostClick` 還原。戰鬥鎖定期間沿用已套用的巨集，名單變更等離戰套用。 [同名輪替](https://polestar.guide/docs/contributors/architecture/qol#pressing-again-moves-on) · [套用目標清單](https://github.com/fitzforge/polestar/blob/v0.4.4.2/addon/Polestar/QoL/Buttons.lua#L3330-L3358)
+
+玩家版的巨集範例與操作說明見 [怪物選取巨集攻略](../../../../guides/targeting-macros/index.html#polestar)。
+
 ## 地面標記
 
 查證日：2026-11-29。內建團隊管理面板（小隊框架旁的展開箭頭）有「單位／地面」分頁，「地面」分頁點圖示就能放，最後一顆按鈕清除全部。地面標記要在小隊或團隊裡才能放，團隊中還要有標記權限。
