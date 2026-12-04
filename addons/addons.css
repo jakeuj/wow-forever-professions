@@ -145,6 +145,25 @@
 }
 
 .addon-card a:hover { color: var(--gold-bright); }
+
+.addon-section .addon-permalink {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.addon-section .addon-permalink:is(:hover, :focus-visible) {
+  color: var(--gold-bright);
+  text-decoration: underline;
+}
+
+.addon-permalink span::before {
+  content: "#";
+  margin-inline-start: 0.4em;
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
 .addon-card .addon-source {
   display: flex;
   flex-wrap: wrap;
