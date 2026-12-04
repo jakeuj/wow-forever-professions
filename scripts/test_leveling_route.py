@@ -254,6 +254,39 @@ class ValueRouteTest(unittest.TestCase):
         self.assertEqual([st["recipe"]["name"] for st in steps], ["T", "Q"])
         self.assertIsNone(value_route([q], run))  # nothing covers point 0
 
+    @staticmethod
+    def walk_scores(points):
+        """run(candidates) over recipes with per-point "scores" (None where it cannot craft)."""
+        def run(candidates):
+            steps = []
+            for s in range(points):
+                options = [(r["scores"][s], r) for r in candidates if r["scores"][s] is not None]
+                if not options:
+                    return None
+                score, r = min(options, key=lambda o: o[0])
+                steps.append({"skill": s, "score": score, "recipe": r})
+            return steps
+        return run
+
+    def test_dropping_a_plan_counts_the_plan_bought_instead(self):
+        # 2026-12-04 cooking 225→300: plan Y (fish only) scores 1 a point and costs 10; plan G
+        # (fish + spice) scores 3 and costs 9. Y saves 8 of materials, less than its price, but
+        # dropping it buys G: 4 + 10 = 14 against 12 + 9 = 21, so Y stays.
+        y = {"name": "Y", "acquire": 10, "scores": (1, 1, 1, 1)}
+        g = {"name": "G", "acquire": 9, "scores": (3, 3, 3, 3)}
+        steps = value_route([y, g], self.walk_scores(4))
+        self.assertEqual({st["recipe"]["name"] for st in steps}, {"Y"})
+
+    def test_a_plan_is_dropped_when_paid_plans_cover_its_points(self):
+        # W (1) covers points 0-3 at 2; C (3) covers 1-2 at 1; X (5) covers 2 at 1.5.
+        # The walk takes W C C W: 6 + 4 = 10. Without C it picks up X for point 2,
+        # 7.5 + 6 = 13.5, so C looks worth keeping; with W alone it is 8 + 1 = 9.
+        w = {"name": "W", "acquire": 1, "scores": (2, 2, 2, 2)}
+        c = {"name": "C", "acquire": 3, "scores": (None, 1, 1, None)}
+        x = {"name": "X", "acquire": 5, "scores": (None, None, 1.5, None)}
+        steps = value_route([w, c, x], self.walk_scores(4))
+        self.assertEqual({st["recipe"]["name"] for st in steps}, {"W"})
+
 
 class RouteFileTest(unittest.TestCase):
     def result(self):
@@ -390,6 +423,61 @@ class LearnableTest(unittest.TestCase):
                                            "unit_price": 3000}], "faction_seen": {}, "faction_min": {}}
         self.assertEqual(pricer.sources(6044, plan=True)[0][2], "NPC 賈琪爾·鐵蹄（荊棘谷）")
         self.assertIn("主城商人多半也有", pricer.sources(6044)[0][2])  # reagents keep the hint
+
+    def test_plan_vendors_of_the_other_faction_are_skipped(self):
+        from leveling_pricing import Pricer
+        factions = {"肯多爾·卡邦卡": "A", "林迪·拉波尼": "A", "凱爾希·楊斯": "N", "維克塔": "H"}
+        pricer = Pricer(lambda url, name: "", {}, [], vendor_factions=factions)
+        vendor = lambda npc, zone: {"zone": zone, "npc": npc, "limited": False, "unit_price": 2200}
+        pricer.pages[3683] = {"vendors": [vendor("肯多爾·卡邦卡", "暴風城")], "faction_seen": {}, "faction_min": {}}
+        pricer.pages[17062] = {"vendors": [vendor("林迪·拉波尼", "希爾斯布萊德丘陵"), vendor("凱爾希·楊斯", "荊棘谷"),
+                                           vendor("維克塔", "梣谷")], "faction_seen": {}, "faction_min": {}}
+        self.assertEqual(pricer.sources(3683, plan=True), [])  # 食譜：蜘蛛蛋糕 is Stormwind only
+        self.assertEqual(pricer.foreign_plans[3683], ["肯多爾·卡邦卡"])
+        labels = [o[2] for o in pricer.sources(17062, plan=True)]
+        self.assertEqual(labels, ["NPC 維克塔（梣谷）", "NPC 凱爾希·楊斯（荊棘谷）"])  # own faction, then neutral
+        self.assertEqual(len(pricer.sources(3683)), 1)  # reagent vendors are not filtered
+        alliance = Pricer(lambda url, name: "", {}, [], faction="聯盟", vendor_factions=factions)
+        alliance.pages[3683] = pricer.pages[3683]
+        self.assertEqual(len(alliance.sources(3683, plan=True)), 1)
+
+    def test_vendor_factions_read_the_addon_tables(self):
+        from vendor_factions import vendor_factions
+        entities = """
+    npcs = {
+      [340] = {
+        faction = "A",
+        roles = { vendor = true },
+      },
+      [3333] = {
+        classification = 1,
+        faction = "H",
+        roles = { vendor = true },
+      },
+      [3334] = {
+        faction = "N",
+        roles = { vendor = true },
+      },
+      [3335] = {
+        faction = "H",
+        roles = { drop = true },
+      },
+    },
+    objects = {
+"""
+        locale = """
+  npc = {
+    [340] = "肯多爾·卡邦卡",
+    [3333] = "旅店老闆",
+    [3334] = "旅店老闆",
+    [3335] = "怪物",
+  },
+  npc_classification = { [0] = "普通" },
+  npc_tag = {
+    [340] = "烹飪供應商",
+  },
+"""
+        self.assertEqual(vendor_factions(entities, locale), {"旅店老闆": "HN", "肯多爾·卡邦卡": "A"})
 
     def test_gated_ghost_vendor_skips_low_level_and_annotates_high_level(self):
         import leveling_route

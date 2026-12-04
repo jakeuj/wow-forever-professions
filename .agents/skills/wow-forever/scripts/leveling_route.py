@@ -328,7 +328,7 @@ def main():
     result = {"profession": args.profession, "from": args.start, "to": args.end, "gate": args.gate,
               "products": args.products, "goal": args.goal, "min_chance": args.min_chance, "use": sorted(args.use), "avoid": sorted(args.avoid),
               "prices": scan_label, "segments": segments, "phases": phases,
-              "missing_plans": cheaper_missing_plans(missing_plans, steps, pricer.page)}
+              "missing_plans": cheaper_missing_plans(missing_plans, steps, pricer.page, pricer.foreign_plans)}
     if compared:
         result["compared"] = compared
     if holdings is not None and args.goal == "cash":

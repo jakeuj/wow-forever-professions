@@ -6,7 +6,9 @@
 // data-lv-phase also carry data-lv-vendor (copper returned by selling the crafted items).
 // Route variants: <nav data-lv-tabs> links to <div data-lv-variant id="…"> panels. Without
 // JavaScript every panel stays visible in order. The hash picks the panel; an anchor inside a
-// panel (old links such as #route or #materials) opens the panel that holds it.
+// panel (old links such as #route or #materials) opens the panel that holds it. A panel's
+// data-lv-snapshot (else the page's [data-lv-date]) is when its HTML prices were taken: older
+// market data leaves them alone.
 (() => {
   const nav = document.querySelector('[data-lv-tabs]');
   const panels = [...document.querySelectorAll('[data-lv-variant]')];
@@ -57,7 +59,8 @@
       .map(r => [r[iId], { price: r[iPrice], count: r[iCount] }]));
 
     phases.forEach(table => {
-      if (!newerThan(routeSnapshot)) return;
+      // A route variant's own snapshot wins, so an older market file never overwrites newer prices.
+      if (!newerThan(table.closest('[data-lv-variant]')?.dataset.lvSnapshot || routeSnapshot)) return;
       const body = table.querySelector('tbody');
       const rows = [...body.querySelectorAll('tr[data-lv-id]')].map(row => {
         const hit = live.get(Number(row.dataset.lvId));

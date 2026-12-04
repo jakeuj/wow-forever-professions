@@ -23,6 +23,11 @@ SHORT_PENALTY = 3  # price factor for units beyond the listed count when choosin
 HELD_WEIGHT = 0.1  # --goal cash: share of its buy price a held unit costs when comparing routes (it costs no gold)
 SELL = re.compile(r'class="wl w sell">售價：(.*?)</div>', re.S)
 HOME_TOWNS = {"部落": ("奧格瑪", "幽暗城", "雷霆崖"), "聯盟": ("暴風城", "鐵爐堡", "達納蘇斯")}
+SIDES = {"部落": "H", "聯盟": "A"}  # vendor-factions.json letters; N serves both
+# Which faction each NPC vendor serves, by zhTW name (vendor_factions.py builds it from
+# DungeonsForeverProf). Amobi lists vendors by zone only: 食譜：蜘蛛蛋糕 is sold only by
+# 肯多爾·卡邦卡 in Stormwind, 食譜：銀頭鮭魚 by Alliance, Horde and neutral vendors alike.
+VENDOR_FACTIONS = Path(__file__).resolve().parent.parent / "data" / "vendor-factions.json"
 # Vendors gated behind a quest/item requirement before they are visible or usable.
 # 瑪格努斯·霜鳴 (西瘟疫之地凱爾達隆 68.0, 77.5) is a ghost NPC invisible without the
 # Spectral Essence trinket from the Lv55+ Scholomance quest chain (Eva Sarkhoff ->
@@ -220,6 +225,14 @@ def load_scan(args):
     return prices, f"拍賣小幫手存檔（{saved:%Y-%m-%d %H:%M}{skipped}）"
 
 
+def load_vendor_factions(path=VENDOR_FACTIONS):
+    """{vendor name: faction letters} from vendor-factions.json, or {} without the file."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))["vendors"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 class Pricer:
     """Prices for one run, keeping the wowamobi item pages it has read.
 
@@ -230,10 +243,12 @@ class Pricer:
     walks set it (--goal cash)."""
 
     def __init__(self, get, scan, recipes, faction="部落", neutral=False, mining=None, products="vendor",
-                 today=None, level=None):
+                 today=None, level=None, vendor_factions=None):
         self.get, self.scan, self.faction, self.neutral, self.products = get, scan, faction, neutral, products
         self.level = level
         self.gated_plans = {}
+        self.vendor_factions = load_vendor_factions() if vendor_factions is None else vendor_factions
+        self.foreign_plans = {}  # plan item id: vendors skipped as the other faction's
         today = today or datetime.date.today()
         self.recent_days = {(today - datetime.timedelta(days=d)).strftime("%m/%d") for d in (0, 1)}
         self.pages = {}
@@ -271,7 +286,16 @@ class Pricer:
             options.append((price, count, f"{self.faction}拍賣場", "ah"))
         info = self.page(item_id)
         towns = HOME_TOWNS[self.faction]
-        for v in sorted(info["vendors"], key=lambda v: not any(town in v["zone"] for town in towns)):
+        side = SIDES[self.faction]
+        other = SIDES["聯盟" if self.faction == "部落" else "部落"]
+        # Own capitals first, then own-faction and neutral vendors: equal prices keep this order.
+        for v in sorted(info["vendors"], key=lambda v: (not any(town in v["zone"] for town in towns),
+                                                        side not in self.vendor_factions.get(v["npc"], side))):
+            if plan and self.vendor_factions.get(v["npc"]) == other:
+                skipped = self.foreign_plans.setdefault(item_id, [])
+                if v["npc"] not in skipped:
+                    skipped.append(v["npc"])
+                continue
             if not v["limited"] and v["unit_price"]:
                 gate = GATED_VENDORS.get(v["npc"]) if plan else None
                 if gate and self.level is not None and self.level < gate["min_level"]:

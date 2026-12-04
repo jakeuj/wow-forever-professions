@@ -252,4 +252,5 @@ def print_report(result, product_note=""):
     if result["missing_plans"]:
         print("\n目前買不到、但比路線便宜的配方：")
         for m in result["missing_plans"]:
-            print(f"  {m['plan']} 可用在 {m['from']}–{m['to']}，每次淨 {g(m['net'])}；{m['last_seen'] or '阿莫比沒紀錄'}")
+            only = f"只有對面陣營的 {'、'.join(m['foreign_vendors'])} 賣；" if m.get("foreign_vendors") else ""
+            print(f"  {m['plan']} 可用在 {m['from']}–{m['to']}，每次淨 {g(m['net'])}；{only}{m['last_seen'] or '阿莫比沒紀錄'}")

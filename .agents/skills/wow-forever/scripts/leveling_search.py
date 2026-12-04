@@ -2,7 +2,7 @@
 
 Skill points are walked in order; each goes to the recipe with the lowest expected net cost
 at the stock still listed, (reagents - product value) / chance. --goal value then drops
-plans that save less than their price over the route. --goal cash walks with held units at
+plans while the route without one, plans it buys instead included, costs less. --goal cash walks with held units at
 several weights, with and without the product value, drops recipes while that saves gold
 (prune_route) and keeps the route that costs least out of pocket.
 """
@@ -171,31 +171,46 @@ def prune_route(pool, run, cost, rounds=10):
     return best, steps, dropped
 
 
+def route_value(steps):
+    """Expected net cost of a walked route plus the price of every plan and fee it uses, once each."""
+    used = {st["recipe"]["name"]: st["recipe"]["acquire"] for st in steps}
+    return sum(st["score"] for st in steps) + sum(used.values())
+
+
 def value_route(pool, run):
     """Steps of the walk once every plan it uses saves more than its price, or None.
 
-    run(candidates) walks the skill points. While a used recipe with a price (plan or
-    trainer fee) saves less than that price, the one furthest under is dropped."""
+    run(candidates) walks the skill points. A used recipe with a price (plan or trainer fee)
+    is dropped while the route without it costs less, plans that route buys instead included.
+    Each drop tries two walks: with every other recipe, and with only the free ones and those
+    already paid for, since the first can pick up another plan for a few points and look
+    dearer. The drop that saves most wins; with the second walk the unused plans go too.
+    2026-12-04 cooking: the old check (materials saved against the plan's price alone)
+    dropped 食譜：斑點黃尾魚 (1.6g, saving 1.5g of spices) for 煮熟的光滑大魚 and its own
+    1.44g recipe; one walk alone kept 食譜：石鱗鱈魚 (0.22g) to save 0.1g of trout."""
     active = list(pool)
     while True:
         steps = run(active)
         if steps is None:
             return None
         used = {st["recipe"]["name"] for st in steps}
-        total = sum(st["score"] for st in steps)
-        worst = None
+        total = route_value(steps)
+        best = None
         for r in active:
             if r["acquire"] <= 0 or r["name"] not in used:
                 continue
-            alt = run([x for x in active if x is not r])
-            if alt is None:
-                continue
-            saving = sum(st["score"] for st in alt) - total
-            if saving < r["acquire"] and (worst is None or r["acquire"] - saving > worst[0]):
-                worst = (r["acquire"] - saving, r)
-        if not worst:
+            rest = [x for x in active if x is not r]
+            paid = [x for x in rest if x["acquire"] <= 0 or x["name"] in used]
+            for candidates in (rest, paid) if len(paid) < len(rest) else (rest,):
+                alt = run(candidates)
+                if alt is None:
+                    continue
+                saving = total - route_value(alt)
+                if saving > 0 and (best is None or saving > best[0]):
+                    best = (saving, candidates)
+        if not best:
             return steps
-        active.remove(worst[1])
+        active = best[1]
 
 
 def cheapest_cash_route(pool, run, buy_price):
@@ -245,10 +260,11 @@ def find_route(pool, pricer, start, end, stock, goal="value", min_chance=0):
     return value_route(pool, run), []
 
 
-def cheaper_missing_plans(missing_plans, steps, page):
+def cheaper_missing_plans(missing_plans, steps, page, foreign=None):
     """Plans nobody sells now that would beat the route on at least three skill points.
 
-    page(item id) is the plan's wowamobi page, for when each faction last listed it."""
+    page(item id) is the plan's wowamobi page, for when each faction last listed it;
+    foreign is {plan item id: the other faction's vendors that sell it} (Pricer.foreign_plans)."""
     out = []
     for r in missing_plans:
         points = [st["skill"] for st in steps
@@ -257,5 +273,6 @@ def cheaper_missing_plans(missing_plans, steps, page):
             info = page(r["recipe_id"])
             seen = "；".join(f"{k} {av.gold(v)}（{info['faction_seen'].get(k, '')}）" for k, v in info["faction_min"].items())
             out.append({"plan": r["recipe"], "plan_id": r["recipe_id"], "from": min(points),
-                        "to": max(points) + 1, "net": r["net"], "last_seen": seen})
+                        "to": max(points) + 1, "net": r["net"], "last_seen": seen,
+                        "foreign_vendors": (foreign or {}).get(r["recipe_id"], [])})
     return out
