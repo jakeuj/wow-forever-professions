@@ -28,3 +28,9 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 ## Lua 錯誤與設定修復
 
 取得完整錯誤、觸發動作、客戶端與插件版本。核對已載入的分支、缺失依賴、重複目錄和子模組版本，再縮到最少相關插件重現。優先只停用或修復可疑插件。重設前備份該插件的 SavedVariables，使用當前 Forever 可用的指令和 API 驗證。採本機暫時修補時記錄修改位置、原因與復原方式。查 API、寫修補或自製插件見[插件開發](addon-development.md)。
+
+## CurseForge 專案介紹與圖庫
+
+- 在作者後台的 **Description** 更新專案介紹時，依發佈 tag 查功能和指令，延續原有語言與排版。使用 **Source code** 編輯 HTML 時，依序點 **Apply** 和 **Save**，確認出現 `Changes saved successfully` 並核對新段落。
+- 在 **Media → Add media** 加入使用者指定的截圖。若選檔工具回報錯誤，先刷新媒體清單核對檔名及標題，再決定是否重試。Seal Echo TW 曾在新版介面報錯後留下原檔名的重複項目。舊版專案頁的 **Image** 入口可在同一表單填標題、圖說和檔案，送出後在 **Images** 裡驗收。[CurseForge 的專案介紹與圖片說明](https://support.curseforge.com/support/solutions/articles/9000197241-creating-and-submitting-a-project)
+- 要在專案介紹下方呈現截圖，在 **Media** 開啟指定圖片，點 **Feature Media** 的星號，再點 **Apply**。重新載入後確認星號仍啟用。作者預覽可能在新專案審核期間隱藏圖庫，回報時以作者後台的精選狀態和實際頁面顯示分別驗收。[CurseForge 專案狀態](https://support.curseforge.com/support/solutions/articles/9000197905-project-statuses-101)
