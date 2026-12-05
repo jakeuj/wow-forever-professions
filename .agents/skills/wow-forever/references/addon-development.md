@@ -22,6 +22,19 @@
 
 改檔後 `/reload`。開發期間開 `/console scriptErrors 1` 或用 BugSack＋BugGrabber 收錯誤。`/dump <表達式>` 印值，`/fstack` 看滑鼠下的框架，`/etrace` 看即時事件。回報時區分「讀原始碼推得」與「遊戲內跑過」。
 
+## CurseForge 依標籤自動打包
+
+使用 CurseForge 原生 packager 時，先核對公開的 GitHub repo、CurseForge Project ID、插件目錄與 `.toc` 名稱。永恆 `## Interface: 16001` 實測會自動標為 **Forever 1.60.1**。
+
+1. 在 repo 根目錄加 `.pkgmeta`。`package-as` 使用與 `.toc` 同名的插件目錄，`ignore` 排除測試等開發檔。只需單一安裝包時可用 `enable-nolib-creation: no`。ZIP 解壓後應為 `<插件名>/<插件名>.toc`。[`.pkgmeta` 格式](https://support.curseforge.com/support/solutions/articles/9000197952-preparing-the-packagemeta-file)
+2. 到 CurseForge Authors 的專案 **Source** 選 GitHub，填公開 repo 網址。**Automatic Packaging** 選只打包新推送的標籤（`package any new tagged commits`），儲存後重新載入確認。
+3. 在 [My API Tokens](https://www.curseforge.com/account/api-tokens) 建立有用途名稱的 CurseForge 帳號 Token。GitHub repo 的 webhook 訂閱 **push**，使用預設表單內容格式並保留 TLS 驗證。Payload URL 依官方格式填 `https://www.curseforge.com/api/projects/{projectID}/package?token={token}`。可用 GitHub 設定頁或 `gh api` 設定 webhook，憑證值留在 webhook 設定，查投遞時只輸出需要的欄位。[CurseForge 自動打包](https://support.curseforge.com/support/solutions/articles/9000197281) · [GitHub webhook API](https://docs.github.com/en/rest/repos/webhooks)
+4. 正式發佈時先推送 `.toc` 版本與程式碼，再推指向該 commit 的同版本 tag，例如 `1.0.3`。tag 含 `alpha` 或 `beta` 時，CurseForge 會分別建立 Alpha 或 Beta 檔。端到端驗證可用獨立的 Alpha tag，這會實際送出測試檔。[tag 的發佈類型](https://support.curseforge.com/support/solutions/articles/9000197281)
+
+**發佈驗收。** 在 GitHub webhook 投遞紀錄核對 `event=push`、`ref=refs/tags/<版本>` 與 HTTP 結果。接著在 CurseForge Authors 的 **Builds** 查該 commit 是否 `Completed`，並在 **Files** 核對 ZIP、發佈類型、Forever 版本和審核狀態。Builds 完成但看不到檔案時，查看打包日誌和 Files 的類型／狀態篩選。以公開下載頁是否列出該檔確認上架。
+
+2026-12-06，SealEchoTW 用 `1.0.2-alpha.packaging.1` 驗證。GitHub tag 投遞回傳 HTTP 200，CurseForge 建立 Forever 1.60.1 的 Alpha ZIP，當時為 `Under Review`。[打包紀錄](https://authors-old.curseforge.com/dashboard/builds/396484) · [檔案紀錄](https://authors.curseforge.com/#/projects/1853616/files/10064008)
+
 ## 驗證狀態
 
 2026-11-28 站主的 Windows 客戶端已裝 APIInterface 12.1.02，檔案內容如上；還沒進遊戲開過，所以永恆是否附 `Blizzard_APIDocumentation`、`/api` 能否使用尚未驗證。`/fstack`、`/etrace` 來自 `Blizzard_DebugTools`，在永恆的可用性同樣待驗證。驗證後更新本節。

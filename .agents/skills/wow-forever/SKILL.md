@@ -26,6 +26,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 問裝什麼插件能現在補團本攻略資料，或手冊與 DBM 能否當來源 | 先依[開放前查插件與客戶端](references/raid-preparation.md#開放前查插件與客戶端)讀本機資料、公開發佈包與對應版本的遊戲資料。 |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 寫或改插件：`.toc`、Lua API、`/api` 或 APIInterface、開發除錯 | [插件開發](references/addon-development.md) |
+| CurseForge 插件發佈、Git tag 自動打包、GitHub webhook 或檢查打包紀錄 | [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包) |
 | 客戶端安裝、只留永恆、停用 CurseForge Retail 或 Battle.net 卡在解除安裝 | [客戶端版本管理](references/client-installation.md)。建角想預設 Region 或 PvP 讀[建角的 Region 與玩法規則無法預設](references/client-installation.md#建角的-region-與玩法規則無法預設)。關掉好友上線的提示音讀[好友上線提示音](references/client-installation.md#好友上線提示音)。 |
 
 ### 角色與專業
