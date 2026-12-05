@@ -2,14 +2,14 @@
 
 複製到家目錄 `.config/wow-forever/local.md`（Windows：`%USERPROFILE%\.config\wow-forever\local.md`），依需要填寫。這是給 agent 讀的 Markdown，不執行；不提交 local.md，也不填密碼、client secret 或 token。每台電腦各自一份。
 
-只記不常變的事實、決定，以及工具看不到的事。等級、專業點數、庫存數量、物品放在哪個角色、裝備這類會變的數字不寫進來：舊數字比 API 與存檔舊，照著用會給錯建議。每次照「最新資料去哪查」即時查，回答時寫出資料時間。
+只記不常變的事實、決定，以及工具看不到的事。角色等級、專業點數、庫存和裝備依下列來源即時查，回答時寫出資料時間。玩家確認完成的目標可在「決定與目標」記錄完成日與角色。
 
 ## 最新資料去哪查
 
 - 等級與專業點數：`scripts/forever_api.py character <slug> --part professions`（角色登出後才更新，可能落後一兩天）
 - 背包、銀行、信箱：`scripts/syndicator_inventory.py`（`--item`、`--character` 篩選）；`/reload` 或登出後才更新。某角色的銀行或信箱沒資料時，請玩家上那隻角色開一次再 `/reload`
 - 拍賣價格：`scripts/auction_brief.py`、`scripts/auction_changes.py --live` 自動取官方 API 和完整掃描中較新的
-- 練等路線與材料：同資料夾的 `route.json`（格式見 [route.example.json](route.example.json)），`scripts/auction_brief.py` 據此加一段路線檢查；換路線用 `scripts/leveling_route.py --me --to <上限> --save-route`
+- 練等路線與材料：同資料夾的 `route.json` 保留試算。採買前依[核對練等路線](auction-market.md#核對練等路線)確認目前進度。
 
 ## 角色
 
@@ -22,6 +22,7 @@
 ## 決定與目標
 
 - 選用：目前的目標（例：鍛造衝 300），以及玩家做過的選擇（例：某段練等選哪種路線、附日期）。這些不會因庫存變化而失效
+- 選用：玩家確認的 AH 配裝基準，記角色、專精、關鍵天賦點數與確認日期，以及護甲偏好。依[按角色天賦比較拍賣裝](class-gear-stats.md#按角色天賦比較拍賣裝)套用
 
 ## 存檔看不到的東西
 

@@ -24,6 +24,7 @@ references/route.example.json), adds a section for the leveling route in progres
 what its purchases cost now against the route's estimate, whether making an
 intermediate (steel bars, grinding stones) beats buying it, how the materials you
 hold are priced against their 7-day typical price, and ores listed above their bars.
+Use --no-route for a market brief without a confirmed active profession goal.
 
 Prices are lowest buyouts (unit price for stackables), never sale prices.
 """
@@ -474,6 +475,7 @@ def main():
     parser.add_argument("--max-age", type=float, default=6, help="hours wowamobi's item list stays cached")
     parser.add_argument("--route", default="~/.config/wow-forever/route.json",
                         help="leveling route in progress (default ~/.config/wow-forever/route.json; skipped if missing)")
+    parser.add_argument("--no-route", action="store_true", help="skip the profession leveling route")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -501,7 +503,8 @@ def main():
     extra = off_page(page_ids, levels, realm_rows, data["items"], data["hours"], meta, args.top)
     unknown = [n for n, v in ids.items() if not v]
 
-    route, route_rows = load_route(args.route), []
+    route = None if args.no_route else load_route(args.route)
+    route_rows = []
     if route:
         names = {e["item"] for k in ("buy", "hold") for e in route.get(k, [])}
         names |= {e["product"] for e in route.get("make", [])} | {n for e in route.get("make", []) for n in e["inputs"]}

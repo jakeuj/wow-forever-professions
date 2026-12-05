@@ -425,6 +425,8 @@ def main():
     p.add_argument("--json", action="store_true")
     p.add_argument("--candidates", action="store_true",
                    help="export unranked JSON including cloth, leather, tooltips and owned gear up to --ahead")
+    p.add_argument("--no-cloth", action="store_true",
+                   help="exclude cloth armor from candidates while keeping cloaks")
     args = p.parse_args()
     out = analyze(args)
     if args.candidates:
@@ -544,7 +546,7 @@ def analyze(args):
     gear, sub_names = parse_gear((addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua").read_text(encoding="utf-8"))
     allowed_subs = spec["armor"] | spec["subs"]
     if candidates:
-        allowed_subs |= {"布甲", "皮甲"}
+        allowed_subs |= {"皮甲"} if getattr(args, "no_cloth", False) else {"布甲", "皮甲"}
 
     def fits(item_id):
         """(slot, subclass name, addon's required level) when the spec can use the item, else None."""

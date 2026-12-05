@@ -33,9 +33,10 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | --- | --- |
 | 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
 | 按名稱選怪、`/targetexact` 巨集或 Polestar 目標清單 | [Polestar 目標清單與選取巨集](references/class-macros-and-threat.md#polestar-目標清單與選取巨集)。 |
-| 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比較智力、法傷、力量或攻強時看[練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)；考慮洗滿光之勇士或洗點後要買什麼，見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
+| 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎比智力與力量時，按[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)比較白字、法傷和喝水時間。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
+| 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
-| 練等換裝、任務獎勵、拍賣比裝 | 問「照我的懲戒天賦，拍賣場有沒有比身上好的裝」，依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)查軍械庫、附魔、庫存與未評分掛單。一般部位升級見[拍賣場找升級](references/class-gear-stats.md#拍賣場找升級)，任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 練等換裝、任務獎勵、拍賣比裝 | AH 配裝依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好，再查軍械庫、附魔、庫存與掛單。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 熱情聖契強在哪、和律法聖契怎麼選 | 見[熱情聖契與十字軍審判](references/class-gear-stats.md#熱情聖契與十字軍審判)，依審判覆蓋率判斷收益，並核對額外加成的共享與換裝機制。 |
@@ -57,10 +58,10 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色懲戒練功、防護打本的武器和裝備。 |
-| 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，同時查主角色練等採買與買裝分解轉賣。玩家指定用途時依對應列查詢。 |
+| 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查主角色練功採買、買裝分解與庫存賣點。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
-| 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)先查[限量買點](references/auction-market.md#限量買點)。用目前專業點數核對 `route.json` 的進度。仍在練這段時同步重選配方，再報缺料與預算。先回報可立即買的品項，附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
+| 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)查[限量買點](references/auction-market.md#限量買點)。專業練等先[核對練等路線](references/auction-market.md#核對練等路線)，再估缺料與預算。附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 最近哪些 AH 物品漲得快、今日漲幅排行 | 跑[近期急漲](references/auction-market.md#近期急漲)，核對多輪前 20 件均價、單件掛單與單輪跳價。 |
 | 跨陣營價差、聯盟或中立的現價、部落買來轉賣 | 先查三個市場的官方快照。依[跨陣營價差](references/auction-market.md#跨陣營價差)選每日排名、即時比價或單品查價。 |
