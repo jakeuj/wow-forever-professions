@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、團本開荒與備戰、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法與節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -47,6 +47,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 採礦升點、秘銀與真銀礦點、何時能挖或熔瑟銀 | [採礦 235 到 250](references/professions-and-legacy.md#採礦-235-到-250) |
 | 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀釣魚與烹飪攻略 `guides/fishing-cooking/index.html`；本機落後 `origin/main` 時用 `git show origin/main:guides/fishing-cooking/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
 | 荊棘谷釣魚大賽：開賽時間、名額、等級需求、奧金釣魚竿與硬幣獎勵、稀有魚、賽前準備 | [荊棘谷釣魚大賽](references/fishing-extravaganza.md) |
+| 暗月馬戲團檔期、獎券備料與兌換、套牌解鎖、賽吉增益 | [暗月馬戲團](references/darkmoon-faire.md) |
 | 團本開放、首領打法、門任、火抗、附魔或首晚物資 | [團本開荒與備戰](references/raid-preparation.md) |
 | 鍛造武器大師、聖騎坦補輸出武器、武器材料費或圖紙價格 | 見[武器大師與聖騎選擇](references/endgame-crafting.md#武器大師與聖騎選擇)。查貢獻點、聲望商人與 AH 掛單，見[武器圖紙價格](references/endgame-crafting.md#武器圖紙價格)。 |
 | 60 級製造、團本消耗品與配方取得優先序 | [後期製造需求](references/endgame-crafting.md) |
