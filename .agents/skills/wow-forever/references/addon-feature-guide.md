@@ -157,6 +157,23 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - **角色鍵只用名字**：`learned` 與信箱紀錄以「名字-伺服器鍵」區分，不含姓氏；永恆名字相同、姓氏不同的角色會共用一份。站主就有兩隻同名的小號，讀已學配方時不能分出是哪一隻。Mac 上看到的伺服器鍵是 `Unknown`。
 - 其他按利潤排序的插件與挑選方式見 [配方利潤排序候選](addon-selection.md#配方利潤排序候選)。
 
+## Posty Forever 信箱插件
+
+想一鍵領拍賣場金幣、批次收附件或快速寄材料給分身時，優先推薦 Posty Forever。這是 Postal 的永恆移植版。查各角色信箱還有哪些物品時，讀 [Syndicator 跨角色庫存](syndicator-inventory.md)。[作者專案](https://www.curseforge.com/wow/addons/posty-forever)
+
+- 打開信箱按「收取全部」批次領金幣和附件。按住 `Alt` 再點同一顆按鈕，只領金幣，附件留在信箱。也能依郵件類型篩選或勾選指定郵件。貨到付款（COD）及 GM 郵件由玩家手動處理。
+- 寄信時從通訊錄選分身或最近寄過的收件人，通訊錄支援永恆的角色姓氏。
+- 在 CurseForge 選 WoW Forever 並搜尋 Posty Forever。手動安裝時把 ZIP 裡的 `Posty_Forever` 資料夾放到 `_forever_/Interface/AddOns/`，再重開遊戲。
+- 2026-12-05 核對 `1.0.15` 發佈頁與 ZIP。發佈頁標示 Forever `1.60.1`，主 `.toc` 列 `Interface: 16001`，`locale/Localization.lua` 的繁中按鈕為「收取全部」。操作依作者說明與套件程式碼核對，尚未在台服遊戲內實測。安裝或更新時重查目前的 Forever 發佈檔。[1.0.15 發佈頁](https://www.curseforge.com/wow/addons/posty-forever/files/9847401)
+
+### 快速附加
+
+1. 打開信箱，點視窗右上角關閉鈕旁的向下箭頭，開啟 Posty 選單。確認「快速附加」（QuickAttach）已勾選。這項預設啟用，滑鼠移到該列可選要掃描哪些背包。
+2. 切到寄信分頁，分類圖示在信箱視窗右側。滑鼠移到圖示會顯示「布料」、「草藥」或「金屬與石頭」等名稱。左鍵點分類，會依剩餘附件格加入該類可寄材料。確認附件後手動寄出。
+3. 右鍵點分類圖示可設定「預設收件者」。之後左鍵點同一分類會填入該角色名，並取代收件欄原有的名字。
+
+設定入口、分類與繁中用語依 Windows 安裝的 `1.0.15` 中 `core/Core.lua`、`modules/QuickAttach.lua` 和 `locale/Localization.lua` 核對。[作者的寄信介面示意圖](https://media.forgecdn.net/attachments/2205/583/02_send_mail_tour-png.png)
+
 ## DungeonsForever 與 Auctionator 專業衝等操作
 
 遊戲內的完整掃描、自動選路、缺料處理及匯入步驟見 [專業衝等操作](profession-addon-workflow.md)。

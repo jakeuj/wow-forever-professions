@@ -166,7 +166,7 @@ Wago 的 [ForeverArtisan](https://addons.wago.io/addons/foreverartisan) 依搜�
 | [Siz DisenchantValue](https://www.curseforge.com/wow/addons/siz-disenchantvalue) | 分解材料價值預估。 |
 | [Better Vendor Price](https://www.curseforge.com/wow/addons/better-vendor-price) | 售價提示。 |
 | [Vendor Price Plus](https://www.curseforge.com/wow/addons/vendor-price-plus) | 售價提示的另一候選。 |
-| [Posty Forever](https://www.curseforge.com/wow/addons/posty-forever) | 郵件操作。 |
+| [Posty Forever](addon-feature-guide.md#posty-forever-信箱插件) | 繁中信箱插件，適合一鍵收信或批次寄材料給分身。 |
 
 ## 社群候選：任務與綜合指南
 
