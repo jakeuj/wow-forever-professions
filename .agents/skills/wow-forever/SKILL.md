@@ -24,7 +24,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
 | Mist小嵐的永恆 UI 推薦影片、血條匯入碼或個人資源列 | [影片中的插件與設定](references/addon-selection.md#mist小嵐的永恆-ui-影片) |
 | Polestar 裝備評分、直接調整專精權重、匯入 Pawn、切天賦後套用哪組權重 | [Polestar 裝備評分與屬性權重](references/addon-feature-guide.md#polestar-裝備評分與屬性權重)。 |
-| Forever Leveling BiS 是否讀取光之勇士點數，或與 SixtySim 哪個較適合挑裝 | 查[插件的評分與天賦](references/addon-feature-guide.md#forever-leveling-bis-裝備評分)，再依[懲戒練等模型比較](references/class-gear-stats.md#懲戒練等模型比較)核對資料日期、權重與實穿裝。 |
+| Forever Leveling BiS 是否讀取光之勇士點數，或和無限副本手冊、SixtySim 的懲戒分數不同 | 查[插件的評分與天賦](references/addon-feature-guide.md#forever-leveling-bis-裝備評分)，再依[懲戒練等模型比較](references/class-gear-stats.md#懲戒練等模型比較)對齊版本、權重單位與比較基準。 |
 | 拍賣場成品提示框、製作成本、圖樣價或收材料找朋友代工 | 先看[無限副本手冊的成品與圖樣估價](references/addon-feature-guide.md#拍賣場成品與圖樣估價)。要判斷划不划算，依[直接買或收料代工](references/market-recipe-value.md#直接買或收料代工)算買足成本與代工費上限。 |
 | Forever Market Intelligence（FMI）、Gold Maker、Deal Sniper、Companion 分享或 FMI 官網 | 查遊戲內功能與設定讀 [FMI 插件](references/addon-feature-guide.md#14-forever-market-intelligence)。查台服社群行情、成交證據或下載讀 [FMI 官網](references/addon-feature-guide.md#fmi-官網與社群行情)。 |
 | 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
@@ -50,7 +50,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎挑力量、智力、法傷時，先依[懲戒騎練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)按等級換成力量當量；細算白字、法傷和喝水時間見[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
-| 練等換裝、任務獎勵、拍賣比裝 | AH 配裝依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好，再查軍械庫、附魔、庫存與掛單。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好。用[裝備本體屬性](references/class-gear-stats.md#智力力量與普攻換算)比實穿與候選裝。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 職業天梯、聖騎士排第幾、MythicSim 或 SixtySim 模擬、懲戒 60 級屬性與天賦 | 見[懲戒 60 級打團排名與屬性](references/class-gear-stats.md#懲戒-60-級打團排名與屬性)。重查前讀[查證方式](references/class-gear-stats.md#查證方式)的模擬站資料位置，回答時寫出快照日期，並區分打團與練等。 |
