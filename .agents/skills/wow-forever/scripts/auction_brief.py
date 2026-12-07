@@ -18,6 +18,8 @@ Later: the same with plenty of units left, page items within 30 % of their
        trigger, triggers with nothing listed, smaller or doubtful sales, what was
        skipped because you hold it, and recipes not on the pages at a quarter of the
        market reference. With the bags, the route section uses their counts.
+Writs: every craftsman's writ in the bags holds back the items it asks for (WaylaidHelper's
+       Data.lua), so a sale only offers what is left after the writs are turned in.
 
 Route: when ~/.config/wow-forever/route.json exists (format: the skill's
 references/route.example.json), adds a section for the leveling route in progress:
@@ -136,7 +138,28 @@ def held(bags, item_id):
     return (entry, []) if isinstance(entry, int) else (entry["count"], entry["where"])
 
 
-def classify(items, ids, levels, record, hours, realm_rows, meta, bags=None, max_now=5):
+def writ_reserve(bags, writs):
+    """item id -> units the craftsman's writs in the bags will ask for (each writ held needs its
+    items), so the brief does not offer them for sale. writs: craftsman_writs.parse_writs rows."""
+    reserve = {}
+    for writ in writs:
+        copies = held(bags, writ["id"])[0]
+        if copies:
+            reserve[writ["item"]] = reserve.get(writ["item"], 0) + copies * writ["count"]
+    return reserve
+
+
+def read_writs(root):
+    """WaylaidHelper's writ table, or ([], note) when the addon is not installed."""
+    try:
+        from craftsman_writs import parse_writs
+        from waylaid_crates import addon_data
+        return parse_writs(addon_data(root).read_text(encoding="utf-8")), None
+    except (OSError, ImportError) as error:
+        return [], f"令狀：讀不到 WaylaidHelper 的令狀表（{type(error).__name__}），賣項沒扣掉令狀要交的物品。"
+
+
+def classify(items, ids, levels, record, hours, realm_rows, meta, bags=None, max_now=5, reserve=None):
     """Sort page items (and bag items) into now / later lists. Pure: all inputs passed in.
 
     now:    at or under the trigger (items without a trigger: a quarter of the market
@@ -145,7 +168,9 @@ def classify(items, ids, levels, record, hours, realm_rows, meta, bags=None, max
     owned:  would have been suggested, but the bags already hold it
     sell:   bag items listed at SPIKE x their 7-day typical price, worth SELL_NOW or more,
             and not above OUTLIER x the market reference; smaller lots and big lots
-            listed above OUTLIER go to try_sell, small lots above OUTLIER are dropped
+            listed above OUTLIER go to try_sell, small lots above OUTLIER are dropped.
+            reserve (item id -> units, see writ_reserve) is held back first: count is what is
+            left to sell and keep what stays for the writs.
     """
     now_rows, plenty, near, empty, owned, sell, try_sell = [], [], [], [], [], [], []
     for name, info in items.items():
@@ -181,6 +206,8 @@ def classify(items, ids, levels, record, hours, realm_rows, meta, bags=None, max
                 (now_rows if row["units_ok"] <= SCARCE else plenty).append(row)
     for item_id in (bags or {}):
         count, where = held(bags, item_id)
+        keep = min(count, (reserve or {}).get(item_id, 0))
+        count -= keep
         level = levels.get(item_id) or []
         record_row = record.get(str(item_id))
         if not level or not record_row:
@@ -191,8 +218,8 @@ def classify(items, ids, levels, record, hours, realm_rows, meta, bags=None, max
             continue
         info = meta.get(str(item_id)) or [f"物品 {item_id}"]
         ref = reference(item_id, realm_rows, record, hours)
-        row = {"name": info[0], "id": item_id, "price": lowest, "usual": usual, "count": count, "where": where,
-               "units": sum(q for _, q in level), "reference": ref,
+        row = {"name": info[0], "id": item_id, "price": lowest, "usual": usual, "count": count, "keep": keep,
+               "where": where, "units": sum(q for _, q in level), "reference": ref,
                "outlier": bool(ref and lowest > OUTLIER * ref)}
         worth = lowest * count >= SELL_NOW
         if row["outlier"] and not worth:
@@ -397,6 +424,13 @@ def where_text(where, limit=2):
     return shown + (f" 等 {len(where)} 處" if len(where) > limit else "") if where else "位置不明"
 
 
+def holding_text(r):
+    """'你有 5 個' or, with writs holding some back, '你有 5 個、留 1 個交令狀，可賣 4 個'."""
+    if not r.get("keep"):
+        return f"你有 {r['count']} 個"
+    return f"你有 {r['count'] + r['keep']} 個、留 {r['keep']} 個交令狀，可賣 {r['count']} 個"
+
+
 def reason(r):
     if r["why"] == "trigger":
         return f"觸發價 {coin(r['below'])}，這價位以下 {r['units_ok']} 件"
@@ -412,7 +446,7 @@ def render(result, extra, source, record_time, bags_note, route=None, route_rows
         where = "、".join(r["owners"] or r["pages"])
         actions.append(f"買 {r['name']} {coin(r['price'])}：{reason(r)}（{where}）")
     for r in result["sell"]:
-        actions.append(f"賣 {r['name']} {coin(r['price'])}：平常約 {coin(r['usual'])}，你有 {r['count']} 個"
+        actions.append(f"賣 {r['name']} {coin(r['price'])}：平常約 {coin(r['usual'])}，{holding_text(r)}"
                        f"（{where_text(r['where'])}），部落共 {r['units']} 件在賣")
     lines += [f"{i}. {a}" for i, a in enumerate(actions, 1)] or ["現在沒有需要立刻處理的。"]
     if route:
@@ -440,6 +474,7 @@ def render(result, extra, source, record_time, bags_note, route=None, route_rows
         lines.append("- 可以試賣：" + "、".join(
             f"{r['name']} {coin(r['price'])}（平常約 {coin(r['usual'])}，"
             + (f"掛價偏高、行情約 {coin(r['reference'])}，不一定賣得掉" if r["outlier"] else f"{r['count']} 個共約 {coin(r['price'] * r['count'])}")
+            + (f"；另留 {r['keep']} 個交令狀" if r.get("keep") else "")
             + f"；{where_text(r['where'])}）" for r in result["try_sell"][:4]))
     if result["owned"]:
         lines.append("- 到價但你已經有，這次不推薦買：" + "、".join(
@@ -493,12 +528,15 @@ def main():
     ids = ac.resolve(list(items), meta, data["items"])
     levels, source = ac.current_levels(root, args.source)
 
-    bags, bags_note, bags_saved = None, None, None
+    bags, bags_note, bags_saved, reserve = None, None, None, {}
     if not args.no_bags:
         bags, bags_saved = read_bags(root)
         if bags is None:
             bags_note = "背包：在 WoW 安裝目錄下找不到 Syndicator 存檔，庫存未納入建議。"
-    result = classify(items, ids, levels, data["items"], data["hours"], realm_rows, meta, bags, args.max_now)
+        else:
+            writs, bags_note = read_writs(root)
+            reserve = writ_reserve(bags, writs)
+    result = classify(items, ids, levels, data["items"], data["hours"], realm_rows, meta, bags, args.max_now, reserve)
     page_ids = {i for v in ids.values() for i in v}
     extra = off_page(page_ids, levels, realm_rows, data["items"], data["hours"], meta, args.top)
     unknown = [n for n, v in ids.items() if not v]

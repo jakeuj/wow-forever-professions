@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".agents/skills/wow-forever/scripts"))
 from auction_brief import (  # noqa: E402
-    buy_cost, classify, off_page, page_items, reference, resolve_wow_root,
-    route_checks, route_import, route_lines, search_term,
+    buy_cost, classify, holding_text, off_page, page_items, reference, resolve_wow_root,
+    route_checks, route_import, route_lines, search_term, writ_reserve,
 )
 
 PAGE = """<!doctype html><html><body>
@@ -147,6 +147,24 @@ class HoldingsTest(unittest.TestCase):
         bags[7]["count"] = 5  # a 0.5g lot listed far above the market is dropped
         result = classify({}, {}, levels, record, HOURS, {}, self.META, bags)
         self.assertNotIn("小東西", [r["name"] for r in result["sell"] + result["try_sell"]])
+
+    def test_writs_hold_back_what_they_ask_for(self):
+        # Two writs asking for 3 each, one for 1: 7 of the 9 bars stay, 2 are left to sell.
+        writs = [{"id": 100, "item": 9, "count": 3}, {"id": 101, "item": 9, "count": 1},
+                 {"id": 102, "item": 7, "count": 1}]
+        bags = {100: {"count": 2, "where": ["聖騎 信箱"]}, 101: {"count": 1, "where": ["聖騎 信箱"]},
+                9: {"count": 9, "where": ["聖騎 銀行"]}, 7: {"count": 1, "where": ["聖騎 背包"]}}
+        reserve = writ_reserve(bags, writs)
+        self.assertEqual(reserve, {9: 7})  # no writ 102 in the bags, so nothing is held for item 7
+        record = {"9": [50, [[1000, 2 * G]]]}
+        levels = {9: [(5 * G, 5)]}  # 2.5x the usual 2g, worth 10g for the 2 left
+        result = classify({}, {}, levels, record, HOURS, {}, self.META, bags, reserve=reserve)
+        self.assertEqual([(r["name"], r["count"], r["keep"]) for r in result["sell"]], [("材料甲", 2, 7)])
+        self.assertIn("你有 9 個、留 7 個交令狀，可賣 2 個", holding_text(result["sell"][0]))
+        # Every unit spoken for: nothing to sell.
+        bags[9]["count"] = 7
+        result = classify({}, {}, levels, record, HOURS, {}, self.META, bags, reserve=reserve)
+        self.assertEqual(result["sell"] + result["try_sell"], [])
 
 
 class OffPageTest(unittest.TestCase):
