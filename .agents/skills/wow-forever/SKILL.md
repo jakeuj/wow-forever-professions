@@ -43,6 +43,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 練等換裝、任務獎勵、拍賣比裝 | AH 配裝依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好，再查軍械庫、附魔、庫存與掛單。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
+| 職業天梯、聖騎士排第幾、MythicSim 或 SixtySim 模擬、懲戒 60 級屬性與天賦 | 見[懲戒 60 級打團排名與屬性](references/class-gear-stats.md#懲戒-60-級打團排名與屬性)。重查前讀[查證方式](references/class-gear-stats.md#查證方式)的模擬站資料位置，回答時寫出快照日期，並區分打團與練等。 |
 | 熱情聖契去哪打或買、強在哪、和律法聖契怎麼選 | 掉落與拍賣見[熱情聖契取得方式](references/class-gear-stats.md#熱情聖契取得方式)。配裝見[熱情聖契與十字軍審判](references/class-gear-stats.md#熱情聖契與十字軍審判)，依審判覆蓋率判斷收益，並核對額外加成的共享與換裝機制。 |
 | 背包、銀行、信箱或跨角色庫存，信件多久到期 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
 | 清背包、哪些任務道具能丟或已經能交 | 依[清背包與任務道具](references/syndicator-inventory.md#清背包與任務道具)核對角色進度、物品用途與實際可騰出的一般背包格數。 |

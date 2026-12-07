@@ -8,7 +8,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
-from auction_gear import SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip, pick, scan_listings, score  # noqa: E402
+from auction_gear import (RET_LEVELING, SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip,  # noqa: E402
+                          pick, ret_weights, scan_listings, score, spec_weights)
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
 # fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
@@ -51,9 +52,40 @@ class TooltipTest(unittest.TestCase):
 
     def test_weapon_dps_counts_only_in_weapon_slots(self):
         item = parse_tooltip(WEAPON)
-        weights = SPECS["ret"]["weights"]
-        self.assertEqual(score(item, weights, "Two-Hand"), round(41.96 * 14 + 20 + 9, 1))
-        self.assertEqual(score(item, weights, "Back"), 29)
+        weights, _ = spec_weights(SPECS["ret"], 40)
+        stats = weights["STR"] * 10 + weights["AGI"] * 9
+        self.assertEqual(score(item, weights, "Two-Hand"), round(41.96 * weights["DPS"] + stats, 1))
+        self.assertEqual(score(item, weights, "Back"), round(stats, 1))
+
+    def test_holy_damage_mana_regen_and_hit_chance_are_scored(self):
+        item = parse_tooltip({"tooltip": "裝備：使神聖法術和效果所造成的傷害最多提高33點。<br>每5秒回覆 +5 法力值<br>"
+                                         "裝備：使你的命中機率提高2.0%。"})
+        self.assertEqual(item["stats"], {"HOLY": 33, "MP5": 5, "HIT": 2.0})
+        self.assertEqual(item["effects"], [])
+
+
+class RetWeightsTest(unittest.TestCase):
+    def test_checkpoint_keeps_sixtysim_ratios_with_strength_as_two_ap(self):
+        weights, source = ret_weights(45)
+        self.assertEqual(weights["STR"], 2)
+        self.assertAlmostEqual(weights["INT"], 2 * RET_LEVELING[45]["INT"] / RET_LEVELING[45]["STR"], places=3)
+        # The sims count hit and crit rating; tooltips show percent (10 hit or 14 crit rating = 1 %).
+        self.assertAlmostEqual(weights["HIT"], 10 * 2 * RET_LEVELING[45]["HIT"] / RET_LEVELING[45]["STR"], places=2)
+        self.assertAlmostEqual(weights["CRIT"], 14 * 2 * RET_LEVELING[45]["CRIT"] / RET_LEVELING[45]["STR"], places=2)
+        self.assertAlmostEqual(weights["DPS"], 14 * weights["AP"], places=2)
+        self.assertIn("45 級", source)
+
+    def test_levels_between_checkpoints_interpolate(self):
+        low, high, mid = (ret_weights(level)[0] for level in (45, 50, 48))
+        self.assertTrue(min(low["SP"], high["SP"]) < mid["SP"] < max(low["SP"], high["SP"]))
+        self.assertIn("45–50 級內插", ret_weights(48)[1])
+        self.assertEqual(ret_weights(5)[0], ret_weights(10)[0])
+
+    def test_level_sixty_uses_raid_ep(self):
+        weights, source = ret_weights(60)
+        self.assertEqual((weights["SP"], weights["INT"], weights["STR"]), (3.86, 3.0, 2))
+        self.assertIn("MythicSim", source)
+        self.assertEqual(spec_weights(SPECS["prot"], 60)[0], SPECS["prot"]["weights"])
 
 
 class SourceTest(unittest.TestCase):

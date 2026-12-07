@@ -23,10 +23,12 @@ Data_Gear.lua. Stats come from Wowhead Forever tooltips (?bonus= for random stat
 cached under <temp>/wow-forever-site-cache/wowhead-tooltip; the official item API
 answers 404 for most items older than Forever.
 
-Scores are rough per-spec weights (SPECS). ret counts attack-power equivalents:
-1 Str = 2 AP, 1 % crit = 20, 1 % hit = 15, two-hand weapon DPS x 14. prot counts
-survival: Sta, armor, defense, avoidance. On-hit procs, use effects and other equip
-effects are shown but not scored (marked ＊); check close calls in game.
+Scores are per-spec weights (SPECS). ret counts attack-power equivalents (1 Str = 2 AP)
+from measured stat weights that depend on the level: below 60, SixtySim's solo-questing
+weights for Retribution, interpolated between its five-level checkpoints; at 60,
+MythicSim's raid EP (ret_weights). prot counts survival with fixed rough weights: Sta,
+armor, defense, avoidance. On-hit procs, use effects and other equip effects are shown
+but not scored (marked ＊); check close calls in game.
 """
 
 import argparse
@@ -64,13 +66,69 @@ ACCESSORY = {"Back", "Neck", "Finger", "Trinket"}  # any armor type
 WEAPON = {"Two-Hand", "One-Hand", "Main Hand"}
 ARMOR_SLOTS = {"Head", "Shoulder", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet"}
 
+# Retribution solo questing against equal-level mobs, from SixtySim's leveling sims (engine
+# 7fb69ed, 5 Nov 2026; /guides/paladin/leveling/stats/): how much a point of each stat shortens
+# the kill cycle, the best stat at 1. HIT and CRIT are per rating point and ARMOR per point of armor.
+RET_LEVELING = {
+    10: {"STR": 0.976, "SP": 1, "INT": 0, "AP": 0.542, "AGI": 0.374, "HIT": 0.277, "CRIT": 0.099, "MP5": 0, "SPI": 0.464, "STA": 0.391, "ARMOR": 0.012},
+    15: {"STR": 0.953, "SP": 1, "INT": 0.001, "AP": 0.546, "AGI": 0.461, "HIT": 0.343, "CRIT": 0.202, "MP5": 0.002, "SPI": 0.427, "STA": 0.104, "ARMOR": 0.015},
+    20: {"STR": 0.784, "SP": 1, "INT": 0.063, "AP": 0.367, "AGI": 0.458, "HIT": 0.422, "CRIT": 0.253, "MP5": 0.07, "SPI": 0.468, "STA": 0.518, "ARMOR": 0.019},
+    25: {"STR": 0.911, "SP": 1, "INT": 0.367, "AP": 0.412, "AGI": 0.579, "HIT": 0.844, "CRIT": 0.309, "MP5": 0.501, "SPI": 0.547, "STA": 0.562, "ARMOR": 0.02},
+    30: {"STR": 0.464, "SP": 0.476, "INT": 0.255, "AP": 0.207, "AGI": 0.568, "HIT": 0.702, "CRIT": 0.356, "MP5": 1, "SPI": 0.47, "STA": 0.215, "ARMOR": 0.009},
+    35: {"STR": 0.909, "SP": 0.866, "INT": 0.291, "AP": 0.261, "AGI": 0.69, "HIT": 1, "CRIT": 0.515, "MP5": 0.366, "SPI": 0.307, "STA": 0.152, "ARMOR": 0.011},
+    40: {"STR": 0.724, "SP": 0.639, "INT": 0.42, "AP": 0.323, "AGI": 0.661, "HIT": 1, "CRIT": 0.616, "MP5": 0, "SPI": 0.119, "STA": 0.12, "ARMOR": 0.004},
+    45: {"STR": 0.65, "SP": 0.675, "INT": 0.884, "AP": 0.378, "AGI": 0.375, "HIT": 0.644, "CRIT": 0.418, "MP5": 1, "SPI": 0.21, "STA": 0.041, "ARMOR": 0.003},
+    50: {"STR": 0.696, "SP": 0.804, "INT": 0.561, "AP": 0.279, "AGI": 0.266, "HIT": 0.854, "CRIT": 0.572, "MP5": 1, "SPI": 0.602, "STA": 0, "ARMOR": 0.002},
+    55: {"STR": 0.636, "SP": 0.602, "INT": 0.541, "AP": 0.263, "AGI": 0.546, "HIT": 1, "CRIT": 0.52, "MP5": 0.538, "SPI": 0.568, "STA": 0.406, "ARMOR": 0.018},
+    60: {"STR": 0.616, "SP": 0.592, "INT": 0.411, "AP": 0.222, "AGI": 0.488, "HIT": 1, "CRIT": 0.355, "MP5": 0.432, "SPI": 0.184, "STA": 0.115, "ARMOR": 0.003},
+}
+# Retribution at 60 against a level-63 raid boss, MythicSim's EP (Strength = 1; engine a667dce,
+# 7 Dec 2026; /wow-forever/stat-priority/retribution-paladin). Its reference build is at the hit
+# cap and measured hit at 0, so HIT is SixtySim's pre-raid Undead Retribution measurement
+# (/data/sims/stat-weights.json, 1 boss 2 min, 7 Dec 2026) and HOLY is SixtySim's Holy-to-spell
+# damage ratio there (1.42 / 1.51). Haste and expertise have no tooltip rule yet, so are not scored.
+RET_RAID_60 = {"STR": 1, "SP": 1.93, "INT": 1.5, "AGI": 1.25, "AP": 0.41, "CRIT": 1.61, "HIT": 0.49,
+               "MP5": 0, "SPI": 0, "STA": 0, "ARMOR": 0}
+HIT_RATING_PER_PCT, CRIT_RATING_PER_PCT = 10, 14  # tooltips show percent; the sims count rating
+HOLY_PER_SP = 0.94
+AP_PER_WEAPON_DPS = 14
+
+
+def ret_weights(level):
+    """(weights in attack-power equivalents, source label) for Retribution at a level."""
+    if level >= 60:
+        base, source = RET_RAID_60, "MythicSim 60 級打團 EP（2026-12-07）"
+    else:
+        marks = sorted(RET_LEVELING)
+        level = max(level, marks[0])
+        low = max(m for m in marks if m <= level)
+        high = min(m for m in marks if m >= level)
+        t = (level - low) / (high - low) if high != low else 0
+        base = {k: RET_LEVELING[low][k] + t * (RET_LEVELING[high][k] - RET_LEVELING[low][k]) for k in RET_LEVELING[low]}
+        span = f"{low} 級" if high == low else f"{low}–{high} 級內插"
+        source = f"SixtySim 單練權重 {span}（2026-11-05）"
+    scale = 2 / base["STR"]  # 1 Str = 2 AP
+    w = {k: v * scale for k, v in base.items()}
+    w["HIT"] *= HIT_RATING_PER_PCT
+    w["CRIT"] *= CRIT_RATING_PER_PCT
+    w["HOLY"] = w["SP"] * HOLY_PER_SP
+    w["DPS"] = w["AP"] * AP_PER_WEAPON_DPS
+    return {k: round(v, 3) for k, v in w.items()}, source
+
+
+def spec_weights(spec, level):
+    """(weights, source label) for a SPECS entry at a level."""
+    weights = spec["weights"]
+    return weights(level) if callable(weights) else (weights, "腳本內建粗估")
+
+
 PALADIN = {"class": "PALADIN", "armor": {"鎖甲", "板甲"}, "plate_at": 40}
 SPECS = {
     "ret": {**PALADIN, "label": "懲戒",
             "slots": ARMOR_SLOTS | ACCESSORY | {"Two-Hand", "Relic"},
             "subs": {"雙手斧", "雙手錘", "雙手劍", "長柄武器", "聖契"},
             "unit": "攻強當量",
-            "weights": {"STR": 2, "AGI": 1, "AP": 1, "CRIT": 20, "HIT": 15, "SP": 0.3, "STA": 0.1, "DPS": 14}},
+            "weights": ret_weights},
     "prot": {**PALADIN, "label": "防護",
              "slots": ARMOR_SLOTS | ACCESSORY | {"One-Hand", "Main Hand", "Shield", "Relic"},
              "subs": {"單手斧", "單手錘", "單手劍", "盾牌", "聖契"},
@@ -87,16 +145,18 @@ STAT_RULES = [
     ("BLOCKV", r"^\+\s*(\d+)\s*格擋$|格擋值提高(\d+)"),
     ("AP", r"^裝備：\s*\+\s*(\d+)\s*點攻擊強度"),
     ("SP", r"^\+\s*(\d+)\s*法術強度|法術傷害提高最多(\d+)|傷害和治療效果最多提高(\d+)"),
-    ("CRIT", r"致命一擊的機率提高([\d.]+)%"), ("HIT", r"命中率提高([\d.]+)%"),
+    ("CRIT", r"致命一擊的機率提高([\d.]+)%"), ("HIT", r"命中(?:機)?率提高([\d.]+)%"),
     ("DEF", r"防禦(?:技能)?提高(\d+)點|^\+\s*(\d+)\s*防禦"),
     ("DODGE", r"閃躲攻擊的機率提高([\d.]+)%"), ("PARRY", r"招架攻擊的機率提高([\d.]+)%"),
     ("BLOCKP", r"格擋攻擊的機率提高([\d.]+)%"),
+    ("HOLY", r"^裝備：\s*使神聖法術和效果所造成的傷害最多提高(\d+)點"),
+    ("MP5", r"每5秒回覆\s*\+\s*(\d+)\s*法力|^裝備：\s*每5秒恢復(\d+)點法力"),
 ]
 STAT_LABELS = {"STR": "力量", "AGI": "敏捷", "STA": "耐力", "INT": "智力", "SPI": "精神", "AP": "攻強",
-               "SP": "法術強度", "CRIT": "致命一擊 %", "HIT": "命中 %", "DEF": "防禦", "DODGE": "閃躲 %",
-               "PARRY": "招架 %", "BLOCKP": "格擋 %", "BLOCKV": "格擋值", "BARMOR": "額外護甲"}
+               "SP": "法術強度", "HOLY": "神聖法傷", "CRIT": "致命一擊 %", "HIT": "命中 %", "MP5": "每 5 秒回魔",
+               "DEF": "防禦", "DODGE": "閃躲 %", "PARRY": "招架 %", "BLOCKP": "格擋 %", "BLOCKV": "格擋值",
+               "BARMOR": "額外護甲"}
 EFFECT = ("裝備：", "使用：", "使用:", "命中率：", "擊中時")
-CANDIDATE_STAT_RULES = STAT_RULES + [("HOLY", r"^裝備：\s*使神聖法術和效果所造成的傷害最多提高(\d+)點")]
 LINK = re.compile(r"\|Hitem:([^|]*)\|h\[([^\]]*)\]")
 
 
@@ -127,7 +187,6 @@ def parse_tooltip(payload, include_tooltip=False):
            "random": any("隨機附魔" in line for line in lines), "stats": {}, "effects": []}
     if include_tooltip:
         out["tooltip"] = lines
-    rules = CANDIDATE_STAT_RULES if include_tooltip else STAT_RULES
     for line in lines:
         if re.match(r"^\(\d+\)\s*組合\s*[:：]", line):
             continue  # conditional set bonus; the full tooltip retains it for loadout comparisons
@@ -138,7 +197,7 @@ def parse_tooltip(payload, include_tooltip=False):
         elif m := re.search(r"每秒傷害\s*([\d.]+)", line):
             out["dps"] = float(m.group(1))
         matched = False
-        for key, pattern in rules:
+        for key, pattern in STAT_RULES:
             m = re.search(pattern, line)
             if m and key not in out["stats"]:
                 value = next(g for g in m.groups() if g)
@@ -433,10 +492,10 @@ def main():
         json.dump(out, sys.stdout, ensure_ascii=False)
         return
     if args.json:
-        keys = ("character", "spec", "level", "unit", "sources", "slots")
+        keys = ("character", "spec", "level", "unit", "weights_source", "weights", "sources", "slots")
         json.dump({k: out[k] for k in keys}, sys.stdout, ensure_ascii=False, indent=1, default=list)
         return
-    print(f"# {out['label']}，{out['level']} 級；分數是{out['unit']}，權重見腳本開頭；＊ 為沒計分的特效")
+    print(f"# {out['label']}，{out['level']} 級；分數是{out['unit']}，權重：{out['weights_source']}；＊ 為沒計分的特效")
     for line in out["sources"]:
         print(f"# {line}")
     for r in out["slots"]:
@@ -491,6 +550,7 @@ def analyze(args):
     level = args.level or who["level"]
     if not level:
         sys.exit("no level in the character data; pass --level")
+    weights, weights_source = spec_weights(spec, level)
     owned = list(who["items"])
     if who["kind"] == "api" and local:
         # The API has no bags, bank or mail; what Syndicator saw worn is still owned (a set swap
@@ -618,6 +678,7 @@ def analyze(args):
                                          price_source="api" if from_api else "scan",
                                          units_at_price=lowest_quantities.get((item_id, bonus)) if from_api else None))
         return {"character": slug, "spec": args.spec, "level": level, "sources": sources,
+                "weights": weights, "weights_source": weights_source,
                 "owned": inventory, "offers": listings}
 
     slots = {}
@@ -626,7 +687,7 @@ def analyze(args):
         item = item_for(item_id, bonus) if info else None
         if not item or item["req"] > level or not plate_ok(info[1], item["req"]):
             continue
-        item["where"], item["score"] = where, score(item, spec["weights"], info[0])
+        item["where"], item["score"] = where, score(item, weights, info[0])
         group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
         key = (item_id, item["bonus"])
         if key not in group["owned"] or where == "equipped":
@@ -647,7 +708,7 @@ def analyze(args):
                 merged[key] = dict(item, price=low, units=units)
         for key, item in merged.items():
             if lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
-                item["score"] = score(item, spec["weights"], info[0])
+                item["score"] = score(item, weights, info[0])
                 group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
                 group["offers"][key] = item
 
@@ -657,7 +718,7 @@ def analyze(args):
         if item and lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
             group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
             group.setdefault("crafts", []).append({"id": item_id, "name": item["name"], "level": item["req"],
-                "score": score(item, spec["weights"], info[0]), "reagents": recipe["reagents"]})
+                "score": score(item, weights, info[0]), "reagents": recipe["reagents"]})
 
     result = []
     for label, group in slots.items():
@@ -676,7 +737,7 @@ def analyze(args):
     result.sort(key=lambda r: order.index(r["slot"]))
 
     return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": spec["unit"],
-            "sources": sources, "slots": result,
+            "weights": weights, "weights_source": weights_source, "sources": sources, "slots": result,
             "character_source": {"kind": who["kind"], "at": who["at"]},
             "listing_source": {"kind": market["kind"], "at": market["at"], "mode": market.get("mode"),
                                "note": market.get("note")}}
