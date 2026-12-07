@@ -7,7 +7,7 @@
 - 位置：`_forever_/Interface/AddOns/<插件目錄>/<插件目錄>.toc`，目錄名與 `.toc` 檔名一致。
 - 永恆的介面版本是 **`16001`**。已發佈的永恆插件都宣告這個值，同時支援 Retail 的寫成 `## Interface: 16001, 120100`。宣告值只決定「過期插件」提示，API 相容性要另外驗證。
 - `.toc` 常用欄位：`## Title`、`## Version`、`## SavedVariables`（帳號層）、`## SavedVariablesPerCharacter`（角色層）、`## OptionalDeps`／`## Dependencies`、`## Category`。其餘行依序列出要載入的 `.lua`／`.xml`。
-- 程式是事件驅動：`CreateFrame` 建框架，`RegisterEvent` 註冊事件，在 `OnEvent` 裡處理。SavedVariables 在 `/reload` 或登出時才寫入磁碟。
+- 程式是事件驅動：`CreateFrame` 建框架，`RegisterEvent` 註冊事件，在 `OnEvent` 裡處理。寫檔時機見[插件存檔與匯出](#插件存檔與匯出)。
 - 選目標、施法這類受保護動作交給 `SecureActionButtonTemplate` 按鈕或巨集，由玩家點擊觸發；插件程式負責顯示資訊與準備按鈕屬性。
 - SealEchoTW 的程式碼、測試和發佈 tag 在獨立的 [SealEchoTW repo](https://github.com/jakeuj/SealEchoTW)。本 repo 維護共用技能。
 
@@ -31,6 +31,28 @@
 - 只給特定職業使用的插件，先在 `.toc` 第一個 Lua 入口用 `UnitClass("player")` 取得固定職業代號，再由後續模組共用判定。其他職業讀取入口後立即退出，跳過畫面、斜線指令與監聽。SealEchoTW 把聖騎士設定頁和戰鬥功能分開，未點天賦仍可由 `/sealecho settings` 查看停用原因並調整角色偏好。[SealEchoTW 1.0.9 入口](https://github.com/jakeuj/SealEchoTW/blob/1.0.9/SealEchoTW.lua)
 - 用 `C_ClassTalents.GetActiveConfigID()` 取得目前配置，必要時透過 `C_SpecializationInfo.GetCombatConfigIDForSpecGroup` 取得。以 `C_Traits` 的法術 ID 與 `currentRank` 判定天賦，並依配置快取節點。SealEchoTW 查「解印之怒」`1310735`。資料暫缺或配置含未套用變更時，同一配置沿用最後一次確認的結果，新配置等資料可讀才啟用。客戶端缺少天賦樹 API 時可退回原有的已學法術檢查。[天賦判定實作](https://github.com/jakeuj/SealEchoTW/blob/1.0.9/Talent.lua)
 - 把登入和天賦變更的監聽留在外層，確認天賦後才建立戰鬥 HUD、小地圖入口，並監聽施法、增益和快捷列事件。停用時移除這些監聽、關閉原生增益元件並清掉戰鬥暫存。用每次啟停的序號讓先前排程的回呼略過過期工作，重新啟用時重用元件和角色設定。戰鬥鎖定期間收到變更時等離戰同步。驗收涵蓋其他職業、天賦資料未就緒、未套用與已套用的變更、反覆切換，以及停用後已排程的快捷列掃描。
+
+## 插件存檔與匯出
+
+**要讀目前這次遊戲的 `SavedVariables`**，掃描或收集完成後，讓玩家 `/reload`、登出到角色選單或正常退出遊戲，再核對檔案修改時間及內容。Mac 上的檔案監看器只能在客戶端寫檔後讀到資料。FMI 0.8.78 的掃描存在帳號層 `SavedVariables/FMI.lua` 的 `FMIDB`。 [FMI 存檔說明](https://fmi.therollermethod.com/contribute) · [FMI 0.8.78 發佈包](https://edge.forgecdn.net/files/10004/541/FMI-0.8.78.zip) · [現有 Mac 同步流程](owner-sync.md#推送)
+
+**留在遊戲內時，按資料來源選出口。**
+
+- **僅存在插件記憶體的掃描、背包或配方**可由插件序列化到多行 `EditBox`，讓玩家手動複製，由 Mac 本機程式存檔。FMI 0.8.78 未提供這類掃描匯出視窗。永恆的 `CopyToClipboard` 標為 `HasRestrictions`，設計匯出時採用玩家複製的流程。 [SimulationCraft 匯出範例](https://github.com/simulationcraft/simc-addon/blob/master/core.lua) · [永恆剪貼簿 API 文件](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/OsDocumentation.lua)
+- **台服公開拍賣掛價**可從 Mac 直接讀 [Battle.net 官方掛單與快照](auction-market.md#現價用哪個來源)。
+- **戰鬥事件**可用 `/combatlog` 在遊玩中寫出客戶端戰鬥日誌。 [永恆內建指令原始碼](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L856-L865)
+
+**`C_AddOns.SaveAddOns()` 的驗證範圍。** 2026-12-04 核對永恆 1.60.1.71139 的 UI 原始碼，插件清單會用它儲存啟用設定。附帶的 API 文件未說明會寫出 `SavedVariables`，也尚未在遊戲中驗證。若要驗證當前版本，先更改測試插件一個可辨識的存檔值，在不重載、不登出的情況下呼叫並核對檔案內容，再用正常登出做對照。 [插件清單原始碼](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_AddOnList/AddonList.lua#L674-L685) · [永恆 AddOns API 文件](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/AddOnsDocumentation.lua)
+
+## 插件串接本機 AI
+
+永恆插件的 Lua 沒有能連任意端點的 HTTP 或 WebSocket API，`localhost` 也一樣。由遊戲外的本機程式發送模型請求。2026-12-04 核對永恆 1.60.1.71139 的 API 匯出索引，以及 FMI 0.8.78 的 `.toc` 與資料檔載入。 [永恆 API 匯出索引](https://github.com/reckhou/WoWBlzCode/blob/main/index/Forever/functions.txt) · [FMI Companion 查證](addon-feature-guide.md#14-forever-market-intelligence)
+
+- **讀取輸入資料**時按[插件存檔與匯出](#插件存檔與匯出)選來源。已寫出的個人存檔可沿用[現有資料流程](../../../../ARCHITECTURE.md)與 [SavedVariables 資料來源](owner-sync.md#推送)。
+- **遊戲外呼叫模型**。本機程式讀行情與個人資料，沿用 `auction_brief.py` 等既有腳本計算掛價、缺料、買足成本及預估淨利，附資料來源和觀測時間，再把結構化結果交給模型整理。Mac 可用 oMLX 的 OpenAI 相容端點，實際位址依本機設定。結果可以直接顯示在終端機或本機網頁。 [oMLX API](https://github.com/jundot/omlx/blob/main/README.md#cli)
+- **要回到遊戲內顯示**，本機程式把模型回應依固定欄位序列化成資料表，例如 `GeneratedData.lua`。在插件 `.toc` 預先列出該檔並放在顯示邏輯之前，等產物寫完後登入或 `/reload` 才會載入。要在同一段遊戲時間用最新資料分析，第一次 `/reload` 寫出存檔，模型完成後再 `/reload` 載入摘要。FMI 的 `FMI_Data.lua` 是同樣的檔案交換方式。
+
+以上是可採用的設計。專案已能在遊戲外讀取存檔，本機模型呼叫與遊戲內結果顯示尚未實作。
 
 ## 測試循環
 

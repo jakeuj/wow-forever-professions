@@ -177,6 +177,12 @@ python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/inde
 - 個人網站的[部落拍賣行情頁](https://jakeuj.com/wow-forever-professions/market/)由同一份存檔產生，重建方式見 [profession-planner-site.md](profession-planner-site.md)；站主掃描後要更新網站時，同時重建它。
 - **購物清單匯入**：「購買」分頁左下「匯入」接受一行一份清單的 `清單名稱^"物品名稱"^"物品名稱"`；整個詞用雙引號包起來是完全比對，不加引號是包含比對（套裝前綴用）。要帶購買數量時，每個詞改寫成拍賣小幫手的進階搜尋字串：以 `;` 分成 14 欄，依序是搜尋詞、分類、最低／最高物品等級、最低／最高需求等級、最低／最高製作等級、最低／最高價（金）、品質、階級（空的寫 `#`）、資料片、數量，例如 `我的路線-鍛造225^"堅固的石頭";;;;;;;;;;;#;;167`。依據是插件的 `Source/Search/Advanced.lua`（`SplitAdvancedSearch`／`ReconstituteAdvancedSearch`），無限副本手冊的 `AuctionatorBridge.lua` 也這樣帶缺口數量（2026-11-23 本機核對）。`scripts/auction_brief.py` 的路線段會直接印出這種匯入行。同名清單會整份取代，其他清單不受影響。搜尋清單不需要物品有掛單，所以遊戲內收藏加不進去的沒貨配方可以用它盯。臨時要給清單時照這個格式輸出，放進 `text` 程式碼區塊方便複製；個人頁的清單由頁面標記產生，見 [profession-planner-site.md](profession-planner-site.md)；行情頁收藏的物品匯出成「行情-收藏」，插件「匯出」的同格式文字也能貼回行情頁加入收藏。
 
+#### 拍賣小幫手的價階與功能回報
+
+- **複製掃描與存檔**。2026-12-04 核對 Auctionator 358。複製模式用 `C_AuctionHouse.ReplicateItems` 讀逐筆掛單。`Source_ModernAH/FullScan/Mixins/Frame.lua` 的 `MergeInfo` 暫存每筆單價和件數，`Source/Database/Mixin.lua` 的 `ProcessScan` 取最低單價並加總件數，再用 `SetPrice` 寫入摘要。從 `Auctionator.lua` 的最低價與日最大件數無法還原「每個單價各有幾件」。購物清單的 CSV 匯出也無法取回全掃描已省略的價階。 [Auctionator 358 發佈紀錄](https://addons.wago.io/addons/auctionator/versions?stability=stable)
+- **要算買足成本**，從低價逐階加總實際件數。剛掃完可用無限副本手冊的專業物品快照 `d`，其他物品的 `ref` 只有參考價與件數。其餘依可用性取官方掛單快照，或用仍保有逐筆資料的 FMI 完整掃描重建。 [無限副本手冊掃描](profession-addon-workflow.md) · [官方拍賣快照](#官方拍賣-api-每小時資料) · [FMI 掃描與深度](addon-feature-guide.md#14-forever-market-intelligence)
+- **公開功能請求**。截至 2026-12-04，查到 Auctionator 的 #1580 要求購物清單匯出按指定數量算平均買價，#1579 要求依價格門檻過濾足量商品，維護者以會拖慢搜尋為由關閉 #1579。#949 要求匯出掃描最低價，#1721 要求匯出既有歷史資料。公開歷史事件尚未找到明確要求「永恆完整掃描後，將各單價和件數寫進存檔」的提案。作者的 Discord 討論未核對。 [GitHub 歷史事件](https://play.clickhouse.com/?user=play&query=SELECT+repo_name%2Cnumber%2Ccreated_at%2Cactor_login%2Ctitle%2Cbody+FROM+github_events+WHERE+repo_name+IN+%28%27Auctionator%2FAuctionator%27%2C%27TheMouseNest%2FAuctionator%27%29+AND+number+IN+%28949%2C1579%2C1580%2C1721%29+AND+event_type+IN+%28%27IssuesEvent%27%2C%27IssueCommentEvent%27%29+ORDER+BY+number%2Ccreated_at+FORMAT+JSONEachRow) · [作者的討論入口](https://discord.gg/JabzHmzjWF)
+
 ### 官方拍賣 API 每小時資料
 
 repo 的排程每小時把亞服 PvP 部落拍賣場（TW 區 113 號）的最低一口價寫進 `auction-data` 分支的 `auctions.json`，排程維護見 [profession-planner-site.md](profession-planner-site.md)。2026-11-19 起同時收單件掛單與 `/commodities`，材料、藥水、食物、彈藥也在其中（見 [battlenet-api.md](battlenet-api.md#拍賣場)）；更早的快照只有裝備、武器、配方、容器這類不能堆疊的物品，所以材料的 24 小時漲跌與走勢要從那天之後才有。

@@ -22,6 +22,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
+| Forever Market Intelligence（FMI）、Gold Maker、Deal Sniper、Companion 分享或 FMI 官網 | 查遊戲內功能與設定讀 [FMI 插件](references/addon-feature-guide.md#14-forever-market-intelligence)。查台服社群行情、成交證據或下載讀 [FMI 官網](references/addon-feature-guide.md#fmi-官網與社群行情)。 |
+| 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
 | 信箱插件、一鍵收信、快速附加與分身寄信 | [Posty Forever 信箱插件](references/addon-feature-guide.md#posty-forever-信箱插件)。 |
 | 問裝什麼插件能現在補團本攻略資料，或手冊與 DBM 能否當來源 | 先依[開放前查插件與客戶端](references/raid-preparation.md#開放前查插件與客戶端)讀本機資料、公開發佈包與對應版本的遊戲資料。 |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
@@ -29,6 +31,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 依職業載入插件、天賦啟停、切天賦後監控仍在執行 | [職業與天賦啟停](references/addon-development.md#職業與天賦啟停) |
 | CurseForge 插件發佈、Git tag 自動打包、GitHub webhook 或檢查打包紀錄 | [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包) |
 | CurseForge 作者後台編輯介紹、上傳截圖或設定精選圖庫 | [CurseForge 專案介紹與圖庫](references/addon-maintenance.md#curseforge-專案介紹與圖庫) |
+| 插件能否不 `/reload` 就存檔、把遊戲內資料匯出到 Mac，或 `C_AddOns.SaveAddOns()` 能否寫出存檔 | [插件存檔與匯出](references/addon-development.md#插件存檔與匯出) |
+| 插件打 localhost、呼叫本機 AI，或把遊戲外分析顯示在遊戲內 | [插件串接本機 AI](references/addon-development.md#插件串接本機-ai) |
 | 客戶端安裝、只留永恆、停用 CurseForge Retail 或 Battle.net 卡在解除安裝 | [客戶端版本管理](references/client-installation.md)。建角想預設 Region 或 PvP 讀[建角的 Region 與玩法規則無法預設](references/client-installation.md#建角的-region-與玩法規則無法預設)。關掉好友上線的提示音讀[好友上線提示音](references/client-installation.md#好友上線提示音)。 |
 
 ### 角色與專業

@@ -2,7 +2,7 @@
 
 查證日：2026-11-11（台灣）。依 [CurseForge WoW](https://www.curseforge.com/wow) 入口，核對作者專案、具體發佈檔及套件內容。以下版本是查證快照，安裝／更新時重新核對 Forever 檔案。
 
-查證範圍為套件 `.toc`、語系及必要實作；首輪 12 款以 DungeonJournal 同版本原始碼與其餘 11 款的發佈 ZIP 查證。後續補充的 CraftProfit Forever 和 Syndicator 各有查證日期。這些證據支持「宣告相容／具有語系資料」，不代表已安裝或在遊戲內測試，也不保證每段翻譯完整或符合台服用語。
+查證範圍為套件 `.toc`、語系及必要實作；首輪 12 款以 DungeonJournal 同版本原始碼與其餘 11 款的發佈 ZIP 查證。後續補充的插件各有查證日期。這些證據支持「宣告相容／具有語系資料」，不代表已安裝或在遊戲內測試，也不保證每段翻譯完整或符合台服用語。
 
 第 1～10 節就是「魔獸世界指南」頻道 2026-11-10 影片 [〈魔兽无限必装！10款实用插件，升级少跑腿，打本更顺手！〉](https://www.youtube.com/watch?v=W3MG6GnhCho)介紹的 10 款，順序與影片相同；使用者提到這支影片時從這裡回答。影片說明欄只有 1～10 的介紹，沒有推薦程度排名。**其中優先推薦 [Shortest Path Forever 的跨海航線弧線](#跨海航線弧線推薦)**：游標移到碼頭，就能在大地圖看出船或飛船通往哪裡。2026-11-25 只重新核對這一款，其餘 9 款仍是 2026-11-11 的快照。
 
@@ -157,6 +157,29 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - **角色鍵只用名字**：`learned` 與信箱紀錄以「名字-伺服器鍵」區分，不含姓氏；永恆名字相同、姓氏不同的角色會共用一份。站主就有兩隻同名的小號，讀已學配方時不能分出是哪一隻。Mac 上看到的伺服器鍵是 `Unknown`。
 - 其他按利潤排序的插件與挑選方式見 [配方利潤排序候選](addon-selection.md#配方利潤排序候選)。
 
+## 14. Forever Market Intelligence
+
+2026-12-04 解包核對 awakengaming 的 FMI 0.8.78（CurseForge 專案 ID `1826764`、檔案 ID `10004541`）。專案頁列 2026-12-03 發布，`FMI/FMI.toc` 列 `Interface: 16001`（Forever 1.60.1）及 `OptionalDeps: Auctionator`。包內介面字串為英文，沒有 `zhTW` 語系檔。功能依發佈包與作者說明核對，台服掃描回報見 [FMI 掃描卡在市場識別](#fmi-掃描卡在市場識別)。 [作者專案](https://www.curseforge.com/wow/addons/forever-market-intelligence) · [檔案 10004541](https://www.curseforge.com/wow/addons/forever-market-intelligence/files/10004541) · [0.8.78 發佈 ZIP](https://edge.forgecdn.net/files/10004/541/FMI-0.8.78.zip)
+
+- **掃描與行情來源**。拍賣場開著時，預設依約 15 分鐘的共用冷卻呼叫 `C_AuctionHouse.ReplicateItems`。`/fmi scan` 可手動掃，`/fmi hub` 看來源與時間。讓 Auctionator 負責掃描時，用 `/fmi auto off` 停掉 FMI 自動掃描，保持 `/fmi capture on` 並以 Auctionator 的「慢速掃描模式」觸發複製掃描。FMI 會讀同一次掃描的逐筆結果。完整掃描保存的摘要包含最低一口價、掛單中位數，以及各變體在最低價以上 0%、5%、10%、25% 以內的累計掛單數與件數。本機趨勢依掃描日期累積。要重建逐價位件數，讀 `FMIDB.scans` 中完整且仍保有逐筆資料的同市場掃描，見[各來源的價階](auction-market.md#拍賣小幫手的價階與功能回報)。
+- **Gold Maker 與 Deal Sniper**：Gold Maker 要求兩小時內的完整行情，按預算與風險評估賣庫存、買低轉賣、低於商店收購價買入和製造。拍賣方案還看抽成、押金、售出估計與需求證據。本機全掃提供掛價與供給，缺乏需求證據時，轉賣和製造建議會受限。Deal Sniper 要在拍賣場手動啟用，找到低價會提示，購買要按 `Buy` 與 `Confirm`，中間會重查掛單或報價。要在專業視窗把已學配方逐列按利潤排序，見 [CraftProfit Forever](#13-craftprofit-forever專業視窗內的配方利潤排序)。
+- **撿漏與分解。** Deal Sniper 優先用同市場、同物品變體近 14 天各輪最低一口價的中位數，其次用社群行情參考價，再用近期完整快照的掛單中位數。本機累積的歷史供趨勢圖使用，撿漏基準由上述來源提供。缺需求證據的轉賣候選只標 `MAYBE`。0.8.78 的 Gold Maker 和 Deal Sniper 都無內建分解獲利估價。自製流程見 [台服拍賣買點插件](addon-development.md#台服拍賣買點插件)。
+- **台服市場與帳本**：行情鍵是區域、伺服器名與角色陣營，主城和中立拍賣場所掃的行情可能進到同一鍵。跨陣營比價改查[分市場官方快照](auction-market.md#跨陣營價差)。`/fmi farm` 可看有效時間、金幣、經驗和掉落估值。交易帳本會讀可驗證的拍賣系統信件，無發票時只接受程式內兩個英文寄件者名稱，台服繁中退件或取消紀錄可能漏記。
+- **Companion** 可上傳資料、下載社群行情與更新插件，需 64 位元 Windows 10 或 11 與 WebView2。遊戲內插件可在 macOS 使用本機行情。下載的 `FMI_Data.lua` 在登入或 `/reload` 時載入，行情時效以掃描觀測時間為準。玩家也可用網頁預覽並選擇上傳掃描。 [Companion 說明](https://fmi.therollermethod.com/features/companion) · [手動上傳](https://fmi.therollermethod.com/contribute)
+- **0.8.78 的分享預設**依發佈包與官網隱私頁。拍賣掃描、匿名成交活動、打金摘要和配方材料四項預設開啟。從 0.8.76 升級時，匿名成交活動會重設為開啟一次，即使舊版曾關閉。匿名成交活動由 Companion 傳送售出郵件彙總，每個物品變體至少有三位貢獻者回報才採用。逐筆交易證據仍未開放。問新版預設時核對 `FMI.lua` 的 `db()`、`SETTINGS`、`TOGGLES` 及官網隱私頁。只想在本機使用時，在同步前用 `/fmi config` 分別關閉四項，或輸入 `/fmi share off`、`/fmi activity off`、`/fmi farmshare off`、`/fmi recipes off`，再用 `/reload` 寫入設定。先前上傳的資料可用原貢獻者金鑰所在的瀏覽器或 Companion 的 `My uploads` 管理。 [官網隱私頁](https://fmi.therollermethod.com/privacy) · [0.8.76 發佈 ZIP](https://edge.forgecdn.net/files/9971/691/FMI-0.8.76.zip) · [0.8.78 發佈 ZIP](https://edge.forgecdn.net/files/10004/541/FMI-0.8.78.zip)
+
+### FMI 掃描卡在市場識別
+
+2026-12-04 的台服部落畫面顯示 `/ Horde`，按 `Scan now` 時回報 `Waiting for WoW's market identity`。FMI 0.8.78 的 `liveMarket()` 以 `GetNormalizedRealmName()` 或 `GetRealmName()` 取伺服器名。永恆 11 月 20 日熱修後兩者會回傳空字串，當存檔及 Companion 也沒有可用的市場資訊，`startScan()` 就會在呼叫拍賣 API 前停止，`/fmi scan force` 也會走同一檢查。 [熱修後的 API 實測](https://github.com/Spotnick2/TitanLayer/issues/7) · [0.8.78 發佈 ZIP](https://edge.forgecdn.net/files/10004/541/FMI-0.8.78.zip)
+
+可依本節的 Auctionator 複製掃描流程測試。FMI 接收其他插件的掃描事件時會直接建立掃描紀錄，沒有自己的 `startScan()` 檢查。等聊天出現 `Captured another addon's scan`，在 `Loaded prices` 看到行情後再 `/reload` 存檔。伺服器欄仍空白時，將該份行情當成本機觀測。繞過自掃描的流程已查程式碼，台服尚未實測成功。
+
+### FMI 官網與社群行情
+
+- **先核對公開市場**。依日期重開市場選單，比對區域、伺服器規則及陣營，回報掃描時間。2026-12-04 台灣時間約 16:58，物品研究、撿漏、打金排行都只列 `CAMWOW US1 Realm 7 PvE · Horde`，打金排行顯示該市場近 30 天無分享紀錄。若仍無台服 PvP 部落選項，現價改查[台服部落官方快照](auction-market.md#現價用哪個來源)。 [物品研究](https://fmi.therollermethod.com/research) · [撿漏](https://fmi.therollermethod.com/deals) · [打金排行](https://fmi.therollermethod.com/farming)
+- **成交證據看資格與樣本**。物品研究選精確變體，例如絲綢 `4306:base`，核對完整快照、價階與歷史樣本數。`Sales Evidence` 顯示 `unknown` 時，將同時出現的 `0` 件回報為缺合格資料。方法頁以同一貢獻者的三份完整掃描估計流動，仍可能將撤單算成售出，也會漏掉兩次掃描間上架後立即賣掉的商品。每日估計至少要有 12 個區間、覆蓋 6 小時並橫跨 12 小時。撿漏榜的 `Moved 24h` 來自 Deal Sniper 的短間隔觀測，空白表示沒有可用估計。 [絲綢研究頁](https://fmi.therollermethod.com/research?market=2&item=4306%3Abase&days=30) · [方法說明](https://fmi.therollermethod.com/methodology) · [資料分享說明](https://fmi.therollermethod.com/privacy#quick-reads)
+- **下載查版本與校驗值**。2026-12-04 查到 Addon 0.8.78 與 Companion 0.2.82。官網插件 ZIP 的 SHA-256 與下載頁一致，包內 `.toc` 和三個 Lua 檔與 CurseForge `10004541` 相同。官網標明當時的 Windows 安裝程式尚未做發行者程式碼簽署。安裝或更新前重新讀當版下載頁和版本說明。 [下載與 SHA-256](https://fmi.therollermethod.com/downloads) · [版本說明](https://fmi.therollermethod.com/release-notes)
+
 ## Posty Forever 信箱插件
 
 想一鍵領拍賣場金幣、批次收附件或快速寄材料給分身時，優先推薦 Posty Forever。這是 Postal 的永恆移植版。查各角色信箱還有哪些物品時，讀 [Syndicator 跨角色庫存](syndicator-inventory.md)。[作者專案](https://www.curseforge.com/wow/addons/posty-forever)
@@ -198,4 +221,5 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 | 書籍、睡袋任務與收藏查詢 | DungeonsForever＋探索模組；與 HandyNotes 的書籍／地圖標記逐項比較，先核對目前角色的進度。 |
 | 專業衝等步驟、材料缺口與成本 | DungeonsForever＋專業模組＋Auctionator；先取得完整行情，再核對目標技能、配方與庫存。 |
 | 拍賣行情與材料採買 | Auctionator；背包／跨角色庫存插件另負責已有物資。 |
+| 遊戲內估價、撿漏與打金紀錄 | [Forever Market Intelligence](#14-forever-market-intelligence)；按同市場行情與需求證據判讀建議。 |
 | 找出哪些配方有賺、按利潤排序 | CraftProfit Forever；其他候選見 [配方利潤排序候選](addon-selection.md#配方利潤排序候選)。行情來源仍以 Auctionator 完整掃描為主。 |
