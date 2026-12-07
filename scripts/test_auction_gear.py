@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
 from auction_gear import (RET_LEVELING, SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip,  # noqa: E402
-                          pick, ret_weights, scan_listings, score, spec_weights)
+                          pick, ret_weights, scan_listings, score, spec_weights, tooltip_gear)
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
 # fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
@@ -27,6 +27,22 @@ RING = {
     "tooltip": '<table><tr><td><b class="q3">突擊指環</b><br>唯一<table width="100%"><tr><td>手指</td><th></th></tr></table>'
                '<span><!--stat7-->+7 耐力</span><br><span><!--stat6-->+5 精神</span></td></tr></table>'
                '<table><tr><td>\x08需要等級 39<br><span class="q2">裝備：+<!--rtg38-->20點攻擊強度。</span></td></tr></table>',
+}
+
+# A Forever-new quest reward missing from DungeonsForeverGear's table (2026-12-07): the bind text
+# and the slot join into one line, the subclass follows. The shield writes 盾, the table 盾牌.
+TREADS = {
+    "name": "[Worgbinder's Treads]", "quality": 3,
+    "tooltip": '<table><tr><td><b class="q3">[Worgbinder\'s Treads]</b><span class="q"><br>物品等級：<!--ilvl-->45</span>'
+               '<br>拾取後綁定<table width="100%"><tr><td>腳</td><th><span class="q1">板甲</span></th></tr></table>'
+               '<span><!--amr-->330護甲</span><br><span><!--stat4-->+10 力量</span><br><span><!--stat5-->+15 智力</span>'
+               '<br>耐久: 65 / 65</td></tr></table><table><tr><td>需要等級 <!--rlvl-->40<br></td></tr></table>',
+}
+SHIELD = {
+    "name": "暮光屏障", "quality": 2,
+    "tooltip": '<table><tr><td><b class="q2">暮光屏障</b><span class="q"><br>物品等級：<!--ilvl-->46</span>'
+               '<br>拾取後綁定<table width="100%"><tr><td>副手</td><th><span class="q1">盾</span></th></tr></table>'
+               '<span><!--amr-->1436護甲</span><br>21格擋<br><span><!--stat4-->+9 力量</span></td></tr></table>',
 }
 
 
@@ -62,6 +78,15 @@ class TooltipTest(unittest.TestCase):
                                          "裝備：使你的命中機率提高2.0%。"})
         self.assertEqual(item["stats"], {"HOLY": 33, "MP5": 5, "HIT": 2.0})
         self.assertEqual(item["effects"], [])
+
+
+    def test_slot_and_subclass_for_items_the_gear_table_lacks(self):
+        self.assertEqual(tooltip_gear(TREADS), ("Feet", "板甲", 40))
+        self.assertEqual(tooltip_gear(SHIELD), ("Shield", "盾牌", 0))
+        self.assertEqual(tooltip_gear(WEAPON), ("Two-Hand", "雙手劍", 39))
+        self.assertEqual(tooltip_gear(RING)[::2], ("Finger", 39))
+        self.assertIsNone(tooltip_gear({"tooltip": "<b class=\"q1\">神聖符印</b><br>最大叠加: 5"}))
+        self.assertIsNone(tooltip_gear({}))
 
 
 class RetWeightsTest(unittest.TestCase):

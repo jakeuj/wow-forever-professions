@@ -19,7 +19,8 @@ the header prints both times (--source / --character-source force one):
   /reload or logout), or the character API (level and worn items; updated on logout).
   Bags, bank and mail only exist in Syndicator, so they count even when the API wins.
 Slot, armor type and a first level filter come from DungeonsForeverGear's zhTW
-Data_Gear.lua. Stats come from Wowhead Forever tooltips (?bonus= for random stats),
+Data_Gear.lua; a worn item the table lacks (Forever-new quest rewards) takes them from its
+tooltip so the baseline still counts it. Stats come from Wowhead Forever tooltips (?bonus= for random stats),
 cached under <temp>/wow-forever-site-cache/wowhead-tooltip; the official item API
 answers 404 for most items older than Forever.
 
@@ -158,6 +159,15 @@ STAT_LABELS = {"STR": "力量", "AGI": "敏捷", "STA": "耐力", "INT": "智力
                "BARMOR": "額外護甲"}
 EFFECT = ("裝備：", "使用：", "使用:", "命中率：", "擊中時")
 LINK = re.compile(r"\|Hitem:([^|]*)\|h\[([^\]]*)\]")
+# Worn items the addon's gear table lacks (Forever-new quest rewards such as 座狼束縛者足靴 275003)
+# get their slot and subclass from the Wowhead tooltip, which writes "拾取後綁定腳" then "板甲".
+WORN = {"equipped", "之前穿著"}
+TOOLTIP_SLOTS = {"頭部": "Head", "頸部": "Neck", "肩部": "Shoulder", "背部": "Back", "胸部": "Chest",
+                 "手腕": "Wrist", "手": "Hands", "腰部": "Waist", "腿部": "Legs", "腳": "Feet",
+                 "手指": "Finger", "飾品": "Trinket", "雙手": "Two-Hand", "單手": "One-Hand",
+                 "主手": "Main Hand", "副手": "Off Hand", "聖物": "Relic"}
+TOOLTIP_SLOT_LINE = re.compile(r"^(?:(?:拾取|裝備|使用)後綁定|靈魂綁定)?(?:唯一|僅可裝備一件)?(.+)$")
+WEAPON_KINDS = {"劍": "劍", "斧": "斧", "錘": "錘", "權杖": "錘"}
 
 
 # ---- item stats -------------------------------------------------------------
@@ -206,6 +216,24 @@ def parse_tooltip(payload, include_tooltip=False):
         if not matched and line.startswith(EFFECT):
             out["effects"].append(line)
     return out
+
+
+def tooltip_gear(payload):
+    """(slot, subclass name as in the addon table, required level) from a tooltip, or None."""
+    lines = tooltip_lines((payload or {}).get("tooltip") or "")
+    for i, line in enumerate(lines[:6]):
+        slot = TOOLTIP_SLOTS.get(TOOLTIP_SLOT_LINE.match(line).group(1))
+        if not slot:
+            continue
+        kind = lines[i + 1] if i + 1 < len(lines) else ""
+        if slot == "Off Hand" and kind in ("盾", "盾牌"):
+            slot, sub = "Shield", "盾牌"
+        elif slot in WEAPON and kind in WEAPON_KINDS:
+            sub = ("雙手" if slot == "Two-Hand" else "單手") + WEAPON_KINDS[kind]
+        else:
+            sub = kind
+        return slot, sub, (parse_tooltip(payload) or {}).get("req", 0)
+    return None
 
 
 def score(item, weights, slot):
@@ -608,17 +636,25 @@ def analyze(args):
     if candidates:
         allowed_subs |= {"皮甲"} if getattr(args, "no_cloth", False) else {"布甲", "皮甲"}
 
+    # The worn item is the baseline, so one the table lacks would hide behind a weaker bag item.
+    missing = sorted({o[0] for o in owned if o[3] in WORN and o[0] not in gear})
+    worn_extra = {key[0]: info for key, payload in fetch_all(args.cache, [(i, ()) for i in missing], args.workers).items()
+                  if (info := tooltip_gear(payload))} if missing else {}
+
     def fits(item_id):
         """(slot, subclass name, addon's required level) when the spec can use the item, else None."""
-        if item_id not in gear:
+        if item_id in gear:
+            g = unpack_gear(gear[item_id][1])
+            slot, sub, req = g["slot"], sub_names.get((g["class"], g["subclass"]), ""), g["req"]
+        elif item_id in worn_extra:
+            slot, sub, req = worn_extra[item_id]
+        else:
             return None
-        g = unpack_gear(gear[item_id][1])
-        sub = sub_names.get((g["class"], g["subclass"]), "")
-        if g["slot"] not in spec["slots"]:
+        if slot not in spec["slots"]:
             return None
-        if g["slot"] not in ACCESSORY and sub not in allowed_subs:
+        if slot not in ACCESSORY and sub not in allowed_subs:
             return None
-        return g["slot"], sub, g["req"]
+        return slot, sub, req
 
     lo, hi = level - args.below, level + args.ahead
     wanted = {}
