@@ -65,6 +65,16 @@
 - **防騎與替代品。** 單體首領戰看神聖傷害帶來的仇恨收益。五人本頻繁轉火、較少掛十字軍審判時，律法聖契（`272435`）的審判傷害 +4% 較容易用到，可用 50 枚黯淡的幽坑城真幣兌換。11 月 25 日熱修讓它也適用命令審判。[防騎配裝](https://www.wowhead.com/forever/tw/guide/classes/paladin/protection/bis-gear) · [律法聖契](https://www.wowhead.com/forever/tw/item=272435) · [暴雪熱修](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-november-25-2026)
 - **團隊共享與換裝。** 攻略對額外 33 點能否讓隊友受益的說法不一，施放後換掉聖契能否保留這筆加成也待永恆正式服實測。回答團隊配裝時，先區分審判本身與聖契再加的 33 點。有戰鬥紀錄可用時，比同一目標上、條件相同的非致命一擊傷害，分別核對隊友受益、換裝後及刷新審判後的數字。[懲戒配裝的機制說明](https://www.wowhead.com/forever/tw/guide/classes/paladin/retribution/bis-gear)
 
+### 熱情聖契取得方式
+
+2026-12-04 查到永恆玩家的拾取紀錄。截至查證日，下列來源各有一筆掉落，實際掉率仍待更多樣本。
+
+- **菲拉斯稀有精英拉札**（The Razza，`11497`）。[GoldScout 拾取紀錄](https://wowgoldscout.com/mob/11497)
+- **通靈學院的復活的戰士**（Risen Warrior，`10486`）。[ForeverDB 拾取紀錄](https://foreverdb.net/item/23203-libram-of-fervor) · [Wowhead 永恆 NPC](https://www.wowhead.com/forever/tw/npc=10486/復活的戰士)
+- **黑石塔上層的蓋斯**（Gyth，`10339`）。GoldScout 以 `Mob 10339` 顯示，可用 NPC ID 對照 Wowhead 的名稱與位置。[GoldScout 拾取紀錄](https://wowgoldscout.com/mob/10339) · [Wowhead 永恆 NPC](https://www.wowhead.com/forever/tw/npc=10339/蓋斯)
+
+拍賣場可直接搜尋「熱情聖契」。如需報價，用品項 ID `23203` 依[現價來源](auction-market.md#現價用哪個來源)重查該陣營的最低一口價、件數與快照時間。
+
 ## 懲戒聖騎（練等）
 
 武器清單於 2026-11-30 依 40 級部落聖騎的提問核對。武器秒傷與屬性取自 Wowhead 永恆提示框，價格是當時部落拍賣場的參考。
