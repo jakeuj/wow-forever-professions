@@ -123,11 +123,19 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - `/df` 或小地圖按鈕開啟。提供地城總覽、首領掉落、任務前置與接交位置、入口地圖標記及部分入口路線；營地與商人也有可點選的位置資料。Forever 另有專業概覽、配方、採集、衝等、傳承與營地資訊，探索模組含書籍追蹤與睡袋任務等內容。手冊資料與導航標記不等於自動完成任務或戰鬥警告。
 - **套件模組要分別辨識。** 2.1.87 ZIP 除 `DungeonsForever` 主體外，內含 `DungeonsForeverProf`（專業）、`DungeonsForeverExplore`（探索）、`DungeonsForeverClass`（職業）、`DungeonsForeverGear`（裝備／BiS）、`DungeonsForeverFaction`（聲望）、`DungeonsForeverPvP`、`DungeonsForeverSpell`（技能書）與 `DF_CNLocale`。前述功能子模組均依賴主體，按需載入且可分別停用；`DF_CNLocale` 是供非中文客戶端強制中文的開關，繁中客戶端依原生語系載入。
 - **探索與收藏需啟用 `DungeonsForeverExplore`＋主體。** 書籍頁提供陣營篩選、進度與位置標記，另有睡袋任務步驟、法師研究說明及坐騎／寵物／玩具等收藏資料。此版 `Core/ExploreUI.lua` 與繁中 `Data_Explore.lua` 的獎勵畫面包含 10／20／25 本三檔，比專案介紹只提 10／20 本更完整；回答獎勵或研究玩法時仍須核對當前官方規則，包內部分說明保留測試服註記。
-- 專業衝等需啟用 **`DungeonsForeverProf`＋主體**。專業模組提供固定攻略、材料清單、步驟追蹤，以及搭配 Auctionator 的自動成本路線；可比較採購、自製與配方依賴，方案有最省錢、穩定升級、材料成本、次數最少等。依當前專業的可用模式與配方資料判斷，不能將採集或每項專業都當成相同的製造路線。
-- 主體 `.toc` 列 `Version: 2.1.87`、Interface 含 `16001`，只有 EllesmereUI 為 OptionalDeps。包內專業模組仍列 `2.0.3`、技能書模組列 `2.0.4`；這是同一發佈 ZIP 的實際內容，不能僅因子模組版本不同就判定混裝。套件已內嵌 LibDBIcon／LibDataBroker；[Relations 頁](https://www.curseforge.com/wow/addons/dungeonsforever/relations/dependencies) 的 Embedded Library 不代表需要另裝同名插件。Auctionator 是行情計算與直接匯入的整合來源，並非整個地城手冊的必要前置。
+- 專業功能需啟用 **`DungeonsForeverProf`＋主體**。專業模組提供固定攻略、材料清單、步驟追蹤與自動成本路線，能比較採購、自製與配方依賴。路線從 2.2.1 起使用手冊自己的掃描，購物清單可交由 Auctionator 匯入，見[專業衝等操作](profession-addon-workflow.md)。
+- 2.1.87 發佈包的主體 `.toc` 列 `Version: 2.1.87`、Interface 含 `16001`，只有 EllesmereUI 為 OptionalDeps。包內專業模組列 `2.0.3`、技能書模組列 `2.0.4`，核對安裝情況以同一發佈包為準。套件已內嵌 LibDBIcon／LibDataBroker。[Relations 頁](https://www.curseforge.com/wow/addons/dungeonsforever/relations/dependencies) 的 Embedded Library 可對照包內元件。
 - **繁中證據**：主體 `Locales/zhTW.lua` 檢查 `GetLocale() == "zhTW"`；`.toc` 以 `[AllowLoadTextLocale zhTW]` 載入繁中介面與 `Core/Data/zhTW/` 地城／專業資料。專業模組另載 `Data_ProfRecipes.lua`、`Data_ProfLeveling.lua`，探索模組另載 `Data_Explore.lua` 及收藏等繁中資料。專案頁仍只寫英文／簡中，這份套件已包含繁中檔案；翻譯品質、字型及所有頁面完整度尚未遊戲內實測。
 - **設定儲存層級**：主體與子模組以 `SavedVariables` 宣告 `DungeonsForeverDB`、`DungeonsForeverExploreDB` 等帳號層資料；探索模組再用 `角色名-伺服器` 索引書籍進度（`ExploreUI.lua` 的 `CharKey()`／`Found()`）。備份或排查進度時讀對應的帳號層設定檔，不能把「按角色保存進度」當成 `SavedVariablesPerCharacter`，也不能把不同角色的收書紀錄混用。
 - **相近名稱不是別名**：本款是 yuanyuande 的 `DungeonsForever`（`1709577`）；[ForeverDungeons](https://www.curseforge.com/wow/addons/foreverdungeons) 是 rakfunk_ 的另一專案（`1715833`），整合於遊戲的尋求組隊視窗；DungeonJournal 則是 ExehnTV 的 `1707971`，Forever 目錄為 `ForeverDungeonJournal`。與 DungeonJournal／AtlasLoot 比較掉落與任務覆蓋，與 GearInsight 比較專業、職業及 BiS 模組；依實際需要選用，不能因名稱相近就推論已裝或可全面取代。地城手冊仍不取代 DBM。
+
+### 拍賣場成品與圖樣估價
+
+以 2026-12-07 台服畫面及 2.2.34 發佈包核對，配方頁的欄位有遊戲畫面佐證，成品提示框的設定與行為依 `SettingsUI.lua`、`TipLines.lua` 和 `ProfTooltips.lua` 查證。 [2.2.34 發佈包](https://www.curseforge.com/wow/addons/dungeonsforever/files/10109287)
+
+- **配方頁**。`/df` → 專業 → 選專業 → 配方，搜尋成品可看材料、製作成本、拍賣參考價與差價。製作成本按各項材料參考單價乘用量加總，有商人價時取較便宜的來源。差價是成品拍賣參考價減材料費，買圖樣及代工另計。成本前出現 `≈` 時，先查缺價材料再比價。
+- **成品提示框**。右上齒輪 → 功能 → 提示框 → 專業，開啟「產物 · 材料 價格」（預設關），取消「只顯示已學專業」（預設開）即可查還沒學會的成品。成品提示會加上材料明細、製造總成本與成品估價。要看圖樣提示中的製造估價，使用同頁的「配方 · 材料 價格」。
+- **更新價格**。拍賣場用手冊的「掃描行情」或「讀取快取」。2.2.34 的配方表與製造提示共用手冊掃描的參考單價。圖樣本身的一口價看拍賣搜尋結果中的圖樣列，成品則看成品列。判讀配方價、材料費和代工費見[直接買或收料代工](market-recipe-value.md#直接買或收料代工)。
 
 ## 12. Auctionator：行情掃描、購物清單與拍賣交易
 
@@ -136,7 +144,7 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - 345 的 `.toc` 列 `Version: 345`、Interface 含 `16001`，只有 LibAHTab 為 OptionalDeps；`Locales/Manifest.xml` 確實載入 `Locales/zhTW.lua`，含完整掃描、購物清單等繁中詞條。基本買賣／掃描不依賴 DungeonsForever。此版 [發佈說明](https://www.curseforge.com/wow/addons/auctionator/files/9548985) 修正 Forever 製造利潤及壓價百分比；回報利潤異常時先核對版本，再查價格來源。
 - 繁中介面叫「拍賣小幫手」，拍賣場下方多出「購買／銷售／取消／拍賣小幫手」分頁，購物清單在「購買」分頁。購物清單的匯入格式、讀完整掃描存檔（`/reload` 或登出後才寫入）與價格資料庫不分陣營拍賣場的限制，見 [market-recipe-value.md](auction-market.md#拍賣小幫手auctionator完整掃描)；以上依 347 版原始碼與 2026-11-18 實測。
 - **買可堆疊物品的數量**：打開物品時數量是 1；購物清單的搜尋條件填了數量時，會先帶入那個數字。點某個價格列，會把那列和比它便宜的掛單件數加總成購買數量。暴雪原版介面也是這樣（`AggregateCommoditySearchResultsByMaxPrice`），兩邊都沒有選項能改。只買少量時，直接在數量格輸入，不要點價格列。防呆選項在設定的「購物」頁：「從“購買”標籤頁購買商品時始終輸入兩次數量」（`shopping_always_confirm_commodity_quantity`，預設關），只對 Auctionator 的購買頁有效。以上依 354 版 `Source_ModernAH` 原始碼，2026-11-28 核對；這個設定鍵只在 ModernAH 裡，所以永恆載入的是 ModernAH。
-- 與 DungeonsForever 的分工是「Auctionator 蒐集行情並管理採買；專業模組計算衝等步驟與缺口」。Baganator／Syndicator、BagSync 的庫存查詢不能直接當成拍賣行情來源；分解估價也需另查材料價格與產出假設。
+- 搭配 DungeonsForever 時，Auctionator 管理拍賣購物清單並更新自己的物品行情。手冊 2.2.1 起以內建掃描估算專業路線，2.2.34 的配方表與製造提示也讀手冊行情，詳見[拍賣場成品與圖樣估價](#拍賣場成品與圖樣估價)。Baganator／Syndicator 和 BagSync 提供庫存資料。分解估價需另查材料價格及產出假設。
 
 ## 13. CraftProfit Forever：專業視窗內的配方利潤排序
 
@@ -179,6 +187,29 @@ DungeonsForever 與 Auctionator 的補充線索來自夏一可的 [〈只需2個
 - **先核對公開市場**。依日期重開市場選單，比對區域、伺服器規則及陣營，回報掃描時間。2026-12-04 台灣時間約 16:58，物品研究、撿漏、打金排行都只列 `CAMWOW US1 Realm 7 PvE · Horde`，打金排行顯示該市場近 30 天無分享紀錄。若仍無台服 PvP 部落選項，現價改查[台服部落官方快照](auction-market.md#現價用哪個來源)。 [物品研究](https://fmi.therollermethod.com/research) · [撿漏](https://fmi.therollermethod.com/deals) · [打金排行](https://fmi.therollermethod.com/farming)
 - **成交證據看資格與樣本**。物品研究選精確變體，例如絲綢 `4306:base`，核對完整快照、價階與歷史樣本數。`Sales Evidence` 顯示 `unknown` 時，將同時出現的 `0` 件回報為缺合格資料。方法頁以同一貢獻者的三份完整掃描估計流動，仍可能將撤單算成售出，也會漏掉兩次掃描間上架後立即賣掉的商品。每日估計至少要有 12 個區間、覆蓋 6 小時並橫跨 12 小時。撿漏榜的 `Moved 24h` 來自 Deal Sniper 的短間隔觀測，空白表示沒有可用估計。 [絲綢研究頁](https://fmi.therollermethod.com/research?market=2&item=4306%3Abase&days=30) · [方法說明](https://fmi.therollermethod.com/methodology) · [資料分享說明](https://fmi.therollermethod.com/privacy#quick-reads)
 - **下載查版本與校驗值**。2026-12-04 查到 Addon 0.8.78 與 Companion 0.2.82。官網插件 ZIP 的 SHA-256 與下載頁一致，包內 `.toc` 和三個 Lua 檔與 CurseForge `10004541` 相同。官網標明當時的 Windows 安裝程式尚未做發行者程式碼簽署。安裝或更新前重新讀當版下載頁和版本說明。 [下載與 SHA-256](https://fmi.therollermethod.com/downloads) · [版本說明](https://fmi.therollermethod.com/release-notes)
+
+## Polestar 裝備評分與屬性權重
+
+2026-12-07 依台服繁中介面、Polestar 0.4.4.2 安裝檔與作者文件核對。查目前生效的權重和來源用 `/polestar gear`，查自動模式怎麼判專精用 `/polestar gear spec`。需要重現版本差異時，讀同版的 `Gear/Adjust.lua`、`UI/GearAdjust.lua`、`Gear/PawnStats.lua` 和 `Gear/Pawn.lua`。 [Polestar 裝備評分文件](https://polestar.guide/docs/contributors/architecture/gear)
+
+- **直接調整內建專精。** 到「設定 → 解任務 → 獎勵與裝備 → 裝備建議 → 屬性權重 → 調整」，在視窗上方選要編輯的專精。輸入後按 Enter 或移開焦點即儲存。調整按職業與專精各自保存，有非零預設值的屬性會記成預設值的倍數，例如耐力從 0.5 調到 0.75 會記成 ×1.5。預設為零或新增的屬性則記輸入值。可用欄位旁的重置按鈕恢復單項，或用「恢復預設值」清除該專精的調整。
+- **選擇生效方式。** 主畫面的「屬性權重」指定「懲戒」時固定用懲戒的調整。要跟著懲戒、防護切換，選「自動（天賦）」，它按目前天賦點數最多的專精套用各自的調整。若安裝了 Forever Leveling BiS 1.2.9 起的版本，且開著「已安裝時使用 Forever Leveling BiS」，自動模式會優先使用該插件的評分。要保留自動切換並使用 Polestar 自己的調整，就關掉這項整合。
+- **匯入固定權重。** 進「管理自訂權重」，貼一行 Pawn v1 字串後按「匯入」。匯入目前職業時會直接選用這組權重，切天賦或升級後仍使用該組數字。要讓內建專精的調整生效，將主畫面的「屬性權重」改成內建專精或依上一點設成自動。匯入同職業、同名的字串會更新原有的權重。
+- **從 AH 模型轉換。** 先依[懲戒騎練等屬性](class-gear-stats.md#懲戒騎練等屬性)用當前等級與天賦取 `auction_gear.py` 的 `weights`。手動調整若沿用力量為 1 的尺度，將該腳本的整組攻強當量權重除以 2，爆擊與命中仍按每 1% 填入。只調幾項時，其他欄位保留內建權重。用腳本的原始尺度匯入 Pawn 時，只有等級點數欄位要換單位，`CritRating = CRIT ÷ 14`、`HitRating = HIT ÷ 10`。通用法傷用 `SpellDamage`，限定神聖法傷用 `HolySpellDamage`，近戰武器秒傷用 `MeleeDps`。匯入後看回報的採用項數與略過項目。
+- **插件說降級時，先對齊比較基準。** Polestar 提示框與無限副本手冊的 BIS 評分會比對實穿裝。AH 腳本摘要採最佳持有裝。用候選 JSON 的 `owned` 裡 `where=equipped` 核對實穿，同一部位兩種基準不同時，把各自的換裝差額寫清楚。再看插件採用的專精、權重和模型用途，依[換裝差額](class-gear-stats.md#智力力量與普攻換算)列出白字、法傷、續航與生存的取捨。
+
+48 級懲戒單練、光之勇士 5/5 的範例。角色等級或配點變動時重算。此字串經 0.4.4.2 匯入程式驗證，13 項均採用。 [SixtySim 懲戒練等權重](https://sixtysim.com/guides/paladin/leveling/stats/)
+
+```text
+( Pawn: v1: "SixtySim Ret 48": Class=Paladin, Agility=0.914, Ap=0.94, Armor=0.007, CritRating=1.5065, HitRating=2.2727, HolySpellDamage=2.088, Intellect=2.037, MeleeDps=13.165, Mp5=2.952, SpellDamage=2.221, Spirit=1.314, Stamina=0.048, Strength=2 )
+```
+
+## Forever Leveling BiS 裝備評分
+
+Timearc 的永恆裝備插件。用 `/bis` 依角色等級與專精排行各部位的任務獎勵、地城掉落、製造裝等來源，可對照實穿裝、裝備套組或其他比較基準，也有自訂權重。版本與功能以作者頁為準。 [CurseForge 專案](https://www.curseforge.com/wow/addons/forever-leveling-bis)
+
+- **核對實際天賦點數。** 2026-12-07 查本機 v1.13.1，`Weights.lua` 的 `GetWeights` 依職業、專精、等級區間與武器配置選取預設模型或已選的自訂權重。`Hit.lua` 的 `ReadRanks` 只保留命中、防禦清單中的天賦，沒有依光之勇士實際點數重算智力權重。懲戒模型曾按光之勇士的機制調整。切換連結的雙天賦會切換插件專精和權重檔，光之勇士從 5/5 洗到 0/5 則仍用同一組權重，只要等級、專精、武器配置與權重檔相同。 [光之勇士權重更新紀錄](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/9203540) · [插件評分 API](https://github.com/thunder426/ForeverLevelingBiS-API)
+- **與 Polestar 一起用。** 依[自動模式的評分來源](#polestar-裝備評分與屬性權重)查哪組權重正在生效。保留 Polestar 的懲戒／防護自動切換與手動調整時，關掉「已安裝時使用 Forever Leveling BiS」，仍可開 `/bis` 查裝備來源。要核對兩套輸出，按[懲戒練等模型比較](class-gear-stats.md#懲戒練等模型比較)統一基準。
 
 ## Posty Forever 信箱插件
 

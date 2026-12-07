@@ -12,6 +12,41 @@
 - **修飾鍵**：預設 Shift＋1～6 是快捷列翻頁，巨集放在數字鍵時 `[mod:shift]` 會被翻頁吃掉。到「選項 > 按鍵設定」把快捷列翻頁的 Shift-N 右鍵清掉即可，不用另外綁：沒綁的 Shift-N 會改觸發 N 本身的快捷鍵，條件照樣成立（2026-11-29 玩家實測，清掉 Shift-3 後迅捷審判放得出來）。也可改用滑鼠點或 `[mod:alt]`。帳號沒改過的預設綁定不會寫進 `bindings-cache.wtf`，檔案裡沒有 `SHIFT-N` 就代表翻頁還在。
 - **聊天指令**：`/p`、`/y` 這類指令不吃條件，技能放失敗也會照樣送出。喊話巨集提醒玩家這點，副本用 `/p`。
 
+## 聖騎士的審判與斬殺巨集
+
+2026-12-05 查證永恆台服。審判不觸發公共冷卻（GCD），有聖印且審判可用時，寫在神聖打擊或憤怒之錘前面可同一次按鍵施放。神聖打擊和憤怒之錘都佔 GCD，憤怒之錘因天賦變成瞬發時仍有這項限制。描述巨集上限時，以一次按鍵最多施放一招觸發 GCD 的技能為準。 [審判＋神聖打擊範例](https://wow-forever.gg/guides/macros/paladin/#holy-strike-and-judgement) · [神聖打擊](https://www.wowhead.com/forever/tw/spell=10333) · [憤怒之錘](https://www.wowhead.com/forever/tw/spell=24275)
+
+- **巨集條件。** 原生巨集沒有依目標血量或技能冷卻選招的條件。台服玩家回報，審判後先寫 `/cast 憤怒之錘` 會卡住後面的神聖打擊，交換順序也沒有接著丟錘。 [巨集條件](https://warcraft.wiki.gg/wiki/Macro_conditionals)
+- **施法序列。** `/castsequence` 只有在目前這一步施放成功後才會前進。憤怒之錘放不出去時，序列會停在憤怒之錘。設定 `reset=5` 時，要停按巨集滿 5 秒才會重置，每按一次都重新計時。加上 `target` 或 `combat` 時，換目標或脫戰也能重置。 [施法序列規則](https://warcraft.wiki.gg/wiki/Castsequence)
+- **YEMS Forever。** 依作者說明，關掉 `Advance only once cast` 後，每按一次就嘗試目前這一步，不論施放成功或失敗，下一次按鍵都會嘗試下一步。輪到的技能還在冷卻或超出射程時，該次按鍵可能沒有放出技能。 [YEMS Forever 序列設定](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer)
+
+### YEMS Forever 同鍵輪替
+
+**台服已實測。** 2026-12-05 玩家確認，憤怒之錘放不出去時，下一次按鍵仍會回到神聖打擊。已用玩家截圖和 YEMS Forever 1.4.4 發布包核對介面與審判的支援。 [1.4.4 發布頁](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10019616)
+
+1. 脫戰後輸入 `/yems`，點 `+ New macro`，輸入名稱後按要綁的鍵。已有巨集且上方顯示 `Set key` 時，點 `Set key` 再按要綁的鍵。
+2. 選 `Edit macro`。把**審判**拖進 `Always`，讓每次按鍵都嘗試施放。
+3. 在同一列 `Order` 的第 1 格放**神聖打擊**，第 2 格放**憤怒之錘**。保持 `Order 2` 和 `Write it myself` 未勾選。
+4. 取消勾選 `Advance only once cast`。此模式下停按秒數的選項會變灰。若想脫戰後從神聖打擊開始，勾選 `Back to the start after combat`。
+
+複測時先掛聖印，在同一場戰鬥中讓憤怒之錘因目標血量仍高於 20% 而放不出去，等神聖打擊自身冷卻結束後再按一次，確認已回到神聖打擊。
+
+**推進原理。** YEMS 1.4.4 在脫戰時為每步準備巨集文字，把 `Always` 的審判加在各步前面，再把按鍵綁到 `SecureActionButtonTemplate` 按鈕。每次按鍵時，透過 `SecureHandlerWrapScript` 註冊的安全處理器會把當前步驟放進 `macrotext`，並在遊戲回報施放結果前更新下一步。冷卻、射程及斬殺門檻仍由遊戲判定。這組技能勾選 `Advance only once cast` 時，YEMS 改用原生 `/castsequence` 等施放成功才推進。見 1.4.4 發布包的 `YEMS/Core.lua`。 [1.4.4 發布頁](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10019616) · [安全按鈕事件機制](https://warcraft.wiki.gg/wiki/API_SecureHandlerWrapScript)
+
+**暴雪規定。** 這組 YEMS 設定由玩家手動逐次按鍵，每次輸入才觸發遊戲內安全按鈕的當前步驟。外部鍵鼠軟體連發或腳本定時代按會自行產生遊戲輸入，涉及暴雪使用者授權協議禁止的未經授權自動操控。截至 2026-12-06，未查到暴雪公開對 YEMS Forever 的個別核准或裁定。 [暴雪台灣最終用戶授權協議](https://www.blizzard.com/zh-tw/legal/13b92640-666c-42c0-b25b-3aabd42fb813/%E6%9A%B4%E9%9B%AA%E6%9C%80%E7%B5%82%E7%94%A8%E6%88%B6%E6%8E%88%E6%AC%8A%E5%8D%94%E8%AD%B0) · [暴雪插件開發政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)
+
+### 原生快捷列換頁
+
+**台服待實測。** 永恆客戶端有 `/swapactionbar` 指令。這個做法用主快捷列的頁碼記住下一招，仍需確認這組巨集在戰鬥中能換頁，以及憤怒之錘放不出去時也會切回第 1 頁。 [永恆客戶端換頁指令](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L447-L477)
+
+把同一個巨集放到主快捷列第 1、2 頁的同一格，從第 1 頁按該格的快捷鍵。第 1 頁嘗試審判＋神聖打擊後換到第 2 頁，第 2 頁嘗試審判＋憤怒之錘後換回第 1 頁。換頁會切換整條主快捷列。
+
+```text
+/cast 審判
+/cast [bar:1] 神聖打擊; [bar:2] 憤怒之錘
+/swapactionbar 1 2
+```
+
 ## 目標條件與標記
 
 - **對象順序**：對友方的技能寫成三段 `[@mouseover,help,nodead][help,nodead][@player]`，依序是滑鼠指向、選中目標、自己。少了中間的 `[help,nodead]`，選中路人但滑鼠移開時會落到 `@player`。GearInsight 的「祝福一鍵」範本就缺這段，聖光術、自由祝福等範本則是完整三段。

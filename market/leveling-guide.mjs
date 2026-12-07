@@ -2,8 +2,8 @@
 // Profession IDs: 164 blacksmithing, 185 cooking, 186 mining, 356 fishing, 129 first aid.
 const food = (id, name, level, purpose, craft) =>
   ({ id, name, level, category: '料理', family: 'food', target: 4, minutes: 15, purpose, craft });
-const elixir = (id, name, level, purpose, family) =>
-  ({ id, name, level, category: '藥劑', family, target: 1, minutes: 60, purpose });
+const elixir = (id, name, level, purpose, family, minutes = 60) =>
+  ({ id, name, level, category: '藥劑', family, target: 20, restockBelow: 19, minutes, purpose });
 const plan = (id, name, purpose, profession, skill, recipe, extra = {}) =>
   ({ id, name, purpose, category: '圖紙工具', profession, skill, recipe, target: 1, ...extra });
 const quest = (id, name, questId, purpose, target, batch, zone) =>
@@ -21,7 +21,7 @@ export const guide = [
   { id: 3928, name: '超強治療藥水', category: '救急', family: 'heal', target: 3, level: 35, purpose: '立即恢復 700～900 生命，冷卻 2 分鐘' },
   { id: 13446, name: '極效治療藥水', category: '救急', family: 'heal', target: 3, level: 45, purpose: '立即恢復 1050～1750 生命，冷卻 2 分鐘' },
   { id: 12820, name: '冬泉火水', category: '藥劑', family: 'attack', target: 1, level: 45, minutes: 20, purpose: '近戰攻強 +35' },
-  { id: 13452, name: '貓鼬藥劑', category: '藥劑', family: 'agility', target: 1, level: 46, minutes: 30, purpose: '敏捷 +25、致命一擊 +2%' },
+  elixir(13452, '貓鼬藥劑', 46, '敏捷 +25、致命一擊 +2%', 'agility', 30),
   elixir(13445, '強效防禦藥劑', 43, '護甲 +450', 'armor'),
   elixir(3391, '巨魔之力藥劑', 20, '力量 +8', 'strength'),
   elixir(9206, '強效力量藥劑', 48, '力量 +25', 'strength'),

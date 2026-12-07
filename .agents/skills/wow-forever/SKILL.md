@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法與節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、CurseForge 發佈與作者 API、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -22,6 +22,10 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 選插件、插件操作或設定（例：拍賣場預設購買數量）、比較功能重疊或繁中支援 | [插件挑選](references/addon-selection.md)、[插件功能與指令](references/addon-feature-guide.md)。比較 GearInsight 和整合 UI、AtlasLoot、Questie 或 LFG Forever 時讀 [GearInsight 分工](references/gearinsight-overlap.md)。 |
+| Mist小嵐的永恆 UI 推薦影片、血條匯入碼或個人資源列 | [影片中的插件與設定](references/addon-selection.md#mist小嵐的永恆-ui-影片) |
+| Polestar 裝備評分、直接調整專精權重、匯入 Pawn、切天賦後套用哪組權重 | [Polestar 裝備評分與屬性權重](references/addon-feature-guide.md#polestar-裝備評分與屬性權重)。 |
+| Forever Leveling BiS 是否讀取光之勇士點數，或與 SixtySim 哪個較適合挑裝 | 查[插件的評分與天賦](references/addon-feature-guide.md#forever-leveling-bis-裝備評分)，再依[懲戒練等模型比較](references/class-gear-stats.md#懲戒練等模型比較)核對資料日期、權重與實穿裝。 |
+| 拍賣場成品提示框、製作成本、圖樣價或收材料找朋友代工 | 先看[無限副本手冊的成品與圖樣估價](references/addon-feature-guide.md#拍賣場成品與圖樣估價)。要判斷划不划算，依[直接買或收料代工](references/market-recipe-value.md#直接買或收料代工)算買足成本與代工費上限。 |
 | Forever Market Intelligence（FMI）、Gold Maker、Deal Sniper、Companion 分享或 FMI 官網 | 查遊戲內功能與設定讀 [FMI 插件](references/addon-feature-guide.md#14-forever-market-intelligence)。查台服社群行情、成交證據或下載讀 [FMI 官網](references/addon-feature-guide.md#fmi-官網與社群行情)。 |
 | 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
 | 信箱插件、一鍵收信、快速附加與分身寄信 | [Posty Forever 信箱插件](references/addon-feature-guide.md#posty-forever-信箱插件)。 |
@@ -30,6 +34,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 插件開發、戰鬥 HUD、設定頁、小地圖入口或 Lua API | [插件開發](references/addon-development.md) |
 | 依職業載入插件、天賦啟停、切天賦後監控仍在執行 | [職業與天賦啟停](references/addon-development.md#職業與天賦啟停) |
 | CurseForge 插件發佈、Git tag 自動打包、GitHub webhook 或檢查打包紀錄 | [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包) |
+| CurseForge CLI、API key 與作者 token、用 API 上傳 ZIP、補正檔案資訊或同步專案介紹 | [CurseForge CLI 與作者 API](references/curseforge-author-api.md) |
 | CurseForge 作者後台編輯介紹、上傳截圖或設定精選圖庫 | [CurseForge 專案介紹與圖庫](references/addon-maintenance.md#curseforge-專案介紹與圖庫) |
 | 自製台服 AH 插件、全場價階與遊戲內買點 | [台服拍賣買點插件](references/addon-development.md#台服拍賣買點插件)。查冷卻、逾時或其他插件是否搶掃時，讀[自動掃描驗收與排錯](references/addon-development.md#自動掃描驗收與排錯)。 |
 | 插件能否不 `/reload` 就存檔、把遊戲內資料匯出到 Mac，或 `C_AddOns.SaveAddOns()` 能否寫出存檔 | [插件存檔與匯出](references/addon-development.md#插件存檔與匯出) |
@@ -40,7 +45,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 | 任務 | 參考 |
 | --- | --- |
-| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)；換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。聖騎士同鍵輪替、`/castsequence`、YEMS Forever 與原生 `/swapactionbar` 見[聖騎士的審判與斬殺巨集](references/class-macros-and-threat.md#聖騎士的審判與斬殺巨集)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)。換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
 | 按名稱選怪、`/targetexact` 巨集或 Polestar 目標清單 | [Polestar 目標清單與選取巨集](references/class-macros-and-threat.md#polestar-目標清單與選取巨集)。 |
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎挑力量、智力、法傷時，先依[懲戒騎練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)按等級換成力量當量；細算白字、法傷和喝水時間見[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
@@ -59,6 +64,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀釣魚與烹飪攻略 `guides/fishing-cooking/index.html`；本機落後 `origin/main` 時用 `git show origin/main:guides/fishing-cooking/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
 | 荊棘谷釣魚大賽：開賽時間、名額、等級需求、奧金釣魚竿與硬幣獎勵、稀有魚、賽前準備 | [荊棘谷釣魚大賽](references/fishing-extravaganza.md) |
 | 暗月馬戲團檔期、獎券備料與兌換、暗月週拍賣漲跌與賣點、套牌解鎖、賽吉增益 | [暗月馬戲團](references/darkmoon-faire.md)。開營前 4 天到收攤之間給 AH 建議時，依[暗月週的買賣判讀](references/darkmoon-faire.md#暗月週的買賣判讀)改判。 |
+| 科多馱運獸、商人坐騎、雙載，或營地機器人賣雜物、修裝、藍圖與查價 | [坐騎與營地商人](references/mounts-and-camping.md) |
 | 祖爾法拉克之槌、加茲瑞拉召喚或棍子上的胡蘿蔔 | [祖爾法拉克取槌與任務](references/zul-farrak.md) |
 | 團本開放、首領打法、門任、火抗、附魔或首晚物資 | [團本開荒與備戰](references/raid-preparation.md) |
 | 鍛造武器大師、聖騎坦補輸出武器、武器材料費或圖紙價格 | 見[武器大師與聖騎選擇](references/endgame-crafting.md#武器大師與聖騎選擇)。查貢獻點、聲望商人與 AH 掛單，見[武器圖紙價格](references/endgame-crafting.md#武器圖紙價格)。 |
@@ -69,8 +75,9 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色懲戒練功、防護打本的武器和裝備。 |
-| 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查主角色練功採買、買裝分解與庫存賣點。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
+| 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
+| 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |
 | 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)查[限量買點](references/auction-market.md#限量買點)。專業練等先[核對練等路線](references/auction-market.md#核對練等路線)，再估缺料與預算。附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
@@ -83,7 +90,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 製造利潤排行：已學配方做來賣哪個最賺、不裝插件看製造利潤 | 跑[已學配方的製造利潤排行](references/market-recipe-value.md#已學配方的製造利潤排行)。 |
 | 配方毛利、有價無市、歷史低價、NPC／任務來源、囤配方、回本、做來賣店（大廚師料理）、庫存賣商店、掛拍賣還是加工再賣（石頭做磨刀石），或冷卻轉化（月布、篩鹽器、奧金） | [配方毛利與採買](references/market-recipe-value.md)。賣庫存讀[庫存要賣商店還是掛拍賣](references/market-recipe-value.md#庫存要賣商店還是掛拍賣)。找遊戲內排序工具時讀 [配方利潤插件](references/addon-selection.md#配方利潤排序候選)。 |
 | 漂流木箱（遭攔截的木箱）、商人貢獻點 | 用[每點成本試算](references/waylaid-crates.md#每點成本試算)比較部落 AH 價階、分身庫存與填料市值。問每點成本是不是低點、漲跌幅或多少可以買，讀[每點成本走勢與下手價](references/waylaid-crates.md#每點成本走勢與下手價)。 |
-| 工匠令狀、補給聲望（杜洛塔補給與物流）、密封令狀 | 每日交付上限與台服重置時間見[令狀機制](references/craftsman-writs.md#機制)。木箱助手的搜尋區域、依等級和部落鳥點選地圖，讀[交付區域篩選](references/craftsman-writs.md#交付區域篩選)。按聲望缺額先交備齊的令狀、用 AH 價階補差額，讀[每份令狀的成本](references/craftsman-writs.md#每份令狀的成本)。 |
+| 工匠令狀、補給聲望（杜洛塔物資流通）、密封令狀 | 配方聲望與是否值得衝崇拜見[聲望獎勵](references/craftsman-writs.md#聲望獎勵)。每日交付上限與台服重置時間見[令狀機制](references/craftsman-writs.md#機制)。木箱助手的搜尋區域、依等級和部落鳥點選地圖，讀[交付區域篩選](references/craftsman-writs.md#交付區域篩選)。按聲望缺額先交備齊的令狀、用 AH 價階補差額，讀[每份令狀的成本](references/craftsman-writs.md#每份令狀的成本)。 |
 
 ### API、網站與公會
 

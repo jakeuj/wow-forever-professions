@@ -99,7 +99,8 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     const known = learned.has(entry.recipe) || (entry.cap && skill?.cap >= entry.cap);
     if (!starView && (unavailable || known)) continue;
     const owned = held(entry.id);
-    const need = Math.max(0, entry.target - (familyOwned.get(entry.family) ?? owned));
+    const stock = familyOwned.get(entry.family) ?? owned;
+    const need = stock < (entry.restockBelow ?? entry.target) ? entry.target - stock : 0;
     const hist = historyOf(record, entry.id, now);
     const quote = pick(entry.id);
     const levels = quote.ladder || [];

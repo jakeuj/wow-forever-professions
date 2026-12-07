@@ -130,6 +130,14 @@ SixtySim 的 2026-11-05 單人任務模擬採任務裝、同級怪，計入普�
 
 表中省略的敏捷、攻強、每 5 秒回魔、精神、耐力與護甲，收在 `scripts/auction_gear.py` 的 `RET_LEVELING`（10–60 級每 5 級一組），`auction_gear.py --spec ret` 會依角色等級自動套用。30、45、50 級的第一名是每 5 秒回魔，35、40、55、60 級是命中，代表這幾段常因缺魔或打不中拖慢。
 
+### 懲戒練等模型比較
+
+2026-12-07 的 48 級單練案例，遊戲內挑裝優先參考 Forever Leveling BiS，因為它的練等權重已納入 12/1 的耐力、野外怪傷害與飲食回復改動，也能對比實穿和取得來源。SixtySim 適合追查同級怪、法力與吃喝時間如何影響權重，它公開了配點、基準裝、短休息與拉怪設定。比較前重查各自的等級區間、資料日期、用途，以及玩家的光之勇士點數。例行 AH 腳本的權重來源依 `weights_source` 回報。 [Forever Leveling BiS 練等熱修](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/9963458) · [SixtySim 單練方法](https://sixtysim.com/guides/paladin/leveling/method/)
+
+- **Forever Leveling BiS**：依本機版本讀 `Data/ModelWeights.lua` 的 `PALADIN.retribution.brackets`，也要核對遊戲中是否選了自訂權重。v1.13.1 的 45–49 級預設資料，這對頭盔涉及的欄位與 v1.10.0 相同。發佈公告涵蓋多專精，個別等級與屬性以資料列為準。光之勇士點數的判讀見[插件的評分與天賦](addon-feature-guide.md#forever-leveling-bis-裝備評分)。 [12 月職業調整版本](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10068747)
+- **SixtySim**：12/07 讀到的懲戒練等資料仍為 11/05 產出的 `7fb69ed144`，45 和 50 級樣板皆為光之勇士 5/5，48 級權重用這兩個測點內插。頁首的 12 月職業調整公告對應團本模擬，練等資料以頁面引擎資訊和 `measure-retribution-solo` 資料的產出日期為準。 [懲戒練等權重](https://sixtysim.com/guides/paladin/leveling/stats/) · [12 月團本模擬更新](https://sixtysim.com/updates/2026-12-05-class-tuning/)
+- **同一件裝用同一基準重算**：鎖定實穿物品 ID、實際提示框屬性與比較套裝。把兩套模型都換成力量 = 1、命中和爆擊每 1% 再比。用 `新裝分數 ÷ 實穿分數 − 1` 報裝備評分變動，實戰則比同類怪的擊殺與休息總時間。遇到一正一負，拆出造成分歧的屬性。48 級以充能蠍殼頭盔（252581）替換狂暴者頭盔（7719），Forever Leveling BiS v1.13.1 預設權重算約 +39%，SixtySim 內插約 +51%。兩套都評為單練升級，SixtySim 的精神權重較高（0.657 對 0.124）。
+
 ### 智力、力量與普攻換算
 
 同部位按當前天賦比較裝備與附魔差額。先算能核對的普攻、法傷與法力變化，再用同級單練權重估值。

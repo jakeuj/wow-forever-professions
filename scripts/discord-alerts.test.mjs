@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DiscordAlerts, opportunities } from '../guild/worker/discord.mjs';
 import publisher from '../guild/worker/publish.mjs';
+import { levelingBrief } from '../market/leveling-brief.mjs';
 
 const now = Date.now();
 const at = new Date(now).toISOString();
@@ -443,6 +444,30 @@ test('主動買點只採同行情資料，急漲一次，兩份有效回落快�
   f.server.notificationData = async () => [next, input, nextTrends];
   await f.call('check');
   assert.equal(f.messages.length, 3);
+});
+
+test('主動藥劑補貨在少於 19 瓶時提醒，只計符合低價上限的件數', async () => {
+  const f = fixture();
+  f.server.env.DISCORD_MARKET_ALERTS = true;
+  await f.call('test');
+  const agility = 8949;
+  const snapshot = { schema: 1, source: 'official', region: 'tw', ruleset: 1, house: 113,
+    updatedAt: at, depth: { [agility]: [[80, 1], [90, 20]] } };
+  const trends = { ...snapshot, items: { [agility]: { low: 95, median: 100, high: 120 } } };
+  const character = 'main';
+  const withStock = count => {
+    const owner = { syndicator: { at, characters: [{ slug: character, level: 46, money: 100000,
+      bags: [[agility, count]] }] } };
+    const brief = levelingBrief({ owner, character, now, category: '藥劑',
+      pick: id => ({ at, ladder: snapshot.depth[id] ?? [] }) });
+    return [snapshot, { owner, character, marketAt: at, brief }, trends];
+  };
+
+  f.server.notificationData = async () => withStock(19);
+  assert.equal((await f.call('check')).recommendations.matches, 0);
+  f.server.notificationData = async () => withStock(18);
+  assert.equal((await f.call('check')).recommendations.matches, 1);
+  assert.match(f.messages[1], /買｜敏捷藥劑 ×1，合計 80銅/u);
 });
 
 test('分解掛價獲利而近期低價可能賠時只進整點報告，唯讀預覽不消耗額度', async () => {

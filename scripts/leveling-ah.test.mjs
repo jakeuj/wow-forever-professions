@@ -28,6 +28,27 @@ test('實際補貨走價階，包含等於上限的一檔，當一件特價時�
   assert.deepEqual([one.quantity, one.total], [1, 90]);
 });
 
+test('20 瓶一組的藥劑合併同類庫存，少於 19 瓶時按低價件數補到 20', () => {
+  const agility = 8949;
+  const mongoose = 13452;
+  const firewater = 12820;
+  const price = { [agility]: 90, [mongoose]: 110, [firewater]: 90 };
+  const result = (count, lowStock) => run([agility, mongoose, firewater], {
+    category: '藥劑',
+    owner: { syndicator: { at, characters: [{ ...person, level: 46, bags: [[agility, count]],
+      bank: [[mongoose, 1], [firewater, 1]] }] } },
+    pick: id => ({ at, ladder: price[id] ? [[price[id], lowStock], [125, 20]] : [] }),
+  });
+
+  const short = result(17, 1);
+  assert.deepEqual(short.buy.map(row => [row.id, row.need, row.quantity]), [[agility, 2, 1]]);
+  assert.deepEqual(result(17, 10).buy.map(row => [row.id, row.quantity]), [[agility, 2]]);
+  const enough = result(18, 10);
+  assert.deepEqual(enough.buy, []);
+  assert.equal(enough.watch.find(row => row.id === agility).need, 0);
+  assert.equal(enough.watch.find(row => row.id === firewater).target, 1);
+});
+
 test('已備齊同類食物、已學圖紙、已交任務與未達等級均不列採買', () => {
   const data = { syndicator: { at, characters: [{ ...person, bank: [[13932, 4]] }] },
     professions: { character: person.slug, skills: { 164: { skill: 300, cap: 300, known: [5321] } } },

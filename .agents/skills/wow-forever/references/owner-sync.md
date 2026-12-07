@@ -89,6 +89,14 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 從已下載的 `auction-data` 目錄回放，可執行 `node scripts/collect-alert-trends.mjs --data <資料路徑>`。帶 `--hour <官方小時序號>` 可重播指定一輪，純回放只輸出摘要；加 `--depth <價階檔>`（`collect-auctions.py --depth-out` 寫的，或把 Reader 的 `/market-depth.json` 存成檔）會一起算製造利潤。部署順序是 Publisher 後接行情收集 workflow，再查狀態及整點報告預覽。
 
+### 練功補貨
+
+啟用主動買賣建議時，Publisher 從[練功採買清單](leveling-ah.md#懲戒練功藥劑)的 `buy` 與 `watch` 取有缺口的藥劑。主角須達使用等級且庫存須新於 24 小時。力量、敏捷、護甲與食人妖之血沿用練功採買的同類庫存門檻與補貨數量。治療藥水按「救急」類目標計算。
+
+有缺口時，用三小時內的同輪官方價階與走勢判斷。單價須同時低於或等於近期低價基準及中位價的八成，該價須有貨且買得起。主動建議用近七日的日中位價計算低價基準（第 25 百分位）和中位價，至少需要五個有效日及 24 個有效小時。單輪跳價或確認仍在下跌的品項先觀察。即時補貨與其他買點共用每日兩則額度。
+
+問某瓶是否會提醒時，先查 `get_my_ah_brief` 或本機練功採買的 `need`，再用 `discord-hourly-preview` 或 `discord-status` 查 Publisher 的行情與結果。實際投遞依下節核對。
+
 ### 判讀通知狀態
 
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。

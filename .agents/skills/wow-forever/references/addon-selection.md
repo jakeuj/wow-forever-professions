@@ -24,17 +24,38 @@
 | 整套介面 | AnoUI+、NDui Classic、EllesmereUI 預設擇一作為主要 UI；先確認 Forever 檔案與繁中語系。其他專用插件能否共存，依模組控制範圍判斷。 |
 | 動作列、提示框、小地圖 | 整合 UI 已接管該功能時，再評估 Bartender4、PrettyTooltip、SexyMap 或按鈕收納是否仍有必要；距離染色由同一來源負責。 |
 | 熱鍵與配置搬移 | Myslot 處理動作列內容、巨集與按鍵配置，與單純動作列造型不同；若整合 UI 已含 Action Profiles，先比較匯出範圍。套用前保留現有配置並確認匯入項目。 |
-| 姓名板 | Plater、Threat Plates、Platynator 或整合 UI 的姓名板選一個主要來源；整合 UI 能關閉對應模組時，可改由專用插件接管。 |
+| 姓名板 | Plater、Threat Plates、Platynator、BetterBlizzPlates 或整合 UI 的姓名板選一個主要來源。整合 UI 能關閉對應模組時，可改由專用插件接管。角色頭像框架和個人資源列另外確認。 |
 | 仇恨顯示 | 仇恨表與內建 CVar 見[職業巨集與仇恨顯示](class-macros-and-threat.md#仇恨顯示)；仇恨染色的姓名板照上一列擇一。 |
 | 任務 | 區分 Questie 的任務位置資料、追蹤清單、Polestar／RestedXP 的任務路線，以及 Immersion 的任務對話。調整字型不需要因此更換任務資料插件；重複追蹤清單與自動接交由一套負責。 |
 | 交通與導航 | Shortest Path Forever 規劃跨區交通，並在全圖畫出[船與飛船的跨海弧線](addon-feature-guide.md#跨海航線弧線推薦)，Waypoint UI 顯示世界空間標記；前者已有箭頭與地圖路線，後者按視覺需求選用。Leatrix Maps 側重地圖資訊與視窗；地圖迷霧顯示和實際探索進度分開判斷。相依插件與整合條件見功能指南。 |
 | 裝備與地城 | 分開看 BiS 推薦、物品權重評分、掉落資料、地城任務前置、首領戰鬥警告。地城指南與 DBM 計時屬於不同能力。 |
 | 團隊與治療 | 整合 UI 團隊框架、VuhDo 與 Decursive 依顯示、點擊施法、驅散需求取捨，先查看目前職業與操作習慣。 |
 | 背包與交易 | 背包外觀、跨角色庫存、拍賣行情、商店售價與批次收信分別判斷。Baganator＋Syndicator 同時涉及背包與庫存查詢，先比較 BagSync／Account Overview 的實際用途；售價顯示候選先比較已有提示框功能。 |
+| 成品提示框估價 | 已裝 DungeonsForever 時，先用[手冊內建的成品與圖樣估價](addon-feature-guide.md#拍賣場成品與圖樣估價)。另選插件時，[ReagentSkillTips 1.9.0](https://www.curseforge.com/wow/addons/reagent-skill-tip-forever/files/9945110) 搭 Auctionator 可直接比較買成品與製作的價差。[ForeverRecipes 2.11.2](https://www.curseforge.com/wow/addons/forever-recipes/files/10097860) 有繁中製作成本提示，可讀 Auctionator，未載入行情插件時可自行掃描。兩款都能估尚未學會的配方，功能依作者說明與發佈包核對。 |
 | 配方利潤排序 | Auctionator 只標單筆成本與利潤。要把已學配方整份按利潤排序，從 [配方利潤排序候選](#配方利潤排序候選) 依「排在內建專業視窗或獨立視窗」選一款主要使用。 |
 | 分身與物品用途 | Account Overview 與 BagSync 的庫存查詢有交集，但前者還涵蓋其他角色資料；ItemTree 的用途關聯也不等同 BiS 或背包外觀。 |
 | 採集與釣魚 | 節點資訊、導航、閃光提示與釣魚操作分開選。多套閃光／互動鍵模組同時控制設定時，確認由哪套負責。 |
 | 光環與警告 | 整合 UI 內建冷卻／提醒與 ForeverAuras 套件有部分重疊。先核對實際需要的光環，再加入套件及其依賴。 |
+
+## Mist小嵐的永恆 UI 影片
+
+影片於 2026-11-24 發布。下表的時間點可回看插件畫面。下載或更新時，在 CurseForge 選 WoW Forever，依職業與玩法補需要的功能。核對發布檔、繁中與啟用狀態時，依[插件盤點與安裝](addon-maintenance.md#查證版本與相容性)操作。 [影片](https://www.youtube.com/watch?v=Da6VqASNAfA) · [作者的 CurseForge 留言](https://www.youtube.com/watch?v=Da6VqASNAfA&lc=UgwR98_9wZZjFW0Edtx4AaABAg)
+
+| 插件 | 用途 | 影片位置 |
+| --- | --- | --- |
+| [Bagnon](https://www.curseforge.com/wow/addons/bagnon) ＋ [BagBrother](https://www.curseforge.com/wow/addons/bagbrother) | 整合背包，在物品提示框看分身庫存。影片提到兩個名稱，Bagnon 的發布包已內含作為共用引擎的 BagBrother。 | [0:35](https://www.youtube.com/watch?v=Da6VqASNAfA&t=35s)、[1:01](https://www.youtube.com/watch?v=Da6VqASNAfA&t=61s) |
+| [Auctionator](addon-feature-guide.md#12-auctionator行情掃描購物清單與拍賣交易) | 拍賣場搜尋、價格提示與購物清單。 | [2:18](https://www.youtube.com/watch?v=Da6VqASNAfA&t=138s) |
+| [DungeonJournal](https://www.curseforge.com/wow/addons/dungeonjournal)（ExehnTV，`1707971`） | 查地城任務、首領與掉落。 | [4:11](https://www.youtube.com/watch?v=Da6VqASNAfA&t=251s)、[8:16](https://www.youtube.com/watch?v=Da6VqASNAfA&t=496s) |
+| [MinimapButtonButton](https://www.curseforge.com/wow/addons/minimapbuttonbutton) | 將小地圖周圍的插件按鈕收進同一個選單。 | [4:27](https://www.youtube.com/watch?v=Da6VqASNAfA&t=267s) |
+| [GatherMate2](https://www.curseforge.com/wow/addons/gathermate2) ＋ [GatherMate2_Data (Retail & Forever)](https://www.curseforge.com/wow/addons/gathermate2_data) | 大地圖與小地圖顯示採集點。需要預載點位時，加裝資料包，再到 `/gathermate` 的 Import 匯入。 | [5:20](https://www.youtube.com/watch?v=Da6VqASNAfA&t=320s)、[5:43](https://www.youtube.com/watch?v=Da6VqASNAfA&t=343s) |
+| [BetterBlizzPlates](https://www.curseforge.com/wow/addons/betterblizzplates) | 調整單位頭上的姓名板與血條。 | [7:56](https://www.youtube.com/watch?v=Da6VqASNAfA&t=476s) |
+| [Spoots Loots](https://www.curseforge.com/wow/addons/spoots-loots-loot-roll-window-need-greed-rolls) | 隊伍掉落擲骰視窗與紀錄。 | [10:39](https://www.youtube.com/watch?v=Da6VqASNAfA&t=639s) |
+| [Polestar Guides](https://www.curseforge.com/wow/addons/polestar) | 1–60 級練等路線，`/polestar guides` 選指南。作者介紹給還在練等的玩家，也提到自己試用後暫時移除。 | [10:49](https://www.youtube.com/watch?v=Da6VqASNAfA&t=649s)、[11:21](https://www.youtube.com/watch?v=Da6VqASNAfA&t=681s) |
+| [ForeverMyBIS (FMB)](https://www.curseforge.com/wow/addons/forevermybis-fmb) | 用 `/fmb` 依等級與專精查各部位裝備、替代品及取得方式。 | [11:55](https://www.youtube.com/watch?v=Da6VqASNAfA&t=715s)、[12:37](https://www.youtube.com/watch?v=Da6VqASNAfA&t=757s) |
+
+- **姓名板設定**。作者在回覆貼出頭尾都有 `!BBP` 的設定字串。用 `/bbp` 進 BetterBlizzPlates 的匯入／匯出頁貼上完整字串，套用前保留自己的配置。此字串已找到原文，尚待在遊戲內驗證。 [作者的匯入碼](https://www.youtube.com/watch?v=Da6VqASNAfA&lc=UgwUqITzLOE4yL2z4Y54AaABAg.Ad_wisjk6afAdaP6g0wR-S) · [匯入格式原始碼](https://github.com/Bodify/BetterBlizzPlates/blob/HEAD/shared/ImportExport.lua)
+- **個人資源與浮動文字**。作者說資源列附近的物品來自快捷列，並提到以前用 MSBT 調浮動戰鬥文字，發片時已停用。要仿照畫面，先確認要搬的是快捷列、資源列本身或浮動文字的位置。 [快捷列回覆](https://www.youtube.com/watch?v=Da6VqASNAfA&lc=UgyLgUhlOJh4qtahsz94AaABAg.Adrm6fPsp_OAdssUsVAVTv) · [浮動文字回覆](https://www.youtube.com/watch?v=Da6VqASNAfA&lc=UgyXW7YLMMHV4T9zoLJ4AaABAg.AdcBpHVgBcDAdcqTs5Tj24)
+- **開啟地城手冊**。影片的 DungeonJournal 可點右上角小地圖旁按鈕，或輸入 `/dj`。按鈕隱藏時用 `/dj minimap` 恢復。若安裝的是 yuanyuande 的 DungeonsForever 無限副本手冊（`1709577`），遊戲內用 `/df` 開啟。 [小地圖回覆](https://www.youtube.com/watch?v=Da6VqASNAfA&lc=Ugy8uAHplL4a4Aczq3h4AaABAg.Add65CjSP93AddDe_HJD7v) · [DungeonJournal 指令](https://www.curseforge.com/wow/addons/dungeonjournal) · [DungeonsForever 指令](https://www.curseforge.com/wow/addons/dungeonsforever)
 
 ## 開服推薦文的版本與操作線索
 
@@ -87,7 +108,7 @@ NodeSight 的 `Locales/zhTW.lua` 提供繁中線索；查證過的 `NodeSight/Sp
 
 | 插件 | 評估用途 |
 | --- | --- |
-| [DungeonsForever 無限副本手冊](https://www.curseforge.com/wow/addons/dungeonsforever) | 地城掉落、任務前置與入口，另有專業、探索及角色規劃模組。`/df` 開啟；依需要選子模組，專業行情功能另搭 Auctionator。與 ForeverDungeons、DungeonJournal 分別辨識；繁中證據以發佈包為準。 |
+| [DungeonsForever 無限副本手冊](https://www.curseforge.com/wow/addons/dungeonsforever) | 地城掉落、任務前置與入口，另有專業、探索及角色規劃模組。`/df` 開啟，依需要選子模組。專業模組自帶行情掃描與[成品和圖樣估價](addon-feature-guide.md#拍賣場成品與圖樣估價)。與 ForeverDungeons、DungeonJournal 分別辨識，繁中證據以發佈包為準。 |
 
 ## 配方利潤排序候選
 
