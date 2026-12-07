@@ -518,3 +518,28 @@ test('新快照或走勢寫入後若 KV 還是舊的，一分鐘後重讀再改�
   await call('2026-12-02T10:55:00+08:00');
   assert.equal(f.hourly.length, 2);
 });
+
+test('遊戲內掃描推送等私人 KV 可讀後靜音改寫，沿用原本報告和額度', async () => {
+  const f = fixture();
+  let alarm = null;
+  f.server.storage.setAlarm = async value => { alarm = value; };
+  await f.call('test');
+  await f.call('hourly');
+  await f.call('hourly?expectScan=' + encodeURIComponent(at));
+  assert.ok(alarm > now);
+  assert.equal(f.hourly.length, 1);
+  f.setInput({ ...report([]), nameOf: () => '測試物品', owner: { scan: {
+    origin: 'forever-ah', at, summary: { historyAt: at, deals: [{ id: 2589, price: 500, count: 3, median: 700 }],
+      watch: [{ id: 23203, price: 750000, count: 1, limit: 750000 }],
+      disenchant: [{ id: 647, price: 31000, count: 2, profit: 20000, evidence: true }] },
+  } } });
+  await f.server.alarm();
+  assert.equal(f.hourly.length, 2);
+  assert.equal(f.hourly[1][0], 'edit');
+  assert.match(f.hourly[1][2], /遊戲內全場掃描.*歷史/u);
+  assert.match(f.hourly[1][2], /分解買點｜測試物品.*淨利 \+2金/u);
+  assert.match(f.hourly[1][2], /已到價｜測試物品/u);
+  const updated = await f.call('status');
+  assert.equal(updated.hourly.gameScanAt, at);
+  assert.equal(updated.budgetUsed, 0);
+});

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { historicalData } from './forever-ah.mjs';
 import { disenchantValue, rankDisenchants, recentMaterialPrices } from '../market/disenchant.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('../market/disenchant.json', import.meta.url)));
@@ -114,4 +115,13 @@ test('recent material prices need a day of hourly samples inside the last seven 
   assert.deepEqual(recentMaterialPrices({ hours: [] }, rule), {});
   // Hours before hourlyFrom were folded daily lows, not hourly samples.
   assert.deepEqual(recentMaterialPrices({ ...record, hourlyFrom: last - 10 }, rule), {});
+});
+
+test('插件基準採同市場七天逐時資料且每物品至少要 24 個有效價', () => {
+  const last = 498999;
+  const record = { region: 'tw', ruleset: 1, house: 113, updatedAt: new Date(last * 3600_000).toISOString(),
+    hourlyFrom: last - 100, hours: Array.from({ length: 30 }, (_, i) => last - 29 + i),
+    items: { 2589: [4, [[last - 29, 90], [last - 8, 100]]], 20725: [1, [[last - 22, 900]]]} };
+  assert.deepEqual(historicalData(record).medians, { 2589: 90 });
+  assert.throws(() => historicalData({ ...record, house: 116 }), /台服/u);
 });

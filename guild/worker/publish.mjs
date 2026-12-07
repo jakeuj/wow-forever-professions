@@ -47,7 +47,9 @@ export default {
     if (path === '/owner-snapshot.json') {
       const result = await ownerSnapshotResponse(request, env, headers);
       if (result.ok && request.method === 'PUT') {
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly')]));
+        const { addonScanAt } = await result.clone().json();
+        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
+          dispatchDiscord(env, 'hourly', { expectScan: Date.parse(addonScanAt) })]));
       }
       return result;
     }

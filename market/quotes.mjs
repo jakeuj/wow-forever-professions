@@ -28,9 +28,10 @@ export async function loadDepth({ signal } = {}) {
 }
 
 export function quoteLabel(snapshot) {
-  return snapshot
-    ? `${marketName} · ${snapshot.source === 'scan' ? '完整掃描' : '官方行情'} ${formatTaipei(snapshot.updatedAt, true)}`
-    : `${marketName} · 行情待更新`;
+  if (!snapshot) return `${marketName} · 行情待更新`;
+  const label = snapshot.origin === 'forever-ah' ? '永恆拍賣買點掃描'
+    : snapshot.source === 'scan' ? '完整掃描' : '官方行情';
+  return `${marketName} · ${label} ${formatTaipei(snapshot.updatedAt, true)}`;
 }
 
 export function buyFromDepth(snapshot, id, needed, priceLimit = Infinity) {

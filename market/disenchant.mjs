@@ -10,13 +10,23 @@ function median(values) {
   return Math.round((sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2);
 }
 
-// Median of the official hourly lowest buyouts over the last seven recorded days, per material.
-// One lingering expensive listing (a lone 1.99g shard that usually sells for 12s) cannot lift it.
-export function recentMaterialPrices(record, catalog) {
+// Median of the official hourly lowest buyouts over seven days, with gaps excluded.
+export function recentListingMedians(record, ids = Object.keys(record?.items ?? {})) {
   const hours = record?.hours ?? [];
   const last = hours.at(-1);
   if (!Number.isSafeInteger(last)) return {};
   const window = hours.filter(hour => hour >= (record.hourlyFrom ?? 0) && hour > last - RECENT_HOURS);
+  const recent = {};
+  for (const id of ids) {
+    const series = record.items?.[id]?.[1];
+    if (!series) continue;
+    const prices = window.map(hour => priceAt(series, hour)).filter(price => price > 0);
+    if (prices.length >= MIN_RECENT_SAMPLES) recent[id] = median(prices);
+  }
+  return recent;
+}
+
+export function recentMaterialPrices(record, catalog) {
   const materials = new Set();
   for (const outcomes of catalog.yields) {
     for (let i = 2; i < outcomes.length; i += 3) materials.add(outcomes[i]);
@@ -24,14 +34,7 @@ export function recentMaterialPrices(record, catalog) {
   for (const material of [...materials]) {
     if (catalog.conversions[material]) materials.add(catalog.conversions[material]);
   }
-  const recent = {};
-  for (const material of materials) {
-    const series = record.items?.[material]?.[1];
-    if (!series) continue;
-    const prices = window.map(hour => priceAt(series, hour)).filter(price => price > 0);
-    if (prices.length >= MIN_RECENT_SAMPLES) recent[material] = median(prices);
-  }
-  return recent;
+  return recentListingMedians(record, materials);
 }
 
 // The lower of the current lowest buyout and the recent typical price.

@@ -2,6 +2,7 @@ import { formatTaipei } from '../data-source.mjs';
 import disenchantCatalog from '../../market/disenchant.json' with { type: 'json' };
 import { rankDisenchants } from '../../market/disenchant.mjs';
 import { money } from '../../market/quotes.mjs';
+import { addonScanBrief, readOwner } from './owner.mjs';
 import { notificationBrief } from './mcp.mjs';
 import { marketExpiry } from './snapshots.mjs';
 import { alertRecommendations, matchingAlertTrends } from '../../market/alert-recommendations.mjs';
@@ -164,7 +165,21 @@ function craftLines(trends, input, maxChars) {
   return lines;
 }
 
-function hourlyReport(snapshot, input, state, env, now, summary) {
+function appendAddonScan(lines, scan, nameOf) {
+  if (!scan) return;
+  lines.push('**遊戲內全場掃描** ' + localTime(scan.at) + '｜歷史 ' + localTime(scan.historyAt));
+  const names = row => nameOf?.(row.id) || '物品 #' + row.id;
+  const deal = scan.deals[0];
+  const watch = scan.watch[0];
+  const profit = scan.disenchant[0];
+  if (deal) lines.push('• 歷史低價｜' + names(deal) + ' ' + price(deal.price) + '｜門檻內 ' + deal.count + ' 件');
+  if (watch) lines.push('• 已到價｜' + names(watch) + ' ' + price(watch.price) + '｜門檻內 ' + watch.count + ' 件');
+  if (profit) lines.push('• ' + (profit.evidence ? '分解買點' : '分解觀察') + '｜' + names(profit)
+    + ' ' + price(profit.price) + ' ×' + profit.count + '｜每件淨利 +' + price(profit.profit));
+  if (!deal && !watch && !profit) lines.push('本輪無符合項目。');
+}
+
+function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
   const lines = ['**黎明之劍｜部落 AH 整點報告**'];
   const expires = marketExpiry(snapshot);
   const hasMarket = Number.isFinite(expires) && Date.parse(snapshot.updatedAt) <= now;
@@ -197,6 +212,7 @@ function hourlyReport(snapshot, input, state, env, now, summary) {
     }
     else lines.push('目前沒有符合條件的個人買點，這輪可以等。');
   }
+  appendAddonScan(lines, gameScan, input?.nameOf);
   const footer = ['即時提醒今日 ' + state.count + '/2（會響）；這則每小時改寫、不響',
     '<' + guide + '>', '<' + disenchantGuide + '>'];
   const room = () => discordContentLimit - [...lines, ...footer].join('\n').length - 32;
@@ -265,18 +281,21 @@ export class DiscordAlerts {
   fetch(request) {
     const url = new URL(request.url);
     const run = this.queue.then(() => this.handle(url.pathname, url.searchParams.get('force') === '1',
-      Date.parse(url.searchParams.get('expect') ?? '')));
+      Date.parse(url.searchParams.get('expect') ?? ''), Date.parse(url.searchParams.get('expectScan') ?? '')));
     this.queue = run.catch(() => {});
     return run;
   }
 
   // A write of a new snapshot or its trends asks for the report with expect set to its time.
   async alarm() {
-    const pending = (await this.storage.get('alerts'))?.hourlyPending;
-    if (pending) await this.fetch(new Request('https://alerts.internal/hourly?expect=' + encodeURIComponent(pending.expect)));
+    const state = await this.storage.get('alerts');
+    const url = new URL('https://alerts.internal/hourly');
+    if (state?.hourlyPending) url.searchParams.set('expect', state.hourlyPending.expect);
+    if (state?.hourlyScanPending) url.searchParams.set('expectScan', state.hourlyScanPending.expect);
+    if (url.search) await this.fetch(new Request(url));
   }
 
-  async handle(path, force = false, expect = NaN) {
+  async handle(path, force = false, expect = NaN, expectScan = NaN) {
     const now = Date.now();
     const db = this.storage;
     const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
@@ -308,10 +327,27 @@ export class DiscordAlerts {
         }
         delete state.hourlyPending;
       }
-      const { content, waiting } = hourlyReport(snapshot, input, state, this.env, now, summary);
+      const owner = input?.owner ?? await readOwner(this.env, now).catch(() => null);
+      const gameScan = addonScanBrief(owner, now);
+      if (send && Number.isFinite(expectScan)) {
+        const previous = state.hourlyScanPending;
+        const wanted = Math.max(expectScan, Date.parse(previous?.expect ?? '') || 0);
+        const wantedAt = new Date(wanted).toISOString();
+        const tries = previous?.expect === wantedAt ? previous.tries : 0;
+        const visible = owner?.scan?.origin === 'forever-ah' && Date.parse(owner.scan.at) >= wanted;
+        if (!visible && wanted > now - 3 * hour && tries < kvRetries) {
+          state.hourlyScanPending = { expect: wantedAt, tries: tries + 1 };
+          await db.put('alerts', state);
+          await db.setAlarm?.(now + kvRetry);
+          return report();
+        }
+        delete state.hourlyScanPending;
+      }
+      const { content, waiting } = hourlyReport(snapshot, input, state, this.env, now, summary, gameScan);
       if (!send) return Response.json({ content, waiting }, { headers: { 'Cache-Control': 'no-store' } });
       const previous = state.hourly ?? {};
-      if (!force && waiting) {
+      const wantedGameScan = gameScan && Date.parse(gameScan.at) >= expectScan;
+      if (!force && waiting && !wantedGameScan) {
         state.hourly = { ...previous, result: previous.result ?? 'waiting_trends', waitingSince: snapshot.updatedAt };
         return save();
       }
@@ -322,7 +358,7 @@ export class DiscordAlerts {
         ({ result, id: messageId = null } = await this.postSilent(content));
       }
       state.hourly = { messageId, result, at: new Date(now).toISOString(), snapshotAt: snapshot?.updatedAt ?? null,
-        inventoryAt: input?.brief.inventoryAt ?? null };
+        inventoryAt: input?.brief.inventoryAt ?? null, ...(gameScan ? { gameScanAt: gameScan.at } : {}) };
       await db.put('hourly-content', result === 'sent' ? content : null);
       return save();
     }
@@ -470,10 +506,11 @@ export class DiscordAlerts {
 
 export const READ_ONLY_ACTIONS = ['status', 'daily-preview', 'hourly-preview'];
 
-export function dispatchDiscord(env, action, { force = false, expect = null } = {}) {
+export function dispatchDiscord(env, action, { force = false, expect = null, expectScan = null } = {}) {
   if (!env.DISCORD_ALERTS || !env.DISCORD_WEBHOOK_URL) return Promise.resolve(new Response(null, { status: 503 }));
   const stub = env.DISCORD_ALERTS.get(env.DISCORD_ALERTS.idFromName('owner'));
-  const query = new URLSearchParams({ ...(force ? { force: '1' } : {}), ...(expect ? { expect } : {}) }).toString();
-  return stub.fetch('https://alerts.internal/' + action + (query ? '?' + query : ''),
+  const query = new URLSearchParams({ ...(force ? { force: '1' } : {}), ...(expect ? { expect } : {}) });
+  if (Number.isFinite(expectScan)) query.set('expectScan', new Date(expectScan).toISOString());
+  return stub.fetch('https://alerts.internal/' + action + (query.size ? '?' + query : ''),
     { method: READ_ONLY_ACTIONS.includes(action) ? 'GET' : 'POST' });
 }

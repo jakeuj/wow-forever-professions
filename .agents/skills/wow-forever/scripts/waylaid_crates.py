@@ -352,11 +352,12 @@ def scan_prices(root, mode, levels, api_time, use_auctionator=True, use_helper=T
         if auction:
             floors = {i: ([(rows[0][0], 1)], rows[0][1] - 1) for i, rows in auction[1].items()}
             looks.append((auction[0], "Auctionator", floors))
-    full = ac.ap.latest_scan(root)
+    full = ac.ap.latest_scan_with_source(root)
     if full:
-        stamp, depth, unread = full
-        membership["無限副本手冊"] = set(depth) | unread
-        looks.append((stamp, "無限副本手冊", {i: (rows, 0) for i, rows in depth.items()}))
+        stamp, depth, unread, origin, _ = full
+        source_label = "永恆拍賣買點" if origin == "forever-ah" else "無限副本手冊"
+        membership[source_label] = set(depth) | unread
+        looks.append((stamp, source_label, {i: (rows, 0) for i, rows in depth.items()}))
     if use_helper:
         got = addon_scan(root, mode, character)
         if got:

@@ -306,3 +306,20 @@ test('移除最後一顆星後，同一次掃描的舊存檔無法把它加回',
   assert.deepEqual(mergeOwnerSnapshot(newer, old).merged.favorites.items, []);
   assert.deepEqual(mergeOwnerSnapshot(old, newer).merged.favorites.items, []);
 });
+
+test('獨立全場快照可從私人 MCP 查價及讀到與遊戲內一致的摘要', async () => {
+  const player = owner({ scanAt: minutes(10), auctionatorAt: minutes(5) });
+  player.scan.origin = 'forever-ah';
+  player.scan.summary = { historyAt: minutes(25), watch: [], disenchant: [],
+    deals: [{ id: 2, price: 90, count: 3, median: 130 }] };
+  const ctx = setup({ 'market-depth': market(minutes(25)), [OWNER_KEY]: player });
+  const prices = await call('get_item_prices', { items: [2] }, ctx);
+  assert.equal(prices.sources.find(source => source.kind === 'scan').label, '永恆拍賣買點掃描');
+  assert.equal(prices.sources[0].label, '永恆拍賣買點掃描', '同一趟的摘要掃描不能取代完整價階');
+  ctx.snapshots['market-depth'] = market(minutes(7));
+  const current = await call('get_item_prices', { items: [2] }, ctx);
+  assert.equal(current.sources[0].kind, 'api');
+  const brief = await call('get_my_ah_brief', {}, ctx);
+  assert.deepEqual(brief.gameScan, { at: player.scan.at, ...player.scan.summary });
+  assert.equal((await call('get_my_ah_brief', {}, ctx, false)).gameScan, undefined);
+});

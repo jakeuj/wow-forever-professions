@@ -142,13 +142,18 @@ def character_section(api, slug, section):
 
 
 def scan_section(root):
-    """DungeonsForever's newest complete Horde scan: {at, levels, unread}, or None."""
-    latest = ap.latest_scan(root)
+    """Return the latest complete Horde scan for the private price readers."""
+    latest = ap.latest_scan_with_source(root)
     if not latest:
         return None
-    at, levels, unread = latest
-    return {"at": iso(at), "levels": {str(i): [list(level) for level in rows] for i, rows in sorted(levels.items())},
-            "unread": sorted(unread)}
+    at, levels, unread, origin, summary = latest
+    record = {"at": iso(at), "levels": {str(i): [list(level) for level in rows] for i, rows in sorted(levels.items())},
+              "unread": sorted(unread)}
+    if origin == "forever-ah":
+        record["origin"] = origin
+        if summary:
+            record["summary"] = {**summary, "historyAt": iso(summary["historyAt"]) if summary["historyAt"] else None}
+    return record
 
 
 def auctionator_section(save, suffixes):
@@ -410,7 +415,8 @@ def describe(snapshot):
     if s := snapshot.get("favorites"):
         lines.append(f"Auction Star {taipei(s['at'])}：{len(s['items'])} 項星號收藏")
     if s := snapshot.get("scan"):
-        lines.append(f"無限副本手冊掃描 {taipei(s['at'])}：{len(s['levels'])} 項有價階，{len(s['unread'])} 項沒讀到價階")
+        label = "永恆拍賣買點掃描" if s.get("origin") == "forever-ah" else "無限副本手冊掃描"
+        lines.append(f"{label} {taipei(s['at'])}：{len(s['levels'])} 項有價階，{len(s['unread'])} 項沒讀到價階")
     if s := snapshot.get("auctionator"):
         lines.append(f"拍賣小幫手完整掃描（{s['mode']}）{taipei(s['at'])}：{len(s['items'])} 項，"
                      f"隨機屬性 {sum(len(v) for v in s['random'].values())} 種")

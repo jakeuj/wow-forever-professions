@@ -40,6 +40,23 @@ export function mcpAccess(request, env, pathname) {
 const stamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
+function validAddonSummary(summary, now) {
+  if (!isObject(summary) || (summary.historyAt !== null && !(stamp(summary.historyAt) <= now + 60_000))) return false;
+  return Object.entries({ deals: 'median', watch: 'limit', disenchant: 'profit' }).every(([kind, field]) =>
+    Array.isArray(summary[kind]) && summary[kind].length <= 3 && summary[kind].every(row => isObject(row)
+      && Number.isSafeInteger(row.id) && row.id > 0 && Number.isSafeInteger(row.count) && row.count > 0
+      && [row.price, row[field]].every(number => Number.isFinite(number) && number > 0)
+      && (kind !== 'disenchant' || typeof row.evidence === 'boolean')));
+}
+
+export function addonScanBrief(owner, now) {
+  const scan = owner?.scan;
+  const at = stamp(scan?.at);
+  if (scan?.origin !== 'forever-ah' || at > now + 60_000 || !(at + MARKET_LIFETIME > now)
+    || !validAddonSummary(scan.summary, now)) return null;
+  return { at: scan.at, ...scan.summary };
+}
+
 function validSection(name, section, now) {
   if (section === null || section === undefined) return true;
   if (!isObject(section) || !(stamp(section.at) <= now + 60_000)) return false;
@@ -48,7 +65,8 @@ function validSection(name, section, now) {
   if (name === 'quests') return typeof section.character === 'string' && Array.isArray(section.completed);
   if (name === 'favorites') return typeof section.character === 'string' && Array.isArray(section.items)
     && section.items.every(row => isObject(row) && Number.isSafeInteger(row.id) && row.id > 0);
-  if (name === 'scan') return isObject(section.levels) && Array.isArray(section.unread);
+  if (name === 'scan') return isObject(section.levels) && Array.isArray(section.unread)
+    && (section.summary === undefined || (section.origin === 'forever-ah' && validAddonSummary(section.summary, now)));
   if (name === 'auctionator') return isObject(section.items) && (section.random === undefined || isObject(section.random));
   if (name === 'syndicator') return Array.isArray(section.characters) && section.characters.every(isObject);
   return isObject(section.specs);
@@ -69,7 +87,9 @@ export function mergeOwnerSnapshot(previous, next) {
     const fresh = isObject(next[name]) ? next[name] : null;
     const sameScanOlderSave = name === 'favorites' && old && fresh && old.at === fresh.at
       && stamp(old.savedAt) > stamp(fresh.savedAt);
-    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at) || sameScanOlderSave);
+    const sameScanPreferAddon = name === 'scan' && old?.origin === 'forever-ah'
+      && fresh && fresh.origin !== 'forever-ah' && old.at === fresh.at;
+    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at) || sameScanOlderSave || sameScanPreferAddon);
     merged[name] = keepOld ? old : fresh;
     kept[name] = merged[name] ? { at: merged[name].at, from: keepOld ? 'stored' : 'push' } : null;
   }
@@ -105,7 +125,8 @@ export async function ownerSnapshotResponse(request, env, headers) {
   if (!validOwnerSnapshot(snapshot, now)) return new Response(null, { status: 400, headers });
   const { merged, kept } = mergeOwnerSnapshot(await readOwner(env, now), snapshot);
   await env.SNAPSHOTS.put(OWNER_KEY, JSON.stringify(merged), { expirationTtl: OWNER_LIFETIME / 1000 });
-  return Response.json({ sections: kept }, { headers });
+  return Response.json({ sections: kept,
+    ...(merged.scan?.origin === 'forever-ah' && merged.scan.summary ? { addonScanAt: merged.scan.at } : {}) }, { headers });
 }
 
 // ---- Prices: the newest source that knows the item
@@ -131,7 +152,9 @@ function apiSource(market) {
 
 function scanSource(scan) {
   const unread = new Set(scan.unread.map(String));
-  return { kind: 'scan', at: scan.at, pick: id => unread.has(String(id)) ? null
+  return { kind: 'scan', origin: scan.origin, at: scan.at,
+    ...(scan.origin === 'forever-ah' ? { label: '永恆拍賣買點掃描' } : {}),
+    pick: id => unread.has(String(id)) ? null
     : { ladder: ladderRows(scan.levels[id]) ?? [] } };
 }
 
@@ -163,7 +186,13 @@ export function priceSources(market, owner, now) {
     source.order = at;
   }
   if (scan && auctionator && Math.abs(stamp(scan.at) - stamp(auctionator.at)) <= SAME_VISIT) {
-    scan.order = Math.max(scan.order, auctionator.order) + 1;
+    if (scan.origin === 'forever-ah') {
+      // A summary from this visit cannot replace complete levels. Keep the official
+      // snapshot's real position if it is newer than the standalone observation.
+      if (scan.usable) auctionator.order = Math.min(auctionator.order, scan.order - 1);
+    } else {
+      scan.order = Math.max(scan.order, auctionator.order) + 1;
+    }
   }
   return all.sort((a, b) => b.order - a.order);
 }

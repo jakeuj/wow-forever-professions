@@ -142,9 +142,29 @@ class SectionTest(unittest.TestCase):
         self.assertEqual(sync.describe(snapshot)[0], "拍賣小幫手完整掃描（摘要模式，件數是當天看過最多，可能含已賣掉的）11/30 15:15：2 項，隨機屬性 1 種")
 
     def test_scan_section_from_the_dungeonsforever_snapshot(self):
-        with mock.patch.object(ap, "latest_scan", return_value=(SCAN.timestamp(), {2589: [(100, 3), (120, 9)]}, {4})):
+        with mock.patch.object(ap, "latest_scan_with_source", return_value=(SCAN.timestamp(), {2589: [(100, 3), (120, 9)]}, {4}, "dungeons-forever", None)):
             part = sync.scan_section(self.root)
         self.assertEqual(part, {"at": sync.iso(SCAN.timestamp()), "levels": {"2589": [[100, 3], [120, 9]]}, "unread": [4]})
+
+    def test_forever_ah_scan_exports_summary_and_rejects_other_markets(self):
+        path = self.saved / "ForeverAH.lua"
+        saved = '''
+ForeverAHDB = {
+  scan = {
+    schema = 1, at = 1796060100, market = { region = "tw", ruleset = 1, house = 113 },
+    depths = { [2589] = { [2] = {120, 10}, [1] = {80.5, 3} } },
+    summary = { historyAt = 1796059200, deals = {{ id = 2589, price = 80.5, count = 3, median = 101 }} },
+    names = { [2589] = "亞麻布" }
+  }
+}
+'''
+        path.write_text(saved, encoding="utf-8")
+        part = sync.scan_section(self.root)
+        self.assertEqual(part["origin"], "forever-ah")
+        self.assertEqual(part["levels"]["2589"], [[80.5, 3], [120, 10]])
+        self.assertEqual(part["summary"]["deals"][0], {"id": 2589, "price": 80.5, "count": 3, "median": 101})
+        path.write_text(saved.replace("house = 113", "house = 116"), encoding="utf-8")
+        self.assertIsNone(sync.scan_section(self.root))
 
     def test_a_broken_save_becomes_a_note(self):
         (self.saved / "Syndicator.lua").write_text("SYNDICATOR_DATA = {", encoding="utf-8")

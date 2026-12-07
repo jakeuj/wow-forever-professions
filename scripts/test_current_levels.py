@@ -27,10 +27,10 @@ class ScanLevelsTest(unittest.TestCase):
 
 class CurrentLevelsTest(unittest.TestCase):
     def pick(self, api_age=None, scan_age=None, unread=(), **kwargs):
-        scan = None if scan_age is None else (NOW - scan_age, SCAN, set(unread))
+        scan = None if scan_age is None else (NOW - scan_age, SCAN, set(unread), "dungeons-forever", None)
         live = {"side_effect": SystemExit("HTTP 500")} if api_age is None else {
             "return_value": (API, formatdate(NOW - api_age, usegmt=True))}
-        with patch.object(ap, "latest_scan", return_value=scan), patch.object(ac, "live_levels", **live):
+        with patch.object(ap, "latest_scan_with_source", return_value=scan), patch.object(ac, "live_levels", **live):
             return ac.current_levels("root", **kwargs)
 
     def test_newer_scan_wins_and_sold_out_items_stay_out(self):

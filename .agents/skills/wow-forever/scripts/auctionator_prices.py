@@ -20,6 +20,7 @@ import re
 import struct
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import amobi_recipe_value as av  # noqa: E402
@@ -330,7 +331,7 @@ def scan_levels(items):
     return levels, unread
 
 
-def latest_scan(root):
+def latest_dungeons_scan(root):
     """Return (snapshot timestamp t, levels, unread ids) for the newest complete Horde scan, or None.
 
     DungeonsForever 2.2.1 (snapshot v4) records completion time in t.
@@ -344,6 +345,98 @@ def latest_scan(root):
         if scan and (newest is None or scan[0] > newest[0]):
             newest = scan
     return (newest[0], *scan_levels(newest[1])) if newest else None
+
+
+def _positive(value):
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
+def _whole(value):
+    return _positive(value) and value % 1 == 0
+
+
+def _read_forever_ah_summary(raw, now, levels):
+    at = raw.get("historyAt")
+    summary = {"historyAt": at if _whole(at) and at <= now + 60 else None}
+    for kind, field in (("deals", "median"), ("watch", "limit"), ("disenchant", "profit")):
+        rows = []
+        for _, row in sorted((raw.get(kind) or {}).items()):
+            item_id, price, count = (row.get(key) for key in ("id", "price", "count"))
+            reference = row.get(field)
+            tiers = levels.get(item_id)
+            if not (_whole(item_id) and tiers and price == tiers[0][0] and _whole(count)
+                    and count <= sum(units for _, units in tiers) and _positive(reference)):
+                continue
+            result = {"id": item_id, "price": price, "count": count, field: reference}
+            if kind == "disenchant":
+                result["evidence"] = row.get("evidence") is True
+            rows.append(result)
+            if len(rows) == 3:
+                break
+        summary[kind] = rows
+    return summary
+
+
+def _read_forever_ah(path, now):
+    if path.stat().st_size > 16 * 1024 * 1024:
+        return None
+    text = path.read_text(encoding="utf-8-sig")
+    match = re.search(r"^ForeverAHDB\s*=\s*", text, re.M)
+    if not match:
+        return None
+    reader = LuaReader(text)
+    reader.i = match.end()
+    book = reader.value().get("scan")
+    if not book or book.get("schema") != 1 or book.get("market") != {"region": "tw", "ruleset": 1, "house": 113}:
+        return None
+    at = book.get("at")
+    if not _whole(at) or at > now + 60 or not book.get("depths"):
+        return None
+    levels = {}
+    for item_id, rows in book["depths"].items():
+        if not _whole(item_id) or not rows:
+            return None
+        tiers = []
+        for _, row in sorted(rows.items()):
+            price, units = row.get(1), row.get(2)
+            if not _positive(price) or not _whole(units) or (tiers and price <= tiers[-1][0]):
+                return None
+            tiers.append((price, units))
+        levels[item_id] = tiers
+    try:
+        summary = _read_forever_ah_summary(book.get("summary") or {}, now, levels)
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        summary = None
+    return at, levels, set(), "forever-ah", summary
+
+
+def latest_forever_ah_scan(root):
+    """Newest verified standalone scan, with its optional saved in-game recommendations."""
+    root = Path(root)
+    forever = root if root.name == "_forever_" else root / "_forever_"
+    now = time.time()
+    newest = None
+    for path in forever.glob("WTF/Account/*/SavedVariables/ForeverAH.lua"):
+        try:
+            scan = _read_forever_ah(path, now)
+        except (OSError, ValueError, IndexError, AttributeError, TypeError, OverflowError):
+            continue
+        if scan and (newest is None or scan[0] > newest[0]):
+            newest = scan
+    return newest
+
+
+def latest_scan_with_source(root):
+    legacy = latest_dungeons_scan(root)
+    standalone = latest_forever_ah_scan(root)
+    if standalone and (legacy is None or standalone[0] >= legacy[0]):
+        return standalone
+    return (*legacy, "dungeons-forever", None) if legacy else None
+
+
+def latest_scan(root):
+    scan = latest_scan_with_source(root)
+    return scan[:3] if scan else None
 
 
 def day_label(day):

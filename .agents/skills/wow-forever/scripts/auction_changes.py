@@ -123,7 +123,7 @@ def current_levels(root, source="auto"):
     The site's Worker and hourly record copy the API, so they are never newer than it.
     """
     stamp_text = lambda t: datetime.datetime.fromtimestamp(t, TAIPEI).strftime("%m/%d %H:%M")
-    scan = ap.latest_scan(root) if source != "api" else None
+    scan = ap.latest_scan_with_source(root) if source != "api" else None
     api, problem = None, None
     if source != "scan":
         try:
@@ -148,7 +148,8 @@ def current_levels(root, source="auto"):
             levels = {**levels, **{i: api[1][i] for i in scan[2] if i in api[1]}}
         info["at"] = info["scanAt"]
         other = f"，比 API {info['apiAt']} 新" if api else f"，API 失敗：{problem}" if problem else ""
-        info["text"] = f"無限副本手冊掃描 {info['at']}{other}"
+        label = "永恆拍賣買點掃描" if scan[3] == "forever-ah" else "無限副本手冊掃描"
+        info["text"] = f"{label} {info['at']}{other}"
     else:
         levels = api[1]
         info["at"] = info["apiAt"] or "時間不明"

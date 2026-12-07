@@ -156,6 +156,20 @@ Codex 直接讀 `.agents/skills`；Claude Code 讀 `.claude/skills/wow-forever`�
 
 技能文件使用 repo 相對路徑與通用佔位符。個人角色、帳號目錄、私人 BattleTag、本機絕對路徑與憑證留在操作環境；agent 需要時讀家目錄的 `.config/wow-forever/local.md`（每台電腦各一份，不提交，格式見技能的 `references/local.example.md`）。公開公會聯絡方式統一參照既有招生內容。
 
+## 永恆拍賣買點插件
+
+在 macOS 用 Node.js 安裝到永恆客戶端。每小時更新器從公開的台服 PvP 部落 113 號行情建置歷史基準。若遊戲裝在其他位置，加上 `--root '<遊戲安裝目錄>'`。首次安裝較適合在關閉客戶端時進行。
+
+```sh
+node scripts/forever-ah.mjs install --schedule
+```
+
+之後更新插件程式再執行同一條指令。只想手動更新歷史資料時，執行 `node scripts/forever-ah.mjs refresh`。離線驗證可在兩個指令加上 `--record <auctions.json>`，使用本機同市場行情。
+
+進入台服 PvP 部落的奧格瑪拍賣場，按「拍賣買點」和「掃描一次」。先核對材料、裝備和詞綴的價階，再按「自動掃描」開啟約 15 分鐘一輪的更新。插件在共用冷卻後多等 10 秒，並在存檔保留最近 12 次請求的時間、觸發方式和結果。歷史低價、指定價與分解排行每輪在遊戲內重算，已下載的歷史基準在登入或重載時讀取。要同步到私人查詢或 Discord 時，按「重載並同步」，沿用現有 Mac 存檔同步。私人 Discord 需使用含新版掃描摘要的 Publisher。 [Mac 存檔同步](.agents/skills/wow-forever/references/owner-sync.md#推送)
+
+驗證掃描與估價可從 repo 根目錄用 Lua 5.1 相容的執行環境跑 `scripts/forever-ah.test.lua`。實機驗收還要在同一間拍賣場觀察兩輪，並核對私人查詢與 Discord 的掃描時間。
+
 ## 本機預覽
 
 在專案目錄執行：

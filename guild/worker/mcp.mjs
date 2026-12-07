@@ -2,7 +2,7 @@
 // (see owner.mjs) it also reads the owner's uploaded saves and adds the private tools.
 import { armoryResponse } from './armory.mjs';
 import { marketExpiry } from './snapshots.mjs';
-import { SOURCE_LABELS, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
+import { SOURCE_LABELS, addonScanBrief, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
 import { guildDataOrigin } from '../data-source.mjs';
 import { characterSlug, classNames } from '../../players/model.mjs';
 import { priceAt } from '../../market/model.mjs';
@@ -142,7 +142,7 @@ function marketHeader(updatedAt) {
 }
 
 function sourceInfo(source) {
-  return { kind: source.kind, label: SOURCE_LABELS[source.kind] + (source.mode ? `（${source.mode}）` : ''),
+  return { kind: source.kind, label: (source.label ?? SOURCE_LABELS[source.kind]) + (source.mode ? `（${source.mode}）` : ''),
     at: source.at, atTaipei: taipeiText(source.at), ...(source.usable ? {} : { used: false, reason: '超過三小時，不採用' }) };
 }
 
@@ -578,10 +578,11 @@ async function getMyAhBrief(ctx, args) {
   const zone = textArg(args.zone, 'zone', 40) ?? '';
   const done = args.doneWrits ?? [];
   if (!Array.isArray(done) || done.length > 150 || !done.every(Number.isSafeInteger)) throw new ToolError('doneWrits 必須是令狀物品 ID 陣列。');
-  const { brief, sources } = await buildOwnerBrief(ctx, category, zone, done);
+  const { brief, sources, owner } = await buildOwnerBrief(ctx, category, zone, done);
+  const gameScan = addonScanBrief(owner, ctx.now());
   const watchCount = brief.watch.length;
   brief.watch = brief.watch.slice(0, category === '全部' ? 8 : 150);
-  return { ...brief, watchCount, sources, market: '台區 PvP 部落 113' };
+  return { ...brief, watchCount, sources, market: '台區 PvP 部落 113', ...(gameScan ? { gameScan } : {}) };
 }
 
 // The notifier runs inside the Publisher. It needs the full watchlist to tell when an alert clears.

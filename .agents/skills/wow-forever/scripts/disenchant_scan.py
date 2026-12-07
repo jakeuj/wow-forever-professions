@@ -15,8 +15,14 @@ def scan_snapshot(root):
             continue
         if scan and (latest is None or scan[0] > latest[0]):
             latest = (*scan, path)
+    standalone = ap.latest_forever_ah_scan(root)
+    if standalone and (latest is None or standalone[0] >= latest[0]):
+        stamp, depth, *_ = standalone
+        updated = datetime.fromtimestamp(stamp, timezone(timedelta(hours=8)))
+        return {"schema": 1, "region": "tw", "ruleset": 1, "house": 113, "source": "scan",
+                "origin": "forever-ah", "updatedAt": updated.isoformat(), "depth": depth, "listedTotals": {}}
     if latest is None:
-        raise ValueError("找不到部落完整掃描。請在無限副本手冊掃描行情，再輸入 /reload。")
+        raise ValueError("找不到部落完整掃描。請完成掃描後輸入 /reload。")
 
     stamp, rows, path = latest
     updated = datetime.fromtimestamp(stamp, timezone(timedelta(hours=8)))
