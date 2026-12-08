@@ -31,20 +31,23 @@ function AH.variantKey(link)
     return "suffix:" .. suffix .. ":bonus:" .. table.concat(bonuses, ",")
 end
 
+-- unknown[itemID] counts units whose random suffix could not be read from a link.
 function AH.newBook()
-    return { depths = {}, variations = {}, variable = {}, names = {} }
+    return { depths = {}, variations = {}, variable = {}, names = {}, unknown = {} }
 end
 
 local function addTier(book, price, count)
     book[price] = (book[price] or 0) + count
 end
 
+function AH.validListing(itemID, count, buyout)
+    return positive(itemID) and itemID % 1 == 0 and positive(count) and count % 1 == 0
+        and type(buyout) == "number" and buyout == buyout and buyout >= 0 and buyout ~= math.huge
+end
+
 -- Return false only when a row cannot be accounted for, so the scanner can retry it.
 function AH.addListing(book, itemID, count, buyout, link, name, owned, base)
-    if not positive(itemID) or itemID % 1 ~= 0 or not positive(count) or count % 1 ~= 0
-        or type(buyout) ~= "number" or buyout ~= buyout or buyout < 0 or buyout == math.huge then
-        return false
-    end
+    if not AH.validListing(itemID, count, buyout) then return false end
     if buyout == 0 or owned then return true end
     local price = buyout / count
     local tiers = book.depths[itemID] or {}
@@ -54,7 +57,9 @@ function AH.addListing(book, itemID, count, buyout, link, name, owned, base)
 
     local variant = base and "base" or AH.variantKey(link)
     if variant ~= "base" then book.variable[itemID] = true end
-    if variant and variant ~= "base" then
+    if not variant then
+        book.unknown[itemID] = (book.unknown[itemID] or 0) + count
+    elseif variant ~= "base" then
         local variants = book.variations[itemID] or {}
         book.variations[itemID] = variants
         local row = variants[variant] or { tiers = {}, link = link }

@@ -6,6 +6,7 @@ local requestTimeout = 90
 local cooldownBuffer = 10
 local scanLogLimit = 12
 local rowWait = 10
+local linkWait = 10
 local settings
 
 function AH.now()
@@ -132,10 +133,50 @@ local function reader(index, job)
         base = class ~= nil and class ~= 2 and class ~= 4
     end
     local own = (ownerFull and ownerFull == job.fullName) or (owner and owner == job.name)
+    -- Gear links stay empty until the client caches the item. Keep the row and read
+    -- its link again after the pass, so the random suffix is not lost.
+    if not link and not base and not own and AH.validListing(itemID, count, buyout) and buyout > 0 then
+        job.links[#job.links + 1] = { index = index, id = itemID, count = count, buyout = buyout, name = name }
+        job.deferred = job.deferred + 1
+        if not job.loading[itemID] then
+            job.loading[itemID] = true
+            if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemID) end
+        end
+        return true
+    end
     return AH.addListing(job.book, itemID, count, buyout, link, name, own, base)
 end
 
-local function process(job)
+local process
+
+-- Read deferred gear links in slices. Rows still without a link after linkWait
+-- count toward the price tiers with an unknown suffix.
+local function readLinks(job)
+    job.linkAt = job.linkAt or AH.now()
+    local final = AH.now() - job.linkAt >= linkWait
+    local last = math.min(job.linkIndex + 299, #job.links)
+    for index = job.linkIndex, last do
+        local row = job.links[index]
+        local gotLink, link = pcall(C_AuctionHouse.GetReplicateItemLink, row.index)
+        if not gotLink then link = nil end
+        if link or final then
+            local gotInfo, name = pcall(C_AuctionHouse.GetReplicateItemInfo, row.index)
+            AH.addListing(job.book, row.id, row.count, row.buyout, link, gotInfo and name or row.name)
+            if not link then job.unlinked = job.unlinked + 1 end
+        else
+            job.linkRetry[#job.linkRetry + 1] = row
+        end
+    end
+    job.linkIndex = last + 1
+    local finished = job.linkIndex > #job.links
+    if finished then
+        job.links, job.linkRetry, job.linkIndex = job.linkRetry, {}, 1
+        if #job.links > 0 then announce(("補讀詞綴，剩 %d 筆"):format(#job.links)) end
+    end
+    C_Timer.After(finished and #job.links > 0 and 0.25 or 0, function() process(job) end)
+end
+
+function process(job)
     if scan ~= job then return end
     if not verified() then return stop("拍賣場已關閉或市場已變更", "closed") end
     if C_AuctionHouse.GetNumReplicateItems() ~= job.count then return stop("掛單批次已變更，保留上次完整結果", "replaced") end
@@ -166,7 +207,9 @@ local function process(job)
         C_Timer.After(finished and #job.pending > 0 and 0.25 or 0, function() process(job) end)
         return
     end
+    if #job.links > 0 then return readLinks(job) end
     if not next(job.book.depths) then return stop("全場一口價資料為空，保留上次完整結果", "empty") end
+    if request then request.deferred, request.unlinked = job.deferred, job.unlinked end
     settings.scan = AH.finishBook(job.book, job.at)
     AH.recalculate()
     stop(("掃描完成，共讀取 %d 筆掛單"):format(job.count), "complete")
@@ -181,6 +224,7 @@ local function receive()
     local name, realm = UnitFullName("player")
     local job = { at = now, readAt = now, count = count, index = 0, progress = 0,
         book = AH.newBook(), pending = {}, retry = {}, retryIndex = 1,
+        links = {}, linkRetry = {}, linkIndex = 1, loading = {}, deferred = 0, unlinked = 0,
         name = name, fullName = name and realm and (name .. "-" .. realm) }
     scan = job
     announce(("收到 %d 筆掛單，整理價階中"):format(count))

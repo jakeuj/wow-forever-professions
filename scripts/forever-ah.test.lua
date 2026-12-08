@@ -16,12 +16,15 @@ assert(AH.addListing(book, 4380, 1, 0, link, "材質"))
 assert(AH.addListing(book, 9966, 1, 10000, sword, "裝備"))
 assert(AH.addListing(book, 9966, 1, 20000, variant, "裝備"))
 assert(AH.addListing(book, 20725, 1, 990000, "|Hitem:20725:::::::::::::|h[材料]|h", "材料"))
+assert(AH.addListing(book, 9966, 2, 30000, nil, "裝備"))
 assert(not AH.addListing(book, 1, nil, nil))
 AH.finishBook(book, now)
 assert(book.depths[4380][1][1] == 80 and book.depths[4380][1][2] == 3)
 assert(book.depths[4380][2][1] == 90 and book.depths[4380][2][2] == 3)
 assert(book.variations[9966]["suffix:5:bonus:111,112"].tiers[1][1] == 10000)
 assert(book.variations[9966]["suffix:9:bonus:113"].tiers[1][1] == 20000)
+assert(book.unknown[9966] == 2 and book.variable[9966] and book.depths[9966][2][2] == 2)
+assert(not book.unknown[4380])
 local data = { schema = 1, market = AH.market, at = now - 300,
   medians = { [4380] = 100, [20725] = 30000, [9966] = 40000 },
   catalog = { conversions = {}, yields = { { 100, 1, 20725 } }, gear = { { 9966, "裝備", 2, 0 } } } }
@@ -37,7 +40,7 @@ assert(#AH.analyze(book, data, {}, now).disenchant == 0)
 
 -- Exercise the client-facing scheduler with deterministic time and auction events.
 local handler, timers = nil, {}
-local sent, rows, city = 0, {}, 1454
+local sent, rows, city, loads = 0, {}, 1454, {}
 local function queue(delay, callback, interval)
     local scheduled = { at = now + delay, callback = callback, interval = interval }
     function scheduled:Cancel() self.cancelled = true end
@@ -89,9 +92,17 @@ C_AuctionHouse = {
     GetNumReplicateItems = function() return #rows end,
     GetReplicateItemInfo = function(index)
         local row = rows[index + 1]
-        return "材質", nil, row[1], nil, nil, nil, nil, nil, nil, row[2], nil, nil, nil, "別人", nil, nil, 4380
+        return row.name or "材質", nil, row[1], nil, nil, nil, nil, nil, nil, row[2], nil, nil, nil, "別人", nil, nil, row.id or 4380
     end,
-    GetReplicateItemLink = function() return link end,
+    GetReplicateItemLink = function(index)
+        local row = rows[index + 1]
+        if row and row.linkAt and now < row.linkAt then return nil end
+        return row and row.link or link
+    end,
+}
+C_Item = {
+    GetItemInfoInstant = function(id) return id, "", "", "", 0, id == 9966 and 4 or 7 end,
+    RequestLoadItemDataByID = function(id) loads[id] = (loads[id] or 0) + 1 end,
 }
 local function event(name) handler(nil, name) end
 
@@ -156,4 +167,36 @@ rows = { { 11, 880 } }
 advance(1)
 assert(sent == 6 and AH.settings.scan.depths[4380][1][2] == 11)
 assert(AH.settings.scanLog[6].outcome == "complete" and AH.settings.scanLog[6].responseAt)
-print("ForeverAH：價階、異常保留、估價與兩輪掃描檢查通過")
+assert(AH.settings.scanLog[6].deferred == 0 and AH.settings.scanLog[6].unlinked == 0)
+
+-- Gear links can arrive after the pass; wait for them instead of dropping the suffix.
+local before = AH.settings.scan
+advance(910)
+assert(sent == 7)
+rows = { { 1, 5000, id = 9966, name = "裝備", link = sword, linkAt = now + 1 },
+    { 1, 7000, id = 9966, name = "裝備", link = variant, linkAt = now + 1 }, { 2, 160 } }
+event("REPLICATE_ITEM_LIST_UPDATE")
+advance(0)
+assert(AH.settings.scan == before and AH.status:find("補讀詞綴"))
+advance(2)
+local linked = AH.settings.scan
+assert(linked ~= before and loads[9966] == 1 and not loads[4380])
+assert(linked.variations[9966]["suffix:5:bonus:111,112"].tiers[1][1] == 5000)
+assert(linked.variations[9966]["suffix:9:bonus:113"].tiers[1][1] == 7000)
+assert(not linked.unknown[9966] and linked.depths[4380][1][2] == 2)
+assert(AH.settings.scanLog[7].deferred == 2 and AH.settings.scanLog[7].unlinked == 0)
+
+-- A link that never loads still counts toward the tiers, flagged as an unknown suffix.
+advance(910)
+assert(sent == 8)
+rows = { { 3, 9000, id = 9966, name = "裝備", linkAt = math.huge }, { 1, 80 } }
+event("REPLICATE_ITEM_LIST_UPDATE")
+advance(9)
+assert(AH.settings.scan == linked)
+advance(2)
+local unknown = AH.settings.scan
+assert(unknown ~= linked and unknown.depths[9966][1][1] == 3000 and unknown.depths[9966][1][2] == 3)
+assert(unknown.unknown[9966] == 3 and unknown.variable[9966] and not unknown.variations[9966])
+assert(AH.settings.scanLog[8].outcome == "complete")
+assert(AH.settings.scanLog[8].deferred == 1 and AH.settings.scanLog[8].unlinked == 1)
+print("ForeverAH：價階、異常保留、估價、兩輪掃描與補讀詞綴檢查通過")

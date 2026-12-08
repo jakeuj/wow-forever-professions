@@ -82,6 +82,8 @@ local function depthText(id)
     if #more > 0 then
         header = header .. "\n" .. table.concat(more, "\n") .. (#variants > #more and ("（共 %d 種詞綴）"):format(#variants) or "")
     end
+    local unknown = book.unknown and book.unknown[id]
+    if unknown then header = header .. ("\n另有 %d 件讀不到詞綴"):format(unknown) end
     return header
 end
 
