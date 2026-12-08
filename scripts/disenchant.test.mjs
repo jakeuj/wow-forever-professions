@@ -125,3 +125,18 @@ test('插件基準採同市場七天逐時資料且每物品至少要 24 個有�
   assert.deepEqual(historicalData(record).medians, { 2589: 90 });
   assert.throws(() => historicalData({ ...record, house: 116 }), /台服/u);
 });
+
+test('插件基準另記近一天中位數，至少要 6 個有效價', () => {
+  const last = 498999;
+  const record = { region: 'tw', ruleset: 1, house: 113, updatedAt: new Date(last * 3600_000).toISOString(),
+    hourlyFrom: last - 99, hours: Array.from({ length: 100 }, (_, i) => last - 99 + i),
+    items: {
+      // 84 hours at 1000, then 16 at 20: the week still reads 1000, the last day 20.
+      4882: [2, [[last - 99, 1000], [last - 15, 20]]],
+      // Unlisted for most of the last day: a week's median but too few hours for a day's.
+      2589: [1, [[last - 99, 300], [last - 23, null], [last - 4, 300]]],
+    } };
+  const data = historicalData(record);
+  assert.deepEqual(data.medians, { 4882: 1000, 2589: 300 });
+  assert.deepEqual(data.day, { 4882: 20 });
+});

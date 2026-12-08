@@ -30,6 +30,14 @@ local data = { schema = 1, market = AH.market, at = now - 300,
   catalog = { conversions = {}, yields = { { 100, 1, 20725 } }, gear = { { 9966, "裝備", 2, 0 } } } }
 local result = AH.analyze(book, data, { [4380] = 90, [999] = 1000 }, now)
 assert(result.deals[1].id == 4380 and result.deals[1].count == 3 and #result.deals == 1)
+-- With the last day's medians, a dip in a steady market stays a deal and a slide does not.
+data.day = { [4380] = 80 }
+assert(AH.analyze(book, data, {}, now).deals[1].id == 4380)
+data.day = { [4380] = 79 }
+assert(#AH.analyze(book, data, {}, now).deals == 0)
+data.day = {}
+assert(#AH.analyze(book, data, {}, now).deals == 0)
+data.day = nil
 assert(result.watch[1].count == 6 and result.watch[2].price == nil)
 assert(result.disenchant[1].profit == 18500 and result.disenchant[1].evidence)
 assert(AH.summary(result).disenchant[1].profit == 18500)

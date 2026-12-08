@@ -135,10 +135,15 @@ function AH.analyze(book, generated, watch, now)
     local historyAvailable = positive(historyAt) and historyAt <= now + 60 and now - historyAt < 86400
     local result = { historyAt = historyAt, historyAvailable = historyAvailable, deals = {}, watch = {}, disenchant = {} }
     local depths, medians = book.depths, (historyAvailable and generated.medians) or {}
+    -- A falling price drags the last day's median below the seven-day one; that is a slide, not a deal.
+    -- History built before the day field existed keeps the seven-day rule alone.
+    local days = historyAvailable and generated.day
 
     for id, tiers in pairs(depths) do
         local median = medians[id]
-        if median and not book.variable[id] and tiers[1][1] <= median * 0.8 then
+        local day = days and days[id]
+        if median and not book.variable[id] and tiers[1][1] <= median * 0.8
+            and (not days or (day and day >= median * 0.8)) then
             result.deals[#result.deals + 1] = {
                 id = id, price = tiers[1][1], count = within(tiers, median * 0.8), median = median,
                 discount = 1 - tiers[1][1] / median,

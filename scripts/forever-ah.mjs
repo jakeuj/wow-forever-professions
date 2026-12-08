@@ -23,7 +23,9 @@ export function historicalData(record) {
   }
   const medians = recentListingMedians(record);
   if (!Object.keys(medians).length) throw new Error('近七天的有效行情樣本不足');
-  return { schema: 1, market, at: Math.floor(updated / 1000), medians, catalog };
+  // The last day's median tells a fresh cheap listing from a price that has been falling for days.
+  const day = recentListingMedians(record, Object.keys(medians), { hours: 24, minSamples: 6 });
+  return { schema: 1, market, at: Math.floor(updated / 1000), medians, day, catalog };
 }
 
 // Lua 5.1 does not support JSON's backslash-u escapes.

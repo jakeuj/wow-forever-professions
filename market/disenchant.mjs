@@ -10,18 +10,19 @@ function median(values) {
   return Math.round((sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2);
 }
 
-// Median of the official hourly lowest buyouts over seven days, with gaps excluded.
-export function recentListingMedians(record, ids = Object.keys(record?.items ?? {})) {
+// Median of the official hourly lowest buyouts over seven days (or `hours`), with gaps excluded.
+export function recentListingMedians(record, ids = Object.keys(record?.items ?? {}),
+  { hours: span = RECENT_HOURS, minSamples = MIN_RECENT_SAMPLES } = {}) {
   const hours = record?.hours ?? [];
   const last = hours.at(-1);
   if (!Number.isSafeInteger(last)) return {};
-  const window = hours.filter(hour => hour >= (record.hourlyFrom ?? 0) && hour > last - RECENT_HOURS);
+  const window = hours.filter(hour => hour >= (record.hourlyFrom ?? 0) && hour > last - span);
   const recent = {};
   for (const id of ids) {
     const series = record.items?.[id]?.[1];
     if (!series) continue;
     const prices = window.map(hour => priceAt(series, hour)).filter(price => price > 0);
-    if (prices.length >= MIN_RECENT_SAMPLES) recent[id] = median(prices);
+    if (prices.length >= minSamples) recent[id] = median(prices);
   }
   return recent;
 }
