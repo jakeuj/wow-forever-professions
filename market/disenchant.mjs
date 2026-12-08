@@ -10,9 +10,7 @@ function median(values) {
   return Math.round((sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2);
 }
 
-// Median of the official hourly lowest buyouts over seven days (or `hours`), with gaps excluded.
-export function recentListingMedians(record, ids = Object.keys(record?.items ?? {}),
-  { hours: span = RECENT_HOURS, minSamples = MIN_RECENT_SAMPLES } = {}) {
+function recentListings(record, ids, span, minSamples, summarize) {
   const hours = record?.hours ?? [];
   const last = hours.at(-1);
   if (!Number.isSafeInteger(last)) return {};
@@ -22,9 +20,25 @@ export function recentListingMedians(record, ids = Object.keys(record?.items ?? 
     const series = record.items?.[id]?.[1];
     if (!series) continue;
     const prices = window.map(hour => priceAt(series, hour)).filter(price => price > 0);
-    if (prices.length >= minSamples) recent[id] = median(prices);
+    if (prices.length >= minSamples) recent[id] = summarize(prices);
   }
   return recent;
+}
+
+// Median of the official hourly lowest buyouts over seven days (or `hours`), with gaps excluded.
+export function recentListingMedians(record, ids = Object.keys(record?.items ?? {}),
+  { hours = RECENT_HOURS, minSamples = MIN_RECENT_SAMPLES } = {}) {
+  return recentListings(record, ids, hours, minSamples, median);
+}
+
+// The price the cheapest fifth of those hours reached. A lone overpriced ask that sits unsold
+// lifts the median of a thin market but not this, so a normal price never looks like a bargain.
+export function recentListingLows(record, ids = Object.keys(record?.items ?? {}),
+  { hours = RECENT_HOURS, minSamples = MIN_RECENT_SAMPLES, share = 0.2 } = {}) {
+  return recentListings(record, ids, hours, minSamples, prices => {
+    const sorted = prices.slice().sort((a, b) => a - b);
+    return sorted[Math.floor((sorted.length - 1) * share)];
+  });
 }
 
 export function recentMaterialPrices(record, catalog) {

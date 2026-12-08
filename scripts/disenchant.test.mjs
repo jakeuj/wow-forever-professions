@@ -140,3 +140,21 @@ test('插件基準另記近一天中位數，至少要 6 個有效價', () => {
   assert.deepEqual(data.medians, { 4882: 1000, 2589: 300 });
   assert.deepEqual(data.day, { 4882: 20 });
 });
+
+test('插件基準另記七天低檔價，一張賣不掉的高價單撐不起它', () => {
+  const last = 498999;
+  const record = { region: 'tw', ruleset: 1, house: 113, updatedAt: new Date(last * 3600_000).toISOString(),
+    hourlyFrom: last - 99, hours: Array.from({ length: 100 }, (_, i) => last - 99 + i),
+    items: {
+      // Listed at 500 for 30 hours, then a 20500 ask sat unsold for 70: the median reads the ask.
+      1945: [1, [[last - 99, 500], [last - 69, 20500]]],
+      // A slide younger than a fifth of the window leaves the low alone; the day's median catches it.
+      4882: [2, [[last - 99, 1000], [last - 15, 20]]],
+      2589: [1, [[last - 99, 300]]],
+      // Too few hours for a week's figures.
+      4306: [1, [[last - 10, 100]]],
+    } };
+  const data = historicalData(record);
+  assert.deepEqual(data.medians, { 1945: 20500, 4882: 1000, 2589: 300 });
+  assert.deepEqual(data.low, { 1945: 500, 4882: 1000, 2589: 300 });
+});

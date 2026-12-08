@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import catalog from '../market/disenchant.json' with { type: 'json' };
-import { recentListingMedians } from '../market/disenchant.mjs';
+import { recentListingLows, recentListingMedians } from '../market/disenchant.mjs';
 import { auctionDataUrl } from '../market/history.mjs';
 
 const addonName = 'ForeverAH';
@@ -25,7 +25,8 @@ export function historicalData(record) {
   if (!Object.keys(medians).length) throw new Error('近七天的有效行情樣本不足');
   // The last day's median tells a fresh cheap listing from a price that has been falling for days.
   const day = recentListingMedians(record, Object.keys(medians), { hours: 24, minSamples: 6 });
-  return { schema: 1, market, at: Math.floor(updated / 1000), medians, day, catalog };
+  const low = recentListingLows(record, Object.keys(medians));
+  return { schema: 1, market, at: Math.floor(updated / 1000), medians, day, low, catalog };
 }
 
 // Lua 5.1 does not support JSON's backslash-u escapes.

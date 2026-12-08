@@ -3,6 +3,8 @@ local _, AH = ...
 AH.cooldown = 900
 AH.market = { region = "tw", ruleset = 1, house = 113 }
 AH.defaultWatch = { [23203] = 750000 }
+-- A deal must save at least 1g a unit against the seven-day median; smaller gaps are not worth a trip.
+AH.dealSpread = 10000
 
 function AH.sameMarket(market)
     return type(market) == "table" and market.region == AH.market.region
@@ -136,16 +138,21 @@ function AH.analyze(book, generated, watch, now)
     local result = { historyAt = historyAt, historyAvailable = historyAvailable, deals = {}, watch = {}, disenchant = {} }
     local depths, medians = book.depths, (historyAvailable and generated.medians) or {}
     -- A falling price drags the last day's median below the seven-day one; that is a slide, not a deal.
-    -- History built before the day field existed keeps the seven-day rule alone.
+    -- A lone overpriced ask that sits unsold lifts a thin market's median, so the price must also beat
+    -- the cheapest fifth of the week's hours. History built before either field skips that check.
     local days = historyAvailable and generated.day
+    local lows = historyAvailable and generated.low
 
     for id, tiers in pairs(depths) do
         local median = medians[id]
         local day = days and days[id]
-        if median and not book.variable[id] and tiers[1][1] <= median * 0.8
+        local low = lows and lows[id]
+        local limit = median and math.min(median * 0.8, median - AH.dealSpread)
+        if limit and lows then limit = low and math.min(limit, low * 0.8) or -1 end
+        if limit and not book.variable[id] and tiers[1][1] <= limit
             and (not days or (day and day >= median * 0.8)) then
             result.deals[#result.deals + 1] = {
-                id = id, price = tiers[1][1], count = within(tiers, median * 0.8), median = median,
+                id = id, price = tiers[1][1], count = within(tiers, limit), median = median,
                 discount = 1 - tiers[1][1] / median,
             }
         end

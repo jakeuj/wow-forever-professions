@@ -8,9 +8,11 @@ local link = "|Hitem:4380:::::::::::::|h[材質]|h"
 local sword = "|Hitem:9966::::::5::::::2:112:111|h[裝備]|h"
 local variant = "|Hitem:9966::::::9::::::1:113|h[裝備]|h"
 local book = AH.newBook()
-assert(AH.addListing(book, 4380, 2, 160, link, "材質"))
-assert(AH.addListing(book, 4380, 1, 80, link, "材質"))
-assert(AH.addListing(book, 4380, 3, 270, link, "材質"))
+assert(AH.addListing(book, 4380, 2, 160000, link, "材質"))
+assert(AH.addListing(book, 4380, 1, 80000, link, "材質"))
+assert(AH.addListing(book, 4380, 3, 270000, link, "材質"))
+-- Sixty percent off, but 6s a unit is not worth a trip.
+assert(AH.addListing(book, 2589, 1, 400, "|Hitem:2589:::::::::::::|h[布]|h", "布"))
 assert(AH.addListing(book, 4380, 1, 1, link, "材質", true))
 assert(AH.addListing(book, 4380, 1, 0, link, "材質"))
 assert(AH.addListing(book, 9966, 1, 10000, sword, "裝備"))
@@ -19,25 +21,39 @@ assert(AH.addListing(book, 20725, 1, 990000, "|Hitem:20725:::::::::::::|h[材料
 assert(AH.addListing(book, 9966, 2, 30000, nil, "裝備"))
 assert(not AH.addListing(book, 1, nil, nil))
 AH.finishBook(book, now)
-assert(book.depths[4380][1][1] == 80 and book.depths[4380][1][2] == 3)
-assert(book.depths[4380][2][1] == 90 and book.depths[4380][2][2] == 3)
+assert(book.depths[4380][1][1] == 80000 and book.depths[4380][1][2] == 3)
+assert(book.depths[4380][2][1] == 90000 and book.depths[4380][2][2] == 3)
 assert(book.variations[9966]["suffix:5:bonus:111,112"].tiers[1][1] == 10000)
 assert(book.variations[9966]["suffix:9:bonus:113"].tiers[1][1] == 20000)
 assert(book.unknown[9966] == 2 and book.variable[9966] and book.depths[9966][2][2] == 2)
 assert(not book.unknown[4380])
 local data = { schema = 1, market = AH.market, at = now - 300,
-  medians = { [4380] = 100, [20725] = 30000, [9966] = 40000 },
+  medians = { [4380] = 100000, [2589] = 1000, [20725] = 30000, [9966] = 40000 },
   catalog = { conversions = {}, yields = { { 100, 1, 20725 } }, gear = { { 9966, "裝備", 2, 0 } } } }
-local result = AH.analyze(book, data, { [4380] = 90, [999] = 1000 }, now)
+local result = AH.analyze(book, data, { [4380] = 90000, [999] = 1000 }, now)
 assert(result.deals[1].id == 4380 and result.deals[1].count == 3 and #result.deals == 1)
 -- With the last day's medians, a dip in a steady market stays a deal and a slide does not.
-data.day = { [4380] = 80 }
+data.day = { [4380] = 80000 }
 assert(AH.analyze(book, data, {}, now).deals[1].id == 4380)
-data.day = { [4380] = 79 }
+data.day = { [4380] = 79999 }
 assert(#AH.analyze(book, data, {}, now).deals == 0)
 data.day = {}
 assert(#AH.analyze(book, data, {}, now).deals == 0)
 data.day = nil
+-- With the week's low, the price must also beat the cheapest fifth of the hours by a fifth.
+data.low = { [4380] = 100000, [2589] = 1000 }
+assert(AH.analyze(book, data, {}, now).deals[1].id == 4380)
+data.low = { [4380] = 99999 }
+assert(#AH.analyze(book, data, {}, now).deals == 0)
+data.low = {}
+assert(#AH.analyze(book, data, {}, now).deals == 0)
+-- The units counted stop at the strictest of the limits.
+data.medians[4380] = 112500
+data.low = nil
+assert(AH.analyze(book, data, {}, now).deals[1].count == 6)
+data.low = { [4380] = 100000 }
+assert(AH.analyze(book, data, {}, now).deals[1].count == 3)
+data.low, data.medians[4380] = nil, 100000
 assert(result.watch[1].count == 6 and result.watch[2].price == nil)
 assert(result.disenchant[1].profit == 18500 and result.disenchant[1].evidence)
 assert(AH.summary(result).disenchant[1].profit == 18500)

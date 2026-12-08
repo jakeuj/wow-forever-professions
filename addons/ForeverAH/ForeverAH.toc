@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: 永恆拍賣買點
 ## Notes: 台服 PvP 部落全場價階、指定價與分解評估
-## Version: 0.1.3
+## Version: 0.1.4
 ## SavedVariables: ForeverAHDB
 
 History.lua
