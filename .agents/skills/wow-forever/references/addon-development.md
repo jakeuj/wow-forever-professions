@@ -48,7 +48,7 @@
 
 此專案的方向是獨立繁中插件。在拍賣場開著時取得全場價階，掃完就在遊戲內顯示歷史低價、指定價與分解利潤。FMI 只供參考冷卻管理與分批讀取掛單的做法。台服測試遇到 FMI 的伺服器識別問題，見 [FMI 掃描卡在市場識別](addon-feature-guide.md#fmi-掃描卡在市場識別)。
 
-**開發續作。** 在其他電腦接續 ForeverAH 或驗收私人同步時，先讀本機設定 `local.md` 的「AH 插件開發」取得私人 repo 與交接入口。
+**原始碼與安裝。** 2026-12-07 起 ForeverAH 在本 repo 的 `addons/ForeverAH/` 開發，測試是 `scripts/forever-ah.test.lua`。改版先更新 `.toc` 版本，再照 [README](../../../../README.md#永恆拍賣買點插件) 執行 `node scripts/forever-ah.mjs install` 裝到客戶端，遊戲內 `/reload` 後生效。`local.md` 記的私人 repo 停在 12/04 的 0.1.1 交接版。
 
 - **遊戲內掃描。** 使用無限副本手冊已在台服驗證的 `C_AuctionHouse.ReplicateItems`，收到 `REPLICATE_ITEM_LIST_UPDATE` 後逐筆把整疊一口價換成單價，按物品與價位加總件數，保留可辨識的隨機詞綴。裝備在客戶端快取前讀不到連結，0.1.2 起先請客戶端載入物品資料，掃完再補讀連結，最多多等 10 秒。仍讀不到的件數照算進價階，記在 `unknown[物品 ID]`。用客戶端區域、PvP 規則、角色陣營與已核對的拍賣場位置確認台服 PvP 部落市場。只用同市場的完整掃描更新快照。Auctionator 的最低價與總件數不足以還原價階。 [台服掃描紀錄](profession-addon-workflow.md#取得完整行情) · [各來源的價階](auction-market.md#拍賣小幫手的價階與功能回報)
 - **遊戲外建立歷史基準，遊戲內重算。** 從既有台服 PvP 部落 113 號歷史行情產生 Lua 資料檔，附市場與觀測時間，帶入近七天價格基準、指定價、分解掉落表與現有估價規則。登入或 `/reload` 載入歷史資料，每輪掃描完成就以當輪價階重算，並顯示掃描和歷史來源的時間。需要在 Discord 或 Codex 查看新一輪時，可沿用存檔同步。 [台服拍賣歷史](auction-market.md#官方拍賣-api-每小時資料) · [分解估價](auction-market.md#分解採購) · [Mac 同步](owner-sync.md#推送)
@@ -58,9 +58,25 @@
 
 - **驗收看遊戲內面板。** 開著奧格瑪拍賣場並確認「自動掃描：開」。倒數刷新只表示請求已送出。要判定完成，等「掃描完成」顯示掛單筆數，並核對「遊戲掃描」時間是否前進。面板會即時更新，`/reload` 或正常登出才會把快照寫入磁碟。
 - **判讀落盤紀錄。** `SavedVariables/ForeverAH.lua` 的 `ForeverAHDB.scan` 是最後一份完整快照，`nextAt` 是共用冷卻到期時間。0.1.1 起的 `scanLog` 保留最近 12 次請求，`source` 記手動、自動或其他插件，`responseAt` 記收到全場掛單事件的時間。`outcome=complete` 表示成功，`no-event` 表示逾時前未觀察到事件，`no-data` 表示收到事件但沒有可讀掛單。未落盤的紀錄可能隨斷線消失。0.1.0 缺逐輪紀錄，較晚的快照只能證明該輪完成。0.1.2 起，完成的紀錄另有 `deferred`（第一次讀不到連結的裝備掛單數）與 `unlinked`（補讀後仍缺連結的掛單數）。
-- **核對詞綴價階。** `scan.variations[物品 ID]` 依詞綴分組列出價階，`depths` 是全部詞綴合計。用 `depths` 件數減掉各詞綴件數，差額就是詞綴不明的件數；0.1.2 起差額另記在 `unknown`。2026-12-08 11:05 的 0.1.1 快照中，大酋長頭冠 1.39g ×2、十字軍護甲 2.44g、鐵皮腿甲 2.93g 這幾張最低價的單都沒有詞綴資料，推薦前要到遊戲內搜底名確認。
 - **排查共用冷卻。** 無限副本手冊 2.2.16 的計時器只更新倒數。手動按「掃描行情」會使用同一個全場冷卻，可用時按「讀取快取」會讀同一批掛單。若拍賣小幫手開著「打開拍賣場時執行自動掃描」且使用複製模式，開拍賣場時也可能觸發。兩個插件的倒數一起重設是共用請求的表現，發起來源要看 `scanLog.source`。 [取得完整行情](profession-addon-workflow.md#取得完整行情)
 - **台服實測。** 2026-12-04 在奧格瑪，0.1.0 於 18:46 自動送出，90 秒後顯示逾時，繼續使用 18:31 快照。0.1.1 以上次請求與收到事件的較晚時間計算共用冷卻，滿 15 分鐘再等 10 秒。重載後於 19:01 自動掃完 **31,598 筆掛單**，畫面當場更新。冷卻邊界仍是逾時的可能原因。
+
+### 讀快照的詞綴與買點
+
+- **詞綴價階。** `scan.depths[物品 ID]` 是全部詞綴合計的價階，`scan.variations[物品 ID]` 依詞綴分組，0.1.2 起 `scan.unknown[物品 ID]` 記讀不到詞綴的件數。0.1.1 快照沒有 `unknown`，`depths` 件數減各詞綴件數就是詞綴不明的件數。練功採買標「底名行情僅供參考，需核對同詞綴」時，先查最低那張單是哪個詞綴；查不到就請玩家在遊戲內搜底名。2026-12-08 11:05 的 0.1.1 快照中，大酋長頭冠 1.39g ×2、十字軍護甲 2.44g、鐵皮腿甲 2.93g 都屬於詞綴不明。從 repo 根目錄列出指定物品：
+
+  ```sh
+  python3 -c '
+  import re, sys; sys.path.insert(0, ".agents/skills/wow-forever/scripts"); import auctionator_prices as ap
+  t = open(sys.argv[1], encoding="utf-8-sig").read(); r = ap.LuaReader(t); r.i = re.search(r"^ForeverAHDB\s*=\s*", t, re.M).end(); s = r.value()["scan"]
+  for i in map(int, sys.argv[2:]):
+      print(i, [tuple(v.values()) for _, v in sorted(s["depths"].get(i, {}).items())], "讀不到詞綴", (s.get("unknown") or {}).get(i, "未記"))
+      for v in (s.get("variations") or {}).get(i, {}).values(): print("  ", re.search(r"\[(.*?)\]", v["link"])[1], [tuple(x.values()) for _, x in sorted(v["tiers"].items())])
+  ' "<永恆目錄>/WTF/Account/<帳號>/SavedVariables/ForeverAH.lua" 14961 10193
+  ```
+
+  價階是 `(單價銅, 件數)`。
+- **歷史低價要看走勢。** 遊戲內「歷史低價」和 Discord 整點報告的「歷史低價」拿現價比近七天中位數，低於 8 折就列入。價格連跌幾天時中位數還停在舊價，崩跌中的物品會排在最前面。2026-12-08 11:05 的前三名是工匠令狀：邪惡皮甲束褲 2s（12/06 起從約 50s 跌下來）、本尼迪克的鑰匙 2s 和漿果汁 4s，都是在崩跌，算不上撿到便宜。轉述前用 `auction_changes.py --ids <物品 ID> --since "<七天前> 00" --live` 看每日走勢。
 
 ## 插件串接本機 AI
 
@@ -75,6 +91,13 @@
 ## 測試循環
 
 改檔後 `/reload`。開發期間開 `/console scriptErrors 1` 或用 BugSack＋BugGrabber 收錯誤。`/dump <表達式>` 印值，`/fstack` 看滑鼠下的框架，`/etrace` 看即時事件。回報時區分「讀原始碼推得」與「遊戲內跑過」。
+
+ForeverAH 從 repo 根目錄用 Lua 5.1 跑 `scripts/forever-ah.test.lua`。電腦沒裝 Lua 時，把 Python 的 `lupa` 裝到暫存目錄，它內含 Lua 5.1。改了掃描流程，要確認新測試在舊版程式會失敗：
+
+```sh
+python3 -m pip install --target "$TMPDIR/lupa" lupa
+PYTHONPATH="$TMPDIR/lupa" python3 -c 'import sys; from lupa import lua51; lua51.LuaRuntime().execute(open(sys.argv[1], encoding="utf-8").read())' scripts/forever-ah.test.lua
+```
 
 本機測試版加入 Lua 模組時，核對工作樹和安裝目錄的 `.toc` 載入順序及對應檔案，依[插件維護](addon-maintenance.md#安裝與更新)備份並確認替換內容。SealEchoTW 從插件 repo 根目錄執行 `lua tests/combat.test.lua` 測戰鬥提示、設定同步及舊存檔的圖示預設值。用 `lua tests/combat.test.lua SealEchoTW.lua saved-minimap` 另測讀回已儲存的位置與隱藏狀態。第一個參數也可指向安裝目錄的 `SealEchoTW.lua`，測試會從同目錄載入模組。頁內預覽、圖示位置及實際增益變化再到客戶端確認。
 

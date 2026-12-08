@@ -187,6 +187,8 @@ node --test scripts/*.test.mjs
 python -m unittest discover -s scripts
 ```
 
+Python 測試用到 `unittest` 的 `enterContext`，需要 Python 3.11 以上；3.10 會有 7 項報 `AttributeError`。
+
 專業頁的分享圖可用 `scripts/make-social-card.py` 重建，需要 Python、Pillow 與 Windows 微軟正黑體。公會介紹的分享圖 `assets/social-guild-v2.jpg` 由工坊招生橫幅縮放為 1200 × 675（舊版營火橫幅與 `assets/social-guild.jpg` 留存相容）。工具首頁分享圖 `assets/social-tools.jpg` 以 `assets/guild-professions-1280.webp` 縮製為 1200 × 675。
 
 在桌機與 360px 手機檢查首頁、導覽、獨立工具與頁尾站主筆記。驗證收藏分享、里程碑保存、剪貼簿與手動備援、購物清單匯入匯出、帶入物品的批量採購，以及停用 JavaScript 後的招募與攻略。發布前核對 sitemap 與各頁 canonical。若同一批調整 Discord 通知網址，Pages 上線並確認目的地後再更新 Publisher。

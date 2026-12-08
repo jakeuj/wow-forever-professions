@@ -36,7 +36,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | CurseForge 插件發佈、Git tag 自動打包、GitHub webhook 或檢查打包紀錄 | [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包) |
 | CurseForge CLI、API key 與作者 token、用 API 上傳 ZIP、補正檔案資訊或同步專案介紹 | [CurseForge CLI 與作者 API](references/curseforge-author-api.md) |
 | CurseForge 作者後台編輯介紹、上傳截圖或設定精選圖庫 | [CurseForge 專案介紹與圖庫](references/addon-maintenance.md#curseforge-專案介紹與圖庫) |
-| 自製台服 AH 插件、全場價階與遊戲內買點 | [台服拍賣買點插件](references/addon-development.md#台服拍賣買點插件)。查冷卻、逾時或其他插件是否搶掃時，讀[自動掃描驗收與排錯](references/addon-development.md#自動掃描驗收與排錯)。 |
+| 自製台服 AH 插件、全場價階與遊戲內買點 | [台服拍賣買點插件](references/addon-development.md#台服拍賣買點插件)。查冷卻、逾時或其他插件是否搶掃時，讀[自動掃描驗收與排錯](references/addon-development.md#自動掃描驗收與排錯)。查快照的詞綴價階，或轉述遊戲內「歷史低價」時，讀[讀快照的詞綴與買點](references/addon-development.md#讀快照的詞綴與買點)。 |
 | 插件能否不 `/reload` 就存檔、把遊戲內資料匯出到 Mac，或 `C_AddOns.SaveAddOns()` 能否寫出存檔 | [插件存檔與匯出](references/addon-development.md#插件存檔與匯出) |
 | 插件打 localhost、呼叫本機 AI，或把遊戲外分析顯示在遊戲內 | [插件串接本機 AI](references/addon-development.md#插件串接本機-ai) |
 | 客戶端安裝、只留永恆、停用 CurseForge Retail 或 Battle.net 卡在解除安裝 | [客戶端版本管理](references/client-installation.md)。建角想預設 Region 或 PvP 讀[建角的 Region 與玩法規則無法預設](references/client-installation.md#建角的-region-與玩法規則無法預設)。關掉好友上線的提示音讀[好友上線提示音](references/client-installation.md#好友上線提示音)。 |
