@@ -50,7 +50,9 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎挑力量、智力、法傷時，先依[懲戒騎練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)按等級換成力量當量；細算白字、法傷和喝水時間見[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
+| 部落懲戒騎 50–60 級、海加爾山新任務與郵差包、黑龍門任和弗丁印記怎麼併 | 讀[部落懲戒騎後段練等](references/horde-ret-leveling.md)，按角色進度排野外路線、黑石塔三個黑上目標、斯坦索姆取畫與米蘭達交接。 |
 | 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好。用[裝備本體屬性](references/class-gear-stats.md#智力力量與普攻換算)比實穿與候選裝。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 弗丁印記、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、三項前置與斯坦索姆取畫。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 職業天梯、聖騎士排第幾、MythicSim 或 SixtySim 模擬、懲戒 60 級屬性與天賦 | 見[懲戒 60 級打團排名與屬性](references/class-gear-stats.md#懲戒-60-級打團排名與屬性)。重查前讀[查證方式](references/class-gear-stats.md#查證方式)的模擬站資料位置，回答時寫出快照日期，並區分打團與練等。 |

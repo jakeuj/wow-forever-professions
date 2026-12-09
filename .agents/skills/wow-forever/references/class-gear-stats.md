@@ -262,6 +262,15 @@ python scripts/auction_gear.py --spec ret --character 名字-姓氏 --candidates
 - **任務等級偏高**：巴德蘭「破碎的聯盟」（40 級接，任務 50，要殺兩條黑龍）選戰鑄胸甲（板甲，力量 +24）。
 - **45 級以後**：灼熱峽谷的熔岩板甲護腿、手套（兩陣營都能接），辛特蘭惡齒村「分離的痛苦」的強化木板腿甲（力量 +17）。
 
+#### 弗丁印記任務線
+
+2026-12-08 核對台服官方任務 API、永恆任務資料與 DungeonsForeverQuest 的獎勵表。弗丁印記 `15411` 是《在夢中》`5944` 的擇一獎勵，拾取後綁定，提供 26 攻擊強度及 1% 致命一擊。起始三個任務顯示任務等級 56，部落及聯盟角色 52 級可接。 [弗丁印記](https://www.wowhead.com/forever/item=15411) · [在夢中](https://wowf.io/tw/quests/5944)
+
+1. **東瘟疫之地起點。** 在西側河東岸小屋外找提里奧·弗丁（`/way #1423 5.2 35.6`）。部落從奧格瑪搭幽暗城飛船到提里斯法林地，往東過亡靈壁壘和西瘟疫之地。過東瘟疫入口的橋後沿河東岸北上。 [NPC 位置](https://metabot.gg/zh_TW/wow-forever/npcs/tirion-fordring-1855) · [部落飛船路線](https://www.wowhead.com/forever/guide/flight-points-zeppelins-and-ships#horde-zeppelin-and-airship-routes-in-forever)
+2. **同時接三項前置。** 惡魔之犬 `5542` 打 20 隻瘟疫幼犬、5 隻瘟疫犬、5 隻狂怒的瘟疫犬。血染的天空 `5543` 打 30 隻瘟疫蝙蝠。腐肉蟲 `5544` 收 15 塊食腐蟲肉塊。三個都交完才接救贖 `5742`，接著做遺忘的記憶與失落的榮耀。 [惡魔之犬](https://wowf.io/tw/quests/5542) · [血染的天空](https://wowf.io/tw/quests/5543) · [腐肉蟲](https://wowf.io/tw/quests/5544)
+3. **愛與家庭。** 在西瘟疫之地凱爾達隆（`65.7, 75.4`）找畫家瑞弗蕾，組隊從斯坦索姆正門進血色堡壘。找到畫著兩個月亮的畫，取回「愛與家庭」再回東瘟疫找弗丁。 [取畫任務](https://www.wowhead.com/forever/tw/quest=5848) · [完整任務鏈](https://foreverdb.net/guides/dungeon-quest-chains/in-dreams)
+4. **壁爐谷護送。** 回報尋找米蘭達並接下血色幻象，請米蘭達施放偽裝。到壁爐谷（西瘟疫之地 `42.0, 14.8`）向泰蘭·弗丁交血色幻象，再組隊做精英護送《在夢中》，選弗丁印記。永恆熱修把偽裝延長為 1 小時。 [護送任務](https://www.wowhead.com/forever/tw/quest=5944) · [官方熱修](https://us.forums.blizzard.com/en/wow/t/2403040)
+
 ### 插件推薦怎麼看
 
 - **DungeonsForever 的 BIS**：內建資料只有 20、30 級和 60 級團前，其他等級的「自動方案」是插件現算。「製造」分頁只拿可製作的裝備互比，百分比是和 BIS 的差距，不含拍賣場上的世界掉落藍武。
