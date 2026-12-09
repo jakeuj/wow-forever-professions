@@ -48,7 +48,7 @@
 
 此專案的方向是獨立繁中插件。在拍賣場開著時取得全場價階，掃完就在遊戲內顯示歷史低價、指定價與分解利潤。FMI 只供參考冷卻管理與分批讀取掛單的做法。台服測試遇到 FMI 的伺服器識別問題，見 [FMI 掃描卡在市場識別](addon-feature-guide.md#fmi-掃描卡在市場識別)。
 
-**原始碼與安裝。** 2026-12-07 起 ForeverAH 在本 repo 的 `addons/ForeverAH/` 開發，測試是 `scripts/forever-ah.test.lua`。改版先更新 `.toc` 版本，再照 [README](../../../../README.md#永恆拍賣買點插件) 執行 `node scripts/forever-ah.mjs install` 裝到客戶端，遊戲內 `/reload` 後生效。`local.md` 記的私人 repo 停在 12/04 的 0.1.1 交接版。
+**原始碼與安裝。** ForeverAH 在 [wow-forever-ah](https://github.com/jakeuj/wow-forever-ah) 私人 repo 維護。安裝、更新與 Lua 5.1 測試依 [插件 README](https://github.com/jakeuj/wow-forever-ah#readme)。本機排程使用的 checkout 見 `local.md`。
 
 - **遊戲內掃描。** 使用無限副本手冊已在台服驗證的 `C_AuctionHouse.ReplicateItems`，收到 `REPLICATE_ITEM_LIST_UPDATE` 後逐筆把整疊一口價換成單價，按物品與價位加總件數，保留可辨識的隨機詞綴。裝備在客戶端快取前讀不到連結，0.1.2 起先請客戶端載入物品資料，掃完再補讀連結，最多多等 10 秒。仍讀不到的件數照算進價階，記在 `unknown[物品 ID]`。用客戶端區域、PvP 規則、角色陣營與已核對的拍賣場位置確認台服 PvP 部落市場。只用同市場的完整掃描更新快照。Auctionator 的最低價與總件數不足以還原價階。 [台服掃描紀錄](profession-addon-workflow.md#取得完整行情) · [各來源的價階](auction-market.md#拍賣小幫手的價階與功能回報)
 - **遊戲外建立歷史基準，遊戲內重算。** 從既有台服 PvP 部落 113 號歷史行情產生 Lua 資料檔，附市場與觀測時間，帶入近七天價格基準、指定價、分解掉落表與現有估價規則。登入或 `/reload` 載入歷史資料，每輪掃描完成就以當輪價階重算，並顯示掃描和歷史來源的時間。需要在 Discord 或 Codex 查看新一輪時，可沿用存檔同步。 [台服拍賣歷史](auction-market.md#官方拍賣-api-每小時資料) · [分解估價](auction-market.md#分解採購) · [Mac 同步](owner-sync.md#推送)
@@ -76,7 +76,7 @@
   ```
 
   價階是 `(單價銅, 件數)`。
-- **歷史低價排除崩跌品與撐高的冷門貨。** 遊戲內「歷史低價」依折扣排序，存檔摘要只留前三名，Discord 整點報告只取第一名。歷史基準由 `scripts/forever-ah.mjs` 產生：`medians` 是七天中位數，`day` 是近一天中位數（至少 6 小時有掛單），`low` 是七天裡最便宜兩成時段的價格。入選要同時符合：
+- **歷史低價排除崩跌品與撐高的冷門貨。** 遊戲內「歷史低價」依折扣排序，存檔摘要只留前三名，Discord 整點報告只取第一名。網站的 `scripts/build-forever-ah-history.mjs` 產生歷史基準：`medians` 是七天中位數，`day` 是近一天中位數（至少 6 小時有掛單），`low` 是七天裡最便宜兩成時段的價格。入選要同時符合：
   - 現價在七天中位數 8 折以下，且每件至少便宜 1g（`AH.dealSpread`）。
   - 0.1.3 起，近一天中位數不低於七天中位數的 8 折，排除連跌幾天的物品，例如工匠令狀與本尼迪克的鑰匙。
   - 0.1.4 起，現價也在 `low` 的 8 折以下。冷門貨的中位數常被一張賣不掉的高價單撐高：木工手套平常沒貨或 5s，一張 2.05g 掛了一天多，七天中位數就變成 2.05g。「門檻內」件數照最嚴的上限算。
@@ -97,12 +97,7 @@
 
 改檔後 `/reload`。開發期間開 `/console scriptErrors 1` 或用 BugSack＋BugGrabber 收錯誤。`/dump <表達式>` 印值，`/fstack` 看滑鼠下的框架，`/etrace` 看即時事件。回報時區分「讀原始碼推得」與「遊戲內跑過」。
 
-ForeverAH 從 repo 根目錄用 Lua 5.1 跑 `scripts/forever-ah.test.lua`。電腦沒裝 Lua 時，把 Python 的 `lupa` 裝到暫存目錄，它內含 Lua 5.1。改了掃描流程，要確認新測試在舊版程式會失敗：
-
-```sh
-python3 -m pip install --target "$TMPDIR/lupa" lupa
-PYTHONPATH="$TMPDIR/lupa" python3 -c 'import sys; from lupa import lua51; lua51.LuaRuntime().execute(open(sys.argv[1], encoding="utf-8").read())' scripts/forever-ah.test.lua
-```
+ForeverAH 的安裝器與 Lua 5.1 掃描測試均在 [插件 repo](https://github.com/jakeuj/wow-forever-ah#驗證)。改掃描流程時，先用舊版確認測試能重現問題，再用新版驗證。
 
 本機測試版加入 Lua 模組時，核對工作樹和安裝目錄的 `.toc` 載入順序及對應檔案，依[插件維護](addon-maintenance.md#安裝與更新)備份並確認替換內容。SealEchoTW 從插件 repo 根目錄執行 `lua tests/combat.test.lua` 測戰鬥提示、設定同步及舊存檔的圖示預設值。用 `lua tests/combat.test.lua SealEchoTW.lua saved-minimap` 另測讀回已儲存的位置與隱藏狀態。第一個參數也可指向安裝目錄的 `SealEchoTW.lua`，測試會從同目錄載入模組。頁內預覽、圖示位置及實際增益變化再到客戶端確認。
 
