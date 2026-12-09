@@ -79,6 +79,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |
 | 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
+| 查分解表怎麼來、第三方資料授權或替代來源 | 見[分解表來源與替代資料](references/auction-market.md#分解表來源與替代資料)。 |
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)查[限量買點](references/auction-market.md#限量買點)。專業練等先[核對練等路線](references/auction-market.md#核對練等路線)，再估缺料與預算。附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
 | 最近哪些 AH 物品漲得快、今日漲幅排行 | 跑[近期急漲](references/auction-market.md#近期急漲)，核對多輪前 20 件均價、單件掛單與單輪跳價。 |

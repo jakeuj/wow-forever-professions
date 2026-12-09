@@ -71,6 +71,18 @@ node .agents/skills/wow-forever/scripts/disenchant_ah.mjs --budget 5 --skip '裝
 - **上限與預算**。`--top` 限制列出的裝備種類數。只有玩家本次指定買價上限或總預算才加 `--below` 或 `--budget`，單位為金，可精確到 1 銅。預算按每件期望淨利順序分配，在最低價件數及剩餘預算內選購，可剛好花滿；多個已買項目可重複使用 `--skip`。
 - **回覆**。先列來源與台灣掃描時間，再列表附裝備名、最低一口價、該價件數、扣費後期望值、每件期望淨利及單件回本率。估價依 Auctionator 權重總和換算各結果機率，每個結果的材料單價取最低一口價與近七天部落每小時最低價中位數的較低者，再扣 5%，打平計入回本；未計入奧術拆解機增益。指定預算時加採購數量與合計，並附[搜尋名稱與 Auctionator 匯入行](#可複製名稱與購物清單)。
 
+### 分解表來源與替代資料
+
+`scripts/build-disenchant-catalog.py` 用永恆的 `Item.csv`、`ItemSparse.csv` 和阿莫比物品目錄配對裝備。現有目錄以 build `1.60.1.71139` 建置，按武器或護甲、品質與物品等級套用 Auctionator 357 的 `Source_Classic/Enchant`，讀取材料 ID、數量、機率權重與精華換價對照。原機率表未註明原始樣本。網站讀 `market/disenchant.json`，獨立的 ForeverAH repo 用同一份目錄建立 `History.lua`，隨插件封裝時也會帶入分解資料。CurseForge 與 357 ZIP 根目錄的 `LICENSE` 都標示 All Rights Reserved。公開發佈時依 `curseforge-publish` 核對再散布授權。 [建置與驗證](../../../../README.md#分解價差排行) · [ForeverAH 資料流程](../../../../README.md#永恆拍賣買點插件) · [Auctionator 357](https://www.curseforge.com/wow/addons/auctionator/files/9879114)
+
+| 來源 | 用途與限制 |
+| --- | --- |
+| ProfessionsForever（GPLv3） | 優先評估作主表。分解等級區間來自永恆 build `1.60.1.71309` 的 `ItemDisenchantLoot`，材料、機率、數量和不可分解的品項取自 CMaNGOS Classic 1.12。重發衍生表時依 GPLv3 保留授權並提供對應原始碼。 [資料表](https://github.com/ThreeLightsInTheDark/ProfessionsForever/blob/a05ee762feaf30564a49591c25e71d88583a508f/Data/Disenchant.lua) · [授權](https://github.com/ThreeLightsInTheDark/ProfessionsForever/blob/main/LICENSE) |
+| Disenchant Buddy（GPLv3） | 有 `1.60.1` 永恆版。以材料機率及最少、最多數量交叉比對。 [版本與授權](https://www.curseforge.com/wow/addons/disenchantbuddy/files/all) · [分解規則](https://github.com/BreakBB/DisenchantBuddy/tree/v2.10.0/DisenchantResults) |
+| Everloot（公開資料 CC BY-SA 4.0） | 用永恆玩家實測校正。2026-12-05 的報告有 229 次物品等級 5–20 綠色護甲分解，較高等級仍需其他樣本。重發資料時保留署名與授權資訊，改編資料採相同授權。 [實測報告](https://github.com/Everloot/everloot/blob/557a8bc54f107db09a337e29056eb677f7b0a967/kb/news/wow-forever-disenchanting-guide-green-armor.md) · [資料授權](https://github.com/Everloot/everloot#licence) |
+
+換表時先核對同一永恆 build 的物品等級區間與不可分解旗標，再比對材料和數量。例如物品等級 66–80 的綠色護甲，Auctionator 357 以魔塵為主要產出，ProfessionsForever 以幻影之塵為主要產出。優先用台服紀錄確認會換材料的區間，註記仍依經典版估算的結果。單件回本率需要各個產出數量的機率。來源只給最少與最多數量時，交代採用的分佈假設。
+
 ### 分解材料的銷量與打平價
 
 分解排行的「單件回本率」假設材料能按採用的掛價售出，再計算有多少比例的分解結果足以回本。若要從排行推薦買裝拆賣，先查撐起利潤的材料能以什麼價格、多久賣掉。多件裝備都靠同一種材料獲利時，合併查一次。
