@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、CurseForge 發佈與作者 API、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -33,8 +33,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 插件開發、戰鬥 HUD、設定頁、小地圖入口或 Lua API | [插件開發](references/addon-development.md) |
 | 依職業載入插件、天賦啟停、切天賦後監控仍在執行 | [職業與天賦啟停](references/addon-development.md#職業與天賦啟停) |
-| CurseForge 插件發佈、Git tag 自動打包、GitHub webhook 或檢查打包紀錄 | [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包) |
-| CurseForge CLI、API key 與作者 token、用 API 上傳 ZIP、補正檔案資訊或同步專案介紹 | [CurseForge CLI 與作者 API](references/curseforge-author-api.md) |
+| CurseForge 發佈、tag 自動打包、webhook、ZIP 上傳或檔案補正 | 載入全域 `curseforge-publish`，再依目標 repo 的發佈方式操作。永恆實測與插件入口見 [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包)。 |
+| CurseForge CLI 相容性或 WoW 專案介紹同步 | [CurseForge CLI 與作者 API](references/curseforge-author-api.md) |
 | CurseForge 作者後台編輯介紹、上傳截圖或設定精選圖庫 | [CurseForge 專案介紹與圖庫](references/addon-maintenance.md#curseforge-專案介紹與圖庫) |
 | 自製台服 AH 插件、全場價階與遊戲內買點 | [台服拍賣買點插件](references/addon-development.md#台服拍賣買點插件)。查冷卻、逾時或其他插件是否搶掃時，讀[自動掃描驗收與排錯](references/addon-development.md#自動掃描驗收與排錯)。查快照的詞綴價階，或轉述遊戲內「歷史低價」時，讀[讀快照的詞綴與買點](references/addon-development.md#讀快照的詞綴與買點)。 |
 | 插件能否不 `/reload` 就存檔、把遊戲內資料匯出到 Mac，或 `C_AddOns.SaveAddOns()` 能否寫出存檔 | [插件存檔與匯出](references/addon-development.md#插件存檔與匯出) |

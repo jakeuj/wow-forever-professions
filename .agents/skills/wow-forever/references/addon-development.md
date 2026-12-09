@@ -52,7 +52,7 @@
 
 - **遊戲內掃描。** 使用無限副本手冊已在台服驗證的 `C_AuctionHouse.ReplicateItems`，收到 `REPLICATE_ITEM_LIST_UPDATE` 後逐筆把整疊一口價換成單價，按物品與價位加總件數，保留可辨識的隨機詞綴。裝備在客戶端快取前讀不到連結，0.1.2 起先請客戶端載入物品資料，掃完再補讀連結，最多多等 10 秒。仍讀不到的件數照算進價階，記在 `unknown[物品 ID]`。用客戶端區域、PvP 規則、角色陣營與已核對的拍賣場位置確認台服 PvP 部落市場。只用同市場的完整掃描更新快照。Auctionator 的最低價與總件數不足以還原價階。 [台服掃描紀錄](profession-addon-workflow.md#取得完整行情) · [各來源的價階](auction-market.md#拍賣小幫手的價階與功能回報)
 - **遊戲外建立歷史基準，遊戲內重算。** 從既有台服 PvP 部落 113 號歷史行情產生 Lua 資料檔，附市場與觀測時間，帶入近七天價格基準、指定價、分解掉落表與現有估價規則。登入或 `/reload` 載入歷史資料，每輪掃描完成就以當輪價階重算，並顯示掃描和歷史來源的時間。需要在 Discord 或 Codex 查看新一輪時，可沿用存檔同步。 [台服拍賣歷史](auction-market.md#官方拍賣-api-每小時資料) · [分解估價](auction-market.md#分解採購) · [Mac 同步](owner-sync.md#推送)
-- **驗證順序。** 先在奧格瑪驗證一鍵全場掃描，核對同一輪的材料、綠裝與隨機詞綴裝價階。以同一份價階和歷史基準比對遊戲內排行與現有腳本。再維持拍賣場開啟，觀察自動掃描完成。Lua 模擬掃描及估價比對已通過，私人 Discord 驗收待完成。 [安裝與驗證](../../../../README.md#永恆拍賣買點插件)
+- **驗證順序。** 先在奧格瑪驗證一鍵全場掃描，核對同一輪的材料、綠裝與隨機詞綴裝價階。以同一份價階和歷史基準比對遊戲內排行與現有腳本。再維持拍賣場開啟，觀察自動掃描完成。Lua 模擬掃描及估價比對已通過，私人 Discord 驗收待完成。 [安裝與驗證](https://github.com/jakeuj/wow-forever-ah#驗證)
 
 ### 自動掃描驗收與排錯
 
@@ -103,24 +103,7 @@ ForeverAH 的安裝器與 Lua 5.1 掃描測試均在 [插件 repo](https://githu
 
 ## CurseForge 依標籤自動打包
 
-使用 CurseForge 原生 packager 時，先核對公開的 GitHub repo、CurseForge Project ID、插件目錄與 `.toc` 名稱。永恆 `## Interface: 16001` 實測會自動標為 **Forever 1.60.1**。
-
-1. 在 repo 根目錄加 `.pkgmeta`。`package-as` 使用與 `.toc` 同名的插件目錄，`ignore` 排除測試等開發檔。只需單一安裝包時可用 `enable-nolib-creation: no`。ZIP 解壓後應為 `<插件名>/<插件名>.toc`。[`.pkgmeta` 格式](https://support.curseforge.com/support/solutions/articles/9000197952-preparing-the-packagemeta-file)
-2. 到 CurseForge Authors 的專案 **Source** 選 GitHub，填公開 repo 網址。**Automatic Packaging** 選只打包新推送的標籤（`package any new tagged commits`），儲存後重新載入確認。
-3. 在 [My API Tokens](https://www.curseforge.com/account/api-tokens) 建立有用途名稱的 CurseForge 帳號 Token。GitHub repo 的 webhook 訂閱 **push**，使用預設表單內容格式並保留 TLS 驗證。Payload URL 依官方格式填 `https://www.curseforge.com/api/projects/{projectID}/package?token={token}`。可用 GitHub 設定頁或 `gh api` 設定 webhook，憑證值留在 webhook 設定，查投遞時只輸出需要的欄位。[CurseForge 自動打包](https://support.curseforge.com/support/solutions/articles/9000197281) · [GitHub webhook API](https://docs.github.com/en/rest/repos/webhooks)
-4. 正式發佈時先推送 `.toc` 版本與程式碼，再推指向該 commit 的同版本 tag，例如 `1.0.3`。tag 含 `alpha` 或 `beta` 時，CurseForge 會分別建立 Alpha 或 Beta 檔。端到端驗證可用獨立的 Alpha tag，這會實際送出測試檔。[tag 的發佈類型](https://support.curseforge.com/support/solutions/articles/9000197281)
-
-**發佈驗收。** 在 GitHub webhook 投遞紀錄核對 `event=push`、`ref=refs/tags/<版本>` 與 HTTP 結果。接著在 CurseForge Authors 的 **Builds** 查該 commit 是否 `Completed`，並在 **Files** 核對 ZIP、發佈類型、Forever 版本和審核狀態。Builds 完成但看不到檔案時，查看打包日誌和 Files 的類型／狀態篩選。檔案仍為 `Processing` 時，刷新清單確認後續狀態。以 `Under Review` 確認送審，以公開下載頁是否列出該檔確認上架。
-
-若已在 Files 取得檔案 ID 和可下載的 ZIP，可直接比對 tag 並用原檔案 ID 追蹤。狀態持續為 `Processing` 時，可從新舊作者檔案清單交叉確認，分別回報打包結果與查詢當下的檔案狀態。[CurseForge 檔案狀態](https://support.curseforge.com/support/solutions/articles/9000197905-project-statuses-101)
-
-改了 `.toc` 或新增載入模組時，下載可取得的 ZIP，核對插件目錄、版本、介面和載入順序，再將套件檔案比對 Git tag。文字檔可統一換行後比對，二進位檔直接比對原始內容。CurseForge 可能另外產生 `CHANGES.txt`。
-
-2026-12-06，SealEchoTW 用 `1.0.2-alpha.packaging.1` 驗證。GitHub tag 投遞回傳 HTTP 200，CurseForge 建立 Forever 1.60.1 的 Alpha ZIP，當時為 `Under Review`。[打包紀錄](https://authors-old.curseforge.com/dashboard/builds/396484) · [檔案紀錄](https://authors.curseforge.com/#/projects/1853616/files/10064008)
-
-同日，`1.0.8` 以同一流程產出 Forever 1.60.1 的 Release ZIP。已比對 tag，確認 ZIP 含 `Minimap.lua`，並在主程式之前載入。檔案從 `Processing` 轉為 `Under Review`。[打包紀錄](https://authors-old.curseforge.com/dashboard/builds/396673) · [檔案紀錄](https://authors.curseforge.com/#/projects/1853616/files/10069333)
-
-`1.0.9` 的 Release ZIP 已比對 tag，確認由主程式先判斷職業，再載入 `Talent.lua`、`Settings.lua`、`Minimap.lua`。驗收當時打包為 `Completed`，Files 仍為 `Processing`。[打包紀錄](https://authors-old.curseforge.com/dashboard/builds/396682) · [檔案紀錄](https://authors.curseforge.com/#/projects/1853616/files/10069977)
+設定原生打包、webhook 或驗收發佈檔時，載入全域 `curseforge-publish`。永恆插件宣告 `## Interface: 16001`，SealEchoTW 的原生打包實測辨識為 **Forever 1.60.1**。專案 ID、tag 和已驗證的發佈紀錄見 [SealEchoTW 發佈說明](https://github.com/jakeuj/SealEchoTW/blob/main/README.md#發布新版本)。ForeverAH 從私人 repo 建置 ZIP，見 [ForeverAH 發佈包](https://github.com/jakeuj/wow-forever-ah#foreverah-發佈包)。 [CurseForge 自動打包](https://support.curseforge.com/support/solutions/articles/9000197281-automatic-packaging)
 
 ## 驗證狀態
 

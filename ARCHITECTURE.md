@@ -47,6 +47,20 @@ flowchart TD
 
 **公開攻略與計算工具。** 練等路線從版本固定的插件資料、已核對的官方配方與人工修訂建置。釣魚、任務及職業攻略另外註明遊戲版本與查證來源。Pages 讀這些產物，再按需要取行情估價或從軍械庫匯入配方。維護時依「要改路線、改物品資料、還是只換價格」選對建置入口。[練等來源與產物](README.md#練等來源與產物) · [玩法與物品資料來源](.agents/skills/wow-forever/references/public-data-sources.md)
 
+### ForeverAH 資料介面
+
+[wow-forever-ah](https://github.com/jakeuj/wow-forever-ah) 維護 ForeverAH 插件與安裝器。本 repo 發布歷史基準與分解表，也負責讀取插件寫出的掃描。
+
+| 方向 | 目前格式與讀取行為 |
+| --- | --- |
+| 網站 → 插件歷史行情 | 拍賣收集從 `auctions.json` 產出 `auction-data` 分支的 `forever-ah-history.json`。使用 `schema: 1`、`market: {region: "tw", ruleset: 1, house: 113}`（台服 PvP 部落）、`at`（Unix 秒）及以物品 ID 為鍵的 `medians`、`day`、`low` 銅幣單價表，分別記錄七天中位數、近一天中位數和七天低檔價。 [歷史基準建置](scripts/build-forever-ah-history.mjs) · [發布流程](.github/workflows/auction-collect.yml) |
+| 網站 → 插件分解表 | `main` 的 `market/disenchant.json` 提供 `conversions`（次級到強效精華 ID）、`yields`（每個結果依序記權重、件數、材料 ID）及 `gear`（物品 ID、名稱、品質、從 0 起算的 `yields` 索引）。安裝器驗證兩份 JSON 後寫入 `History.lua`，下載或驗證失敗時沿用上次有效檔。登入或 `/reload` 載入更新。 [分解表建置與驗證](README.md#分解價差排行) · [分解表來源與授權](.agents/skills/wow-forever/references/auction-market.md#分解表來源與替代資料) |
+| 插件 → 站主同步 | 遊戲重載或登出把最近一次完整掃描寫入 `SavedVariables/ForeverAH.lua` 的 `ForeverAHDB.scan`。使用相同的 `schema` 和 `market`，`at` 是掃描時間（Unix 秒），`depths` 以物品 ID 儲存由低到高的 `[單價銅, 件數]`。可選的 `summary` 含 `historyAt`（Unix 秒）及 `deals`、`watch`、`disenchant`（各最多三筆）。每筆共有 `id`、`price` 和 `count`，依序另帶 `median`、`limit` 或 `profit`，分解另含 `evidence`。 [存檔解析](.agents/skills/wow-forever/scripts/auctionator_prices.py) |
+
+站主同步略過市場、版本或價階無效的掃描，在 ForeverAH 與無限副本手冊的完整掃描中取較新的一份，同時間優先用 ForeverAH。摘要無法使用時仍可同步有效價階。同步會把時間轉成 ISO 8601，並標記 ForeverAH 的來源，再由 Publisher 按各段觀測時間更新私人快照。私人 MCP 讀取快照，Discord 整點報告只採用三小時內且摘要有效的 ForeverAH 掃描。 [站主存檔同步](.agents/skills/wow-forever/references/owner-sync.md#推送) · [Worker 驗證](guild/worker/owner.mjs)
+
+變更資料格式時，先讓安裝器、插件或站主同步的讀取端兼容新舊格式，再更新對應的寫入端。驗收時，用插件 README 的離線安裝參數帶入兩份網站資料，並用站主同步測試核對掃描價階、來源、摘要與異市場拒絕行為。 [ForeverAH 安裝與測試](https://github.com/jakeuj/wow-forever-ah#readme) · [站主同步測試](scripts/test_owner_sync.py)
+
 ### 資料多久以前的？
 
 手機顯示台灣時間。遊戲掃描、檔案寫入、API 的 `Last-Modified` 與整份上傳的 `pushedAt` 各有意義；傳上一份舊檔案，觀測時間仍是原來那一次。

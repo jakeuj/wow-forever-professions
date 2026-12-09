@@ -158,7 +158,7 @@ Codex 直接讀 `.agents/skills`；Claude Code 讀 `.claude/skills/wow-forever`�
 
 ## 永恆拍賣買點插件
 
-ForeverAH 的程式、安裝及測試由 [wow-forever-ah](https://github.com/jakeuj/wow-forever-ah) 私人 repo 維護。此站在 `auction-data` 發布台服 PvP 部落 113 號市場的歷史基準 `forever-ah-history.json`，並提供[分解表](market/disenchant.json)。插件更新器用這兩份資料建立 `History.lua`。插件的完整掃描與建議摘要經由 [Mac 存檔同步](.agents/skills/wow-forever/references/owner-sync.md#推送) 提供給站主的私人查詢和 Discord。
+ForeverAH 的程式、安裝、測試及發佈由 [wow-forever-ah](https://github.com/jakeuj/wow-forever-ah) 私人 repo 維護。此站發布插件使用的歷史基準與分解表，站主同步讀取插件掃描並提供給私人查詢及 Discord。 [ForeverAH 資料介面](ARCHITECTURE.md#foreverah-資料介面)
 
 ## 本機預覽
 
