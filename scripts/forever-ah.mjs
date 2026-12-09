@@ -5,29 +5,13 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import catalog from '../market/disenchant.json' with { type: 'json' };
-import { recentListingLows, recentListingMedians } from '../market/disenchant.mjs';
+import { historicalData } from './build-forever-ah-history.mjs';
 import { auctionDataUrl } from '../market/history.mjs';
 
 const addonName = 'ForeverAH';
 const addonFiles = ['ForeverAH.toc', 'Core.lua', 'Scanner.lua', 'Panel.lua'];
 const launchLabel = 'com.jakeuj.forever-ah-history';
 const localScript = fileURLToPath(import.meta.url);
-
-export function historicalData(record) {
-  const market = { region: 'tw', ruleset: 1, house: 113 };
-  const updated = Date.parse(record?.updatedAt);
-  if (Object.entries(market).some(([key, value]) => record?.[key] !== value)
-    || !Number.isFinite(updated) || !Array.isArray(record?.hours) || !record.hours.length
-    || record.hours.at(-1) !== Math.floor(updated / 3600_000)) {
-    throw new Error('預期台服 PvP 部落 113 號的有效逐時行情');
-  }
-  const medians = recentListingMedians(record);
-  if (!Object.keys(medians).length) throw new Error('近七天的有效行情樣本不足');
-  // The last day's median tells a fresh cheap listing from a price that has been falling for days.
-  const day = recentListingMedians(record, Object.keys(medians), { hours: 24, minSamples: 6 });
-  const low = recentListingLows(record, Object.keys(medians));
-  return { schema: 1, market, at: Math.floor(updated / 1000), medians, day, low, catalog };
-}
 
 // Lua 5.1 does not support JSON's backslash-u escapes.
 function lua(value) {
@@ -109,7 +93,7 @@ async function main() {
   if (!(await stat(interfaceDir)).isDirectory()) throw new Error('找不到永恆 AddOns 目錄');
   const destination = join(interfaceDir, addonName);
   if (action === 'refresh') await stat(join(destination, addonName + '.toc'));
-  const data = historicalData(await loadRecord(values.record));
+  const data = { ...historicalData(await loadRecord(values.record)), catalog };
   if (data.at > Date.now() / 1000 + 60) throw new Error('行情快照時間在未來');
   const text = `-- 官方快照 ${data.at}\nlocal _, AH = ...\nAH.history = ${lua(data)}\n`;
   if (action === 'install') {

@@ -44,6 +44,9 @@ jobs:
           python3 scripts/collect-auctions.py --out auction-data/auctions.json
           --hourly-dir auction-data/hourly --publish-depth --depth-out "$RUNNER_TEMP/market-depth.json"
           ${{ inputs.force_refresh && '--force-refresh' || '' }}
+      - name: Build the ForeverAH history baseline
+        continue-on-error: true
+        run: node scripts/build-forever-ah-history.mjs auction-data/auctions.json auction-data/forever-ah-history.json
       - name: Summarize current auction risers for the homepage
         continue-on-error: true
         run: node scripts/collect-home-risers.mjs
