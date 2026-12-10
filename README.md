@@ -8,7 +8,7 @@
 
 手機查價、看裝備與找攻略可從[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)開始。[系統架構與優化建議](ARCHITECTURE.md)整理 Battle.net、插件存檔、GitHub、Cloudflare、MCP 與各個 AI 客戶端的資料來源、時效及維護入口。
 
-站主的私人 Discord 有一則每小時改寫、不響的 AH 整點報告，列出官方快照時間、常用品掛價、主動買賣建議（每項寫在哪隻角色的哪裡）與已學配方淨利 ≥ 1 金的成品。即時買點另計，會響，每天最多兩則。串接、查收件結果及停用方式見 [Discord 買點通知](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知)。
+站主的私人 Discord 只留一則每小時靜音更新的 AH 整點報告，列出官方快照時間、常用品掛價、主動買賣建議（每項寫在哪隻角色的哪裡）與已學配方淨利 ≥ 1 金的成品。串接和查更新結果見 [Discord 整點報告](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知)。
 
 網站使用靜態 HTML、CSS 和 ES modules，由 GitHub Pages 直接發布。各功能的程式與樣式放在自己的目錄，共用版面、導覽與控制項定義於 `style.css`。
 

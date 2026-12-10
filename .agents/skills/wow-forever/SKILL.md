@@ -109,5 +109,5 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 阿莫比「聯盟頻道」、Discord 訊息同步到公會官網或公告公開 | [Discord 訊息同步](references/profession-planner-site.md#discord-訊息同步)。 |
 | 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 公開入口見[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)，私人問法見[站主同步筆記](https://jakeuj.com/wow-forever-professions/notes/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 推站主存檔到 Cloudflare、查 Gemini 私人 MCP 網址或資料時間 | 依[站主存檔上線](references/owner-sync.md)操作。Windows 缺推送權杖時，查 [Wrangler 備援](references/owner-sync.md#windows-用-wrangler-備援)。 |
-| Discord 整點報告有沒有更新、即時買點發了幾則、熱情聖契跌價會不會通知、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`lastCheck`、`result` 和 `budgetUsed` 查即時買點，`collection` 查下一次抓行情的時間。用 `priceWatch` 核對指定物品的通知價與上次掛單。設定與收件確認見 [Discord 買點通知](references/owner-sync.md#discord-買點通知)。 |
+| Discord 整點報告有沒有更新、熱情聖契有沒有到價、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`collection` 查下一次抓行情的時間。用 `discord-hourly-preview` 核對指定物品的現價與上限。正式環境只更新同一則報告。設定見 [Discord 整點報告](references/owner-sync.md#discord-買點通知)。 |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

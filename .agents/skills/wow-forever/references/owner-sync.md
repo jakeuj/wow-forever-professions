@@ -67,17 +67,17 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 ## Discord 買點通知
 
-整點報告每小時改寫指定頻道裡的同一則訊息，不響，凌晨也照常更新。第一則以靜音旗標發出，之後改寫同一則；訊息被刪時再靜音新發一則，建議把它釘選。它列官方快照時間與預計下一份快照、常用品最低單價與件數、指定價、主動 AH 建議（最多 8 列），以及已學配方的製造利潤。行情到了、同一輪走勢還沒到時先等，快照過 15 分鐘仍沒走勢就照發不含建議的版本。KV 寫入後，別處約一分鐘內可能還讀到舊值，所以新快照或走勢寫入時，若讀到的還是舊的，就每分鐘重讀一次，最多五次（`hourlyPending`）。內容沒變不會改寫；存檔同步後會立刻改寫。整點報告不占即時買點的額度。2026-12-03 起取代每天 10:00 的日報。即時買點仍會響，每天最多兩則。
+正式 Publisher 設定 `DISCORD_HOURLY_ONLY = true`。Discord 只保留一則整點報告，每小時靜音改寫，凌晨也照常更新。初次建立或原訊息被刪除時會靜音發出一則。報告列官方快照時間與預計下一份快照、常用品最低單價與件數、指定價、主動 AH 建議（最多 8 列），以及已學配方的製造利潤。行情到了、同一輪走勢還沒到時先等，快照過 15 分鐘仍沒走勢就照發不含建議的版本。KV 寫入後若還讀到舊值，每分鐘重讀一次，最多五次（`hourlyPending`）。只有內容有變時才改寫，存檔同步後也會檢查是否需要更新。
 
-整點報告和每次買點檢查都使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算，即時推播和個人買點共用每天兩則的額度。`discord-status` 的 `disenchant.at` 和 `disenchant.matches` 分別記錄上次檢查採用的快照與符合條件的品項數。
+整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
-指定價提醒由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時符合。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。整點報告會列當前價與上限，觸發時與其他即時買點合併，共用每天兩則額度。持續到價只提醒一次，回漲超過上限或確認缺貨後再到價才重新提醒。
+指定價由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時，整點報告會標示「已到價」。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。
 
-查指定價用 `discord-status` 的 `priceWatch` 核對上次採用的快照、價位、該價件數與狀態。要確認目前看到的行情，可用唯讀的 `discord-hourly-preview`。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
+查指定價用唯讀的 `discord-hourly-preview` 核對快照、價位、該價件數與狀態。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
 
 ### 主動買賣建議
 
-每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-status` 的 `recommendations.at`、`matches` 與 `top` 確認實際讀到的時間、即時命中數與判讀理由，`discord-hourly-preview` 可唯讀看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
+每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-hourly-preview` 可唯讀查看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
 
 自動找懲戒與防護升級、團本一晚耗材、鍛造路線缺料與可出售的多餘庫存。星號收藏可供個人查價。團本物資預設按奧妮克希亞、防護及一晚用量試算，可在 Publisher 的 `[vars]` 指定 `DISCORD_RAID_PLAN = { preset = "onyxia", role = "tank", at = "2026-12-10T20:00:00+08:00" }`。自選場次時間填在 `at`，`preset` 可填 `onyxia` 或 `hyjal`，`role` 可填 `tank` 或 `damage`。有指定的場次且已滿級，才會在 72 小時內把確認急漲、供給收縮且有缺口的品項列為提早補貨。自動採買建議整批最多使用可用金 15%。
 
@@ -85,7 +85,7 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 **已學配方製造利潤。** 行情收集那一輪用完整價階，照 `craft_profit.py` 的算法算配方庫每個配方的淨利，保留淨利 ≥ 1 金、材料買得到且成品有掛單的，連同走勢一起送到 Publisher。整點報告用存檔的 `professions.skills[*].known`（主角色）篩出已學的，最多列 3 項：成品、一口價（件數）、材料、淨利、7 天低～高。掛單 2 件以下或 7 天內 25% 以上時間低於成本的不列，只寫幾項未列。材料以 AH 現價計，不扣手上的庫存。
 
-即時通知仍合併在每天兩則內。同一訊號經過兩輪有效快照確認離開條件後，才會在再次命中時提醒。整點報告區分可處理品項、近期低價試算的分解觀察和適合等待的價格變動。分解收益按材料掛價估算，材料缺成交證據時列觀察。新模式由 `DISCORD_MARKET_ALERTS` 控制。NPC 價差以 Battle.net 物品資料的售價確認，收集程序每輪最多查 24 個低價候選。
+整點報告區分可處理品項、近期低價試算的分解觀察和適合等待的價格變動。分解收益按材料掛價估算，材料缺成交證據時列觀察。主動建議由 `DISCORD_MARKET_ALERTS` 控制。NPC 價差以 Battle.net 物品資料的售價確認，收集程序每輪最多查 24 個低價候選。
 
 從已下載的 `auction-data` 目錄回放，可執行 `node scripts/collect-alert-trends.mjs --data <資料路徑>`。帶 `--hour <官方小時序號>` 可重播指定一輪，純回放只輸出摘要；加 `--depth <價階檔>`（`collect-auctions.py --depth-out` 寫的，或把 Reader 的 `/market-depth.json` 存成檔）會一起算製造利潤。部署順序是 Publisher 後接行情收集 workflow，再查狀態及整點報告預覽。
 
@@ -93,39 +93,25 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 啟用主動買賣建議時，Publisher 從[練功採買清單](leveling-ah.md#懲戒練功藥劑)的 `buy` 與 `watch` 取有缺口的藥劑。主角須達使用等級且庫存須新於 24 小時。力量、敏捷、護甲與食人妖之血沿用練功採買的同類庫存門檻與補貨數量。治療藥水按「救急」類目標計算。
 
-有缺口時，用三小時內的同輪官方價階與走勢判斷。單價須同時低於或等於近期低價基準及中位價的八成，該價須有貨且買得起。主動建議用近七日的日中位價計算低價基準（第 25 百分位）和中位價，至少需要五個有效日及 24 個有效小時。單輪跳價或確認仍在下跌的品項先觀察。即時補貨與其他買點共用每日兩則額度。
+有缺口時，用三小時內的同輪官方價階與走勢判斷。單價須同時低於或等於近期低價基準及中位價的八成，該價須有貨且買得起。主動建議用近七日的日中位價計算低價基準（第 25 百分位）和中位價，至少需要五個有效日及 24 個有效小時。單輪跳價或確認仍在下跌的品項先觀察。
 
-問某瓶是否會提醒時，先查 `get_my_ah_brief` 或本機練功採買的 `need`，再用 `discord-hourly-preview` 或 `discord-status` 查 Publisher 的行情與結果。實際投遞依下節核對。
+問某瓶是否值得補貨時，先查 `get_my_ah_brief` 或本機練功採買的 `need`，再用 `discord-hourly-preview` 查整點報告會怎麼列。
 
 ### 判讀通知狀態
 
-在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。看 `test` 確認是否啟用、`lastCheck` 看上次判斷、`budgetUsed` 看當天已使用或保留的買點額度。日期按台灣時間切換，時間戳是 UTC。若 `result` 為 `stale_or_missing_data`，用 `sources` 比對行情、歷史與庫存的時間。價階與歷史須在三小時內、庫存在 24 小時內，裝備升級另看角色裝備資料是否在 24 小時內。
-
-回答「今天怎麼沒收到」時先做唯讀查詢。若玩家沒指明哪種通知，一併報告整點報告與即時買點。
+在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。`hourlyOnly: true` 代表只更新整點報告，舊的 `lastCheck`、`priceWatch` 和 `budgetUsed` 屬於先前即時買點的紀錄。
 
 - **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。
-- **即時買點**。將 `lastCheck` 轉成台灣時間，依下表解讀 `result`，並報 `budgetUsed`。手機 Gemini 可用私人 `get_my_ah_brief` 複查目前機會；投遞與額度要以頻道訊息或相應的站主狀態欄位核對。
 - **抓行情時間**。`discord-status` 的 `collection` 是 AuctionClock：`snapshotAt` 上一份快照、`expectedAt` 下一份預計可讀的時間、`alarm` 下一次動作、`attempt` 重試次數、`result`（`waiting`、`dispatched`、`dispatch_failed`、`gave_up`）。見[系統架構](../../../../ARCHITECTURE.md)的行情段。
-
-| 上次檢查結果 | 怎麼回答 |
-| --- | --- |
-| `market_trends_pending` | 已有官方價階，等待同一輪的走勢摘要。指定價仍會照常判斷。 |
-| `no_new_match` | 這輪沒有新的買點。已提醒且仍持續低價的物品也會得到這個結果。 |
-| `daily_limit` | 有新買點，但當天兩則額度已用完或保留。隔天重新比價。 |
-| `data_unavailable`、`older_snapshot` | 本輪無法取得採買資料，或收到的快照比已處理的舊。以後續更新為準。 |
-| `sent`、`delivery_unknown` | 前者表示 Discord 已確認收件，後者保留額度以免重送。要判斷手機是否顯示通知，需看頻道與手機設定。 |
 
 初次串接時，在 Discord 指定頻道建立 Webhook，在 repo 根目錄執行 `npx wrangler secret put DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`，於提示貼上網址。部署 Publisher 後，以站主的推送憑證執行下列指令。
 
 | `owner_sync.py` 子命令 | 作用 |
 | --- | --- |
-| `discord-test` | 傳第一則測試。收到 Discord 訊息編號後開始檢查買點。測試獨立計數，已送達或送達未明時重跑都會保留原結果。 |
-| `discord-confirm-test` | 當狀態是 `delivery_unknown` 且站主已在指定頻道看到測試訊息時，記錄人工確認並啟用排程。此操作不發訊息。 |
-| `discord-check` | 立即重算一次，有新買點就會真的發送。同輪合併，每個台灣日最多兩則，持續命中只提醒一次。 |
 | `discord-hourly-preview` | 唯讀印出此刻的整點報告內容。 |
 | `discord-hourly` | 立刻改寫整點報告（內容沒變也改寫）；還沒有那則訊息時靜音新發。舊名 `discord-daily`、`discord-daily-preview` 仍可用。 |
 
-令狀需在 Publisher 的 `[vars]` 設定 `DISCORD_WRIT_ZONE`（繁中地圖名）與 `DISCORD_WRIT_MAX_PER_100_COPPER`（每 100 聲望最多付幾銅），重新部署後生效。兩欄留空時，令狀仍可透過 Gemini 主動查詢。若要停用 Discord 推播，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
+只更新整點報告時，舊指令 `discord-test`、`discord-confirm-test` 和 `discord-check` 只回傳狀態。若要停用整點報告，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
 
 ## 隱私
 

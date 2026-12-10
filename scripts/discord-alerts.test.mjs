@@ -317,6 +317,23 @@ test('整點報告首次靜音新發，之後改寫同一則；內容不變不�
   assert.deepEqual(f.hourly.map(([op]) => op), ['post', 'edit', 'edit']);
 });
 
+test('只更新整點報告時，有買點或呼叫舊指令都不會另外發訊息', async t => {
+  const f = dailyFixture(t, [{ ...potion, at: auctionAt }]);
+  f.server.env.DISCORD_HOURLY_ONLY = true;
+  f.server.post = () => assert.fail('不得另外發訊息');
+  assert.equal((await f.call('test')).hourlyOnly, true);
+  assert.equal((await f.call('hourly')).hourly.messageId, '901');
+  assert.match(f.hourly[0][1], /治療藥水 ×2/u);
+  assert.doesNotMatch(f.hourly[0][1], /即時提醒/u);
+
+  // An existing deployment can already have a confirmed test and a report ID.
+  f.store.get('alerts').test = 'sent';
+  assert.equal((await f.call('check')).lastCheck, null);
+  f.input.brief.inventoryAt = '2026-12-02T09:50:00+08:00';
+  assert.equal((await f.call('hourly')).hourly.messageId, '901');
+  assert.deepEqual(f.hourly.map(([op]) => op), ['post', 'edit']);
+});
+
 test('訊息被刪就重新靜音新發；明確拒收下次重試；同輪走勢未到先等，逾時照發', async t => {
   const f = dailyFixture(t);
   await f.call('test');
@@ -360,7 +377,7 @@ test('新資料列真正買點；庫存過期或來源故障都發有原因的�
   assert.doesNotMatch(f.messages.at(-1), /5銀|治療藥水 ×2/u);
 });
 
-test('每個排程都做買點檢查與整點報告備援，不再有 10:00 日報', async t => {
+test('排程更新整點報告，依通知設定決定是否另外檢查買點', async t => {
   const fired = [];
   const f = dailyFixture(t);
   const env = { ...f.server.env, DISCORD_ALERTS: { idFromName: () => 1, get: () => ({
@@ -371,6 +388,9 @@ test('每個排程都做買點檢查與整點報告備援，不再有 10:00 日�
     await publisher.scheduled({ cron, scheduledTime: Date.parse(time) }, env);
     assert.deepEqual(fired.splice(0), ['/check', '/hourly']);
   }
+  env.DISCORD_HOURLY_ONLY = true;
+  await publisher.scheduled({ cron, scheduledTime: Date.parse('2026-12-02T10:12:00+08:00') }, env);
+  assert.deepEqual(fired, ['/hourly']);
 });
 
 test('整點報告列已學配方淨利 ≥ 1 金，掛單少或常低於成本另計，Webhook 首發帶靜音旗標、之後 PATCH', async t => {

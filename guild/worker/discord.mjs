@@ -213,7 +213,8 @@ function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
     else lines.push('目前沒有符合條件的個人買點，這輪可以等。');
   }
   appendAddonScan(lines, gameScan, input?.nameOf);
-  const footer = ['即時提醒今日 ' + state.count + '/2（會響）；這則每小時改寫、不響',
+  const footer = [env.DISCORD_HOURLY_ONLY === true ? '這則每小時改寫、不響'
+    : '即時提醒今日 ' + state.count + '/2（會響）；這則每小時改寫、不響',
     '<' + guide + '>', '<' + disenchantGuide + '>'];
   const room = () => discordContentLimit - [...lines, ...footer].join('\n').length - 32;
   if (automatic) {
@@ -298,21 +299,23 @@ export class DiscordAlerts {
   async handle(path, force = false, expect = NaN, expectScan = NaN) {
     const now = Date.now();
     const db = this.storage;
+    const hourlyOnly = this.env.DISCORD_HOURLY_ONLY === true;
     const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
     if (state.day !== dayOf(now)) { state.day = dayOf(now); state.count = 0; }
-    const report = () => Response.json({ test: state.test, testAt: state.testAt ?? null, testConfirmedBy: state.testConfirmedBy ?? null, day: state.day,
+    const report = () => Response.json({ hourlyOnly, test: state.test, testAt: state.testAt ?? null, testConfirmedBy: state.testConfirmedBy ?? null, day: state.day,
       budgetUsed: state.count, lastCheck: state.lastCheck ?? null, result: state.result ?? null,
       lastDelivery: state.lastDelivery ?? null, sources: state.sources ?? null, disenchant: state.disenchant ?? null,
       priceWatch: state.priceWatch ?? null, recommendations: state.recommendations ?? null, hourly: state.hourly ?? null }, { headers: { 'Cache-Control': 'no-store' } });
     const save = async () => { await db.put('alerts', state); return report(); };
     if (path === '/status') return report();
     if (!this.env.DISCORD_WEBHOOK_URL) return new Response(null, { status: 503 });
+    if (hourlyOnly && ['/check', '/test', '/confirm-test'].includes(path)) return report();
     // The old daily report's commands now refresh the hourly report.
     if (path === '/daily') { path = '/hourly'; force = true; }
     if (path === '/daily-preview') path = '/hourly-preview';
     if (path === '/hourly' || path === '/hourly-preview') {
       const send = path === '/hourly';
-      if (send && state.test !== 'sent') return report();
+      if (send && !hourlyOnly && state.test !== 'sent') return report();
       const [snapshot, input, summary] = await this.notificationData();
       if (send && Number.isFinite(expect)) {
         const wanted = Math.floor(expect / 60_000);

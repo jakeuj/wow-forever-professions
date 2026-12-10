@@ -23,10 +23,14 @@ function validCrafts(crafts) {
       && (row.belowCost === null || (row.belowCost >= 0 && row.belowCost <= 1))));
 }
 
+function refreshDiscord(env, options) {
+  if (env.DISCORD_HOURLY_ONLY === true) return dispatchDiscord(env, 'hourly', options);
+  return Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly', options)]);
+}
+
 export default {
   async scheduled(controller, env) {
-    await Promise.all([collectAuctionIfNeeded(controller, env), dispatchDiscord(env, 'check'),
-      dispatchDiscord(env, 'hourly')]);
+    await Promise.all([collectAuctionIfNeeded(controller, env), refreshDiscord(env)]);
   },
 
   async fetch(request, env, ctx) {
@@ -48,8 +52,7 @@ export default {
       const result = await ownerSnapshotResponse(request, env, headers);
       if (result.ok && request.method === 'PUT') {
         const { addonScanAt } = await result.clone().json();
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
-          dispatchDiscord(env, 'hourly', { expectScan: Date.parse(addonScanAt) })]));
+        ctx?.waitUntil(refreshDiscord(env, { expectScan: Date.parse(addonScanAt) }));
       }
       return result;
     }
@@ -87,8 +90,7 @@ export default {
         if (!validCrafts(snapshot.crafts)) delete snapshot.crafts;
         await env.SNAPSHOTS.put('market-alert-trends', JSON.stringify(snapshot),
           { expiration: Math.floor((stamp + MARKET_LIFETIME) / 1000) });
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
-          dispatchDiscord(env, 'hourly', { expect: snapshot.updatedAt })]));
+        ctx?.waitUntil(refreshDiscord(env, { expect: snapshot.updatedAt }));
       }
       return new Response(null, { status: 204, headers });
     }
@@ -118,8 +120,7 @@ export default {
       const previous = await env.SNAPSHOTS.get(key, 'json');
       if (!(marketExpiry(previous) > now && Date.parse(previous.updatedAt) >= stamp)) {
         await env.SNAPSHOTS.put(key, JSON.stringify(snapshot), { expiration: Math.floor(expires / 1000) });
-        ctx?.waitUntil(Promise.all([dispatchDiscord(env, 'check'),
-          dispatchDiscord(env, 'hourly', { expect: snapshot.updatedAt }), scheduleCollection(env, snapshot.updatedAt)]));
+        ctx?.waitUntil(Promise.all([refreshDiscord(env, { expect: snapshot.updatedAt }), scheduleCollection(env, snapshot.updatedAt)]));
       }
       return new Response(null, { status: 204, headers });
     }

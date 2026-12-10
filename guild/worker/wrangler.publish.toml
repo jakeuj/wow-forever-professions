@@ -9,11 +9,12 @@ id = "41656027e480400dbba01b2fa114d68c"
 
 # The AuctionClock Durable Object dispatches each collection from the last snapshot's time. The
 # cron at :12, :27, :42 and :57 is the fallback (a snapshot 15 minutes overdue) and also runs the
-# Discord deal check and the hourly report's refresh.
+# Discord hourly report's refresh.
 [triggers]
 crons = ["12,27,42,57 * * * *"]
 
 [vars]
+DISCORD_HOURLY_ONLY = true
 DISCORD_MARKET_ALERTS = true
 DISCORD_PRICE_WATCH = { id = 23203, name = "熱情聖契", maxCopper = 750000 }
 

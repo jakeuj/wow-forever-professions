@@ -31,7 +31,7 @@ flowchart TD
     K -->|"官方價階、站主庫存與裝備"| D
     H -->|"七天掛價"| D
     J -.->|"同輪走勢，用於主動買賣建議"| D
-    D -->|"整點報告改寫同一則（不響）；即時提醒每日最多兩則"| C["指定的私人 Discord 頻道"]
+    D -->|"靜音改寫同一則整點報告"| C["指定的私人 Discord 頻道"]
     F --> V["手機瀏覽器"]
     G -->|"專案 wow-forever skill"| L["本機 Codex、Claude Code、Antigravity"]
     S --> L
@@ -107,11 +107,11 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 
 ## 手機情報優化順序
 
-手機可以在 Gemini 主動查價。站主也能在指定的 Discord 頻道收到個人買點。各來源的新鮮度與自動同步仍有以下改善空間。
+手機可以在 Gemini 主動查價，站主也能在指定的 Discord 頻道查看整點報告。各來源的新鮮度與自動同步仍有以下改善空間。
 
 1. **先看得出資料落後在哪裡。** 建議新增唯讀私人 MCP 工具 `get_my_data_status`，列出行情、庫存、裝備、星號、專業與任務的來源時間，以及各自可做的更新動作。本機在偵測存檔寫完後合併短時間內的變更，僅於相關資料變動時排一次同步。失敗可重試，跨機器沿用逐段保留新檔的規則。驗收用兩台電腦先後推送，並讓手機在電腦關機後再查一次。
-2. **收新快照就重算買賣建議。** Publisher 在收到官方價階、同輪走勢摘要、私人存檔或每 15 分鐘排程時檢查。主動模式從可穿的裝備、團本耗材、鍛造缺料與可交易庫存找機會，即使星號清單為空也會評估。用近期掛價、掛量與時段變化區分短期震盪和連續漲跌，再判斷要買、提早補貨、先賣一部分或觀望。個人判斷採用 24 小時內的庫存與裝備，熱情聖契的 75 金指定價只看官方價階。固定品項也可隨時用 `check_price_alerts` 查價。[買賣判斷](market/alert-recommendations.mjs) · [通知篩選](guild/worker/discord.mjs)
-3. **Discord 主動提醒，Gemini 隨時追問。** Publisher 用 Worker secret 裡的 Webhook 把同輪即時訊號合成一則訊息。Durable Object 在送出前先保存訊號及額度，同一訊號持續符合條件時只提醒一次，每個台灣日最多兩則即時提醒。第一則串接測試獨立計數。若 Discord 收件狀態不明，保留該筆以免重發。手機可開訊息裡的行情頁複查，也可以直接問 Gemini。Gemini 每日摘要另由帳戶安排。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook) · [Gemini 排程通知](https://support.google.com/gemini/answer/16316416)
+2. **收新快照就重算買賣建議。** Publisher 在收到官方價階、同輪走勢摘要、私人存檔或每 15 分鐘排程時檢查。主動模式從可穿的裝備、團本耗材、鍛造缺料與可交易庫存找機會，即使星號清單為空也會評估。用近期掛價、掛量與時段變化區分短期震盪和連續漲跌，再判斷要買、提早補貨、先賣一部分或觀望。個人判斷採用 24 小時內的庫存與裝備，熱情聖契的 75 金指定價只看官方價階。固定品項也可隨時用 `check_price_alerts` 查價。[買賣判斷](market/alert-recommendations.mjs)
+3. **Discord 只更新整點報告。** 正式 Publisher 設定 `DISCORD_HOURLY_ONLY = true`，透過同一組 Webhook 改寫原訊息。手機可開報告裡的行情頁複查，也可以直接問 Gemini。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook)
 
 整點報告取代原本 10:00 的日報：每份新快照與同輪走勢到齊後，Publisher 改寫頻道裡同一則訊息（第一則以靜音旗標發出，之後只改寫，手機不響）。報告以官方快照標記時間與預計下一份，列常用品最低單價、指定價、主動買賣建議與已學配方淨利 ≥ 1 金的成品。賣出建議加總各部落角色的可交易庫存，逐項寫出在哪隻角色的哪裡。私人存檔同步後也會改寫；內容沒變就不動。走勢逾時 15 分鐘未到時照發不含建議的版本，行情無法讀取或角色庫存過期時寫出缺少的資料。這台 Mac 可用 `owner_sync.py autosync install` 在每次 `/reload` 後自動同步存檔。
 
@@ -123,23 +123,23 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 
 ## 維護與驗證紀錄
 
-| 常見情境 | 手機查詢怎麼答 | 個人採買通知的預期行為 |
+| 常見情境 | 手機查詢怎麼答 | 整點報告的預期行為 |
 | --- | --- | --- |
-| 行情新，銀行還是昨天的 | 報兩個時間，列出舊庫存與當前單價 | 缺額待確認，暫緩提醒 |
-| 電腦關機 | 查雲端行情及最後存檔，說明各來源時間 | 依來源有效性判斷，關機本身不觸發通知 |
+| 行情新，銀行還是昨天的 | 報兩個時間，列出舊庫存與當前單價 | 列當前價與過期庫存狀態 |
+| 電腦關機 | 查雲端行情及最後存檔，說明各來源時間 | 繼續用雲端行情更新 |
 | 遊戲星號還沒同步 | 提示開 AH、寫檔並推送，其他商品仍可直接查名 | 主動模式仍會依行情與庫存評估推薦 |
 | 官方價階先到，走勢尚未更新 | 仍可查當前價階 | 主動建議等同輪摘要，指定價照常檢查 |
-| 同個裝備連續兩輪都便宜 | 兩次查詢都可報最新掛價 | 整段連續命中只發一次 |
-| 這輪庫存已足或售價過高 | 回「這輪可以等」，指定品項可查等待價 | 沒有新機會，Discord 略過 |
+| 同個裝備連續兩輪都便宜 | 兩次查詢都可報最新掛價 | 在原訊息顯示新一輪的結果 |
+| 這輪庫存已足或售價過高 | 回「這輪可以等」，指定品項可查等待價 | 依本輪資料列可處理或宜觀望的品項 |
 
 | 驗證層 | 最近一次驗證狀態（台灣時間） | 如何重驗 |
 | --- | --- | --- |
 | 正式 Reader 與私人 MCP | 已驗證。公開 `tools/list` 列五個工具，私人列八個。私人 `get_my_ah_brief` 的星號查詢成功，含分開的庫存、星號與行情時間 | 對正式 Reader 執行公開與私人唯讀呼叫，各比對工具清單。私人回應只在私人環境檢查。 |
 | 手機網頁入口 | 公開工具收在手機查價與攻略，Gemini 問法與同步步驟收在站主筆記 | 從攻略開查價指南，從頁尾站主筆記開同步步驟。核對問法複製與剪貼簿手動備援。 |
 | 手機 Gemini App | 待帳戶實機確認 | 要求 Gemini 查磁石庫存與存檔時間，確認實際使用「黎明之劍」的私人工具。只回公開現價，就先檢查連接器帳戶與授權。 |
-| 個人機會推播 | 正式 Publisher 已啟用，站主確認指定 Discord 頻道收到測試。持續命中、空結果、過期資料與單日上限已通過自動測試。手機鎖屏到達與 Gemini 背景摘要待實機確認 | 用 `owner_sync.py discord-status` 查上次檢查與當日額度。對照指定頻道及手機通知設定。 |
-| 主動買賣建議與指定價 | 2026-12-03 18:49 正式 Publisher 已部署。`discord-status` 有 `recommendations`（18:47 快照，觀察 33 項、即時 2 項，賣出列寫出角色與位置）與 `priceWatch` | 用 `discord-status` 核對摘要與指定價，`discord-hourly-preview` 預覽整點報告。 |
+| Discord 單則更新 | 2026-12-10 正式 Publisher 已部署。自動測試確認命中買點時只更新原訊息。 | 用 `owner_sync.py discord-status` 核對 `hourlyOnly` 和 `hourly.messageId`。 |
+| 主動買賣建議與指定價 | 整點報告列出主動建議及指定價。賣出列寫出角色與存放位置。 | 用 `discord-hourly-preview` 核對行情與報告內容。 |
 | 整點報告與依快照抓行情 | 2026-12-03 18:49 首次靜音發出，18:51 依 18:47 快照與 18:36 存檔改寫同一則，含已學配方淨利。`AuctionClock` 已排 19:48:07 派工，alarm 實際派工待下一輪確認 | `discord-status` 的 `hourly`（`messageId`、`snapshotAt`、`at`）與 `collection`（`snapshotAt`、`expectedAt`、`result`），對照頻道裡的「部落 AH 整點報告」。 |
-| 這台 Mac 自動同步存檔 | 2026-12-03 18:52 安裝 LaunchAgent，以 `launchctl kickstart` 手動觸發一次，推送成功（exit 0）。遊戲內 `/reload` 觸發待實機確認 | `owner_sync.py autosync status` 看執行次數與最後幾行紀錄，再對照 `discord-status` 的 `sources.inventoryAt`。 |
+| 這台 Mac 自動同步存檔 | 2026-12-03 18:52 安裝 LaunchAgent，以 `launchctl kickstart` 手動觸發一次，推送成功（exit 0）。遊戲內 `/reload` 觸發待實機確認 | `owner_sync.py autosync status` 看執行次數與最後幾行紀錄，再對照 `discord-status` 的 `hourly.inventoryAt`。 |
 
 改工具時先同步 Worker 的工具清單與手機 skill；改價格時效時一起核對網站、MCP 與此表。Pages、Reader、Publisher 有各自的發布入口。[部署方式與驗證指令](README.md#驗證)
