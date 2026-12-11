@@ -168,8 +168,14 @@ python scripts/auction_gear.py --spec ret --character 名字-姓氏 --candidates
 1. **確認這套天賦。** 在 `specialization_groups` 找懲戒所在組，讀 `is_active`、`spent_points` 及每個 `talent_rank`。照玩家最新確認的配點基準算，若軍械庫仍停在較舊的點數，附兩邊時間。懲戒與防護分別取各自的配點。若登出時啟用防護，核對雙手武器和懲戒裝是否在背包。分別標出天賦、穿著和拍賣資料的台灣時間。
 2. **按等級、點數與日常增益估值。** 依[智力、力量與普攻換算](#智力力量與普攻換算)比較普攻、法傷與續航。讀 `local.md` 或玩家指定的祝福，換裝前後套用相同增益。力量祝福的固定攻強在同武器下的換裝差額會抵銷，已有祝福的面板直接使用。王者祝福要反映在換裝後的主要屬性，再用有效力量和智力算差額。候選 JSON 的 `weights` 是腳本依角色等級換好的攻強當量權重（`weights_source` 註明來源），命中與致命一擊已換成每 1% 的值，可直接乘提示框差額。
 3. **逐部位找替換。** 候選 JSON 的 `owned` 包含穿著、背包、銀行及信箱。用 `where=equipped` 對照軍械庫的實穿欄位，兩邊裝備不同時採用較新紀錄。先列出實穿到已有裝備的免費升級，再把同部位的掛單和可立即換上的最佳持有裝比較。依[裝備本體屬性](#智力力量與普攻換算)算差額，馬刺等功能另列。兩枚戒指或兩件飾品要指出換哪一格，並核對唯一裝備限制。留意信箱裡下一級能穿的裝。
-4. **重排掛單。** `offers` 保留指定等級範圍、插件有收錄且讀得到提示框的候選，含低分特效裝。選入建議和匯入行前，逐件核對 `subclass` 是否符合角色的護甲偏好。用 `tooltip` 核對專業／職業需求、直接法傷、限定神聖傷害和套裝啟用條件。雙手武器比較秒傷、單下傷害、速度和擊中效果。特效另看觸發條件、冷卻與目標類型，例如[聖力手套對不死生物的懲擊](https://www.wowhead.com/forever/tw/spell=1330855)。推薦薄甲時列出會損失的耐力與護甲。
+4. **重排掛單。** `offers` 保留指定等級範圍、插件有收錄且讀得到提示框的候選，含低分特效裝。選入建議和匯入行前，逐件核對 `subclass` 是否符合角色的護甲偏好。用 `tooltip` 核對專業／職業需求、直接法傷、限定神聖傷害和套裝啟用條件。雙手武器依[武器詞綴與秒傷](#武器詞綴與秒傷)比較秒傷、單下傷害、速度和擊中效果。特效另看觸發條件、冷卻與目標類型，例如[聖力手套對不死生物的懲擊](https://www.wowhead.com/forever/tw/spell=1330855)。推薦薄甲時列出會損失的耐力與護甲。
 5. **報換裝差額和買價。** 每件懲戒升級寫換下哪件、普攻每刀與每秒增減、法傷差與喝水取捨。以底名供搜尋，附後綴和單件買價。提示框只顯示英文時，依同一物品 ID 查軍械庫或 DungeonsForeverGear 繁中名稱。`price` 是銅幣，`units_at_price` 是同一組掛單在最低價的件數，`units` 是該組總件數。`units_at_price` 為空時只報最低價與總掛單量。依每筆 `price_source` 標明行情時間，掃描無法確認後綴而回退至 API 時，該後綴用 API 快照時間。總花費只加實際建議一起買的物品。
+
+### 武器詞綴與秒傷
+
+1. **核對同一張掛單。** 用物品 ID、`bonus_lists` 和一口價確認詞綴，再比對物品等級、傷害區間及速度。有該掛單的台服遊戲內提示框或截圖時，以它為準。按 `(最低傷害 + 最高傷害) ÷ (2 × 速度)` 核算武器秒傷，再用[普攻換算](#智力力量與普攻換算)列出攻強、每刀與白字秒傷差額。
+2. **確認法系詞綴是否降低武器傷害。** `ItemBonus.Type = 54` 的詞綴會降低武器傷害。Wowhead 的詞綴提示框可能已顯示正確法傷，傷害區間卻沿用底武。用 `auction_gear.py --candidates` 回傳的 `dps` 和 `tooltip`，兩者已按[武器傷害資料](../data/caster-weapon-damage.json)校正。資料缺該武器或物品等級對不上時，等該掛單的遊戲內提示框確認後再排入升級及購物清單。 [ItemBonus 類型定義](https://github.com/wowsims/forever/blob/v1.0.37/tools/database/dbc/enums.go) · [武器傷害計算](https://github.com/wowsims/forever/blob/v1.0.37/tools/database/dbc/item_damage.go)
+3. **更新與驗證。** 用對應客戶端 build 的 `ItemBonus` 表，取 `Type = 54` 的 `ParentItemBonusListID`。武器傷害區間取 WoWSims `db.json` 和 `leftover_db.json` 的 `scalingOptions["0"].reducedCasterWeaponDamage`，對齊物品等級與速度。以 2026-12-11 台服 PvP 部落為例，導魔師之斷脊者（`15264 / 12909`）是 80–120、速度 3.10，重算 32.26 秒傷，遊戲顯示 32.3。野熊之斷脊者（`15264 / 12722`）是 107–162、速度 3.10，約 43.39 秒傷。更新後跑 `python3 -m unittest scripts.test_auction_gear`，再跑一次練功採買核對買點。 [永恆 1.60.1.71346 的 ItemBonus](https://wago.tools/db2/ItemBonus/csv?build=1.60.1.71346&locale=zhTW) · [WoWSims 武器資料](https://github.com/wowsims/forever/tree/v1.0.37/assets/database)
 
 ### 懲戒騎洗點與換裝
 

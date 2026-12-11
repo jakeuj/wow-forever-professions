@@ -28,6 +28,13 @@ RING = {
                '<span><!--stat7-->+7 耐力</span><br><span><!--stat6-->+5 精神</span></td></tr></table>'
                '<table><tr><td>\x08需要等級 39<br><span class="q2">裝備：+<!--rtg38-->20點攻擊強度。</span></td></tr></table>',
 }
+BACKBREAKER = {
+    "name": "斷脊者", "quality": 2,
+    "tooltip": '<b class="q2">斷脊者 導魔師之</b><br>物品等級：<!--ilvl-->56<br>'
+               '<!--dmg-->107 - 162傷害<br>速度 <!--spd-->3.10<br>'
+               '<!--dps-->（每秒傷害43.39）<br>+18 耐力<br>+12 精神<br>需要等級 51<br>'
+               '裝備：使魔法法術和效果造成的傷害和治療效果最多提高48點。',
+}
 
 # A Forever-new quest reward missing from DungeonsForeverGear's table (2026-12-07): the bind text
 # and the slot join into one line, the subclass follows. The shield writes 盾, the table 盾牌.
@@ -59,6 +66,22 @@ class TooltipTest(unittest.TestCase):
         self.assertEqual((item["req"], item["dps"]), (39, 41.96))
         self.assertEqual(item["stats"], {"STR": 10, "AGI": 9})
         self.assertEqual(len(item["effects"]), 1)  # the on-hit proc is listed, not scored
+
+    def test_backbreaker_uses_the_damage_for_its_caster_suffix(self):
+        item = parse_tooltip(BACKBREAKER, include_tooltip=True, item_id=15264, bonus=(12909,))
+        self.assertAlmostEqual(item["dps"], 100 / 3.1, places=2)
+        self.assertEqual(item["stats"], {"STA": 18, "SPI": 12, "SP": 48})
+        self.assertIn("80 - 120傷害", item["tooltip"])
+        self.assertIn("（每秒傷害32.26）", item["tooltip"])
+        weights, _ = ret_weights(51)
+        self.assertLess(score(item, weights, "Two-Hand"), 563.8)  # equipped Stoneraven
+
+    def test_caster_damage_correction_requires_a_matching_weapon(self):
+        physical = parse_tooltip(BACKBREAKER, item_id=15264, bonus=(12722,))
+        self.assertEqual(physical["dps"], 43.39)
+        self.assertIsNotNone(parse_tooltip(RING, item_id=13095, bonus=(12909,)))
+        other_level = dict(BACKBREAKER, tooltip=BACKBREAKER["tooltip"].replace("-->56", "-->57"))
+        self.assertIsNone(parse_tooltip(other_level, item_id=15264, bonus=(12909,)))
 
     def test_required_level_after_control_character_and_equip_ap(self):
         item = parse_tooltip(RING)

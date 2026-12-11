@@ -22,7 +22,8 @@ Slot, armor type and a first level filter come from DungeonsForeverGear's zhTW
 Data_Gear.lua; a worn item the table lacks (Forever-new quest rewards) takes them from its
 tooltip so the baseline still counts it. Stats come from Wowhead Forever tooltips (?bonus= for random stats),
 cached under <temp>/wow-forever-site-cache/wowhead-tooltip; the official item API
-answers 404 for most items older than Forever.
+answers 404 for most items older than Forever. For bonus lists flagged by ItemBonus
+type 54, use the corresponding Forever caster weapon damage range before scoring.
 
 Scores are per-spec weights (SPECS). ret counts attack-power equivalents (1 Str = 2 AP)
 from measured stat weights that depend on the level: below 60, SixtySim's solo-questing
@@ -55,6 +56,10 @@ API = "https://tw.api.blizzard.com/data/wow/ruleset/1/auctions/113?namespace=dyn
 WOWHEAD = "https://nether.wowhead.com/{env}/tw/tooltip/item/{id}"
 USER_AGENT = "Mozilla/5.0 (compatible; wow-forever-professions-skill)"
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+CASTER_WEAPON_DAMAGE = json.loads(
+    (Path(__file__).resolve().parents[1] / "data" / "caster-weapon-damage.json").read_text(encoding="utf-8")
+)
+REDUCED_DPS_BONUSES = frozenset(CASTER_WEAPON_DAMAGE["reducedDpsBonusIds"])
 CLASS_IDS = {1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 7: "SHAMAN",
              8: "MAGE", 9: "WARLOCK", 11: "DRUID"}
 
@@ -180,7 +185,7 @@ def tooltip_lines(markup):
     return [line.strip() for line in text.split("\n") if line.strip()]
 
 
-def parse_tooltip(payload, include_tooltip=False):
+def parse_tooltip(payload, include_tooltip=False, *, item_id=None, bonus=()):
     """Name, quality, required level, armor, weapon DPS, stats and unscored effects of one tooltip."""
     markup = (payload or {}).get("tooltip") or ""
     if not markup:
@@ -195,13 +200,14 @@ def parse_tooltip(payload, include_tooltip=False):
     # The auction house search matches the base name (銀石項鏈), not the suffixed one (猛虎之銀石項鏈).
     out = {"name": name, "search": search, "quality": payload.get("quality"), "req": 0, "armor": 0, "dps": None,
            "random": any("隨機附魔" in line for line in lines), "stats": {}, "effects": []}
-    if include_tooltip:
-        out["tooltip"] = lines
+    item_level = None
     for line in lines:
         if re.match(r"^\(\d+\)\s*組合\s*[:：]", line):
             continue  # conditional set bonus; the full tooltip retains it for loadout comparisons
         if m := re.match(r"需要等級\s*(\d+)", line):
             out["req"] = int(m.group(1))
+        elif m := re.match(r"物品等級\s*[:：]\s*(\d+)", line):
+            item_level = int(m.group(1))
         elif m := re.match(r"^(\d+)\s*護甲$", line):
             out["armor"] = int(m.group(1))
         elif m := re.search(r"每秒傷害\s*([\d.]+)", line):
@@ -215,6 +221,17 @@ def parse_tooltip(payload, include_tooltip=False):
                 matched = True
         if not matched and line.startswith(EFFECT):
             out["effects"].append(line)
+    if out["dps"] is not None and REDUCED_DPS_BONUSES.intersection(bonus):
+        damage = CASTER_WEAPON_DAMAGE["weapons"].get(str(item_id))
+        if not damage or item_level != damage[0]:
+            return None  # The base damage would overrate this variant.
+        _, speed, low, high = damage
+        out["dps"] = round((low + high) / (2 * speed), 2)
+        if include_tooltip:
+            lines = [re.sub(r"^\d+(?:\s*[-–]\s*\d+)?\s*傷害$", f"{low} - {high}傷害", line) for line in lines]
+            lines = [re.sub(r"(?<=每秒傷害)\s*[\d.]+", f"{out['dps']:g}", line) for line in lines]
+    if include_tooltip:
+        out["tooltip"] = lines
     return out
 
 
@@ -678,10 +695,11 @@ def analyze(args):
         random = is_random(item_id)
         if random and not bonus:
             return None  # stats unknown without the suffix
-        data = tips.get((item_id, bonus if random else ()))
-        parsed = parse_tooltip(data, include_tooltip=candidates)
+        item_bonus = bonus if random else ()
+        data = tips.get((item_id, item_bonus))
+        parsed = parse_tooltip(data, include_tooltip=candidates, item_id=item_id, bonus=item_bonus)
         if parsed:
-            parsed["id"], parsed["bonus"] = item_id, (bonus if random else ())
+            parsed["id"], parsed["bonus"] = item_id, item_bonus
             if candidates:
                 slot, sub, _ = fits(item_id)
                 parsed.update(slot=slot, subclass=sub)
