@@ -1,4 +1,5 @@
 import { levelingBrief } from './leveling-brief.mjs';
+import { gearCostText } from './gear-cost.mjs';
 import { FAV_KEY } from './favorites.mjs';
 import { categories } from './leveling-guide.mjs';
 import { zones } from './leveling-supplies.mjs';
@@ -12,7 +13,8 @@ function itemRow(row) {
   const box = element('details');
   const title = element('summary');
   const action = row.quantity ? '買 ' + row.quantity + ' 個，共 ' + cash(row.total) : row.status;
-  title.append(element('strong', row.name), element('span', action), element('small', '現價 ' + cash(row.low) + ' · 單價上限 ' + cash(row.limit)));
+  const pricing = row.category === '裝備' ? gearCostText(row) : '現價 ' + cash(row.low);
+  title.append(element('strong', row.name), element('span', action), element('small', pricing + ' · 單價上限 ' + cash(row.limit)));
   box.append(title, element('p', row.purpose + (row.minutes ? ' · ' + row.minutes + ' 分鐘，每小時 ' + cash(row.hourly) : '')));
   const h = row.history;
   box.append(element('p', '七天中位 ' + cash(h.median) + ' · 有貨 ' + h.days + ' 天，' + h.samples + ' / ' + h.observed + ' 次快照。'
@@ -40,7 +42,7 @@ function supplySection(output, title, rows, unit) {
   }
 }
 
-export function mountLevelingPanel(record, names, getStars) {
+export function mountLevelingPanel(record, names, getStars, vendorPrices) {
   const form = document.querySelector('#leveling-filters');
   const output = document.querySelector('#leveling-results');
   const status = document.querySelector('#leveling-status');
@@ -62,7 +64,8 @@ export function mountLevelingPanel(record, names, getStars) {
       const low = series?.at(-1)?.[1];
       return { ladder: count && low ? [[low, count]] : [], depthUnknown: true, at: record?.updatedAt, source: 'api' };
     };
-    const brief = levelingBrief({ level, zone: form.elements.zone.value, category, record, pick, nameOf, stars });
+    const brief = levelingBrief({ level, zone: form.elements.zone.value, category, record, pick, nameOf, stars,
+      vendorSellOf: id => vendorPrices.get(id) });
     output.replaceChildren();
     status.textContent = (snapshot ? quoteLabel(snapshot) : '價階待更新，可先看歷史低價。') + ' · 依選擇的等級估算，未扣個人庫存。';
     if (!['木箱', '令狀'].includes(category)) {

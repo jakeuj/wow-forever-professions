@@ -10,8 +10,8 @@ const minutes = count => new Date(now - count * 60_000).toISOString();
 const KEY = 'synthetic-mcp-key';
 const PUSH = 'synthetic-push-token';
 
-const catalog = { fields: ['id', 'name', 'quality'],
-  items: [[2, '測試草', 1], [4, '測試礦石', 1], [5, '測試錠', 1], [8, '測試布', 1], [9966, '測試鎧甲', 2]] };
+const catalog = { fields: ['id', 'name', 'quality', 'vendorSellCopper'],
+  items: [[2, '測試草', 1], [4, '測試礦石', 1], [5, '測試錠', 1, 350], [8, '測試布', 1], [9966, '測試鎧甲', 2, 20000]] };
 
 function market(at = minutes(50)) {
   return { schema: 1, region: 'tw', ruleset: 1, house: 113, source: 'official', updatedAt: at,
@@ -275,8 +275,13 @@ test('get_gear_upgrades：官方 API 較新時逐項附目前官方價', async (
   const [plan] = data.specs;
   assert.deepEqual([plan.listings.atTaipei, plan.character.label, plan.slots.length], ['2026-11-24 09:20', 'Syndicator', 1]);
   assert.match(plan.apiRecheck.note, /apiNow/u);
-  assert.deepEqual(plan.slots[0].now.map(offer => offer.apiNow),
-    [{ minPriceCopper: 1000, minPriceText: '10.00s', units: 4 }, { listed: false }, null]);
+  const [fixed, gone, random] = plan.slots[0].now;
+  assert.deepEqual(fixed.apiNow, { minPriceCopper: 1000, minPriceText: '10.00s', units: 4,
+    buyoutCopper: 1000, vendorSellCopper: 350, netCostCopper: 650 });
+  assert.equal(fixed.netCostCopper, 550);
+  assert.deepEqual(gone.apiNow, { listed: false });
+  assert.equal(random.netCostCopper, 40000);
+  assert.equal(random.apiNow, null);
   // Listings newer than the official snapshot need no recheck.
   const current = setup({ 'market-depth': market(minutes(150)) });
   const plain = await call('get_gear_upgrades', {}, current);
@@ -285,6 +290,15 @@ test('get_gear_upgrades：官方 API 較新時逐項附目前官方價', async (
   assert.equal(plain.specs[0].slots.length, 2);
   assert.match((await call('get_gear_upgrades', { spec: 'holy' }, current)).error, /ret/u);
   assert.match((await call('get_gear_upgrades', {}, setup({ [OWNER_KEY]: { ...owner(), gear: null } }))).error, /owner_sync/u);
+});
+
+test('手機練功快訊依核對過的價階回傳裝備三個金額', async () => {
+  const ctx = setup({ 'market-depth': market(minutes(7)) });
+  const result = await call('get_my_ah_brief', { category: '裝備' }, ctx);
+  const row = result.watch.find(entry => entry.id === 5);
+  assert.deepEqual([row.buyoutCopper, row.vendorSellCopper, row.netCostCopper], [1000, 350, 650]);
+  const random = result.watch.find(entry => entry.id === 9966);
+  assert.equal(random.netCostCopper, null);
 });
 
 test('練功快訊只供私人 MCP，星號尚未同步時仍能分辨已知及缺資料', async () => {

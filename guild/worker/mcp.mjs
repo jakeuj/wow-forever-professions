@@ -5,6 +5,7 @@ import { marketExpiry } from './snapshots.mjs';
 import { SOURCE_LABELS, addonScanBrief, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
 import { guildDataOrigin } from '../data-source.mjs';
 import { characterSlug, classNames } from '../../players/model.mjs';
+import { gearCost, vendorSellPrices } from '../../market/gear-cost.mjs';
 import { priceAt } from '../../market/model.mjs';
 import { buyFromDepth } from '../../market/quotes.mjs';
 import { categories } from '../../market/leveling-guide.mjs';
@@ -185,11 +186,12 @@ function randomFields(owner, id) {
 
 const normalized = text => text.normalize('NFKC').trim().toLowerCase();
 
-function prepareCatalog({ fields, items }) {
+function prepareCatalog(catalog) {
+  const { fields, items } = catalog;
   const [id, name, quality] = ['id', 'name', 'quality'].map(field => fields.indexOf(field));
   const rows = items.filter(row => typeof row[name] === 'string')
     .map(row => ({ id: row[id], name: row[name], junk: row[quality] === 0, key: normalized(row[name]) }));
-  return { rows, byId: new Map(rows.map(row => [row.id, row])) };
+  return { rows, byId: new Map(rows.map(row => [row.id, row])), vendorPrices: vendorSellPrices(catalog) };
 }
 
 function itemId(query) {
@@ -542,17 +544,27 @@ async function getGearUpgrades(ctx, args) {
     throw new ToolError(`spec 必須是 ${names.join('、')} 其中一個。`);
   }
   const slot = textArg(args.slot, 'slot', 10);
-  const market = await readMarket(ctx).catch(() => null);
+  const [market, catalog] = await Promise.all([
+    readMarket(ctx).catch(() => null),
+    cachedJson(ctx, ctx.marketUrl, CATALOG_TTL, prepareCatalog).catch(() => null),
+  ]);
   const specs = (args.spec ? [args.spec] : names).map(name => {
     const plan = gear.specs[name];
     const listedAt = plan.listings?.at;
     const recheck = market && Date.parse(market.updatedAt) > Date.parse(listedAt);
     const now = offer => {
-      if (!recheck) return offer;
-      if (Array.isArray(offer.bonus) && offer.bonus.length) return { ...offer, apiNow: null };
+      const priceAt = offer.priceAt ?? listedAt;
+      const random = offer.bonus?.length > 0;
+      const catalogValue = catalog?.vendorPrices.get(offer.id);
+      const vendorSell = random && offer.vendorSellCopper != null
+        ? offer.vendorSellCopper : catalogValue ?? offer.vendorSellCopper;
+      const priced = { ...offer, priceAt, ...gearCost(offer.priceCopper, vendorSell) };
+      if (!recheck) return priced;
+      if (random) return { ...priced, apiNow: null };
       const ladder = ladderOf(market, offer.id);
       const listed = ladder.length > 0;
-      return { ...offer, apiNow: listed ? { minPriceCopper: ladder[0][0], minPriceText: moneyText(ladder[0][0]), units: units(ladder) }
+      return { ...priced, apiNow: listed ? { minPriceCopper: ladder[0][0], minPriceText: moneyText(ladder[0][0]), units: units(ladder),
+        ...gearCost(ladder[0][0], vendorSell) }
         : unreadable(market, offer.id) ? null : { listed: false } };
     };
     const slots = (Array.isArray(plan.slots) ? plan.slots : [])
@@ -603,7 +615,7 @@ async function buildOwnerBrief(ctx, category, zone, done) {
     return { ...quote, ladder: quote?.ladder || [], at: view?.sources.find(s => s.kind === quote.source)?.at ?? null };
   };
   const brief = levelingBrief({ record, pick, owner, character, zone, category, done, privateView: true, now: ctx.now(),
-    nameOf: id => catalog?.byId.get(id)?.name || String(id) });
+    nameOf: id => catalog?.byId.get(id)?.name || String(id), vendorSellOf: id => catalog?.vendorPrices.get(id) });
   return { brief, character, owner, nameOf: id => catalog?.byId.get(id)?.name,
     sources: view?.header.sources ?? [], marketAt: view?.updatedAt ?? null };
 }
@@ -697,14 +709,16 @@ const ownerTools = new Map([
   } }],
   ['get_gear_upgrades', { run: getGearUpgrades, definition: {
     description: '站主主角色在部落拍賣場可買的裝備升級：每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
-      + '附分數增加、價格、件數與屬性。站主上傳時依完整掃描與 Syndicator 算好；官方 API 較新時逐項附目前官方價。只在站主私人網址提供。',
+      + '附分數增加、一口價、商人回收價、使用淨成本、件數與屬性。官方 API 較新時逐項附目前官方價。只在站主私人網址提供。',
     inputSchema: { type: 'object', properties: {
       spec: { type: 'string', description: '專精代號，例如 ret（懲戒）、prot（防護）；省略時全部。' },
       slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
     } },
   } }],
   ['get_my_ah_brief', { compact: true, run: getMyAhBrief, definition: {
-    description: '主角色練功 AH 快訊。依已學、庫存、金額、星號、地區及七天低價算最多五筆採買與停買價。木箱算貢獻點，令狀算聲望。金額單位銅。',
+    description: '主角色練功 AH 快訊。依已學、庫存、金額、星號、地區及七天低價算最多五筆採買與停買價。'
+      + '裝備列核對到的 AH 一口價 buyoutCopper、商人回收價 vendorSellCopper 與使用淨成本 netCostCopper。'
+      + '木箱算貢獻點，令狀算聲望。金額單位銅。',
     inputSchema: { type: 'object', properties: {
       category: { type: 'string', enum: categories, default: '全部' },
       zone: { type: 'string', description: '令狀交付地區，例如菲拉斯。' },

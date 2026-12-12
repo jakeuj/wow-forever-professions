@@ -28,6 +28,8 @@ import urllib.request
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
+from forever_api import Api  # noqa: E402
+from gear_vendor_prices import tooltip_vendor_sell  # noqa: E402
 
 USER_AGENT = "Mozilla/5.0 (compatible; wow-forever-professions-site-build)"
 WAGO = "https://wago.tools/db2/{table}/csv?build={build}&locale=zhTW"
@@ -35,6 +37,7 @@ WOWHEAD = "https://nether.wowhead.com/{env}/tw/tooltip/item/{id}"
 DAY0 = datetime.date(2020, 1, 1)
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 GEAR_CLASSES = {2, 4}
+VENDOR_FIELD = "vendorSellCopper"
 
 
 def get(url):
@@ -85,6 +88,8 @@ def wowhead_item(cache, item_id, env="forever"):
                 return None
             time.sleep(2 * (attempt + 1))
     keep = {"name": data.get("name"), "quality": data.get("quality"), "icon": data.get("icon")}
+    if env == "forever":
+        keep[VENDOR_FIELD] = tooltip_vendor_sell(data.get("tooltip"))
     level = re.search(r"需要等級\s*(?:<!--rlvl-->)?(\d+)", data.get("tooltip", ""))
     keep["level"] = int(level.group(1)) if level else None
     path.write_text(json.dumps(keep, ensure_ascii=False), encoding="utf-8")
@@ -94,6 +99,81 @@ def wowhead_item(cache, item_id, env="forever"):
 
 def day_iso(day):
     return (DAY0 + datetime.timedelta(days=int(day))).isoformat()
+
+
+def official_vendor_prices(ids, workers):
+    if not ids:
+        return {}
+    try:
+        api = Api("tw")
+    except (OSError, ValueError, SystemExit):
+        print("商人回收價：官方物品查詢暫缺，使用客戶端表與已核對的永恆提示框", file=sys.stderr)
+        return {}
+
+    def check(item_id):
+        try:
+            response = api.get(f"/data/wow/item/{item_id}")
+        except (OSError, ValueError):
+            return item_id, None
+        item = response["payload"] or {}
+        if response["status"] != 200 or item.get("id") != item_id:
+            return item_id, None
+        price = ((item.get("preview_item") or {}).get("sell_price") or {}).get("value")
+        return item_id, price if type(price) is int and price >= 0 else None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        return {item_id: price for item_id, price in pool.map(check, ids) if price is not None}
+
+
+def cached_vendor_price(cache, item_id):
+    # auction_gear.py already caches the full Forever tooltip for legacy gear missing from ItemSparse.
+    for directory in ("wowhead", "wowhead-tooltip"):
+        path = cache / directory / f"{item_id}.json"
+        if not path.is_file():
+            continue
+        try:
+            item = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        price = item.get(VENDOR_FIELD)
+        if type(price) is int and price >= 0:
+            return price
+        if (price := tooltip_vendor_sell(item.get("tooltip"))) is not None:
+            return price
+    return None
+
+
+def add_vendor_prices(data, sparse, build, cache, workers, previous=None):
+    fields = data["fields"]
+    id_field, class_field, count_field = (fields.index(k) for k in ("id", "class", "count"))
+    previous = previous or {}
+    prices, verify = {}, []
+    for row in data["items"]:
+        if row[class_field] not in GEAR_CLASSES:
+            continue
+        item_id = row[id_field]
+        client = sparse.get(item_id, {}).get("SellPrice") or ""
+        if client.isdecimal() and int(client) > 0:
+            prices[item_id] = int(client)
+        elif item_id in previous:
+            prices[item_id] = previous[item_id]
+        else:
+            cached = cached_vendor_price(cache, item_id)
+            if cached is not None:
+                prices[item_id] = cached
+            if row[count_field] and (item_id in sparse or cached is None):
+                verify.append(item_id)
+    prices.update(official_vendor_prices(verify, workers))
+    if VENDOR_FIELD not in fields:
+        fields.append(VENDOR_FIELD)
+    value_field = fields.index(VENDOR_FIELD)
+    for row in data["items"]:
+        value = prices.get(row[id_field])
+        if len(row) > value_field:
+            row[value_field] = value
+        else:
+            row.append(value)
+    data["vendorSellBuild"] = build
 
 
 def main():
@@ -143,12 +223,15 @@ def main():
     subclass_names = {f'{r["ClassID"]}.{r["SubClassID"]}': r["DisplayName_lang"]
                       for r in client_table(args.cache, build, "ItemSubClass")}
 
-    previous = {}
+    previous, previous_vendor_prices = {}, {}
     if args.out.is_file():
         old = json.loads(args.out.read_text(encoding="utf-8"))
         fields = old["fields"]
         if old.get("faction") == args.faction:
             previous = {row[0]: dict(zip(fields, row)) for row in old["items"]}
+            if old.get("vendorSellBuild") == build:
+                previous_vendor_prices = {item_id: row[VENDOR_FIELD] for item_id, row in previous.items()
+                                          if type(row.get(VENDOR_FIELD)) is int and row[VENDOR_FIELD] >= 0}
 
     need_wowhead = [i for i in scan if not (previous.get(i, {}).get("icon") and (i in sparse or previous.get(i, {}).get("name")))]
     print(f"{len(scan)} items; Wowhead lookups needed: {len(need_wowhead)}", file=sys.stderr)
@@ -229,6 +312,7 @@ def main():
         "fields": fields,
         "items": sorted(rows, key=lambda r: r[0]),
     }
+    add_vendor_prices(data, sparse, build, args.cache, args.workers, previous_vendor_prices)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {args.out.relative_to(REPO)}: {len(rows)} items, latest day {data['latestDay']}, "

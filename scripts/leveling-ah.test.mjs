@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { historyOf, levelingBrief } from '../market/leveling-brief.mjs';
+import { gearCost, gearCostText, vendorSellPrices } from '../market/gear-cost.mjs';
 
 const end = 500000;
 const now = end * 3600000;
@@ -86,4 +87,46 @@ test('令狀算滿交貨數量並套用交付地區與已交清單', () => {
   assert.equal(a[0].cost, 160);
   assert.equal(run(ids, { category: '令狀', zone: '菲拉斯' }).supplies.writs.length, 0);
   assert.equal(run(ids, { category: '令狀', zone: '千針石林', done: [264045] }).supplies.writs.length, 0);
+});
+
+test('裝備使用淨成本只影響顯示，現金、同部位排序和匯入仍看原價', () => {
+  const id = 252581;
+  const lowerRank = id + 1;
+  const equip = money => ({ syndicator: { at, characters: [{ ...person, money }] },
+    gear: { character: person.slug, specs: { ret: { level: 40, unit: '分', slots: [{ slot: '頭部', baseline: 20,
+      owned: [], now: [{ id, name: '充能蠍殼頭盔', gain: 20 }, { id: lowerRank, name: '替代頭盔', gain: 10 }], later: [] }] } } } });
+  const options = { category: '裝備', owner: equip(400000),
+    pick: itemId => ({ at, ladder: itemId === id ? [[49977, 2]] : itemId === lowerRank ? [[35000, 2]] : [] }),
+    record: { ...history([]), items: { [id]: [2, [[hours[0], 50000]]], [lowerRank]: [2, [[hours[0], 40000]]] } } };
+  const before = run([], options);
+  const priced = { ...options, vendorSellOf: itemId => itemId === id ? 12363 : itemId === lowerRank ? 34999 : null };
+  const after = run([], priced);
+  const [bought] = after.buy;
+  assert.deepEqual([bought.id, bought.buyoutCopper, bought.vendorSellCopper, bought.netCostCopper, bought.total, bought.limit],
+    [id, 49977, 12363, 37614, 49977, 50000]);
+  assert.match(gearCostText(bought), /使用淨成本 3金 76銀 14銅/u);
+  assert.deepEqual(after.buy.map(({ id, quantity }) => [id, quantity]), before.buy.map(({ id, quantity }) => [id, quantity]));
+  assert.deepEqual(after.watch.map(row => row.id), before.watch.map(row => row.id));
+  assert.equal(after.shopping, before.shopping);
+  const constrained = run([], { ...priced, owner: equip(300000) });
+  assert.equal(constrained.watch.find(row => row.id === id).status, '升級費用超過現金的 15%');
+});
+
+test('只對已核對的隨機詞綴價格算淨成本，舊目錄與負值可用', () => {
+  const id = 11978;
+  const priceAt = at;
+  const brief = offer => run([id], { category: '裝備',
+    owner: { ...owner, gear: { character: person.slug, specs: { ret: { level: 40, slots: [
+      { slot: '手指', baseline: 10, owned: [], now: [{ id, name: '長者之碧玉戒指', gain: 9,
+        bonus: [12746], priceCopper: 150, vendorSellCopper: 200, ...offer }], later: [] },
+    ] } } } } });
+  assert.equal(brief({}).watch.find(row => row.id === id).netCostCopper, null);
+  const row = brief({ priceAt }).watch.find(row => row.id === id);
+  assert.deepEqual([row.low, row.buyoutCopper, row.netCostCopper], [80, 150, -50]);
+  assert.equal(brief({ priceAt, priceCopper: 75 }).watch.find(row => row.id === id).netCostCopper, null);
+  assert.deepEqual(gearCost(100, 0), { buyoutCopper: 100, vendorSellCopper: 0, netCostCopper: 100 });
+  const old = { fields: ['id', 'name'], items: [[id, '碧玉戒指']] };
+  assert.equal(vendorSellPrices(old).size, 0);
+  assert.equal(vendorSellPrices({ fields: [...old.fields, 'vendorSellCopper'],
+    items: [[id, '碧玉戒指', 200], [id + 1, '碧玉戒指', 150]] }).get(id), 200);
 });

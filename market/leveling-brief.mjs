@@ -1,4 +1,5 @@
 import { guide, weapons, gearAlternatives, questNotes } from './leveling-guide.mjs';
+import { gearCost } from './gear-cost.mjs';
 import { supplyOptions } from './leveling-supplies.mjs';
 import { shoppingText } from './tools.mjs';
 import { priceAt } from './model.mjs';
@@ -60,7 +61,7 @@ function gearEntries(spec, level, completed) {
 }
 
 export function levelingBrief({ record, pick, now = Date.now(), owner, character, level, category = '全部',
-  zone = '', stars = [], nameOf = id => String(id), done = [], privateView = false }) {
+  zone = '', stars = [], nameOf = id => String(id), vendorSellOf = () => null, done = [], privateView = false }) {
   const person = owner?.syndicator?.characters.find(p => p.slug === character);
   const part = key => character && owner?.[key]?.character === character ? owner[key] : null;
   level ??= person?.level ?? part('gear')?.specs?.ret?.level ?? 40;
@@ -151,7 +152,8 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     const quantity = Math.min(need, entry.batch ?? need, available);
     const fill = take(levels, 0, quantity);
     const { craftOptions, ...details } = entry;
-    rows.push({ ...details, craftedUpgrades, search: entry.search || entry.name, starred: starred.has(entry.id) || Boolean(entry.favoriteObservation), owned, need,
+    const gear = entry.category === '裝備' ? gearCostForEntry(entry, quote, fresh ? low : null, now, vendorSellOf) : {};
+    rows.push({ ...details, ...gear, craftedUpgrades, search: entry.search || entry.name, starred: starred.has(entry.id) || Boolean(entry.favoriteObservation), owned, need,
       favoriteObservation: entry.favoriteObservation || compareAt.get(entry.id),
       low, units, limitUnits: quote.depthUnknown ? null : limitUnits, depthUnknown: Boolean(quote.depthUnknown), next: levels[1] ?? null, limit, history: hist, quantity, total: fill?.cost ?? 0, craftCost,
       hourly: entry.minutes && low ? Math.ceil(low * 60 / entry.minutes) : null,
@@ -203,4 +205,17 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     gearAt: spec?.characterData?.at ?? null, professionsAt: part('professions')?.at ?? null, questsAt: part('quests')?.at ?? null,
     favoritesAt: part('favorites')?.at ?? null, favoritesCount: favorites.length, ...(category === '星號' ? { favorites } : {}), historyAt: record?.updatedAt ?? null,
     shopping: shoppingText('練功採買', buy.map(r => ({ name: r.search, quantity: r.quantity }))) };
+}
+
+function gearCostForEntry(entry, quote, low, now, vendorSellOf) {
+  const bonus = entry.bonus?.length > 0;
+  const vendorSell = bonus && entry.vendorSellCopper != null
+    ? entry.vendorSellCopper : vendorSellOf(entry.id) ?? entry.vendorSellCopper;
+  if (!bonus) return gearCost(quote.unreadable ? null : low, vendorSell);
+
+  // The quoted ladder is for the base item. A suffix price must be from a verified
+  // offer that is at least as recent, and cannot be below the latest base price.
+  const at = Date.parse(entry.priceAt);
+  const current = low && !quote.unreadable && at >= Date.parse(quote.at) && at <= now + 60000 && now - at < 3 * HOUR;
+  return gearCost(current && entry.priceCopper >= low ? entry.priceCopper : null, vendorSell);
 }

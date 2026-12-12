@@ -49,6 +49,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import auctionator_prices as ap  # noqa: E402
+from gear_vendor_prices import catalog_vendor_prices, gear_cost, tooltip_vendor_sell  # noqa: E402
 from quest_rewards import parse_gear, unpack_gear  # noqa: E402
 import syndicator_inventory as si  # noqa: E402
 
@@ -493,8 +494,12 @@ def stat_text(item, slot):
     return "、".join(parts) + ("｜＊" + "；".join(item["effects"]) if item["effects"] else "")
 
 
-def coin(copper):
-    return f"{copper / 10000:.2f}g"
+def copper_text(copper):
+    if copper is None:
+        return "待查"
+    gold, remainder = divmod(abs(copper), 10000)
+    silver, copper_coins = divmod(remainder, 100)
+    return ("−" if copper < 0 else "") + f"{gold}金 {silver}銀 {copper_coins}銅"
 
 
 def display_name(cache, item):
@@ -552,7 +557,10 @@ def main():
         for o in r["now"] + r["later"]:
             when = "現在" if o["req"] <= out["level"] else f"{o['req']} 級"
             search = f"（搜尋「{o['search']}」）" if o.get("search") and o["search"] != o["name"] else ""
-            print(f"  {when:>5} +{o['gain']:g}  {o['name']}{search}  需要 {o['req']} 級  最低 {coin(o['price'])}（共 {o['units']} 件）  {stat_text(o, r['key'])}")
+            print(f"  {when:>5} +{o['gain']:g}  {o['name']}{search}  需要 {o['req']} 級  "
+                  f"AH 一口價 {copper_text(o['price'])}（共 {o['units']} 件） · "
+                  f"商人回收價 {copper_text(o['vendorSellCopper'])} · 使用淨成本 {copper_text(o['netCostCopper'])}  "
+                  f"{stat_text(o, r['key'])}")
 
 
 def analyze(args):
@@ -690,6 +698,7 @@ def analyze(args):
     extra = {(i, b) for i, groups in wanted.items() if is_random(i) for b in groups if b}
     extra |= {(o[0], o[1]) for o in owned if o[1] and fits(o[0]) and is_random(o[0])}
     tips.update(fetch_all(args.cache, sorted(extra), args.workers))
+    vendor_prices = catalog_vendor_prices()
 
     def item_for(item_id, bonus):
         random = is_random(item_id)
@@ -709,6 +718,18 @@ def analyze(args):
 
     def plate_ok(sub, req):
         return sub != "板甲" or max(level, req) >= spec["plate_at"]
+
+    def offer_fields(item, price):
+        item_id, bonus = item["id"], item["bonus"]
+        price_source = api if item_id in unsure else market
+        listed_at = datetime.datetime.fromtimestamp(price_source["at"], TAIPEI).isoformat() if price_source["at"] else None
+        tooltip = (tips.get((item_id, bonus)) or {}).get("tooltip")
+        vendor_sell = vendor_prices.get(item_id)
+        if bonus or vendor_sell is None:
+            exact_sell = tooltip_vendor_sell(tooltip)
+            if exact_sell is not None:
+                vendor_sell = exact_sell
+        return {**gear_cost(price, vendor_sell), "priceAt": listed_at}
 
     sources = [source_line("角色", who, other_who, {"local": "Syndicator", "api": "角色 API"}),
                source_line("拍賣", market, other_market, {"scan": f"拍賣小幫手完整掃描（{scan['mode'] if scan else ''}）",
@@ -730,7 +751,8 @@ def analyze(args):
                     from_api = market is api or item_id in unsure
                     listings.append(dict(item, listing_bonus=bonus, price=price, units=units,
                                          price_source="api" if from_api else "scan",
-                                         units_at_price=lowest_quantities.get((item_id, bonus)) if from_api else None))
+                                         units_at_price=lowest_quantities.get((item_id, bonus)) if from_api else None,
+                                         **offer_fields(item, price)))
         return {"character": slug, "spec": args.spec, "level": level, "sources": sources,
                 "weights": weights, "weights_source": weights_source,
                 "owned": inventory, "offers": listings}
@@ -763,6 +785,7 @@ def analyze(args):
         for key, item in merged.items():
             if lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
                 item["score"] = score(item, weights, info[0])
+                item.update(offer_fields(item, item["price"]))
                 group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
                 group["offers"][key] = item
 

@@ -183,7 +183,8 @@ class GearTest(unittest.TestCase):
                    "owned": [{"id": 1, "name": "舊鎧甲", "score": 20, "where": "bankTabs", "stats": {"STR": 5}, "effects": []}],
                    "now": [{"id": 9966, "bonus": (12733,), "name": "能量之雕花鎧甲", "search": "雕花鎧甲", "req": 39,
                             "score": 26, "gain": 6,
-                            "price": 60000, "units": 1, "stats": {"STR": 6}, "effects": ["裝備：測試"]}],
+                            "price": 60000, "priceAt": sync.iso(SCAN.timestamp()), "vendorSellCopper": 10000,
+                            "units": 1, "stats": {"STR": 6}, "effects": ["裝備：測試"]}],
                    "later": []}],
     }
 
@@ -207,7 +208,8 @@ class GearTest(unittest.TestCase):
         self.assertEqual(slot["owned"], [{"id": 1, "name": "舊鎧甲", "score": 20, "where": "銀行", "stats": "力量 +5"}])
         self.assertEqual(slot["now"][0], {"id": 9966, "bonus": [12733], "name": "能量之雕花鎧甲", "search": "雕花鎧甲",
                                           "req": 39, "score": 26,
-                                          "gain": 6, "priceCopper": 60000, "units": 1, "stats": "力量 +6｜＊裝備：測試"})
+                                          "gain": 6, "priceCopper": 60000, "priceAt": sync.iso(SCAN.timestamp()),
+                                          "vendorSellCopper": 10000, "units": 1, "stats": "力量 +6｜＊裝備：測試"})
 
     def test_one_auction_api_fetch_for_every_spec(self):
         noted = dict(self.RESULT, listing_source=dict(self.RESULT["listing_source"], note="隨機屬性裝備用拍賣 API 11/30 15:10"))

@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
 from auction_gear import (RET_LEVELING, SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip,  # noqa: E402
                           pick, ret_weights, scan_listings, score, spec_weights, tooltip_gear)
+from gear_vendor_prices import gear_cost, tooltip_vendor_sell  # noqa: E402
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
 # fetched with ?bonus=, and a ring whose required level follows a \x08 control character.
@@ -54,6 +55,14 @@ SHIELD = {
 
 
 class TooltipTest(unittest.TestCase):
+    def test_vendor_price_uses_the_sell_line_and_all_coin_types(self):
+        tooltip = '<div>材料: <span class="moneygold">8</span></div><div class="whtt-sellprice">售價: ' \
+                  '<span class="moneygold">1</span> <span class="moneysilver">23</span> ' \
+                  '<span class="moneycopper">63</span></div>'
+        self.assertEqual(gear_cost(49977, tooltip_vendor_sell(tooltip)),
+                         {"buyoutCopper": 49977, "vendorSellCopper": 12363, "netCostCopper": 37614})
+        self.assertIsNone(tooltip_vendor_sell('<span class="moneygold">8</span>'))
+
     def test_candidates_keep_holy_damage_and_conditional_set_text_separate(self):
         item = parse_tooltip({"tooltip": "裝備：使神聖法術和效果所造成的傷害最多提高13點。<br>"
                                          "(2) 組合 : 使你的命中率提高1%。"}, include_tooltip=True)

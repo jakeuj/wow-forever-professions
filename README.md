@@ -32,6 +32,8 @@
 
 [懲戒聖騎練功採買](guides/paladin/supplies/)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
 
+練等裝備的使用淨成本按 AH 一口價減去商人回收價。網站、本機與手機查詢共用 `market/data.json` 的 `vendorSellCopper`（單位為銅）。重建目錄時依當前永恆物品表及已核對的官方或永恆提示框補價，`vendorSellBuild` 記錄回收價採用的客戶端版本。
+
 懲戒練等也會坦或補副本時，可用[聖騎三系共用裝備](guides/paladin/#shared-gear)比對肩甲、護手與雙手武器的詞綴，決定哪些值得買、哪些留現有裝備就夠。
 
 - 行情頁的批量估價、六項製造的互動試算、配方利潤和團本採買共用 `market-depth.json`。現有拍賣排程把同一輪台區 PvP 部落 113 號價階送到公會 Publisher，Reader 自 KV 提供三小時內的快照。維護端也可在完整站主掃描後跑 `python scripts/build-crafting-leveling.py --root <遊戲目錄> --scan-depth-out market/scan-depth.json`，提供三小時內的同市場備援。

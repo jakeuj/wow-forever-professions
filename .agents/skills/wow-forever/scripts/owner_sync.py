@@ -280,7 +280,8 @@ def compact_gear(out):
         # "search": the auction house finds random-stat gear by its base name only (銀石項鏈, not 猛虎之銀石項鏈).
         return {"id": o["id"], "bonus": list(o["bonus"]), "name": o["name"], "search": o.get("search") or o["name"],
                 "req": o["req"], "score": o["score"],
-                "gain": o["gain"], "priceCopper": o["price"], "units": o["units"], "stats": ag.stat_text(o, key)}
+                "gain": o["gain"], "priceCopper": o["price"], "priceAt": o.get("priceAt"),
+                "vendorSellCopper": o.get("vendorSellCopper"), "units": o["units"], "stats": ag.stat_text(o, key)}
 
     listed, who = out["listing_source"], out["character_source"]
     label = {"scan": f"拍賣小幫手完整掃描（{listed.get('mode') or ''}）", "api": "官方拍賣 API"}.get(listed["kind"], listed["kind"])
