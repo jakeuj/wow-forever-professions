@@ -26,6 +26,17 @@
 - 有下拉選單、輸入框和預覽時，可用 `Settings.RegisterCanvasLayoutCategory` 與 `Settings.RegisterAddOnCategory` 把頁面放進「選項 → 插件」。設定頁和聊天指令共用設定寫入函式，並沿用角色存檔。HUD 鍵位文字是顯示設定，實際綁鍵由遊戲管理。重用圖示元件做頁內預覽時，`CreateFrame` 的父框架和 `SetPoint` 的相對框架都用預覽容器，驗收時確認圖示在設定頁內。[永恆設定 API](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Settings_Shared/Blizzard_Settings.lua) · [原生下拉選單](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Menu/11_0_0_MenuImplementationGuide.lua)
 - 小地圖做設定入口時，左鍵開設定，右鍵可用 `MenuUtil.CreateContextMenu` 加入單選項目，標示目前選擇並沿用設定頁的寫入函式。拖曳時依小地圖的 `GetEffectiveScale()` 換算游標座標，放手後儲存相對角度並略過該次點擊。SealEchoTW 依角色儲存圖示位置與顯示狀態，隱藏後可用 `/sealecho settings` 找回顯示開關。[SealEchoTW 小地圖實作](https://github.com/jakeuj/SealEchoTW/blob/1.0.8/Minimap.lua)
 
+### 聖印回音與一鍵切印
+
+**先認版本。** [SealEchoTW 1.0.10](https://github.com/jakeuj/SealEchoTW/blob/1.0.10/SealEchoTW.lua) 只有防護模式能點擊施放。2026-12-25 的本機測試版沿用相同版號，先加入懲戒雙格點擊，後加入一鍵切印。查「能不能點」時，比對安裝目錄的 `SealEchoTW.lua`、`Settings.lua` 與根目錄的 `Bindings.xml`，再查角色在 `/sealecho settings` 選的版面。以下是一鍵測試版的行為。
+
+- **固定技能。** 兩個 `SecureActionButtonTemplate` 共用定位與左鍵施法邏輯，版面決定技能、位置與顯示時機。防護優先，左憤怒、右神聖之盾，離戰也可點。懲戒左命令、右正義，戰鬥中才可點，一鍵版面將兩格縮到中央鍵下方。圖示顯示點下去會放的技能，其他生效增益另放小圖示。離戰設定屬性和可見性驅動，預覽與拖曳停用點擊，進戰還原已儲存位置。
+- **中央鍵。** 一鍵模式在玩家左鍵點擊或按下快捷鍵時施放。根目錄 `Bindings.xml` 的 `CLICK SealEchoTWRotationButton:LeftButton` 對應同名安全按鈕。用 `GetBindingKey` 顯示實際綁鍵，玩家在按鍵設定找「懲戒一鍵切印」。雙格的 `/sealecho key` 只改文字。切回雙格、防護或停用時一併清掉中央鍵的施法屬性。[永恆安全按鈕](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua#L421-L434)
+- **下一招與時機分開判定。** 離戰以本地化法術名準備 `/castsequence [combat] reset=combat 命令聖印, 正義聖印`。已有命令，或沒有聖印但帶著 3 層命令回音時，反轉起手。施放成功才推進，換目標保留順序，離戰重置。命令回音 3 層亮正義，正義回音達設定的 1～3 層亮命令。亮燈提醒玩家何時按，連按仍可能提早切印。對照 [YEMS 同鍵輪替](class-macros-and-threat.md#yems-forever-同鍵輪替) 時先確認是否勾選成功才推進。
+- **錯序排查。** `QueryCastSequence` 傳入完整的 `reset=combat …` 序列字串，省略指令和 `[combat]`。收到玩家 `UNIT_SPELLCAST_SUCCEEDED` 後用 `C_Timer.After(0, …)` 等遊戲更新，再核對索引和法術。中央顯示實際下一招，順序錯開就改亮固定小圖示供手動修正。無法安全讀取時顯示問號，避免按點擊次數猜進度。[永恆施法序列](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/CastSequenceManager.lua)
+- **三種資訊分開畫。** 命令與正義回音分別用 `1311703`、`1311704` 篩選。第 n 顆圓點用 `SetApplicationBar`，設 `minApplications = n - 1`、`maxApplications = n`。回音時間用 `SetDurationCooldown` 驅動半透明遮罩，關閉倒數數字、亮邊與閃光。聖印各等級另用 `SetDurationBar` 搭配 `Enum.StatusBarTimerDirection.RemainingTime` 顯示細條。最後 5 秒轉橘紅，變色時機離戰讀到期時間，戰鬥中依成功施放後 30 秒估算。重放或切天賦後忽略舊計時。戰鬥中由原生元件處理層數，提示只切換一般外框。[永恆增益元件](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_AuraContainer/Blizzard_CustomAuraButton.lua#L550-L580)
+- **武器速度。** [PaladinSealHUD](https://www.curseforge.com/wow/addons/paladinsealhud) 1.7.7 的 `WeaponSpeed.lua` 依主手基礎速度建議打法。離戰優先讀主手欄位 16 的武器提示，缺值時用 `UnitAttackSpeed("player") × (1 + GetMeleeHaste()/100)` 估算，空手略過。取一位小數後，≤2.5 為正義 3 → 憤怒 1，2.6～3.2 為正義 2 → 命令 1，≥3.3 為命令 3 → 正義 1。這是設定頁參考值，一鍵測試版固定命令與正義，保留玩家的回切門檻。
+
 ## 職業與天賦啟停
 
 - 只給特定職業使用的插件，先在 `.toc` 第一個 Lua 入口用 `UnitClass("player")` 取得固定職業代號，再由後續模組共用判定。其他職業讀取入口後立即退出，跳過畫面、斜線指令與監聽。SealEchoTW 把聖騎士設定頁和戰鬥功能分開，未點天賦仍可由 `/sealecho settings` 查看停用原因並調整角色偏好。[SealEchoTW 1.0.9 入口](https://github.com/jakeuj/SealEchoTW/blob/1.0.9/SealEchoTW.lua)
@@ -101,7 +112,9 @@ ForeverAH 的安裝器與 Lua 5.1 掃描測試均在 [插件 repo](https://githu
 
 追查本機版報錯時，先[比對安裝檔與發佈版本](addon-maintenance.md#核對本機版與發佈-tag)，再用相符版本的測試驗證。動作條的 `SetCooldown` 錯誤見[污染來源判讀](addon-maintenance.md#找出持續報錯或疑似吃-cpu-的插件)。
 
-本機測試版加入 Lua 模組時，核對工作樹和安裝目錄的 `.toc` 載入順序及對應檔案，依[插件維護](addon-maintenance.md#安裝與更新)備份並確認替換內容。SealEchoTW 從插件 repo 根目錄執行 `lua tests/combat.test.lua` 測戰鬥提示、設定同步及舊存檔的圖示預設值。用 `lua tests/combat.test.lua SealEchoTW.lua saved-minimap` 另測讀回已儲存的位置與隱藏狀態。第一個參數也可指向安裝目錄的 `SealEchoTW.lua`，測試會從同目錄載入模組。頁內預覽、圖示位置及實際增益變化再到客戶端確認。
+本機測試版依[插件維護](addon-maintenance.md#安裝與更新)備份並確認替換內容。從 SealEchoTW 的插件 repo 根目錄用 Lua 5.1 跑 `lua5.1 tests/combat.test.lua` 和 `lua5.1 tests/combat.test.lua SealEchoTW.lua saved-minimap`，涵蓋舊設定升級與已儲存的雙格、小地圖偏好。安裝後將兩次測試的第一個參數都指定為安裝目錄的 `SealEchoTW.lua`，讓測試從同目錄讀取 `.toc`、模組和綁鍵檔。
+
+2026-12-25 的一鍵版已通過 Lua 5.1 回歸及搭配永恆施法序列程式的離線模擬。遊戲內另驗證滑鼠與綁鍵各按一次、施法失敗、換目標、跨戰鬥起手、手動修正、重放後的倒數與最後 5 秒變色。預覽、拖曳和切換天賦後，確認畫面與可點擊範圍一致，沒有殘留的隱形按鈕。
 
 ## CurseForge 依標籤自動打包
 
