@@ -38,18 +38,19 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 ### 找出持續報錯或疑似吃 CPU 的插件
 
 1. **讀錯誤紀錄。** 路徑都在 `_forever_` 下，先核對每份紀錄涵蓋的時段。
-   - `Logs/General.log`：有毫秒時間，用來算每分鐘筆數與單秒高峰。它可能在遊戲中途停止寫入，最後一筆之後的時段改查下一份。
-   - `WTF/SavedVariables/Blizzard_Console.lua`：`/reload` 或登出時寫出，`messageHistory` 以 `Previous Session` 分隔各次載入，最後一段是剛結束的那次。訊息沒有時間戳。可用檔案修改時間與 `.bak` 協助分段，合併前比對前後重疊的完整錯誤堆疊序列，避免重複計數。若只有最新的 `AddOns.txt`，無法據此確認先前各段的啟用狀態。
+   - `Logs/General.log`：有毫秒時間，用來算每分鐘筆數與單秒高峰。它會延遲分批寫入，訊息少時可能落後兩小時以上。最後一筆之後的時段先查下一份，等它補寫後再用時間戳複核。
+   - `WTF/SavedVariables/Blizzard_Console.lua`：`/reload` 或登出時寫出，`messageHistory` 以 `Previous Session` 分隔各次載入，最後一段是剛結束的那次。訊息沒有時間戳。可用檔案修改時間與 `.bak` 協助分段，合併前比對前後重疊的完整錯誤堆疊序列，避免重複計數。判斷有沒有新錯誤時只數最後一段：前面各段是帶過來的舊紀錄，且會逐漸被新訊息擠掉，總數變少不代表問題減輕。
+   - **各段的啟用狀態**：`AddOns.txt` 只反映最近一次變更。插件有載入時，`/reload` 或登出會重寫它的 `SavedVariables`；修改時間停在較早的重載，代表之後那幾段沒有載入。沒有宣告存檔的插件無法這樣判斷。
    - `Logs/FrameXML.log`：缺少依賴等載入失敗，每次載入記一次。
 2. **分辨肇因與受害者。** 按錯誤內容分組計數，找 `execution tainted by '<插件>'` 點名的插件。堆疊裡的 `Blizzard_ActionBar`、`Blizzard_GamepadActionBars` 通常是被污染的一方。`SetCooldown` 的 `Secret values are only allowed during untainted execution` 不會寫出插件名稱，可統計與點名錯誤落在同一毫秒的筆數，作為排查順序的線索。即使時間相同，也可能是不同事件。
-3. **用對照驗證。** 只停用被點名的插件，`/reload` 後重做原本會報錯的活動。污染錯誤可能間歇發生，單次沒報錯只列為線索；重新啟用後能重現、停用後多次都沒有，才判定是它。
+3. **用對照驗證。** 只停用被點名的插件，`/reload` 後重做原本會報錯的活動。污染錯誤可能間歇發生，單次沒報錯只列為線索；重新啟用後能重現、停用後多次都沒有，才判定是它。紀錄通常看不出玩家當時在做什麼，先問報錯時段的活動，再確認對照時段有沒有重做。
 4. **分開回報錯誤與 CPU。** 從遊戲外只量得到整個 `Wow` 行程。在同一地點、同樣活動下，比較停用前後各幾次取樣，再判斷 CPU 是否跟著下降。
 
 **判讀動作條的 `SetCooldown`。** 按完整堆疊分組，從 `ActionButton_ApplyCooldown` 往回追到 `OnEvent`，用對應版本的[一般動作條](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ActionBar/Shared/ActionButton.lua)和[手把動作條](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_GamepadActionBars/ActionBarButton.lua)核對事件。檢查可疑插件是否寫入暴雪按鈕、替換事件處理函式或掛接冷卻更新。區分讀取快捷鍵、操作自建 HUD 和改動暴雪按鈕。Lua 5.1 模擬可攔截寫入與冷卻呼叫，但無法重現客戶端的 taint 傳播。
 
 **Questie 12.22.0 與 SealEchoTW 的排查案例。** 2026-12-25 在永恆 1.60.1.71619，`General.log` 約 4 分鐘內有 1,085 筆錯誤。49 筆在 `UNIT_AURA` 更新圖示時點名 Questie。1,036 筆未點名的 `SetCooldown` 中，909 筆經手把動作條的 `SPELL_UPDATE_COOLDOWN`，122 筆經一般冷卻或失控事件，5 筆經動作欄位變更。其中 459 筆與點名錯誤落在同一毫秒，無法據此把全部錯誤歸給 Questie。
 
-當時安裝的 SealEchoTW 在懲戒模式只讀取暴雪按鈕的 `action` 與 `bindingAction`，施法按鈕由插件另建。堆疊和模擬都沒有顯示它直接觸發冷卻錯誤。同日同版 Questie 啟用的另一段約 34 分鐘也沒有錯誤，觸發動作與 CPU 影響都尚未確認。重現時可先開啟 Questie 除錯模式，讓內建的 `TaintWatch` 記錄污染線索。
+當時安裝的 SealEchoTW 在懲戒模式只讀取暴雪按鈕的 `action` 與 `bindingAction`，施法按鈕由插件另建。堆疊和模擬都沒有顯示它直接觸發冷卻錯誤。同日同版 Questie 啟用的另一段約 34 分鐘也沒有錯誤。之後只停用 Questie 主體，三次載入共約 52 分鐘同樣沒有錯誤，但未確認玩家是否重做了報錯時的活動，所以仍未定案。整個 `Wow` 行程的取樣從約 2–2.5 核降到 0.8–1.4 核，地點、活動與視窗前景狀態都沒有固定，無法歸因於 Questie。觸發動作尚未確認。重現時可先開啟 Questie 除錯模式，讓內建的 `TaintWatch` 記錄污染線索。
 
 ## CurseForge 專案介紹與圖庫
 
