@@ -16,6 +16,12 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 - 回報時區分套件宣告、實際啟用與遊戲內驗證。定位載入或 Lua 問題時核對 API、依賴與實際執行結果；調整 `Interface` 只會改宣告。
 - 核對 `zhTW` 選單、中文遊戲資料與字型顯示；採用 `zhCN` 回退時明示。挑插件時以需求、相容分支與維護狀況判斷現有版本能否繼續用，並核對重複模組。詳見[插件挑選](addon-selection.md)。
 
+### 核對本機版與發佈 tag
+
+手動安裝或本機修補後，`inspect_install.py` 讀到的 `## Version` 可能與程式碼不同。先依 Forever 採用的 `.toc` 核對載入順序，再到插件自己的 repo 比對各檔案。用 `git hash-object --no-filters "<已安裝的檔案>"` 對照 `git rev-parse "<tag>:<repo 內相對路徑>"`。若結果不同，檢查換行、打包替換和實際內容差異，分開回報版本宣告、相符的檔案與本機修改。
+
+例如 SealEchoTW 曾標示 `1.0.9`，但 `SealEchoTW.lua`、`Talent.lua`、`Settings.lua`、`Minimap.lua` 都與 [1.0.10](https://github.com/jakeuj/SealEchoTW/tree/1.0.10) 相同，且本機 `.toc` 另有 `IconTexture`。使用者只要求修正本機版號時，僅替換該 `.toc` 的 `## Version`，回讀比對其餘位元組，保留圖示、編碼、換行和載入順序。這項修改只更新版本宣告。
+
 ## 安裝與更新
 
 詢問推薦時先查證並回報。收到安裝、更新或修復要求時，優先沿用使用者的管理器與相同發佈來源。使用 CurseForge 時，從目前安裝或系統捷徑找管理器並確認選到 Forever。
@@ -28,6 +34,22 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 ## Lua 錯誤與設定修復
 
 取得完整錯誤、觸發動作、客戶端與插件版本。核對已載入的分支、缺失依賴、重複目錄和子模組版本，再縮到最少相關插件重現。優先只停用或修復可疑插件。重設前備份該插件的 SavedVariables，使用當前 Forever 可用的指令和 API 驗證。採本機暫時修補時記錄修改位置、原因與復原方式。查 API、寫修補或自製插件見[插件開發](addon-development.md)。
+
+### 找出持續報錯或疑似吃 CPU 的插件
+
+1. **讀錯誤紀錄。** 路徑都在 `_forever_` 下，先核對每份紀錄涵蓋的時段。
+   - `Logs/General.log`：有毫秒時間，用來算每分鐘筆數與單秒高峰。它可能在遊戲中途停止寫入，最後一筆之後的時段改查下一份。
+   - `WTF/SavedVariables/Blizzard_Console.lua`：`/reload` 或登出時寫出，`messageHistory` 以 `Previous Session` 分隔各次載入，最後一段是剛結束的那次。訊息沒有時間戳。可用檔案修改時間與 `.bak` 協助分段，合併前比對前後重疊的完整錯誤堆疊序列，避免重複計數。若只有最新的 `AddOns.txt`，無法據此確認先前各段的啟用狀態。
+   - `Logs/FrameXML.log`：缺少依賴等載入失敗，每次載入記一次。
+2. **分辨肇因與受害者。** 按錯誤內容分組計數，找 `execution tainted by '<插件>'` 點名的插件。堆疊裡的 `Blizzard_ActionBar`、`Blizzard_GamepadActionBars` 通常是被污染的一方。`SetCooldown` 的 `Secret values are only allowed during untainted execution` 不會寫出插件名稱，可統計與點名錯誤落在同一毫秒的筆數，作為排查順序的線索。即使時間相同，也可能是不同事件。
+3. **用對照驗證。** 只停用被點名的插件，`/reload` 後重做原本會報錯的活動。污染錯誤可能間歇發生，單次沒報錯只列為線索；重新啟用後能重現、停用後多次都沒有，才判定是它。
+4. **分開回報錯誤與 CPU。** 從遊戲外只量得到整個 `Wow` 行程。在同一地點、同樣活動下，比較停用前後各幾次取樣，再判斷 CPU 是否跟著下降。
+
+**判讀動作條的 `SetCooldown`。** 按完整堆疊分組，從 `ActionButton_ApplyCooldown` 往回追到 `OnEvent`，用對應版本的[一般動作條](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ActionBar/Shared/ActionButton.lua)和[手把動作條](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_GamepadActionBars/ActionBarButton.lua)核對事件。檢查可疑插件是否寫入暴雪按鈕、替換事件處理函式或掛接冷卻更新。區分讀取快捷鍵、操作自建 HUD 和改動暴雪按鈕。Lua 5.1 模擬可攔截寫入與冷卻呼叫，但無法重現客戶端的 taint 傳播。
+
+**Questie 12.22.0 與 SealEchoTW 的排查案例。** 2026-12-25 在永恆 1.60.1.71619，`General.log` 約 4 分鐘內有 1,085 筆錯誤。49 筆在 `UNIT_AURA` 更新圖示時點名 Questie。1,036 筆未點名的 `SetCooldown` 中，909 筆經手把動作條的 `SPELL_UPDATE_COOLDOWN`，122 筆經一般冷卻或失控事件，5 筆經動作欄位變更。其中 459 筆與點名錯誤落在同一毫秒，無法據此把全部錯誤歸給 Questie。
+
+當時安裝的 SealEchoTW 在懲戒模式只讀取暴雪按鈕的 `action` 與 `bindingAction`，施法按鈕由插件另建。堆疊和模擬都沒有顯示它直接觸發冷卻錯誤。同日同版 Questie 啟用的另一段約 34 分鐘也沒有錯誤，觸發動作與 CPU 影響都尚未確認。重現時可先開啟 Questie 除錯模式，讓內建的 `TaintWatch` 記錄污染線索。
 
 ## CurseForge 專案介紹與圖庫
 

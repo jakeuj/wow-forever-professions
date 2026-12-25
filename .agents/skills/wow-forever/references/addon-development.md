@@ -99,6 +99,8 @@
 
 ForeverAH 的安裝器與 Lua 5.1 掃描測試均在 [插件 repo](https://github.com/jakeuj/wow-forever-ah#驗證)。改掃描流程時，先用舊版確認測試能重現問題，再用新版驗證。
 
+追查本機版報錯時，先[比對安裝檔與發佈版本](addon-maintenance.md#核對本機版與發佈-tag)，再用相符版本的測試驗證。動作條的 `SetCooldown` 錯誤見[污染來源判讀](addon-maintenance.md#找出持續報錯或疑似吃-cpu-的插件)。
+
 本機測試版加入 Lua 模組時，核對工作樹和安裝目錄的 `.toc` 載入順序及對應檔案，依[插件維護](addon-maintenance.md#安裝與更新)備份並確認替換內容。SealEchoTW 從插件 repo 根目錄執行 `lua tests/combat.test.lua` 測戰鬥提示、設定同步及舊存檔的圖示預設值。用 `lua tests/combat.test.lua SealEchoTW.lua saved-minimap` 另測讀回已儲存的位置與隱藏狀態。第一個參數也可指向安裝目錄的 `SealEchoTW.lua`，測試會從同目錄載入模組。頁內預覽、圖示位置及實際增益變化再到客戶端確認。
 
 ## CurseForge 依標籤自動打包

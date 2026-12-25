@@ -30,7 +30,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
 | 信箱插件、一鍵收信、快速附加與分身寄信 | [Posty Forever 信箱插件](references/addon-feature-guide.md#posty-forever-信箱插件)。 |
 | 問裝什麼插件能現在補團本攻略資料，或手冊與 DBM 能否當來源 | 先依[開放前查插件與客戶端](references/raid-preparation.md#開放前查插件與客戶端)讀本機資料、公開發佈包與對應版本的遊戲資料。 |
-| 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
+| 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。查 `SetCooldown`、taint、持續報錯、CPU 偏高或掉幀時，讀[找出持續報錯的插件](references/addon-maintenance.md#找出持續報錯或疑似吃-cpu-的插件)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 插件開發、戰鬥 HUD、設定頁、小地圖入口或 Lua API | [插件開發](references/addon-development.md) |
 | 依職業載入插件、天賦啟停、切天賦後監控仍在執行 | [職業與天賦啟停](references/addon-development.md#職業與天賦啟停) |
 | CurseForge 發佈、tag 自動打包、webhook、ZIP 上傳或檔案補正 | 載入全域 `curseforge-publish`，再依目標 repo 的發佈方式操作。永恆實測與插件入口見 [CurseForge 依標籤自動打包](references/addon-development.md#curseforge-依標籤自動打包)。 |
