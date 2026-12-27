@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的團本前及滿級 BiS、掉落、T1 製造限制與補裝順序、雙天賦任務選裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的團本前及滿級 BiS、掉落、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -12,7 +12,9 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。優先查使用者指定的角色，未指定時查檔內主角色。
 
 - **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方與庫存。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
+- **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。
 - **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
+- **從 repo 外的連結載入**（例如遊戲資料夾）時，先取 `<skill-dir>` 的實際路徑：Windows 用 `(Get-Item '<skill-dir>').Target`，macOS 用 `realpath`。以實際路徑的上三層為 repo 根目錄，據此開啟 `../../../` 連結，並在那裡執行以 `.agents/` 或 `scripts/` 開頭的指令。
 - **Windows 腳本**執行前設 `PYTHONIOENCODING=utf-8`，讓導向檔案或管線的繁中輸出使用 UTF-8。
 
 ## 依任務讀取
@@ -46,13 +48,15 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 | 任務 | 參考 |
 | --- | --- |
-| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。聖騎士同鍵輪替、`/castsequence`、YEMS Forever 與原生 `/swapactionbar` 見[聖騎士的審判與斬殺巨集](references/class-macros-and-threat.md#聖騎士的審判與斬殺巨集)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)。換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。聖騎士同鍵輪替、`/castsequence` 與原生 `/swapactionbar` 見[聖騎士的審判與斬殺巨集](references/class-macros-and-threat.md#聖騎士的審判與斬殺巨集)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)。換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| YEMS Forever、防騎一鍵循環、截圖的 B／P 標記、奉獻跳過或憤怒之錘卡住 | 先看 [YEMS 防騎一鍵輪替](references/class-macros-and-threat.md#yems-防騎一鍵輪替)，分辨五招同鍵與主坦拆鍵。只輪替神聖打擊和憤怒之錘見 [YEMS 雙招實測](references/class-macros-and-threat.md#yems-forever-同鍵輪替)。 |
 | 按名稱選怪、`/targetexact` 巨集或 Polestar 目標清單 | [Polestar 目標清單與選取巨集](references/class-macros-and-threat.md#polestar-目標清單與選取巨集)。 |
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎挑力量、智力、法傷時，先依[懲戒騎練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)按等級換成力量當量；細算白字、法傷和喝水時間見[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |
 | 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
 | 部落懲戒騎 50–60 級、海加爾山新任務與郵差包、黑龍門任和弗丁印記怎麼併 | 讀[部落懲戒騎後段練等](references/horde-ret-leveling.md)，按角色進度排野外路線、黑石塔三個黑上目標、斯坦索姆取畫與米蘭達交接。 |
-| 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好。武器秒傷或提示框有差異時查[武器詞綴與秒傷](references/class-gear-stats.md#武器詞綴與秒傷)。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)核對實穿、庫存、詞綴與護甲偏好。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
+| 「我看比較爛？」、秒傷較高卻顯示降級、Polestar 或遊戲截圖與 AH 建議不同 | 先[核對提示框的升降級](references/class-gear-stats.md#核對提示框的升降級)。傷害區間或速度有出入時再查[武器詞綴與秒傷](references/class-gear-stats.md#武器詞綴與秒傷)。 |
 | 弗丁印記、弗丁徽記之戒、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、斯坦索姆取畫與坦補、懲戒的擇一獎勵。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
 | 防騎、補騎 BiS、坦補雙修、正義套、440 防禦或幽坑城真幣換裝 | 依[聖騎士坦補第一階段配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)區分[58 級到團本前](references/class-gear-stats.md#58-級到團本前)與[第一階段團本目標](references/class-gear-stats.md#第一階段團本目標)。查當期熱修、陣營和取得條件，再按實際天賦驗算整套。 |
@@ -68,22 +72,26 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 採礦升點、秘銀與真銀礦點、何時能挖或熔瑟銀 | [採礦 235 到 250](references/professions-and-legacy.md#採礦-235-到-250) |
 | 釣魚或烹飪：釣點、魚價、料理、升點、脫鉤與釣竿 | 先 `git fetch`，讀釣魚與烹飪攻略 `guides/fishing-cooking/index.html`；本機落後 `origin/main` 時用 `git show origin/main:guides/fishing-cooking/index.html`。問「該去哪釣魚」、釣魚賺金或某種魚的 AH 價格會不會改變首選，讀[依拍賣行情推薦釣點](references/professions-and-legacy.md#依拍賣行情推薦釣點)。能不能拋竿與脫鉤看[釣魚的有效技能](references/professions-and-legacy.md#釣魚的有效技能)，漁獲率看[公開資料來源](references/public-data-sources.md#依需求選來源)，某職業或天賦該吃什麼料理看[料理增益](references/public-data-sources.md#料理增益與職業選擇)，查單品魚價看[現價](references/auction-market.md#現價用哪個來源)。 |
 | 荊棘谷釣魚大賽：開賽時間、名額、等級需求、奧金釣魚竿與硬幣獎勵、稀有魚、賽前準備 | [荊棘谷釣魚大賽](references/fishing-extravaganza.md) |
-| 暗月馬戲團檔期、獎券備料與兌換、暗月週拍賣漲跌與賣點、套牌解鎖、賽吉增益 | [暗月馬戲團](references/darkmoon-faire.md)。開營前 4 天到收攤之間給 AH 建議時，依[暗月週的買賣判讀](references/darkmoon-faire.md#暗月週的買賣判讀)改判。 |
+| 暗月馬戲團檔期、獎券備料與兌換、暗月週拍賣漲跌與賣點、套牌解鎖、賽吉增益 | [暗月馬戲團](references/darkmoon-faire.md)。問湊指定券數、聲望上限或代工購物清單，讀[按聲望與價階試算獎券](references/darkmoon-faire.md#按聲望與價階試算獎券)。問遊戲內比價，讀 [Faire Trade](references/darkmoon-faire.md#faire-trade)。暗月週的 AH 建議依[暗月週的買賣判讀](references/darkmoon-faire.md#暗月週的買賣判讀)。 |
 | 科多馱運獸、商人坐騎、雙載，或營地機器人賣雜物、修裝、藍圖與查價 | [坐騎與營地商人](references/mounts-and-camping.md) |
 | 祖爾法拉克之槌、加茲瑞拉召喚或棍子上的胡蘿蔔 | [祖爾法拉克取槌與任務](references/zul-farrak.md) |
 | 團本開放、首領打法、門任、火抗、附魔或首晚物資 | [團本開荒與備戰](references/raid-preparation.md) |
 | 鍛造武器大師、聖騎坦補輸出武器、武器材料費或圖紙價格 | 見[武器大師與聖騎選擇](references/endgame-crafting.md#武器大師與聖騎選擇)。查貢獻點、聲望商人與 AH 掛單，見[武器圖紙價格](references/endgame-crafting.md#武器圖紙價格)。 |
+| 聖劍代工、主熔爐怎麼用、要自備哪些營地道具 | 先查[聖劍代工與主熔爐](references/endgame-crafting.md#聖劍代工與主熔爐)，再依實際分工計入耗材和工錢。 |
 | 60 級製造、團本消耗品與配方取得優先序 | [後期製造需求](references/endgame-crafting.md) |
 
 ### 拍賣行情與採買
 
 | 任務 | 參考 |
 | --- | --- |
-| 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色懲戒練功、防護打本的武器和裝備。 |
-| 「AH 推薦？」「今天 AH 有什麼值得注意？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
+| 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色目前所需專精的武器和裝備。 |
+| 「這些裝備哪些值得買」、BiS 截圖轉 AH 清單、歷史低價或近期多少可以入手 | 依[裝備清單與入手價](references/auction-market.md#裝備清單與入手價)只查指定品項。扣掉已持有和不可交易的部件，逐件比現價、近期掛價與[代工成本](references/market-recipe-value.md#直接買或收料代工)。 |
+| 「這些材料現在適合買嗎」、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件歷史低價、限價內件數與買齊總價。 |
+| 「AH 有啥值得買？」「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |
-| 查分解獲利前十、本機掃描、買裝拆材料 | 依[分解採購](references/auction-market.md#分解採購)重算。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
+| 缺聯結水晶（分解語境的「聯盟水晶」）、做鐵羽護腿來拆、熟化毛皮加工或雷霆崖買符文線 | 見[聯結水晶與鐵羽護腿](references/auction-market.md#聯結水晶與鐵羽護腿)。自用比較直購、買裝拆和收料代工。指定「不扣庫存」時，後續查價和匯入都沿用全量。 |
+| 分解賺錢、查分解獲利前十、本機掃描、買裝拆賣 | 依[分解採購](references/auction-market.md#分解採購)重算。站主的 AH 報告、推薦與購物清單預設只列**每件期望淨利至少 1 金**的轉賣買點，不能用整批利潤湊門檻。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
 | 查分解表怎麼來、第三方資料授權或替代來源 | 見[分解表來源與替代資料](references/auction-market.md#分解表來源與替代資料)。 |
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)查[限量買點](references/auction-market.md#限量買點)。專業練等先[核對練等路線](references/auction-market.md#核對練等路線)，再估缺料與預算。附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |
 | 衝鍛造 300 要現在備料、還是等瑟銀降價 | 按[大宗材料分批採買](references/auction-market.md#大宗材料分批採買)比較部落近期走勢、買足成本與價格持平或上漲時的預算。 |
@@ -112,5 +120,5 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 阿莫比「聯盟頻道」、Discord 訊息同步到公會官網或公告公開 | [Discord 訊息同步](references/profession-planner-site.md#discord-訊息同步)。 |
 | 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 公開入口見[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)，私人問法見[站主同步筆記](https://jakeuj.com/wow-forever-professions/notes/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 推站主存檔到 Cloudflare、查 Gemini 私人 MCP 網址或資料時間 | 依[站主存檔上線](references/owner-sync.md)操作。Windows 缺推送權杖時，查 [Wrangler 備援](references/owner-sync.md#windows-用-wrangler-備援)。 |
-| Discord 整點報告有沒有更新、熱情聖契有沒有到價、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`collection` 查下一次抓行情的時間。用 `discord-hourly-preview` 核對指定物品的現價與上限。正式環境只更新同一則報告。設定見 [Discord 整點報告](references/owner-sync.md#discord-買點通知)。 |
+| Discord 整點報告有沒有更新、追蹤品項有沒有到價、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`collection` 查下一次抓行情的時間。用 `discord-hourly-preview` 核對指定物品的現價與上限。正式環境只更新同一則報告。設定見 [Discord 整點報告](references/owner-sync.md#discord-買點通知)。 |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

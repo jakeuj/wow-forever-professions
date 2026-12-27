@@ -20,6 +20,7 @@ const result = levelingBrief({ ...data, character: data.character ?? ownerCharac
 if (data.json) console.log(JSON.stringify(result));
 else {
   console.log('台區 PvP 部落 · ' + result.level + ' 級 · ' + sources.filter(s => s.usable).map(s => s.kind + ' ' + formatTaipei(s.at, true)).join(' / '));
+  if (result.weightsSource && ['全部', '裝備'].includes(data.category)) console.log('裝備評分採用 ' + result.weightsSource);
   if (!result.buy.length) console.log('這輪可以等。');
   for (const r of result.buy) console.log(r.name + ' ×' + r.quantity + '，到 ' + money(r.limit) + ' 停，合計 ' + money(r.total) + ' · ' + r.purpose
     + (r.category === '裝備' ? ' · ' + gearCostText(r) : ''));

@@ -5,7 +5,6 @@ const gold = 10_000;
 const hour = 3_600_000;
 const personalCategories = new Set(['救急', '料理', '藥劑', '營地']);
 const equipment = [
-  { id: 23203, name: '熱情聖契', level: 60, role: '首領長戰的十字軍審判' },
   { id: 22383, name: '聖劍', level: 59, role: '防騎法傷主手',
     reagents: [[12360, 12], [20725, 2], [13512, 2], [12810, 4]] },
   { id: 1168, name: '骨火', level: 54, role: '防騎副本盾牌' },
@@ -278,8 +277,7 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
       return { ...row, name };
     });
     const raidGear = person.classId === 2 ? equipment.filter(row => !upgrades.some(gear => gear.id === row.id))
-      .map(row => ({ ...row, available: row.id === 23203 && person.level >= 60, quantity: 1, reason: row.role,
-        limit: row.id === 23203 ? 750_000 : undefined })) : [];
+      .map(row => ({ ...row, available: false, quantity: 1, reason: row.role })) : [];
     const idsByName = new Map();
     if (person.routeNeeds?.length) {
       const ids = new Set([...Object.keys(trends.items).map(Number), ...owned.keys()]);

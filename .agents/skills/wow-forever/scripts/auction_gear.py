@@ -6,7 +6,7 @@ for that spec. Equipment-manager sets live on the server and are not in any save
 file, so the items you own (worn, bags, bank, mail) stand in for both sets.
 
     python3 auction_gear.py --spec ret               # main character in local.md
-    python3 auction_gear.py --spec ret --candidates --below 60  # unranked JSON for custom comparisons
+    python3 auction_gear.py --spec ret --candidates --below 60  # scores relative to worn items
     python3 auction_gear.py --spec prot --ahead 3
     python3 auction_gear.py --spec ret --character 名字-姓氏 --level 40
 
@@ -20,17 +20,15 @@ the header prints both times (--source / --character-source force one):
   Bags, bank and mail only exist in Syndicator, so they count even when the API wins.
 Slot, armor type and a first level filter come from DungeonsForeverGear's zhTW
 Data_Gear.lua; a worn item the table lacks (Forever-new quest rewards) takes them from its
-tooltip so the baseline still counts it. Stats come from Wowhead Forever tooltips (?bonus= for random stats),
+tooltip so the baseline still counts it. Fallback stats come from Wowhead Forever tooltips (?bonus= for random stats),
 cached under <temp>/wow-forever-site-cache/wowhead-tooltip; the official item API
 answers 404 for most items older than Forever. For bonus lists flagged by ItemBonus
 type 54, use the corresponding Forever caster weapon damage range before scoring.
 
-Scores are per-spec weights (SPECS). ret counts attack-power equivalents (1 Str = 2 AP)
-from measured stat weights that depend on the level: below 60, SixtySim's solo-questing
-weights for Retribution, interpolated between its five-level checkpoints; at 60,
-MythicSim's raid EP (ret_weights). prot counts survival with fixed rough weights: Sta,
-armor, defense, avoidance. On-hit procs, use effects and other equip effects are shown
-but not scored (marked ＊); check close calls in game.
+Read the installed Forever Leveling BiS weights, items, suffixes and effect values
+for the selected character level and spec. All items use the same level, even those
+previewed with --ahead. The older per-spec estimates are a labelled fallback.
+Check enchantments, set bonuses, hit caps and unpriced effects (＊) in game.
 """
 
 import argparse
@@ -39,6 +37,7 @@ import datetime
 import email.utils
 import html
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -49,6 +48,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import auctionator_prices as ap  # noqa: E402
+import leveling_bis  # noqa: E402
 from gear_vendor_prices import catalog_vendor_prices, gear_cost, tooltip_vendor_sell  # noqa: E402
 from quest_rewards import parse_gear, unpack_gear  # noqa: E402
 import syndicator_inventory as si  # noqa: E402
@@ -124,12 +124,13 @@ def ret_weights(level):
 
 
 def spec_weights(spec, level):
-    """(weights, source label) for a SPECS entry at a level."""
+    """Built-in estimates for installations without usable addon data."""
     weights = spec["weights"]
     return weights(level) if callable(weights) else (weights, "腳本內建粗估")
 
 
 PALADIN = {"class": "PALADIN", "armor": {"鎖甲", "板甲"}, "plate_at": 40}
+BIS_UNIT = "Forever Leveling BiS 分"
 SPECS = {
     "ret": {**PALADIN, "label": "懲戒",
             "slots": ARMOR_SLOTS | ACCESSORY | {"Two-Hand", "Relic"},
@@ -144,14 +145,33 @@ SPECS = {
                          "BLOCKV": 0.5, "STR": 0.5, "AGI": 0.5, "SP": 0.6, "HIT": 5, "DPS": 1}},
 }
 
+
+def character_weights(addons, syndicator, name, spec_key, level):
+    """Read the settings from the same account as the gear."""
+    saved = syndicator[0].with_name("ForeverLevelingBiS.lua") if syndicator else None
+    try:
+        weights, source = leveling_bis.read_weights(addons, saved, name, spec_key, level)
+        return weights, source, BIS_UNIT
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError) as error:
+        spec = SPECS[spec_key]
+        weights, source = spec_weights(spec, level)
+        reason = "找不到插件檔案" if isinstance(error, FileNotFoundError) else type(error).__name__
+        return weights, f"Forever Leveling BiS 讀取失敗（{reason}），備援：{source}", spec["unit"]
+
+
 # One rule per stat, matched against each tooltip line; the first number group that matched wins.
 STAT_RULES = [
     ("STR", r"^\+\s*(\d+)\s*力量"), ("AGI", r"^\+\s*(\d+)\s*敏捷"), ("STA", r"^\+\s*(\d+)\s*耐力"),
     ("INT", r"^\+\s*(\d+)\s*智力"), ("SPI", r"^\+\s*(\d+)\s*精神"),
     ("BARMOR", r"^\+\s*(\d+)\s*點護甲"),
-    ("BLOCKV", r"^\+\s*(\d+)\s*格擋$|格擋值提高(\d+)"),
+    ("BLOCKV", r"^\+?\s*(\d+)\s*格擋$|格擋值提高(\d+)"),
     ("AP", r"^裝備：\s*\+\s*(\d+)\s*點攻擊強度"),
     ("SP", r"^\+\s*(\d+)\s*法術強度|法術傷害提高最多(\d+)|傷害和治療效果最多提高(\d+)"),
+    ("HEAL", r"治療效果提高最多(\d+)"),
+    ("HASTE", r"加速(?:等級|率)?提高([\d.]+)%"), ("EXPERTISE", r"熟練(?:度)?提高([\d.]+)%"),
+    ("PEN", r"法術穿透(?:力)?提高(\d+)"),
+    ("FIRE", r"^裝備：\s*使火焰法術和效果所造成的傷害最多提高(\d+)"),
+    ("SHADOW", r"^裝備：\s*使暗影法術和效果所造成的傷害最多提高(\d+)"),
     ("CRIT", r"致命一擊的機率提高([\d.]+)%"), ("HIT", r"命中(?:機)?率提高([\d.]+)%"),
     ("DEF", r"防禦(?:技能)?提高(\d+)點|^\+\s*(\d+)\s*防禦"),
     ("DODGE", r"閃躲攻擊的機率提高([\d.]+)%"), ("PARRY", r"招架攻擊的機率提高([\d.]+)%"),
@@ -162,7 +182,9 @@ STAT_RULES = [
 STAT_LABELS = {"STR": "力量", "AGI": "敏捷", "STA": "耐力", "INT": "智力", "SPI": "精神", "AP": "攻強",
                "SP": "法術強度", "HOLY": "神聖法傷", "CRIT": "致命一擊 %", "HIT": "命中 %", "MP5": "每 5 秒回魔",
                "DEF": "防禦", "DODGE": "閃躲 %", "PARRY": "招架 %", "BLOCKP": "格擋 %", "BLOCKV": "格擋值",
-               "BARMOR": "額外護甲"}
+               "BARMOR": "額外護甲", "HEAL": "治療", "HASTE": "加速 %", "EXPERTISE": "熟練 %",
+               "PEN": "法術穿透", "FIRE": "火焰法傷", "SHADOW": "暗影法傷",
+               "DMG": "法術傷害", "WEAPON_DAMAGE": "武器傷害"}
 EFFECT = ("裝備：", "使用：", "使用:", "命中率：", "擊中時")
 LINK = re.compile(r"\|Hitem:([^|]*)\|h\[([^\]]*)\]")
 # Worn items the addon's gear table lacks (Forever-new quest rewards such as 座狼束縛者足靴 275003)
@@ -187,7 +209,7 @@ def tooltip_lines(markup):
 
 
 def parse_tooltip(payload, include_tooltip=False, *, item_id=None, bonus=()):
-    """Name, quality, required level, armor, weapon DPS, stats and unscored effects of one tooltip."""
+    """Read tooltip fields before applying the installed addon's item and effect data."""
     markup = (payload or {}).get("tooltip") or ""
     if not markup:
         return None
@@ -211,6 +233,8 @@ def parse_tooltip(payload, include_tooltip=False, *, item_id=None, bonus=()):
             item_level = int(m.group(1))
         elif m := re.match(r"^(\d+)\s*護甲$", line):
             out["armor"] = int(m.group(1))
+        elif m := re.match(r"^速度\s*(\d+(?:\.\d+)?)", line):
+            out["speed"] = float(m.group(1))
         elif m := re.search(r"每秒傷害\s*([\d.]+)", line):
             out["dps"] = float(m.group(1))
         matched = False
@@ -227,6 +251,7 @@ def parse_tooltip(payload, include_tooltip=False, *, item_id=None, bonus=()):
         if not damage or item_level != damage[0]:
             return None  # The base damage would overrate this variant.
         _, speed, low, high = damage
+        out["speed"] = speed
         out["dps"] = round((low + high) / (2 * speed), 2)
         if include_tooltip:
             lines = [re.sub(r"^\d+(?:\s*[-–]\s*\d+)?\s*傷害$", f"{low} - {high}傷害", line) for line in lines]
@@ -254,12 +279,70 @@ def tooltip_gear(payload):
     return None
 
 
+def effect_score(item, weights):
+    return sum(weights.get(k, 0) * v for k, v in item.get("effect_stats", {}).items())
+
+
 def score(item, weights, slot):
-    stats = dict(item["stats"], ARMOR=item["armor"] + item["stats"].get("BARMOR", 0))
-    total = sum(weights.get(k, 0) * v for k, v in stats.items())
+    stats = dict(item["stats"], ARMOR=item["armor"])
+    if "BARMOR" not in weights:
+        stats["ARMOR"] += stats.pop("BARMOR", 0)
+    # Healing gear sometimes lists damage and healing separately.
+    if item.get("stats_source") != "Forever Leveling BiS" and "HEAL" in stats and "SP" in stats and "DMG" in weights:
+        stats["DMG"] = stats.pop("SP")
+    mult = item.get("stat_multipliers", {})
+    total = sum(weights.get(k, 0) * v * mult.get(k, 1) for k, v in stats.items())
+    total += effect_score(item, weights)
     if slot in WEAPON and item.get("dps"):
-        total += weights.get("DPS", 0) * item["dps"]
-    return round(total, 1)
+        weapon = weights.get("DPS", 0) * item["dps"]
+        if item.get("speed") and weights.get("SPEED"):
+            weapon += (item["speed"] - weights["SPEED_REF"]) * 10 * weights["SPEED"]
+        total += max(0, weapon)
+    return round(total, 2)
+
+
+def scored_item(payload, item_id, bonus, slot, weights, item_data=None, *, include_tooltip=False):
+    """Use one scoring path for worn items, inventory, listings, crafts and quest comparisons."""
+    parsed = parse_tooltip(payload, include_tooltip, item_id=item_id, bonus=bonus)
+    if not parsed and item_data and not bonus and not (payload or {}).get("tooltip"):
+        parsed = item_data.fixed_item(item_id)
+    if not parsed:
+        return None
+    parsed.update(id=item_id, bonus=bonus)
+    if item_data:
+        item_data.apply(parsed)
+        if "effect_stats" in parsed:
+            parsed["effect_score"] = round(effect_score(parsed, weights), 2)
+    parsed["score"] = score(parsed, weights, slot)
+    return parsed
+
+
+def comparison(item, old):
+    gain = round(item["score"] - old["score"], 2)
+    pct = 100 * gain / old["score"] if old["score"] else None
+    # Tooltip.lua DeltaText rounds to a whole percent, directly from the ratio.
+    shown = None
+    if pct is not None and 1 <= abs(pct) < 1000:
+        shown = math.floor(pct + 0.5) if pct > 0 else math.ceil(pct - 0.5)
+    return {"id": old["id"], "name": old["name"], "score": old["score"], "gain": gain,
+            "percent": round(pct, 1) if pct is not None else None, "tooltip_percent": shown}
+
+
+def compare_equipped(inventory, offers):
+    """Tooltip comparison, separate from the shopping list's best-owned baseline."""
+    worn = {}
+    for item in inventory:
+        if item["where"] == "equipped":
+            worn.setdefault(SLOT_NAMES[item["slot"]], []).append(item)
+    for item in inventory + offers:
+        if item.get("where") == "equipped":
+            continue
+        slot = item["slot"]
+        current = worn.get(SLOT_NAMES[slot], [])
+        if not current or (slot in PAIRED and len(current) < 2):
+            continue
+        old = min(current, key=lambda o: o["score"])
+        item["vs_equipped"] = comparison(item, old)
 
 
 def fetch_tooltip(cache, item_id, bonus=(), env="forever"):
@@ -433,7 +516,9 @@ def local_character(save, name):
         if si.utf8(key).split("-")[0] == name:
             items = syndicator_items(character)
             level = max((lvl for _, _, lvl, where in items if where == "equipped" and lvl), default=None)
-            return {"class": (character.get("details") or {}).get("className"), "level": level,
+            details = character.get("details") or {}
+            return {"class": details.get("className"), "level": level,
+                    "race_id": {"Human": 1, "Gnome": 7}.get(details.get("race")),
                     "items": items, "at": save.stat().st_mtime}
     return None
 
@@ -452,6 +537,7 @@ def api_character(slug):
              for row in (gear["payload"] or {}).get("equipped_items") or []]
     modified = gear["last_modified"] or profile["last_modified"]
     return {"class": CLASS_IDS.get((info.get("character_class") or {}).get("id")), "level": level,
+            "race_id": (info.get("race") or {}).get("id"),
             "items": items, "at": email.utils.parsedate_to_datetime(modified).timestamp() if modified else None}
 
 
@@ -489,8 +575,14 @@ def stat_text(item, slot):
     parts = [f"{STAT_LABELS[k]} +{v}" for k, v in sorted(item["stats"].items(), key=lambda kv: order.index(kv[0]))]
     if slot in WEAPON and item.get("dps"):
         parts.insert(0, f"秒傷 {item['dps']}")
+        if item.get("speed"):
+            parts.insert(1, f"速度 {item['speed']:g}")
     if slot == "Shield":
         parts.insert(0, f"護甲 {item['armor']}")
+    if "effect_score" in item:
+        # External tooltip damage can differ from the client. Keep it in the raw candidate only.
+        parts.append(f"特效已計 {item['effect_score']:+g} 分")
+        return "、".join(parts)
     return "、".join(parts) + ("｜＊" + "；".join(item["effects"]) if item["effects"] else "")
 
 
@@ -520,7 +612,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--spec", choices=sorted(SPECS), required=True)
     p.add_argument("--character", help="API slug 名字-姓氏 (default: the API 角色 slug in local.md)")
-    p.add_argument("--level", type=int, help="character level (default: from the chosen character data)")
+    p.add_argument("--level", type=int, choices=range(1, 61), metavar="1-60",
+                   help="character level for all comparisons (default: from the chosen character data)")
     p.add_argument("--ahead", type=int, default=5, help="also list items up to this many levels above yours (default 5)")
     p.add_argument("--below", type=int, default=10, help="skip listings needing more than this many levels below yours (default 10)")
     p.add_argument("--top", type=int, default=3, help="upgrades shown per slot, for now and for later (default 3)")
@@ -533,7 +626,7 @@ def main():
     p.add_argument("--workers", type=int, default=4, help="parallel Wowhead lookups")
     p.add_argument("--json", action="store_true")
     p.add_argument("--candidates", action="store_true",
-                   help="export unranked JSON including cloth, leather, tooltips and owned gear up to --ahead")
+                   help="export scored items with tooltips and equipped comparisons, including cloth and leather")
     p.add_argument("--no-cloth", action="store_true",
                    help="exclude cloth armor from candidates while keeping cloaks")
     args = p.parse_args()
@@ -545,7 +638,7 @@ def main():
         keys = ("character", "spec", "level", "unit", "weights_source", "weights", "sources", "slots")
         json.dump({k: out[k] for k in keys}, sys.stdout, ensure_ascii=False, indent=1, default=list)
         return
-    print(f"# {out['label']}，{out['level']} 級；分數是{out['unit']}，權重：{out['weights_source']}；＊ 為沒計分的特效")
+    print(f"# {out['label']}，{out['level']} 級；分數是{out['unit']}，權重：{out['weights_source']}；＊ 為沒有獨立估分的提示框文字")
     for line in out["sources"]:
         print(f"# {line}")
     for r in out["slots"]:
@@ -603,7 +696,16 @@ def analyze(args):
     level = args.level or who["level"]
     if not level:
         sys.exit("no level in the character data; pass --level")
-    weights, weights_source = spec_weights(spec, level)
+    name = slug.replace("-", " ", 1)
+    weights, weights_source, unit = character_weights(addons, syndicator, name, args.spec, level)
+    item_data = None
+    if unit == BIS_UNIT:
+        saved = syndicator[0].with_name("ForeverLevelingBiS.lua") if syndicator else None
+        item_data = leveling_bis.ItemData(addons, saved, name, args.spec, level, who.get("race_id"))
+        if item_data.missing:
+            weights_source += "，插件資料不完整，缺少 " + "、".join(item_data.missing)
+        else:
+            weights_source += "，含單件特效"
     owned = list(who["items"])
     if who["kind"] == "api" and local:
         # The API has no bags, bank or mail; what Syndicator saw worn is still owned (a set swap
@@ -668,6 +770,8 @@ def analyze(args):
 
     def fits(item_id):
         """(slot, subclass name, addon's required level) when the spec can use the item, else None."""
+        if item_data and not item_data.allowed(item_id):
+            return None
         if item_id in gear:
             g = unpack_gear(gear[item_id][1])
             slot, sub, req = g["slot"], sub_names.get((g["class"], g["subclass"]), ""), g["req"]
@@ -694,7 +798,12 @@ def analyze(args):
         if info and info[2] and lo <= info[2] <= hi:
             craftable[item_id] = recipe
     tips = fetch_all(args.cache, [(i, ()) for i in set(wanted) | set(craftable) | {o[0] for o in owned if fits(o[0])}], args.workers)
-    is_random = lambda i: (parse_tooltip(tips.get((i, ()))) or {}).get("random")
+
+    def is_random(i):
+        if item_data and item_data.items.get(i, {}).get("rand"):
+            return True
+        return (parse_tooltip(tips.get((i, ()))) or {}).get("random")
+
     extra = {(i, b) for i, groups in wanted.items() if is_random(i) for b in groups if b}
     extra |= {(o[0], o[1]) for o in owned if o[1] and fits(o[0]) and is_random(o[0])}
     tips.update(fetch_all(args.cache, sorted(extra), args.workers))
@@ -706,14 +815,12 @@ def analyze(args):
             return None  # stats unknown without the suffix
         item_bonus = bonus if random else ()
         data = tips.get((item_id, item_bonus))
-        parsed = parse_tooltip(data, include_tooltip=candidates, item_id=item_id, bonus=item_bonus)
-        if parsed:
-            parsed["id"], parsed["bonus"] = item_id, item_bonus
-            if candidates:
-                slot, sub, _ = fits(item_id)
-                parsed.update(slot=slot, subclass=sub)
-                if sub == "板甲":
-                    parsed["req"] = max(spec["plate_at"], parsed["req"])
+        slot, sub, _ = fits(item_id)
+        parsed = scored_item(data, item_id, item_bonus, slot, weights, item_data, include_tooltip=candidates)
+        if parsed and candidates:
+            parsed.update(slot=slot, subclass=sub)
+            if sub == "板甲":
+                parsed["req"] = max(spec["plate_at"], parsed["req"])
         return parsed
 
     def plate_ok(sub, req):
@@ -738,36 +845,47 @@ def analyze(args):
         sources.append(f"背包、銀行、信箱：Syndicator {stamp(local['at'])}" if local else
                        "背包、銀行、信箱：沒讀到，只跟身上穿的比")
 
+    # Keep the same buying baseline even when the character last logged out in the other spec.
+    slots, inventory = {}, []
+    for item_id, bonus, _, where in owned:
+        info = fits(item_id)
+        item = item_for(item_id, bonus) if info else None
+        if not item:
+            continue
+        item["where"] = where
+        if candidates and item["req"] <= hi:
+            inventory.append(item)
+        slot, sub, _ = info
+        if item["req"] > level or not plate_ok(sub, item["req"]) or (slot in ARMOR_SLOTS and sub not in spec["armor"]):
+            continue
+        group = slots.setdefault(SLOT_NAMES[slot], {"slot": slot, "owned": {}, "offers": {}})
+        key = (item_id, item["bonus"])
+        if key not in group["owned"] or where == "equipped":
+            group["owned"][key] = item
+    for group in slots.values():
+        keep = 2 if group["slot"] in PAIRED else 1
+        mine = sorted(group["owned"].values(), key=lambda i: -i["score"])[:keep]
+        group["best"] = mine
+        group["replace"] = mine[-1] if len(mine) == keep else None
+
     if candidates:
-        inventory = []
-        for item_id, bonus, _, where in owned:
-            if fits(item_id) and (item := item_for(item_id, bonus)) and item["req"] <= hi:
-                inventory.append(dict(item, where=where))
         listings = []
         for item_id, groups in wanted.items():
             for bonus, (price, units) in groups.items():
                 item = item_for(item_id, bonus)
                 if item and lo <= item["req"] <= hi:
+                    old = slots.get(SLOT_NAMES[item["slot"]], {}).get("replace")
+                    if old:
+                        item["vs_owned"] = dict(comparison(item, old), where=old["where"])
                     from_api = market is api or item_id in unsure
                     listings.append(dict(item, listing_bonus=bonus, price=price, units=units,
                                          price_source="api" if from_api else "scan",
                                          units_at_price=lowest_quantities.get((item_id, bonus)) if from_api else None,
                                          **offer_fields(item, price)))
-        return {"character": slug, "spec": args.spec, "level": level, "sources": sources,
+        compare_equipped(inventory, listings)
+        return {"character": slug, "spec": args.spec, "level": level, "sources": sources, "unit": unit,
                 "weights": weights, "weights_source": weights_source,
                 "owned": inventory, "offers": listings}
-
-    slots = {}
-    for item_id, bonus, _, where in owned:
-        info = fits(item_id)
-        item = item_for(item_id, bonus) if info else None
-        if not item or item["req"] > level or not plate_ok(info[1], item["req"]):
-            continue
-        item["where"], item["score"] = where, score(item, weights, info[0])
-        group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
-        key = (item_id, item["bonus"])
-        if key not in group["owned"] or where == "equipped":
-            group["owned"][key] = item
 
     for item_id, groups in wanted.items():
         info = fits(item_id)
@@ -784,7 +902,6 @@ def analyze(args):
                 merged[key] = dict(item, price=low, units=units)
         for key, item in merged.items():
             if lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
-                item["score"] = score(item, weights, info[0])
                 item.update(offer_fields(item, item["price"]))
                 group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
                 group["offers"][key] = item
@@ -795,25 +912,24 @@ def analyze(args):
         if item and lo <= item["req"] <= hi and plate_ok(info[1], item["req"]):
             group = slots.setdefault(SLOT_NAMES[info[0]], {"slot": info[0], "owned": {}, "offers": {}})
             group.setdefault("crafts", []).append({"id": item_id, "name": item["name"], "level": item["req"],
-                "score": score(item, weights, info[0]), "reagents": recipe["reagents"]})
+                "score": item["score"], "reagents": recipe["reagents"]})
 
     result = []
     for label, group in slots.items():
-        mine = sorted(group["owned"].values(), key=lambda i: -i["score"])
-        keep = 2 if group["slot"] in PAIRED else 1
-        baseline = mine[keep - 1]["score"] if len(mine) >= keep else 0
-        offers = sorted((dict(o, gain=round(o["score"] - baseline, 1)) for o in group["offers"].values()
+        mine = group.get("best", [])
+        baseline = group["replace"]["score"] if group.get("replace") else 0
+        offers = sorted((dict(o, gain=round(o["score"] - baseline, 2)) for o in group["offers"].values()
                          if o["score"] > baseline), key=lambda o: (-o["gain"], o["price"]))
         now = [o for o in offers if o["req"] <= level][:args.top]
         later = [o for o in offers if o["req"] > level][:args.top]
-        for o in now + later + mine[:keep]:
+        for o in now + later + mine:
             o["name"] = display_name(args.cache, o)
-        result.append({"slot": label, "key": group["slot"], "owned": mine[:keep], "baseline": baseline,
+        result.append({"slot": label, "key": group["slot"], "owned": mine, "baseline": baseline,
                        "now": now, "later": later, "crafts": [r for r in group.get("crafts", []) if r["score"] > baseline]})
     order = list(dict.fromkeys(SLOT_NAMES.values()))
     result.sort(key=lambda r: order.index(r["slot"]))
 
-    return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": spec["unit"],
+    return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": unit,
             "weights": weights, "weights_source": weights_source, "sources": sources, "slots": result,
             "character_source": {"kind": who["kind"], "at": who["at"]},
             "listing_source": {"kind": market["kind"], "at": market["at"], "mode": market.get("mode"),

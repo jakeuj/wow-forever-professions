@@ -202,7 +202,8 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
       { profession: '採礦', skill: 20, name: '磁石', recipe: 52643, location: '採礦訓練師', source: '訓練師' },
     ].filter(r => !learned.has(r.recipe)),
     quests: questNotes.filter(q => !completed.has(q.id)), inventoryAt: owner?.syndicator?.at ?? null,
-    gearAt: spec?.characterData?.at ?? null, professionsAt: part('professions')?.at ?? null, questsAt: part('quests')?.at ?? null,
+    gearAt: spec?.characterData?.at ?? null, weightsSource: spec?.weightsSource ?? null,
+    professionsAt: part('professions')?.at ?? null, questsAt: part('quests')?.at ?? null,
     favoritesAt: part('favorites')?.at ?? null, favoritesCount: favorites.length, ...(category === '星號' ? { favorites } : {}), historyAt: record?.updatedAt ?? null,
     shopping: shoppingText('練功採買', buy.map(r => ({ name: r.search, quantity: r.quantity }))) };
 }

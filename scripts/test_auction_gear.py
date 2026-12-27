@@ -1,15 +1,20 @@
 import datetime
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
 import auctionator_prices as ap  # noqa: E402
-from auction_gear import (RET_LEVELING, SPECS, api_listings, confirmed_randoms, link_info, parse_tooltip,  # noqa: E402
-                          pick, ret_weights, scan_listings, score, spec_weights, tooltip_gear)
+import auction_gear as gear  # noqa: E402
+import leveling_bis  # noqa: E402
+from auction_gear import (RET_LEVELING, SPECS, api_listings, character_weights, compare_equipped,  # noqa: E402
+                          confirmed_randoms, link_info, parse_tooltip, pick, ret_weights, scan_listings,
+                          score, spec_weights, tooltip_gear)
 from gear_vendor_prices import gear_cost, tooltip_vendor_sell  # noqa: E402
 
 # Shapes copied from Wowhead Forever tooltips (2026-11-30): a random-suffix two-hander
@@ -102,8 +107,20 @@ class TooltipTest(unittest.TestCase):
         item = parse_tooltip(WEAPON)
         weights, _ = spec_weights(SPECS["ret"], 40)
         stats = weights["STR"] * 10 + weights["AGI"] * 9
-        self.assertEqual(score(item, weights, "Two-Hand"), round(41.96 * weights["DPS"] + stats, 1))
-        self.assertEqual(score(item, weights, "Back"), round(stats, 1))
+        self.assertEqual(score(item, weights, "Two-Hand"), round(41.96 * weights["DPS"] + stats, 2))
+        self.assertEqual(score(item, weights, "Back"), round(stats, 2))
+
+    def test_weapon_speed_and_shield_block(self):
+        item = parse_tooltip(WEAPON)
+        weights = {"DPS": 10, "SPEED": 5, "SPEED_REF": 3.3}
+        self.assertEqual(score(item, weights, "Two-Hand"), 394.6)
+        self.assertEqual(score(item, weights, "Back"), 0)
+        self.assertEqual(score(parse_tooltip(SHIELD), {"BLOCKV": 2}, "Shield"), 42)
+
+    def test_split_healing_and_bonus_armor_do_not_double_count(self):
+        item = parse_tooltip({"tooltip": "31護甲<br>+50 點護甲<br>裝備：治療效果提高最多13點，法術傷害提高最多5點。"})
+        weights = {"SP": 2, "DMG": 1, "HEAL": 0.1, "ARMOR": 1, "BARMOR": 2}
+        self.assertEqual(score(item, weights, "Back"), 137.3)
 
     def test_holy_damage_mana_regen_and_hit_chance_are_scored(self):
         item = parse_tooltip({"tooltip": "裝備：使神聖法術和效果所造成的傷害最多提高33點。<br>每5秒回覆 +5 法力值<br>"
@@ -143,6 +160,192 @@ class RetWeightsTest(unittest.TestCase):
         self.assertEqual((weights["SP"], weights["INT"], weights["STR"]), (3.86, 3.0, 2))
         self.assertIn("MythicSim", source)
         self.assertEqual(spec_weights(SPECS["prot"], 60)[0], SPECS["prot"]["weights"])
+
+
+class LevelingBisTest(unittest.TestCase):
+    def setUp(self):
+        self.addons = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = self.addons / "ForeverLevelingBiS"
+        (folder / "Data").mkdir(parents=True)
+        (folder / "ForeverLevelingBiS.toc").write_text("## Version: vTest\n", encoding="utf-8")
+        self.model = folder / "Data/ModelWeights.lua"
+        self.model.write_text("""local _, ns = ...
+ns.ModelWeights = { PALADIN = {
+    retribution = { brackets = {
+        { upTo = 49, stats = { str = 2 } },
+        { upTo = 54, stats = { str = 3, hitPct = 15, speed = 4 }, speedRef = { speed = 3.5 } },
+        { upTo = 59, stats = { str = 4 } },
+        { upTo = 60, stats = { str = 5 } },
+    } },
+    protection = { brackets = {
+        { upTo = 49, stats = { sta = 1 } },
+        { upTo = 54, stats = { armor = 0.05, sta = 1.13, int = 1.48, defrtng = 0.88, splpwr = 1.02 },
+          surv = { sta = 1, spldmg = 0.1 }, threatShare = 0.45 },
+    } },
+} }""", encoding="utf-8")
+        self.save = self.addons / "ForeverLevelingBiS.lua"
+
+    def weights(self, spec, level):
+        return character_weights(self.addons, [self.save.with_name("Syndicator.lua")], "測試 角色", spec, level)
+
+    def test_brackets_are_inclusive_and_percentages_are_not_rating(self):
+        self.assertEqual([self.weights("ret", lv)[0]["STR"] for lv in (1, 49, 50, 52, 54, 55, 59, 60)],
+                         [2, 2, 3, 3, 3, 4, 4, 5])
+        w, source, unit = self.weights("ret", 52)
+        self.assertEqual((w["HIT"], w["SPEED_REF"]), (15, 3.5))
+        self.assertIn("vTest 50–54 級", source)
+        self.assertIn("Forever Leveling BiS", unit)
+
+    def test_equipped_cloak_comparison_matches_level_52_tooltip(self):
+        w, source, _ = self.weights("prot", 52)
+        self.assertIn("傷害 45%", source)
+        old = parse_tooltip({"tooltip": "31護甲<br>+5 耐力<br>+8 智力<br>裝備：傷害和治療效果最多提高4點。"})
+        new = parse_tooltip({"tooltip": "32護甲<br>+9 耐力<br>裝備：防禦提高3點。<br>裝備：傷害和治療效果最多提高4點。"})
+        worn = dict(old, slot="Back", id=14280, where="equipped", score=score(old, w, "Back"))
+        candidate = dict(new, slot="Back", id=14292, where="bags", score=score(new, w, "Back"))
+        compare_equipped([worn, candidate, dict(worn, where="bankTabs", score=50)], [])
+        self.assertEqual((worn["score"], candidate["score"]), (23.12, 18.49))
+        self.assertEqual(candidate["vs_equipped"]["percent"], -20.0)
+        self.assertEqual(candidate["vs_equipped"]["gain"], -4.63)
+
+    def test_saved_tank_share_applies_only_to_the_matching_character(self):
+        self.save.write_text('''ForeverLevelingBiSDB = { chars = {
+            ["另一 角色-"] = { tankShare = { ["PALADIN:protection"] = 0.5 } },
+            ["測試 角色-"] = { tankShare = { ["PALADIN:protection"] = 0.30 } },
+        } }''', encoding="utf-8")
+        w, source, _ = self.weights("prot", 52)
+        self.assertIn("傷害 30%", source)
+        self.assertAlmostEqual(w["STA"], (1.13 + 10/11) / (1 + 1/11))
+        self.assertAlmostEqual(w["INT"], 1.48 / (1 + 1/11))
+
+    def test_custom_profiles_and_explicit_off_spec_default(self):
+        self.save.write_text('''ForeverLevelingBiSDB = {
+            chars = { ["測試 角色-"] = { spec = "protection", tankShare = { ["PALADIN:protection"] = 0.3 },
+                offSpecs = { { spec = "retribution", setup = "twohand" } } } },
+            weightProfiles = { sets = {
+                ["PALADIN:protection:shield"] = { picked = "p", list = {
+                    { id = "p", brackets = { { upTo = 60, stats = { sta = 9 } } } } } },
+                ["PALADIN:retribution:twohand"] = { picked = "r", list = {
+                    { id = "r", brackets = { { upTo = 60, stats = { str = 99 } } } } } }
+            } }
+        }''', encoding="utf-8")
+        w, source, _ = self.weights("prot", 52)
+        self.assertEqual(w, {"STA": 9})
+        self.assertIn("自訂", source)
+        self.assertEqual(self.weights("ret", 52)[0]["STR"], 3)
+
+    def test_broken_installation_is_explicitly_labelled(self):
+        self.model.write_text("ns.ModelWeights = {", encoding="utf-8")
+        w, source, unit = self.weights("prot", 52)
+        self.assertIn("備援", source)
+        self.assertEqual(unit, "坦度分")
+        self.assertEqual(w, SPECS["prot"]["weights"])
+
+
+class BisItemTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.addons = self.root / "_forever_/Interface/AddOns"
+        addon = self.addons / "ForeverLevelingBiS"
+        self.data = addon / "Data"
+        self.data.mkdir(parents=True)
+        self.saved = self.root / "ForeverLevelingBiS.lua"
+        (addon / "ForeverLevelingBiS.toc").write_text("## Version: v1.16.2\n", encoding="utf-8")
+        self.table("ModelWeights", """{ PALADIN = { retribution = { brackets = {
+            { upTo = 54, stats = { str = 2.42, agi = 2.17, sta = 0.35, atkpwr = 1,
+              dps = 14.13, speed = 8.11 }, speedRef = { speed = 3.45 } }
+        } } } }""")
+        self.table("Items", """{
+            [17766] = { quality = 3, reqLevel = 49, weapon = { dps = 46.47, speed = 3.4 } },
+            [13003] = { weapon = { dps = 48.12, speed = 3.2 }, stats = { str = 16, agi = 17, sta = 16 } },
+            [3] = { stats = { sta = 2 } },
+            [15264] = { class = 2, subclass = 5, quality = 2, itemLevel = 56, rand = 1,
+                    weapon = { speed = 3.1, dps = 43.39, cdps = 32.26 } },
+        }""")
+        self.table("ItemEffects", """{
+            [17766] = { PALADIN = { retribution = { atkpwr = 123.2 } } },
+            [3] = { levelScale = "test", PALADIN = { protection = { spldmg = 8, offHand = { spldmg = 99 } } } },
+        }
+ns.EffectLevelScales = { test = { 0.25, 0.5, 1 } }""")
+        self.table("ModelEffects", "{ [3] = { PALADIN = { protection = { spldmg = 2, sta = 4 } } } }")
+        self.table("Overrides", "{ [3] = { stats = { sta = 5 } }, [5] = { notTank = true } }")
+        self.table("Tables", """{ [1] = { 12909 } }
+ns.Suffixes = { [12909] = { stats = { sta = 7601, splpwr = 20000 }, caster = true } }
+ns.StatBudget = { [56] = { [2] = {24, 18, 12} } }""", "SuffixTrees")
+        self.table("Names_zhTW", '{ item = { [17766] = "瑟萊德絲公主的節杖" } }', "LocalNames")
+
+    def table(self, file, contents, key=None):
+        (self.data / (file + ".lua")).write_text(f"ns.{key or file} = {contents}", encoding="utf-8")
+
+    def items(self, spec="ret", level=52):
+        return leveling_bis.ItemData(self.addons, self.saved, "測試 角色", spec, level)
+
+    def test_level_52_scepter_beats_axe_in_tooltip_and_shopping_list(self):
+        path = self.addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua"
+        path.parent.mkdir(parents=True)
+        path.write_text('[2] = {{5,"雙手錘"},{1,"雙手斧"}},\n' +
+                        ''.join(f'{{{i},"test",{(21 << 26) + (sub << 19)},""}},\n'
+                                for i, sub in [(17766, 5), (13003, 1)]), encoding="utf-8")
+        tips = {(17766, ()): {"quality": 3, "name": "[Scepter]", "tooltip":
+                "每秒傷害46.47<br>速度 3.4<br>需要等級 49<br>擊中時可能造成傷害"},
+                (13003, ()): {"quality": 3, "name": "亞歷山大的戰斧", "tooltip":
+                "每秒傷害48.13<br>速度 3.2<br>需要等級 51"}}
+        args = SimpleNamespace(spec="ret", level=None, character="測試-角色", source="api",
+                               character_source="api", root=self.root, cache=self.root, workers=1,
+                               ahead=0, below=10, top=3, candidates=True)
+        who = {"class": "PALADIN", "at": 100, "level": 52, "items": [(17766, (), 52, "equipped")]}
+        with (patch.object(gear, "api_character", return_value=who),
+              patch.object(gear, "api_listings", return_value=({(13003, ()): (85900, 1)}, 100)),
+              patch.object(gear, "fetch_all", return_value=tips)):
+            result = gear.analyze(args)
+            [scepter], [axe] = result["owned"], result["offers"]
+            self.assertEqual((scepter["score"], axe["score"]), (775.77, 740.87))
+            self.assertEqual((scepter["effect_score"], scepter["stats"]), (123.2, {}))
+            self.assertIn("特效已計 +123.2", gear.stat_text(scepter, "Two-Hand"))
+            self.assertEqual(axe["vs_equipped"]["gain"], -34.9)
+            self.assertEqual(axe["vs_equipped"]["tooltip_percent"], -4)
+            who["items"] = [(17766, (), 52, "bags")]
+            del tips[(17766, ())]  # The bag baseline survives a missing external tooltip.
+            [axe] = gear.analyze(args)["offers"]
+            self.assertNotIn("vs_equipped", axe)
+            self.assertEqual(axe["vs_owned"]["name"], "瑟萊德絲公主的節杖")
+            self.assertEqual(axe["vs_owned"]["gain"], -34.9)
+            args.candidates = False
+            [slot] = gear.analyze(args)["slots"]
+            self.assertEqual((slot["baseline"], slot["now"]), (775.77, []))
+
+    def test_model_and_proc_are_added_before_level_and_target_scaling(self):
+        self.saved.write_text('ForeverLevelingBiSDB = { chars = { ["測試 角色-PvP"] = { target = "orc" } } }',
+                              encoding="utf-8")
+        self.table("TargetEffects", """{ types = {"orc"}, within = { orc = "humanoid" },
+            items = { [3] = { {type = "humanoid", times = 2}, {type = "orc", stats = {sta = 1}} } } }""")
+        data = self.items("prot", 2)
+        self.assertEqual(data.missing, [])
+        self.assertFalse(data.allowed(5))
+        weights = {"STA": 2, "DMG": 3}
+        item = gear.scored_item({"tooltip": "+2 耐力"}, 3, (), "Trinket", weights, data)
+        self.assertEqual(item["stats"], {"STA": 5})
+        self.assertEqual(item["effect_stats"], {"DMG": 10, "STA": 5})
+        self.assertEqual((item["effect_score"], item["score"]), (40, 50))
+        self.assertEqual(self.items("ret")._effect_stats(17766), {"AP": 123.2})
+        self.assertEqual(data._effect_stats(17766), {})
+
+    def test_caster_suffix_uses_its_budget_and_reduced_dps_once(self):
+        data = self.items()
+        item = gear.scored_item(BACKBREAKER, 15264, (12909,), "Two-Hand",
+                                {"DPS": 1, "STA": 1, "SP": 1}, data)
+        self.assertEqual(item["stats"], {"STA": 18, "SP": 48})
+        self.assertEqual((item["dps"], item["score"]), (32.26, 98.26))
+        other = gear.scored_item({"tooltip": "+9 耐力"}, 15264, (12722,), "Two-Hand", {"STA": 1}, data)
+        self.assertEqual((other["stats_source"], other["score"]), ("tooltip", 9))
+
+    def test_missing_effect_file_is_visible_and_keeps_ordinary_stats(self):
+        self.table("ItemEffects", "{")
+        data = self.items()
+        self.assertIn("ItemEffects", data.missing)
+        item = gear.scored_item({"tooltip": "擊中時可能造成傷害"}, 17766, (), "Two-Hand", {"DPS": 1}, data)
+        self.assertEqual(item["score"], 46.47)
+        self.assertIn("＊", gear.stat_text(item, "Two-Hand"))
 
 
 class SourceTest(unittest.TestCase):

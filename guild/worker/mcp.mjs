@@ -571,6 +571,7 @@ async function getGearUpgrades(ctx, args) {
       .filter(row => slot === null || normalized(String(row.slot)).includes(slot))
       .map(row => ({ ...row, now: (row.now || []).map(now), later: (row.later || []).map(now) }));
     return { spec: name, label: plan.label, unit: plan.unit, level: plan.level,
+      weightsSource: plan.weightsSource ?? null,
       listings: { kind: plan.listings?.kind, label: plan.listings?.label, at: listedAt, atTaipei: taipeiOrNull(listedAt) },
       character: { kind: plan.characterData?.kind, label: plan.characterData?.label, at: plan.characterData?.at,
         atTaipei: taipeiOrNull(plan.characterData?.at) },
@@ -580,7 +581,7 @@ async function getGearUpgrades(ctx, args) {
       slots };
   });
   return { character: gear.character, computedAt: gear.computedAt, computedAtTaipei: taipeiOrNull(gear.computedAt),
-    note: '分數是依專精權重的粗估（攻強當量或坦度分），＊ 標的是沒計分的特效，接近時請在遊戲內比對。gain 是比現有同部位最好的一件（戒指、飾品是較差的那件）多出的分數。',
+    note: '各專精的評分來源見 weightsSource。標為「特效已計」的分數已含在總分內，＊ 表示提示框文字未另行估分。gain 是比現有同部位最好的一件（戒指、飾品是較差的那件）多出的分數。套裝、附魔及滿級命中上限請在遊戲內核對。',
     specs };
 }
 

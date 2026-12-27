@@ -16,7 +16,11 @@ crons = ["12,27,42,57 * * * *"]
 [vars]
 DISCORD_HOURLY_ONLY = true
 DISCORD_MARKET_ALERTS = true
-DISCORD_PRICE_WATCH = { id = 23203, name = "熱情聖契", maxCopper = 750000 }
+DISCORD_PRICE_WATCH = [
+  { id = 18335, name = "原始黑鑽石", maxCopper = 200000 },
+  { id = 22383, name = "聖劍", maxCopper = 4999999 }, # 低於 500 金，不含 500 金
+]
+DISCORD_HOURLY_EXCLUDE_IDS = [12803, 23203] # 生命精華、熱情聖契也不列入其他整點建議
 
 [[durable_objects.bindings]]
 name = "DISCORD_ALERTS"

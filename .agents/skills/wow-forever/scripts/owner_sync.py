@@ -290,6 +290,7 @@ def compact_gear(out):
     elif listed["kind"] == "scan":
         label += "；拍賣 API 沒讀到，隨機屬性裝備的詞綴可能已賣掉"
     return {"label": out["label"], "unit": out["unit"], "level": out["level"],
+            "weightsSource": out.get("weights_source"),
             "listings": {"kind": listed["kind"], "label": label,
                          "at": iso(listed["at"]) if listed["at"] else None},
             "characterData": {"kind": who["kind"], "label": {"local": "Syndicator", "api": "角色 API"}.get(who["kind"]),

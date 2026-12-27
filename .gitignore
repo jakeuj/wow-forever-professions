@@ -2,3 +2,5 @@ __pycache__/
 node_modules/
 artifacts/
 /graphify-out/
+/.wrangler/
+/output/

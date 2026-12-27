@@ -211,6 +211,14 @@ class GearTest(unittest.TestCase):
                                           "gain": 6, "priceCopper": 60000, "priceAt": sync.iso(SCAN.timestamp()),
                                           "vendorSellCopper": 10000, "units": 1, "stats": "力量 +6｜＊裝備：測試"})
 
+    def test_compact_gear_preserves_addon_version_and_priced_effect(self):
+        row = self.RESULT["slots"][0]
+        item = dict(row["owned"][0], effect_score=12.3, effects=["裝備：測試"])
+        source = "Forever Leveling BiS v1.16.2 50–54 級，預設權重，含單件特效"
+        compact = sync.compact_gear(dict(self.RESULT, weights_source=source, slots=[dict(row, owned=[item])]))
+        self.assertEqual(compact["weightsSource"], source)
+        self.assertEqual(compact["slots"][0]["owned"][0]["stats"], "力量 +5、特效已計 +12.3 分")
+
     def test_one_auction_api_fetch_for_every_spec(self):
         noted = dict(self.RESULT, listing_source=dict(self.RESULT["listing_source"], note="隨機屬性裝備用拍賣 API 11/30 15:10"))
 

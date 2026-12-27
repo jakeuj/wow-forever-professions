@@ -55,7 +55,7 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 - **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
 - **`get_my_inventory`**：Syndicator 的身上、背包、銀行、信箱，依 `character`、`item` 篩選；兩個都不給時只列件數。
-- **`get_gear_upgrades`**：推送時算好的裝備升級。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）；隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
+- **`get_gear_upgrades`** 回傳推送時算好的裝備升級。依各專精的 `weightsSource` 核對[評分來源與特效](class-gear-stats.md#forever-leveling-bis-等級評分)。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）。更新價格不會重算裝備分數。隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
 
 - **`get_my_ah_brief`**：主角色練功採買。可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
 
@@ -71,9 +71,9 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
-指定價由 Publisher 的 `DISCORD_PRICE_WATCH` 設定一項物品。熱情聖契（23203）的上限為 75 金（750000 銅），台區 PvP 部落官方最低一口價到 75 金或更低且有在售件數時，整點報告會標示「已到價」。它使用三小時內的官方快照，獨立於角色等級、庫存與星號收藏。
+Publisher 的 `DISCORD_PRICE_WATCH` 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅）。聖劍成品（22383）須低於 500 金，上限設為 4999999 銅。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
 
-查指定價用唯讀的 `discord-hourly-preview` 核對快照、價位、該價件數與狀態。新增或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
+查指定價用唯讀的 `discord-hourly-preview` 核對快照、價位、該價件數與狀態。增刪追蹤品項或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
 
 ### 主動買賣建議
 

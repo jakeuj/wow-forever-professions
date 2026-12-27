@@ -116,10 +116,11 @@ def add_source_options(parser, root=True):
         parser.add_argument("--root", help="WoW install root, for the scan (default: 安裝根目錄 in ~/.config/wow-forever/local.md, else the platform default)")
 
 
-def current_levels(root, source="auto"):
+def current_levels(root, source="auto", *, strict_scan=False):
     """(levels, where they come from): the newer of the official API and the saved complete scan.
 
     The second value has kind (api/scan), at and text for display, plus apiAt/scanAt when known.
+    With strict_scan, report unread scan IDs separately instead of mixing in older API levels.
     The site's Worker and hourly record copy the API, so they are never newer than it.
     """
     stamp_text = lambda t: datetime.datetime.fromtimestamp(t, TAIPEI).strftime("%m/%d %H:%M")
@@ -143,7 +144,9 @@ def current_levels(root, source="auto"):
             "apiAt": stamp_text(api[0]) if api and api[0] else None, "scanAt": stamp_text(scan[0]) if scan else None}
     if use_scan:
         levels = scan[1]
-        if api:
+        if strict_scan:
+            info["unread"] = sorted(scan[2])
+        elif api:
             # Rows the scan could not read keep the API's price.
             levels = {**levels, **{i: api[1][i] for i in scan[2] if i in api[1]}}
         info["at"] = info["scanAt"]

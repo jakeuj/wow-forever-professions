@@ -45,10 +45,12 @@ async function main() {
   const { values } = parseArgs({ options: {
     local: { type: 'boolean' }, root: { type: 'string' }, top: { type: 'string' },
     below: { type: 'string' }, budget: { type: 'string' },
+    'min-profit': { type: 'string', default: '1' },
     skip: { type: 'string', multiple: true, default: [] },
   } });
   const ceiling = goldLimit(values.below);
   const budget = goldLimit(values.budget);
+  const minProfit = goldLimit(values['min-profit']);
   const top = values.top === undefined ? Infinity : Number(values.top);
   if (values.top !== undefined && (!Number.isSafeInteger(top) || top < 1)) throw new Error('--top 請填正整數。');
   const snapshot = await getSnapshot(values.local, values.root);
@@ -56,13 +58,14 @@ async function main() {
   const catalog = JSON.parse(await readFile(new URL('../../../../market/disenchant.json', import.meta.url)));
   const recent = await getRecent(catalog);
   const ranked = rankDisenchants(catalog, snapshot.depth, 'sale', recent ?? {});
-  console.log(quoteLabel(snapshot) + '｜假設材料按估價售出，扣 5% 拍賣費。回本率只計分解結果的機率。'
+  const threshold = minProfit ? `每件期望淨利至少 ${minProfit / 10000} 金` : '所有正價差';
+  console.log(quoteLabel(snapshot) + '｜' + threshold + '｜假設材料按估價售出，扣 5% 拍賣費。回本率只計分解結果的機率。'
     + (recent ? '材料取現價與近七天部落最低價中位數的較低者。' : '近七天行情讀取失敗，材料按現價估，單張高價掛單可能撐高估值。'));
   let spent = 0;
   let expectedSpread = 0;
   let matches = 0;
   for (const item of ranked) {
-    if (item.spread <= 0) break;
+    if (item.spread <= 0 || item.spread < minProfit) break;
     if (item.price >= ceiling || values.skip.includes(item.name)) continue;
     const quantity = Math.min(item.count ?? 1, Math.floor((budget - spent) / item.price));
     if (!quantity) continue;
@@ -74,7 +77,7 @@ async function main() {
     matches++;
     if (matches >= top) break;
   }
-  if (!matches) console.log('沒有符合條件的正價差裝備。');
+  if (!matches) console.log('這輪沒有達標的分解買點。');
   else if (budget < Infinity) console.log(`合計 ${money(spent)}｜預期價差 +${money(expectedSpread)}`);
 }
 

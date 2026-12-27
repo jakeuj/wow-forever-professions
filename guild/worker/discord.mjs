@@ -34,11 +34,12 @@ const localTime = stamp => Number.isFinite(Date.parse(stamp)) ? formatTaipei(sta
 
 // Preserve the previous alert across incomplete observations. Only an actual change in price,
 // stock or need ends an episode. The same item can be eligible again after that.
-export function opportunities({ brief, character, marketAt }, env, now) {
+export function opportunities({ brief, character, marketAt }, env, now, excluded) {
   if (!fresh(brief.inventoryAt, now, 24) || !fresh(brief.historyAt, now, 3) || !fresh(marketAt, now, 3)) return null;
   const cleared = new Set();
   const matches = new Map();
   for (const row of [...brief.watch, ...brief.buy]) {
+    if (excluded?.has(row.id)) continue;
     if (!eligible.has(row.category) || !fresh(row.at, now, 3) || row.depthUnknown) continue;
     if (row.category === '裝備' && (!fresh(brief.gearAt, now, 24) || row.level > brief.level)) continue;
     const key = character + '/item/' + row.id;
@@ -63,7 +64,7 @@ export function opportunities({ brief, character, marketAt }, env, now) {
   return { matches, cleared };
 }
 
-function disenchantOpportunities(depth, sent = [], trends = null) {
+function disenchantOpportunities(depth, sent = [], trends = null, excluded) {
   const matches = new Map();
   const cleared = new Set();
   const observations = new Map();
@@ -73,6 +74,7 @@ function disenchantOpportunities(depth, sent = [], trends = null) {
     if (tiers === undefined || tiers?.[0]?.[0] >= disenchantBuyoutLimit) cleared.add(key);
   }
   for (const row of rankDisenchants(disenchantCatalog, depth, 'sale')) {
+    if (excluded?.has(row.id)) continue;
     const key = disenchantPrefix + row.id;
     if (row.price > 0 && row.price < disenchantBuyoutLimit && row.count > 0
       && row.spread > disenchantProfitThreshold && row.breakEvenRate === 1) {
@@ -110,6 +112,17 @@ function watchedQuote(watch, snapshot) {
   return { id: watch.id, name: watch.name, maxCopper: watch.maxCopper, at: snapshot?.updatedAt ?? null, buyout, units, status };
 }
 
+function watchedQuotes(config, snapshot) {
+  const quotes = new Map();
+  for (const watch of Array.isArray(config) ? config : [config]) {
+    const quote = watchedQuote(watch, snapshot);
+    if (quote) quotes.set(quote.id, quote);
+  }
+  return quotes;
+}
+
+const watchKey = quote => 'price-watch/' + quote.id;
+
 function watchedPriceLine(quote) {
   const listing = quote.units ? price(quote.buyout) + ' ×' + quote.units + '，' : '';
   return quote.name + '　' + listing + quote.status + '（上限 ' + price(quote.maxCopper) + '）';
@@ -139,11 +152,12 @@ function appendDisenchants(lines, entries, footer) {
   return appendMatches(lines, entries, maxChars, 10);
 }
 
-function craftLines(trends, input, maxChars) {
+function craftLines(trends, input, maxChars, excluded) {
   const skills = input?.owner?.professions?.skills;
   if (!trends?.crafts || !skills) return [];
   const known = new Set(Object.values(skills).flatMap(row => row?.known ?? []));
-  const { picks, doubtful } = knownCrafts(trends.crafts, known);
+  const rows = (trends.crafts.rows ?? []).filter(row => !excluded.has(row.product));
+  const { picks, doubtful } = knownCrafts({ rows }, known);
   const lines = ['**可做來賣（已學配方，淨利 ≥ 1金）**'];
   const shown = [];
   let room = maxChars - lines[0].length - 1;
@@ -165,13 +179,15 @@ function craftLines(trends, input, maxChars) {
   return lines;
 }
 
-function appendAddonScan(lines, scan, nameOf) {
+function appendAddonScan(lines, scan, nameOf, watches, excluded) {
   if (!scan) return;
   lines.push('**遊戲內全場掃描** ' + localTime(scan.at) + '｜歷史 ' + localTime(scan.historyAt));
   const names = row => nameOf?.(row.id) || '物品 #' + row.id;
-  const deal = scan.deals[0];
-  const watch = scan.watch[0];
-  const profit = scan.disenchant[0];
+  const visible = row => !excluded.has(row.id);
+  const deal = scan.deals.find(visible);
+  // A saved scan may still use a removed item or a higher price limit.
+  const watch = scan.watch.find(row => visible(row) && (!watches || row.price <= watches.get(row.id)?.maxCopper));
+  const profit = scan.disenchant.find(visible);
   if (deal) lines.push('• 歷史低價｜' + names(deal) + ' ' + price(deal.price) + '｜門檻內 ' + deal.count + ' 件');
   if (watch) lines.push('• 已到價｜' + names(watch) + ' ' + price(watch.price) + '｜門檻內 ' + watch.count + ' 件');
   if (profit) lines.push('• ' + (profit.evidence ? '分解買點' : '分解觀察') + '｜' + names(profit)
@@ -181,6 +197,7 @@ function appendAddonScan(lines, scan, nameOf) {
 
 function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
   const lines = ['**黎明之劍｜部落 AH 整點報告**'];
+  const excluded = new Set(env.DISCORD_HOURLY_EXCLUDE_IDS);
   const expires = marketExpiry(snapshot);
   const hasMarket = Number.isFinite(expires) && Date.parse(snapshot.updatedAt) <= now;
   const current = hasMarket && expires > now;
@@ -191,20 +208,22 @@ function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
   if (current) {
     lines.push('**常用品最低單價**');
     for (const { id, name } of dailyItems) {
+      if (excluded.has(id)) continue;
       const tiers = snapshot.depth[id];
       const best = tiers?.[0];
       lines.push('• ' + name + '　' + (best ? price(best[0]) + ' ×' + best[1] : tiers === null ? '價階無法判讀' : '無掛單'));
     }
   }
-  const watch = watchedQuote(env.DISCORD_PRICE_WATCH, current ? snapshot : null);
-  if (watch) lines.push('**指定價追蹤**', '• ' + watchedPriceLine(watch));
+  const watches = watchedQuotes(env.DISCORD_PRICE_WATCH, current ? snapshot : null);
+  for (const id of excluded) watches.delete(id);
+  if (watches.size) lines.push('**指定價追蹤**', ...Array.from(watches.values(), quote => '• ' + watchedPriceLine(quote)));
   lines.push('庫存 ' + localTime(input?.brief.inventoryAt) + '｜七天走勢更新 ' + localTime(input?.brief.historyAt));
   if (!input) {
     lines.push('個人採買資料讀取失敗，暫緩採買建議。');
   } else if (!fresh(input.brief.inventoryAt, now, 24)) {
     lines.push('個人庫存待更新，暫緩採買建議。請在遊戲 /reload 或登出，再同步存檔。');
   } else if (!automatic && !env.DISCORD_MARKET_ALERTS) {
-    const picks = current && opportunities(input, env, now);
+    const picks = current && opportunities(input, env, now, excluded);
     if (!picks) lines.push('行情或歷史資料待更新，暫緩採買建議。');
     else if (picks.matches.size) {
       lines.push('**目前符合的個人買點**');
@@ -212,14 +231,14 @@ function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
     }
     else lines.push('目前沒有符合條件的個人買點，這輪可以等。');
   }
-  appendAddonScan(lines, gameScan, input?.nameOf);
+  appendAddonScan(lines, gameScan, input?.nameOf, env.DISCORD_PRICE_WATCH == null ? null : watches, excluded);
   const footer = [env.DISCORD_HOURLY_ONLY === true ? '這則每小時改寫、不響'
     : '即時提醒今日 ' + state.count + '/2（會響）；這則每小時改寫、不響',
     '<' + guide + '>', '<' + disenchantGuide + '>'];
   const room = () => discordContentLimit - [...lines, ...footer].join('\n').length - 32;
   if (automatic) {
-    const dismantle = disenchantOpportunities(snapshot.depth, [], summary);
-    const mainRows = automatic.rows.filter(row => row.id !== watch?.id);
+    const dismantle = disenchantOpportunities(snapshot.depth, [], summary, excluded);
+    const mainRows = automatic.rows.filter(row => !watches.has(row.id) && !excluded.has(row.id));
     const picks = mainRows.map(row => [row.key, row.text]);
     const actions = mainRows.filter(row => row.immediate).length;
     picks.splice(actions, 0, ...[...dismantle.observations].map(([key, text]) => [key, '分解觀察｜' + text]));
@@ -228,9 +247,9 @@ function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
     else lines.push('本輪沒有值得處理的品項。');
   } else if (current && env.DISCORD_MARKET_ALERTS) {
     lines.push('**主動 AH 建議**', '同行情的走勢判讀待更新。');
-  } else if (current) appendDisenchants(lines, [...disenchantOpportunities(snapshot.depth).matches], footer);
+  } else if (current) appendDisenchants(lines, [...disenchantOpportunities(snapshot.depth, [], null, excluded).matches], footer);
   else lines.push('**附魔拆解買點**', '官方價階待更新，暫無法試算。');
-  lines.push(...craftLines(trends, input, room()));
+  lines.push(...craftLines(trends, input, room(), excluded));
   return { content: [...lines, ...footer].join('\n'), waiting: current && !!env.DISCORD_MARKET_ALERTS && !trends
     && now - Date.parse(snapshot.updatedAt) < trendsGrace };
 }
@@ -305,7 +324,8 @@ export class DiscordAlerts {
     const report = () => Response.json({ hourlyOnly, test: state.test, testAt: state.testAt ?? null, testConfirmedBy: state.testConfirmedBy ?? null, day: state.day,
       budgetUsed: state.count, lastCheck: state.lastCheck ?? null, result: state.result ?? null,
       lastDelivery: state.lastDelivery ?? null, sources: state.sources ?? null, disenchant: state.disenchant ?? null,
-      priceWatch: state.priceWatch ?? null, recommendations: state.recommendations ?? null, hourly: state.hourly ?? null }, { headers: { 'Cache-Control': 'no-store' } });
+      priceWatch: state.priceWatch ?? null, priceWatches: state.priceWatches ?? (state.priceWatch ? [state.priceWatch] : []),
+      recommendations: state.recommendations ?? null, hourly: state.hourly ?? null }, { headers: { 'Cache-Control': 'no-store' } });
     const save = async () => { await db.put('alerts', state); return report(); };
     if (path === '/status') return report();
     if (!this.env.DISCORD_WEBHOOK_URL) return new Response(null, { status: 503 });
@@ -406,18 +426,19 @@ export class DiscordAlerts {
     const disenchants = usableOfficial && (!marketEnabled || trends)
       ? disenchantOpportunities(usableOfficial.depth, state.sent, trends) : null;
     state.disenchant = disenchants ? { at: usableOfficial.updatedAt, matches: disenchants.matches.size + disenchants.observations.size } : null;
-    const watch = watchedQuote(this.env.DISCORD_PRICE_WATCH, usableOfficial);
-    state.priceWatch = watch;
+    const watches = watchedQuotes(this.env.DISCORD_PRICE_WATCH, usableOfficial);
+    state.priceWatches = [...watches.values()];
+    state.priceWatch = state.priceWatches[0] ?? null; // Keep the original single-item status field.
     if (usableOfficial) state.officialMarketTime = officialTime;
 
-    const watchKey = watch ? 'price-watch/' + watch.id : null;
-    const resetWatch = watch?.status === '等價格回落' || watch?.status === '無掛單';
-    const marketMatches = automatic?.rows.filter(row => row.immediate && row.id !== watch?.id) ?? [];
+    const resetWatches = new Set(state.priceWatches
+      .filter(quote => quote.status === '等價格回落' || quote.status === '無掛單').map(watchKey));
+    const marketMatches = automatic?.rows.filter(row => row.immediate && !watches.has(row.id)) ?? [];
     state.recommendations = automatic ? { at: automatic.at, matches: marketMatches.length,
       observed: automatic.rows.length, inventoryCurrent: automatic.knownInventory,
       top: automatic.rows.slice(0, 5).map(({ id, action, reason }) => ({ id, action, reason })) } : null;
     state.sent = state.sent.filter(key => !personal?.cleared.has(key) && !disenchants?.cleared.has(key)
-      && !(resetWatch && key === watchKey));
+      && !resetWatches.has(key));
 
     if (automatic?.knownInventory && Date.parse(automatic.at) > (state.recommendationTime ?? 0)) {
       state.recommendationTime = Date.parse(automatic.at);
@@ -440,8 +461,8 @@ export class DiscordAlerts {
       && (!marketEnabled || entry[0].includes('/writ/')));
     const marketBatch = marketMatches.filter(row => !state.sent.includes(row.key));
     const disenchantBatch = [...(disenchants?.matches ?? [])].filter(unsent);
-    const watchHit = watch?.status === '已到價' && !state.sent.includes(watchKey);
-    const hasNewMatches = personalBatch.length || disenchantBatch.length || marketBatch.length || watchHit;
+    const watchBatch = state.priceWatches.filter(quote => quote.status === '已到價' && !state.sent.includes(watchKey(quote)));
+    const hasNewMatches = personalBatch.length || disenchantBatch.length || marketBatch.length || watchBatch.length;
     if (!hasNewMatches || state.count >= 2) {
       if (hasNewMatches) state.result = 'daily_limit';
       else if (marketEnabled && usableOfficial && !trends) state.result = 'market_trends_pending';
@@ -451,7 +472,7 @@ export class DiscordAlerts {
       return save();
     }
 
-    const officialMatches = watchHit || disenchantBatch.length > 0 || marketBatch.length > 0;
+    const officialMatches = watchBatch.length > 0 || disenchantBatch.length > 0 || marketBatch.length > 0;
     const lines = [officialMatches ? '**黎明之劍｜部落 AH 買點**' : '**黎明之劍｜AH 練功買點**'];
     const footer = [];
     const shown = [];
@@ -461,10 +482,10 @@ export class DiscordAlerts {
       lines.push('**近期需要補貨**');
       shown.push(...appendMatches(lines, urgent.map(row => [row.key, row.text]), 450, 3));
     }
-    if (watchHit) {
-      lines.push('**指定價買點**', '• ' + watchedPriceLine(watch));
-      footer.push('<https://jakeuj.com/wow-forever-professions/market/#fav=' + watch.id + '>');
-      shown.push(watchKey);
+    if (watchBatch.length) {
+      lines.push('**指定價買點**', ...watchBatch.map(quote => '• ' + watchedPriceLine(quote)));
+      footer.push('<https://jakeuj.com/wow-forever-professions/market/#fav=' + watchBatch.map(quote => quote.id).join('.') + '>');
+      shown.push(...watchBatch.map(watchKey));
     }
     const other = marketBatch.filter(row => row.priority !== 0);
     if (other.length) {

@@ -292,6 +292,17 @@ test('get_gear_upgrades：官方 API 較新時逐項附目前官方價', async (
   assert.match((await call('get_gear_upgrades', {}, setup({ [OWNER_KEY]: { ...owner(), gear: null } }))).error, /owner_sync/u);
 });
 
+test('比裝和練功快訊都帶出同一份本機評分來源，舊快照仍能查詢', async () => {
+  const snapshot = owner();
+  const source = 'Forever Leveling BiS v1.16.2 40–44 級，預設權重，含單件特效';
+  snapshot.gear.specs.ret.weightsSource = source;
+  const ctx = setup({ [OWNER_KEY]: snapshot });
+  const gear = await call('get_gear_upgrades', {}, ctx);
+  assert.equal(gear.specs[0].weightsSource, source);
+  assert.equal((await call('get_my_ah_brief', {}, ctx)).weightsSource, source);
+  assert.equal((await call('get_gear_upgrades', {}, setup())).specs[0].weightsSource, null);
+});
+
 test('手機練功快訊依核對過的價階回傳裝備三個金額', async () => {
   const ctx = setup({ 'market-depth': market(minutes(7)) });
   const result = await call('get_my_ah_brief', { category: '裝備' }, ctx);

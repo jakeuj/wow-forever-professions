@@ -22,7 +22,7 @@
 
 ### YEMS Forever 同鍵輪替
 
-**台服已實測。** 2026-12-05 玩家確認，憤怒之錘放不出去時，下一次按鍵仍會回到神聖打擊。已用玩家截圖和 YEMS Forever 1.4.4 發布包核對介面與審判的支援。 [1.4.4 發布頁](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10019616)
+**雙招輪替已在台服實測。** 2026-12-05 玩家確認，憤怒之錘放不出去時，下一次按鍵仍會回到神聖打擊。已用玩家截圖和 YEMS Forever 1.4.4 發布包核對介面與審判的支援。 [1.4.4 發布頁](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10019616)
 
 1. 脫戰後輸入 `/yems`，點 `+ New macro`，輸入名稱後按要綁的鍵。已有巨集且上方顯示 `Set key` 時，點 `Set key` 再按要綁的鍵。
 2. 選 `Edit macro`。把**審判**拖進 `Always`，讓每次按鍵都嘗試施放。
@@ -34,6 +34,31 @@
 **推進原理。** YEMS 1.4.4 在脫戰時為每步準備巨集文字，把 `Always` 的審判加在各步前面，再把按鍵綁到 `SecureActionButtonTemplate` 按鈕。每次按鍵時，透過 `SecureHandlerWrapScript` 註冊的安全處理器會把當前步驟放進 `macrotext`，並在遊戲回報施放結果前更新下一步。冷卻、射程及斬殺門檻仍由遊戲判定。這組技能勾選 `Advance only once cast` 時，YEMS 改用原生 `/castsequence` 等施放成功才推進。見 1.4.4 發布包的 `YEMS/Core.lua`。 [1.4.4 發布頁](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10019616) · [安全按鈕事件機制](https://warcraft.wiki.gg/wiki/API_SecureHandlerWrapScript)
 
 **暴雪規定。** 這組 YEMS 設定由玩家手動逐次按鍵，每次輸入才觸發遊戲內安全按鈕的當前步驟。外部鍵鼠軟體連發或腳本定時代按會自行產生遊戲輸入，涉及暴雪使用者授權協議禁止的未經授權自動操控。截至 2026-12-06，未查到暴雪公開對 YEMS Forever 的個別核准或裁定。 [暴雪台灣最終用戶授權協議](https://www.blizzard.com/zh-tw/legal/13b92640-666c-42c0-b25b-3aabd42fb813/%E6%9A%B4%E9%9B%AA%E6%9C%80%E7%B5%82%E7%94%A8%E6%88%B6%E6%8E%88%E6%AC%8A%E5%8D%94%E8%AD%B0) · [暴雪插件開發政策](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)
+
+### YEMS 防騎一鍵輪替
+
+2026-12-26 以台服截圖、[YEMS Forever 1.4.20](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10472194) 本機原始碼和 Lua 5.1 離線模擬核對。模擬只確認每次按鍵產生的巨集指令，防騎整套尚未在遊戲內實測。先看玩家指定的技能和用途，要求五招同鍵時保留憤怒之錘，另說明主坦拆鍵的取捨。
+
+1. 脫戰輸入 `/yems`，在 `Edit macro` 選已綁鍵的巨集。右上角已有「防護」就點選它。要保留原組，可右鍵點空的 `+ 2` 或 `+ 3`，選 `Copy active set here`，再左鍵選取新組。這三組要手動切換。若要隨天賦切換，用 `Keys → Profiles` 分配按鍵配置。不同配置若指向同一個巨集，編輯內容會一起變動。
+2. `Always` 只放**審判**，每次按鍵先嘗試它。其餘招式排在同一列 `Order`。勾 `Auto attack`、`Back to the start after combat`。關閉 `Target enemy if none` 避免拉到下一群，並關閉 `On me`、`Order 2`、`Write it myself`、`Weapons`。
+3. 取消勾選 `Advance only once cast`。每按一次就往前一格，冷卻中、超出射程或未到斬殺線時可能空按。**下次按鍵**才會嘗試下一格。要按順序起手，等公共冷卻結束再按。[YEMS 作者說明](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer)
+
+| 用途 | `Order` 由左到右 | 操作重點 |
+| --- | --- | --- |
+| 五招同鍵 | 神聖之盾 → 奉獻 → 神聖打擊 → 憤怒之錘 | 第五次按回到盾。目標血量高於 20% 時，錘那一步仍占一次按鍵。 |
+| 五人副本群坦 | 神聖之盾 → 奉獻 → 神聖打擊 | 在怪群站定處鋪奉獻，斬殺另綁。 |
+| 單體坦王 | 神聖之盾 → 神聖打擊 → 奉獻 | 缺魔可移出奉獻。點了盾牌之誓，盡量在盾生效時打神聖打擊。 |
+
+**看截圖時先查神聖之盾右上角的 B。** 金色表示啟用增益檢查。固定輪替要點成灰色，滑鼠移上去會看到 `Check off`。各格左下角的 `P` 也保持灰色，亮金色會額外優先嘗試該招。關掉盾的 B 後，`Recast buff under 30 s` 對該格無效。這組沒有 D 標記，`Recast debuffs` 可維持原狀。
+
+- **為什麼第一下開盾、第二下卻沒奉獻？** 1.4.20 的 `Katalog.lua` 將神聖之盾列為 10 秒增益。B 開啟時，`Core.lua` 在戰鬥中依按鍵間隔和次數估算補盾時機。起手無盾、門檻 30 秒時，模擬第一下依序嘗試審判、盾、奉獻，第二下已到神聖打擊。盾若佔用公共冷卻，奉獻就放不出來。B 關閉後，盾和奉獻各占一次按鍵。換版時比對 `UI.lua` 的 `st.ohne`、`st.prio` 與 `Core.lua` 的 `C.buffZ`、`SNIPPET`。
+- **五招同鍵複測。** 脫戰重置，裝盾、開正義之怒與憤怒聖印，確認 B、P 都是灰色。選血量能維持在 20% 以上的敵人，逐次按鍵看技能冷卻與戰鬥紀錄。第二下應鋪奉獻，第四下錘失敗後，等盾冷卻結束再按第五下，確認能補盾。若截圖比 `SavedVariables` 新，依截圖判讀當下設定，另見[插件存檔時機](addon-development.md#插件存檔與匯出)。
+
+**實戰取捨**
+
+- **斬殺。** 若憤怒之錘仍需讀條，施法時無法格擋、閃躲或招架。群坦建議移出輪替。主鍵是 Q 時，可用 `+ New macro` 另綁 `Shift+Q`，只放憤怒之錘並關閉自動選怪。搭配 SealEchoTW 的斬殺提示，等安全時機再按。[Icy Veins 防騎循環](https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-rotation-cooldowns-abilities) · [Mobalytics 施法限制](https://mobalytics.gg/wow-forever/classes/protection-paladin-guide)
+- **仇恨。** 憤怒聖印下的審判會嘲諷。副坦或要精準換坦時，將審判移出 `Always` 手動施放，或改用其他聖印。迅捷審判可留作救援。奉獻對前四隻怪的仇恨較高，超過四隻要切目標用審判和神聖打擊補仇恨。[暴雪聖騎士解析](https://news.blizzard.com/zh-tw/article/24302099/《魔獸世界：永恆》職業深入解析：聖騎士) · [Method 單體與群坦優先順序](https://www.method.gg/wow-forever/class-guides/protection-paladin/rotation-and-playstyle)
+- **盾牌之誓。** 神聖打擊冷卻縮短 4 秒，能觸發已生效的神聖之盾與盾牌專精，不消耗盾的次數，並可格擋法術 6 秒。需要準時補盾時可直接用獨立按鍵或 SealEchoTW 防護右格。[Wowhead 永恆繁中天賦](https://www.wowhead.com/forever/tw/changes/talents/paladin/shieldsworn)
 
 ### 原生快捷列換頁
 

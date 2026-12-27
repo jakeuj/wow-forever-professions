@@ -236,6 +236,82 @@ test('個人與拆解買點同則發送，拆解先列十種，後續檢查可�
 });
 
 const libramWatch = { id: 23203, name: '熱情聖契', maxCopper: 750000 };
+const diamondWatch = { id: 18335, name: '原始黑鑽石', maxCopper: 200000 };
+const swordWatch = { id: 22383, name: '聖劍', maxCopper: 4999999 };
+const hourlySettings = { DISCORD_HOURLY_ONLY: true, DISCORD_MARKET_ALERTS: true,
+  DISCORD_PRICE_WATCH: [diamondWatch, swordWatch], DISCORD_HOURLY_EXCLUDE_IDS: [12803, 23203] };
+
+test('整點報告追蹤聖劍成品低於 500 金、原始黑鑽石不超過 20 金，設計圖和普通黑鑽石不算', async t => {
+  const f = dailyFixture(t);
+  f.setInput(null);
+  Object.assign(f.server.env, hourlySettings);
+  const depth = { 22389: [[100, 1]], 11754: [[100, 9]] };
+  const market = { ...official, depth };
+  f.server.notificationData = async () => [market, null, null];
+  const preview = await f.call('hourly-preview');
+  assert.match(preview.content, /聖劍　無掛單/u);
+  assert.match(preview.content, /原始黑鑽石　無掛單/u);
+  depth[22383] = [[5000000, 1]];
+  depth[18335] = [[200001, 1]];
+  await f.call('hourly');
+  assert.match(f.messages[0], /聖劍　500金 0銀 0銅 ×1，等價格回落/u);
+  assert.match(f.messages[0], /原始黑鑽石　20金 0銀 1銅 ×1，等價格回落/u);
+  depth[22383] = [[4999999, 1], [5000000, 2]];
+  depth[18335] = [[200000, 2], [210000, 5]];
+  const status = await f.call('hourly');
+  assert.equal(status.budgetUsed, 0);
+  assert.deepEqual(f.hourly.map(([action]) => action), ['post', 'edit']);
+  assert.match(f.messages[1], /聖劍　499金 99銀 99銅 ×1，已到價（上限 499金 99銀 99銅）/u);
+  assert.match(f.messages[1], /原始黑鑽石　20金 0銀 0銅 ×2，已到價（上限 20金 0銀 0銅）/u);
+  assert.equal(f.messages[1].match(/指定價追蹤/gu).length, 1);
+  market.updatedAt = '2026-12-02T07:00:00+08:00';
+  assert.match((await f.call('hourly-preview')).content, /原始黑鑽石　官方價階待更新/u);
+});
+
+test('整點報告從庫存建議和舊掃描排除生命精華、熱情聖契，並套用聖劍的新上限', async t => {
+  const f = dailyFixture(t);
+  Object.assign(f.server.env, hourlySettings);
+  const depth = { 12803: [[20000, 2]], 23203: [[700000, 1]], 18335: [[190000, 1]], 22383: [[5000000, 2]] };
+  const items = { 12803: { low: 21000, median: 25000, high: 30000 },
+    23203: { low: 750000, median: 1000000, high: 1200000 } };
+  f.input.nameOf = id => ({ 12803: '生命精華', 23203: libramWatch.name, 18335: diamondWatch.name, 22383: swordWatch.name })[id];
+  f.input.owner = {
+    syndicator: { at: auctionAt, characters: [{ slug: f.input.character, level: 60, classId: 2, money: 6000000,
+      tradable: [[12803, 2], [23203, 1]] }] },
+    scan: { origin: 'forever-ah', at: auctionAt, summary: { historyAt: auctionAt,
+      deals: [{ id: 12803, price: 20000, count: 2, median: 30000 }], disenchant: [],
+      watch: [{ id: 23203, price: 700000, count: 1, limit: 750000 }, { id: 12803, price: 20000, count: 2, limit: 21999 },
+        { id: 18335, price: 190000, count: 1, limit: 200000 }] } },
+  };
+  f.server.notificationData = async () => [{ ...official, depth }, f.input, { ...official, items }];
+  const { content } = await f.call('hourly-preview');
+  assert.doesNotMatch(content, /生命精華|12803|熱情聖契|23203/u);
+  assert.match(content, /已到價｜原始黑鑽石/u);
+  const watch = f.input.owner.scan.summary.watch;
+  watch[0] = { id: 22383, price: 5000000, count: 1, limit: 5500000 };
+  assert.doesNotMatch((await f.call('hourly-preview')).content, /已到價｜聖劍/u);
+  watch[0].price = 4999999;
+  assert.match((await f.call('hourly-preview')).content, /已到價｜聖劍/u);
+});
+
+test('多項指定價共用一則即時通知，重新到價只提醒該項', async t => {
+  const f = dailyFixture(t);
+  f.server.env.DISCORD_PRICE_WATCH = [libramWatch, diamondWatch];
+  const depth = { 23203: [[750000, 1]], 18335: [[199999, 1]] };
+  f.server.notificationData = async () => [{ ...official, depth }, null, null];
+  await f.call('test');
+  const status = await f.call('check');
+  assert.equal(status.budgetUsed, 1);
+  assert.deepEqual(status.priceWatch, status.priceWatches[0]);
+  assert.deepEqual(status.priceWatches.map(q => q.status), ['已到價', '已到價']);
+  assert.match(f.messages.at(-1), /market\/#fav=23203\.18335/u);
+  depth[18335] = [[200001, 1]];
+  assert.equal((await f.call('check')).result, 'no_new_match');
+  depth[18335] = [[200000, 1]];
+  assert.equal((await f.call('check')).budgetUsed, 2);
+  assert.match(f.messages.at(-1), /原始黑鑽石.*已到價/u);
+  assert.doesNotMatch(f.messages.at(-1), /熱情聖契/u);
+});
 
 test('指定價達上限且有貨就通知，庫存過期仍可查，重複到價不通知', async t => {
   const f = dailyFixture(t);
