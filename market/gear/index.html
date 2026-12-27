@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111514">
+  <title>裝備歷史行情與代工試算表｜聖騎士｜黎明之劍</title>
+  <meta name="description" content="查《魔獸世界：永恆》台服 PvP 部落聖騎士坦補裝備的 AH 掛價、歷史低價與七天走勢。扣掉自備材料、輸入代工費，比較直購與代工。">
+  <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/market/gear/">
+  <link rel="icon" href="../../assets/crest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
+  <link rel="stylesheet" href="./gear.css?v=1">
+  <script defer src="../../site-navigation.js?v=1"></script>
+  <script type="module" src="./gear.mjs?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header global-header">
+    <a class="brand" href="../../" aria-label="黎明之劍玩家工具首頁">
+      <img src="../../assets/guild-emblem.webp" alt="" width="36" height="36">黎明之劍
+    </a>
+    <details class="site-menu" open>
+      <summary>選單</summary>
+      <nav aria-label="主要導覽">
+        <a href="../" aria-current="location">拍賣行情</a>
+        <a href="../../professions/">專業與製造</a>
+        <a href="../../players/">角色</a>
+        <a href="../../guides/">攻略</a>
+        <a href="../../news/">最新消息</a>
+        <a href="../../guild/">公會</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="main" class="section-wrap" tabindex="-1">
+    <header class="banner">
+      <nav aria-label="相關頁面"><a href="../">部落拍賣行情</a>　/　<a href="../../guides/paladin/bis/">聖騎士 BiS 裝備</a></nav>
+      <h1>裝備歷史行情與<span>代工試算表</span></h1>
+      <p id="stamp" role="status">台區 PvP 部落 · 正在讀取掛單與歷史紀錄…</p>
+    </header>
+    <noscript>開啟 JavaScript 即可查價和試算。也可先看<a href="../../guides/paladin/bis/#pre-raid">團本前裝備取得方式</a>。</noscript>
+    <div id="workspace" hidden>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="裝備用途">
+          <button data-spec="all">全部</button>
+          <button data-spec="prot">防護</button>
+          <button data-spec="holy">神聖</button>
+          <button data-spec="quest">魂鑄前置</button>
+        </div>
+        <label><input type="checkbox" id="unowned"> 只看未取得</label>
+        <a id="reset" href="./" hidden>顯示完整清單</a>
+        <button id="refresh" class="quiet">重新查價</button>
+      </div>
+      <div class="comparison">
+        <section aria-labelledby="list-title" id="equipment">
+          <h2 id="list-title" class="visually-hidden">裝備比價清單</h2>
+          <div class="list panel">
+            <div class="columns heading"><span>裝備 <span id="count"></span></span><span>七天走勢</span><span>AH 最低</span><span>七天低價</span><span>材料費</span></div>
+            <div id="rows"></div>
+          </div>
+          <div class="underlist"><span>單位為金。材料費按全買估算，＋ 表示另需綁定材料。</span><span id="export"></span></div>
+        </section>
+        <section id="detail" class="panel" aria-label="單件行情與試算" tabindex="-1">
+          <div class="pick"><label>切換裝備<select id="picker"></select></label><a href="#equipment">看比價清單 ↓</a></div>
+          <div class="identity">
+            <img id="icon" alt="" width="48" height="48">
+            <div><h2><a id="item-name" target="_blank" rel="noopener"></a></h2><small id="item-meta"></small></div>
+            <label><input type="checkbox" id="owned"> 已取得</label>
+          </div>
+          <div class="prices">
+            <div><span>最低價（金）</span><strong id="price"></strong><small id="supply"></small></div>
+            <div><span>歷史低價</span><strong id="best"></strong><small id="best-day"></small></div>
+            <div><span>七天低價</span><strong id="low"></strong></div>
+            <div><span>七天中位數</span><strong id="median"></strong></div>
+          </div>
+          <figure id="trend">
+            <figcaption><b>近七天走勢</b><span id="reading"></span></figcaption>
+            <div class="plot">
+              <div id="graph"></div>
+              <input type="range" id="hour" min="0" max="167" aria-label="選取時間查看最低掛價">
+            </div>
+            <div class="legend"><span id="from"></span><span>虛線為中位數</span><span id="to"></span></div>
+          </figure>
+          <p id="observations"></p>
+          <div class="input-line">
+            <label for="limit">直購預算（金）</label>
+            <input id="limit" type="number" min="0" max="99999999" step="0.0001" inputmode="decimal" placeholder="選填">
+            <output id="hits" for="limit"></output>
+          </div>
+          <section id="workbench" hidden aria-labelledby="calc-title">
+            <div class="title-line"><h3 id="calc-title">單件代工試算</h3><a id="artisans"></a></div>
+            <div class="input-line">
+              <label for="fee" id="fee-label">代工費（金）</label>
+              <input id="fee" type="number" min="0" max="99999999" step="0.0001" inputmode="decimal">
+              <span id="material-cost"></span>
+            </div>
+            <p id="result" role="status"></p>
+            <table>
+              <thead><tr><th>材料</th><th>需求</th><th>自備</th><th>來源</th><th>支出（金）</th></tr></thead>
+              <tbody id="materials"></tbody>
+            </table>
+            <div class="actions" id="shopping"></div>
+            <small id="shopping-note"></small>
+          </section>
+          <div class="actions" id="item-actions"></div>
+        </section>
+      </div>
+      <p id="persistence">已取得、預算、自備數量和工錢只記在這台裝置的瀏覽器。</p>
+    </div>
+    <details class="notes">
+      <summary>行情來源與計算方式</summary>
+      <p id="history-source"></p>
+      <p>台區 PvP 部落 113 號拍賣場約每小時更新。價格為最低一口掛價，無法得知成交價。歷史低價涵蓋保留的每日與逐時紀錄。七天統計只計有貨的實際快照，同一張掛單可能持續多次。折線空白表示缺貨或沒有快照。近期低檔參考取有貨時較便宜四分之一的上限，少於 24 次不估。</p>
+      <p>材料費按單件需求逐檔買足，商人不限量報價較低時改買商店貨。自備材料按零支出算，工錢與圖樣費請合併輸入。各件獨立估算，未合併消耗庫存。拍賣小幫手請至「購買」→「匯入」貼上清單，同名清單會被取代。</p>
+      <p>魂鑄前置的光鑄護腕、腰帶、護手各需一件。坦補共用的裝備只列一次。<a href="../../guides/paladin/bis/">返回聖騎士配裝攻略</a> · <a href="../../professions/recipes/">其他配方估價</a></p>
+    </details>
+  </main>
+  <footer class="site-footer section-wrap"><p>黎明之劍 · 《魔獸世界：永恆》玩家社群</p><a class="owner-notes-link" href="../../notes/">站主筆記</a></footer>
+</body>
+</html>

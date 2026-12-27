@@ -31,6 +31,8 @@
 
 ## 採買、軍械庫與團本工具
 
+[裝備歷史行情與代工試算表](market/gear/)提供聖騎士防護、神聖與魂鑄前置的掛價、走勢和代工比較。`market/gear/model.mjs` 維護品項，依 `auction-data` 的逐時快照計算近期低價，搭配 `market/quotes.mjs` 的價階與 `crafting-leveling/auto-recipes.json` 的配方及商人報價。`?item=22383` 選取物品，`?items=22383.18510` 限定公開品項。進度及試算值依物品 ID 留在瀏覽器，測試用 `node --test scripts/market-gear.test.mjs`。
+
 [懲戒聖騎練功採買](guides/paladin/supplies/)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
 
 練等裝備的使用淨成本按 AH 一口價減去商人回收價。網站、本機與手機查詢共用 `market/data.json` 的 `vendorSellCopper`（單位為銅）。重建目錄時依當前永恆物品表及已核對的官方或永恆提示框補價，`vendorSellBuild` 記錄回收價採用的客戶端版本。
