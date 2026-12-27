@@ -1,6 +1,6 @@
 # 職業配裝屬性
 
-查證日：2026-11-29（台灣）。首批團本台服 2026-12-10 開放，團前配裝為開荒建議。入場與火抗見[團本開荒與備戰](raid-preparation.md)。開團後或本檔超過一個內容階段沒更新時，先重查再回答，新結果寫回本檔並更新日期。
+首批團本台服 2026-12-10 開放。各節依個別查證日判讀，未標日期的內容沿用 2026-11-29 的資料。防護與神聖聖騎士見[第一階段配裝](#聖騎士坦補第一階段配裝)，入場與火抗見[團本開荒與備戰](raid-preparation.md)。開團後或本檔超過一個內容階段沒更新時，先重查再回答，新結果寫回本檔並更新日期。
 
 ## 查證方式
 
@@ -59,6 +59,58 @@
 - **比較套裝與散件。** 防護版八件的 ID 為 `226985` 至 `226992`，單件常駐法傷合計 90。替換前後各算一次啟用的套裝效果。4 件效果有機率觸發 65 法傷與治療、持續 10 秒，6 件另有常駐 23 法傷與治療。估算平均收益時，4 件效果要按觸發覆蓋率折算。[逐件熱修數值](https://www.wowhead.com/news/spell-power-added-to-soulforge-paladin-armor-item-hotfixes-in-wow-forever-383909) · [套裝效果](https://www.wowhead.com/forever/tw/item=226992)
 - **五人副本與練等兼坦。** 血線穩、隊友容易搶怪時，優先看法傷對憤怒聖印、奉獻與神聖之盾的仇恨收益。常因連續挨打倒坦時，先比盾牌、護甲、耐力與防禦。切回雙手懲戒後用單練權重重算。[防騎技能係數](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [懲戒練等屬性](#懲戒騎練等屬性)
 - **60 級準備坦 63 級團本首領。** 若目標是免受首領近戰致命一擊，看換裝後面板能否達到 **440 總防禦技能**。例如通靈學院的 Deathbone Chestplate 有 17 防禦，比防護版魂鑄護胸多 12 點。整套缺防禦時，這個差額可能比胸甲上的法傷更重要。回報 BiS（最佳部位裝備）時說明是仇恨、生存或兼顧兩者的選擇。[防禦技能與首領等級](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats) · [團本前胸甲比較](https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear) · [Deathbone Chestplate](https://www.wowhead.com/forever/tw/item=14624)
+
+## 聖騎士坦補第一階段配裝
+
+2026-12-28 台服永恆，60 級 PvE。[12 月團本裝備熱修](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026)後，防護以 [Method 的主坦配裝](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats)為底，部落第二飾品選龍血護符，避開 [Wowhead 防騎攻略](https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear)標為聯盟限定的《鑄造力量之石》。神聖依 [Wowhead 12/27 治療配裝](https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear)，含布、皮、鎖、板。永恆繁中提示框缺譯名時，新裝保留英文，舊裝沿用台服經典版名稱，屬性以永恆物品 ID 為準。
+
+問「現在換哪件」時，用實際天賦與同專精的裝備比較。問「要留嗎」或一次性任務選裝時，也要看玩家規劃的滿級專精，分清楚能立即穿、值得留給另一套與已有替代品。軍械庫只顯示登出時穿著，缺另一套資料時先查 [Syndicator 庫存](syndicator-inventory.md)。規劃中的天賦與裝備另列試算，別當成角色現況。
+
+- **防護。** 五人本看拉怪仇恨和血線，團本主坦則按整套天賦、套裝、附魔驗算[防禦與命中](https://www.wowhead.com/forever/guide/classes/paladin/protection/stat-priority-pve-tank)。440 是對 63 級首領的近戰免爆目標。更換正義套時核對專精、部位和失去的套裝加成。
+- **神聖。** 比較治療量、智力、致命一擊、每 5 秒回魔與特效，依戰鬥長度和聖光術用量評估續航。雙手武器要和主手加副手合計比較。護甲偏好按專精套用，先前只指定給防護或懲戒的限制不延伸到神聖。[補騎屬性與團本前裝備](https://www.method.gg/wow-forever/class-guides/holy-paladin/bis-gear-and-stats)
+
+### 58 級到團本前
+
+- **兩個擇一獎勵。** 海加爾山《[任務完成](https://www.wowhead.com/forever/quest=93848)》選[維漢的角](https://www.wowhead.com/forever/tw/item=275736)，10 耐、5 防禦、1.3% 命中。西瘟疫《[在夢中](https://www.wowhead.com/forever/quest=5944)》走坦補雙修時選[弗丁徽記之戒](https://www.wowhead.com/forever/tw/item=16058)，37 治療、6 智、5 耐。下文的弗丁印記是同任務的懲戒項鍊。
+- **通靈學院。** 坦收[亡骨胸甲](https://www.wowhead.com/forever/tw/item=14624)（17 防禦）、手、腰、腿、腳。兩件加 3 防禦，三件受擊有機會暫時增加法傷與治療。補可解《[傳令官基爾圖諾斯](https://www.wowhead.com/forever/quest=5384)》拿[波尼的玫瑰](https://www.wowhead.com/forever/tw/item=15805)搭單手武器。
+- **黑石山與斯坦索姆。** 黑下維姆薩拉克掉[維姆薩拉克之心](https://www.wowhead.com/forever/tw/item=22321)，黑上達基薩斯將軍掉[龍人之盾](https://www.wowhead.com/forever/tw/item=12602)（10 防禦），可配合[部落黑龍門任](raid-preparation.md)刷。去斯坦索姆血色區取畫時可順收[大十字軍之錘](https://www.wowhead.com/forever/tw/item=18717)，雙手、135 治療，補師用。
+- **鍛造與真幣。** 鍛造角色可留意自用的[充盈瑟銀頭盔](https://www.wowhead.com/forever/tw/item=250597)與[護衛腕甲](https://www.wowhead.com/forever/tw/item=250583)。聖劍裝備後綁定，可找鑄劍大師代工，59 級起坦補共用。兩本聖契各 50 枚，穩定器 125 枚，三件共 225 枚[黯淡的幽坑城真幣](https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview)。
+
+### 第一階段團本目標
+
+每格附物品連結和取得處。海加爾指[海加爾山之巔](https://wowfdb.com/zones/hyjal-summit/loot/)，地深指[地深獸穴](https://wowfdb.com/zones/barrow-deeps/loot/)，正義套列出兌換部件的來源。防護穿正義戰甲四件（頭手腿腳），另選正義戰裝兩件（懲戒肩胸）取命中、降低被閃招機率及兩件加速。神聖以散裝為主。
+
+| 部位 | 防護・兼顧生存與仇恨 | 神聖・團隊治療 |
+| --- | --- | --- |
+| 主手 | [聖劍](https://www.wowhead.com/forever/tw/item=22383)／鑄劍 | [Felbrand](https://www.wowhead.com/forever/tw/item=278985)／地深 Umbrinoth |
+| 副手 | [Bulwark of Lost Seasons](https://www.wowhead.com/forever/tw/item=278216)／海加爾腐朽古樹 | [長青盾牌](https://www.wowhead.com/forever/tw/item=279262)／鍛造 |
+| 聖契 | [律法聖契](https://www.wowhead.com/forever/tw/item=272435)／真幣 | [經濟聖契](https://www.wowhead.com/forever/tw/item=272436)／真幣 |
+| 頭 | [正義戰甲・頭](https://www.wowhead.com/forever/tw/item=280937)／奧妮克希亞 | [Hood of Twisted Renewal](https://www.wowhead.com/forever/tw/item=278247)／海加爾腐朽古樹 |
+| 頸 | [Great Bear's Mark](https://www.wowhead.com/forever/tw/item=278323)／海加爾明德瑞 | [Umbrinoth's Heart](https://www.wowhead.com/forever/tw/item=278913)／地深 Umbrinoth |
+| 肩 | [正義戰裝・肩](https://www.wowhead.com/forever/tw/item=280929)／海加爾卡思莉絲 | [Spritewing Mantle](https://www.wowhead.com/forever/tw/item=278263)／海加爾時光流逝軍團 |
+| 背 | [Cloak of the Verdant Conclave](https://www.wowhead.com/forever/tw/item=278446)／海加爾荊棘議會 | [野性之皮](https://www.wowhead.com/forever/tw/item=18510)／製皮 |
+| 胸 | [正義戰裝・胸](https://www.wowhead.com/forever/tw/item=280928)／海加爾荒野之王 | [Gloomhide Chestguard](https://www.wowhead.com/forever/tw/item=278422)／海加爾老幽潛者 |
+| 腕 | [Dream Prison Shackles](https://www.wowhead.com/forever/tw/item=278507)／海加爾奈瑟斯 | [Snowdrift Bindings](https://www.wowhead.com/forever/tw/item=278321)／海加爾明德瑞 |
+| 手 | [正義戰甲・手](https://www.wowhead.com/forever/tw/item=280938)／地深拉弗斯和妲莉莎 | [Gloves of Flourishing Grace](https://www.wowhead.com/forever/tw/item=278407)／海加爾荊棘議會 |
+| 腰 | [Rootbound Girdle](https://www.wowhead.com/forever/tw/item=278240)／海加爾腐朽古樹 | [Grovemender's Cinch](https://www.wowhead.com/forever/tw/item=278392)／海加爾荊棘議會 |
+| 腿 | [正義戰甲・腿](https://www.wowhead.com/forever/tw/item=280940)／地深宋雅‧暗聖 | [Kilt of Eternal Devotion](https://www.wowhead.com/forever/tw/item=278967)／地深拉弗斯和妲莉莎 |
+| 腳 | [正義戰甲・腳](https://www.wowhead.com/forever/tw/item=280939)／海加爾追蹤者靜風 | [Broodweaver's Sabatons](https://www.wowhead.com/forever/tw/item=279496)／地深卡利斯 |
+| 戒指一 | [看守者戒備璽戒](https://www.wowhead.com/forever/tw/item=275984)／看守者崇拜 | [Darkened Apotheosis Signet](https://www.wowhead.com/forever/tw/item=280213)／海加爾荒野之王 |
+| 戒指二 | [Purified Loop](https://www.wowhead.com/forever/tw/item=278927)／地深悲傷之井 | [Astraea's Promise](https://www.wowhead.com/forever/tw/item=278498)／海加爾時光流逝軍團 |
+| 飾品一 | [防衛者抓握穩定器](https://www.wowhead.com/forever/tw/item=272440)／真幣 | [博學墜飾](https://www.wowhead.com/forever/tw/item=11832)／黑石深淵弗萊拉斯大使 |
+| 飾品二 | [奧妮克希亞龍血護符](https://www.wowhead.com/forever/tw/item=18406)／黑龍頭任務 | [埃德薩拉斯皇家徽記](https://www.wowhead.com/forever/tw/item=18472)／厄運之槌《[聖光之力](https://www.wowhead.com/forever/tw/item=18359)》 |
+
+- **防護驗算。** 依表中物品提示框，60 級基礎防禦練滿 300，加[預知](https://www.wowhead.com/forever/tw/spell=20096) 5/5 的 20、裝備 92、正義戰甲兩件 7、胸手腿腳各一片[蠻皮護甲片](https://www.wowhead.com/forever/tw/item=279258)共 16、[項鍊偏斜](https://www.wowhead.com/forever/tw/item=249505) 5，合計 440。主手、肩、腕、腰、腿合計 5.4% 命中，精確 3/3 再加 3% 達 8.4%，超過 63 級首領近戰命中目標 8%。換件要重看面板。若負責十字軍審判，可另備[熱情聖契](#熱情聖契與十字軍審判)。
+- **神聖取捨。** Wowhead 總表腿部列[皮甲 Miststalker Leggings](https://www.wowhead.com/forever/tw/item=278414)，分部位段落首選上表鎖甲，這裡取後者的智力與治療量。主手也可用黑龍的 [Matron's Call](https://www.wowhead.com/forever/tw/item=278551)。經濟聖契只降低聖光術消耗 5%，少用聖光術或短戰不缺魔時再比較其他聖契。
+
+### 坦補雙修的 T1 製造順序
+
+2026-12-28 台服永恆第一階段。先查[工匠級別上限、覺醒種莢與分解限制](endgame-crafting.md#t1-製造限制與取得方式)。詢問個人下一件時，先核對實際穿搭、已拿到的團本部件、未交任務與種莢使用狀態。網站勾選代表收集進度，不能推定穿在身上。
+
+1. **團本前。** 58～60 級先拿五人本裝備。59 級起若主手有升級空間可先做聖劍。上表神聖以散裝為主，聖劍、長青盾牌、野性之皮都不占工匠級別名額。
+2. **打團後。** 裝備夠用時建議先看 1～2 週掉落，同步衝海加爾守護者。這是節省材料的建議。差一件就能補足關鍵效果時可提早製造。若快拿到同部位團本版，先留材料。
+3. **以本頁防護配裝為例。** 頭、手、腿、腳用正義戰甲。先看能否補到 2 件（+7 防禦）或 4 件（近戰被閃躲或招架機率降低 1.2%）。已有頭、手、腿就補腳。已有懲戒胸時，可考慮搭正義戰裝肩湊 2 件（+1% 加速）。分別驗算兩套，頭和胸沒有製造版。
+4. **換件後重算防禦與命中。** 對照[攻略補裝表](../../../../guides/paladin/bis/index.html#tier-crafting)的製造版與上表團本版。[手甲](https://www.wowhead.com/forever/tw/item=273917)少 1 防禦，[腿甲](https://www.wowhead.com/forever/tw/item=273916)少 1 防禦與 0.2% 命中，[脛甲](https://www.wowhead.com/forever/tw/item=273919)少 3 耐力但防禦相同，[懲戒肩甲](https://www.wowhead.com/forever/tw/item=273910)少 0.2% 命中。其餘條件不變，440 防禦範例只換手或只換腿為 439。玩家實際數值依天賦、附魔、裝備與套裝件數另算。
 
 ## 熱情聖契與十字軍審判
 
@@ -275,7 +327,8 @@ python scripts/auction_gear.py --spec ret --character 名字-姓氏 --candidates
 1. **東瘟疫之地起點。** 在西側河東岸小屋外找提里奧·弗丁（`/way #1423 5.2 35.6`）。部落從奧格瑪搭幽暗城飛船到提里斯法林地，往東過亡靈壁壘和西瘟疫之地。過東瘟疫入口的橋後沿河東岸北上。 [NPC 位置](https://metabot.gg/zh_TW/wow-forever/npcs/tirion-fordring-1855) · [部落飛船路線](https://www.wowhead.com/forever/guide/flight-points-zeppelins-and-ships#horde-zeppelin-and-airship-routes-in-forever)
 2. **同時接三項前置。** 惡魔之犬 `5542` 打 20 隻瘟疫幼犬、5 隻瘟疫犬、5 隻狂怒的瘟疫犬。血染的天空 `5543` 打 30 隻瘟疫蝙蝠。腐肉蟲 `5544` 收 15 塊食腐蟲肉塊。三個都交完才接救贖 `5742`，接著做遺忘的記憶與失落的榮耀。 [惡魔之犬](https://wowf.io/tw/quests/5542) · [血染的天空](https://wowf.io/tw/quests/5543) · [腐肉蟲](https://wowf.io/tw/quests/5544)
 3. **愛與家庭。** 在西瘟疫之地凱爾達隆（`65.7, 75.4`）找畫家瑞弗蕾，組隊從斯坦索姆正門進血色堡壘。找到畫著兩個月亮的畫，取回「愛與家庭」再回東瘟疫找弗丁。 [取畫任務](https://www.wowhead.com/forever/tw/quest=5848) · [完整任務鏈](https://foreverdb.net/guides/dungeon-quest-chains/in-dreams)
-4. **壁爐谷護送。** 回報尋找米蘭達並接下血色幻象，請米蘭達施放偽裝。到壁爐谷（西瘟疫之地 `42.0, 14.8`）向泰蘭·弗丁交血色幻象，再組隊做精英護送《在夢中》，選弗丁印記。永恆熱修把偽裝延長為 1 小時。 [護送任務](https://www.wowhead.com/forever/tw/quest=5944) · [官方熱修](https://us.forums.blizzard.com/en/wow/t/2403040)
+4. **壁爐谷護送。** 回報尋找米蘭達並接下血色幻象，請米蘭達施放偽裝。到壁爐谷（西瘟疫之地 `42.0, 14.8`）向泰蘭·弗丁交血色幻象，再組隊做精英護送《在夢中》。永恆熱修把偽裝延長為 1 小時。 [護送任務](https://www.wowhead.com/forever/tw/quest=5944) · [官方熱修](https://us.forums.blizzard.com/en/wow/t/2403040)
+5. **交任前擇一。** 懲戒輸出可選項鍊弗丁印記（`15411`）。[防護與神聖雙修](#58-級到團本前)優先考慮治療用的[弗丁徽記之戒](https://www.wowhead.com/forever/tw/item=16058)（`16058`）。若 `5944` 已完成，查持有裝再推薦替代品，完成紀錄本身無法判斷當時選了哪件。
 
 ### 插件推薦怎麼看
 

@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤，並維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、分解轉賣、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的團本前及滿級 BiS、掉落、T1 製造限制與補裝順序、雙天賦任務選裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -53,9 +53,11 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
 | 部落懲戒騎 50–60 級、海加爾山新任務與郵差包、黑龍門任和弗丁印記怎麼併 | 讀[部落懲戒騎後段練等](references/horde-ret-leveling.md)，按角色進度排野外路線、黑石塔三個黑上目標、斯坦索姆取畫與米蘭達交接。 |
 | 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)套用本機的配點基準和護甲偏好。武器秒傷或提示框有差異時查[武器詞綴與秒傷](references/class-gear-stats.md#武器詞綴與秒傷)。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
-| 弗丁印記、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、三項前置與斯坦索姆取畫。 |
+| 弗丁印記、弗丁徽記之戒、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、斯坦索姆取畫與坦補、懲戒的擇一獎勵。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
-| 防騎 T0.5 魂鑄套熱修、法傷與力量、60 級團本前畢業裝 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
+| 防騎、補騎 BiS、坦補雙修、正義套、440 防禦或幽坑城真幣換裝 | 依[聖騎士坦補第一階段配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)區分[58 級到團本前](references/class-gear-stats.md#58-級到團本前)與[第一階段團本目標](references/class-gear-stats.md#第一階段團本目標)。查當期熱修、陣營和取得條件，再按實際天賦驗算整套。 |
+| 團本製造裝只能穿一件、覺醒種莢、延展自然精華或先做哪件 T1 | 查[工匠級別穿戴上限與圖紙](references/endgame-crafting.md#t1-製造限制與取得方式)。聖騎士依[坦補雙修的 T1 製造順序](references/class-gear-stats.md#坦補雙修的-t1-製造順序)比對掉落、套裝效果與防禦缺口。 |
+| 防騎 T0.5 魂鑄套熱修、法傷與力量 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |
 | 職業天梯、聖騎士排第幾、MythicSim 或 SixtySim 模擬、懲戒 60 級屬性與天賦 | 見[懲戒 60 級打團排名與屬性](references/class-gear-stats.md#懲戒-60-級打團排名與屬性)。重查前讀[查證方式](references/class-gear-stats.md#查證方式)的模擬站資料位置，回答時寫出快照日期，並區分打團與練等。 |
 | 熱情聖契去哪打或買、強在哪、和律法聖契怎麼選 | 掉落與拍賣見[熱情聖契取得方式](references/class-gear-stats.md#熱情聖契取得方式)。配裝見[熱情聖契與十字軍審判](references/class-gear-stats.md#熱情聖契與十字軍審判)，依審判覆蓋率判斷收益，並核對額外加成的共享與換裝機制。 |
 | 背包、銀行、信箱或跨角色庫存，信件多久到期 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |

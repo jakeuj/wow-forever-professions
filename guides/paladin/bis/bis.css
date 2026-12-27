@@ -116,6 +116,30 @@
 .guide dt:target, .guide dt:target + dd { background: #c3994417; }
 .guide dd, .guide p { color: #d1d5cb; }
 .guide p { margin: .65rem 0; }
+#crafting-title span { display: inline-block; margin-inline-start: 1rem; color: var(--gold-bright); }
+.tier-limit {
+  margin: 1.1rem 0;
+  padding: .4rem 1.15rem;
+  background: var(--panel-raised);
+  border-inline-start: 3px solid var(--gold);
+}
+.tier-limit strong { color: var(--gold-bright); margin-inline-end: .7rem; }
+.craft-order { padding-inline-start: 1.4rem; margin: .65rem 0; }
+.craft-order li + li { margin-top: .55rem; }
+.craft-order li::marker { color: var(--gold); font-weight: 700; }
+.craft-table {
+  width: 100%;
+  margin-block: .85rem;
+  text-align: left;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.craft-table th, .craft-table td { padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+.craft-table thead { background: var(--panel-raised); }
+.craft-table tbody th { font-weight: 400; }
+.craft-table th span { color: var(--muted); font-size: .875rem; margin-inline-start: .8rem; }
+.craft-table [data-raid-id] { color: #abd9a3; font-size: .875rem; margin-inline-start: .8rem; }
+.craft-table tr:has([data-raid-id]:not([hidden])) { background: #25322499; }
 .references { border-top: 1px solid var(--line); padding-top: 1rem; }
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {
@@ -159,6 +183,13 @@
   .guide dl { display: block; }
   .guide dt { padding: .85rem 0 .2rem; }
   .guide dd { border: none; padding: 0 0 .85rem; }
+  #crafting-title span { display: block; font-size: 1.15rem; margin: .4rem 0 0; }
+  .tier-limit strong { display: block; }
+  .craft-table { font-size: .875rem; line-height: 1.55; }
+  .craft-table th, .craft-table td { padding: .55rem .3rem; }
+  .craft-table th:first-child { width: 31%; }
+  .craft-table a { white-space: nowrap; }
+  .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
 }
 @media print {
   .hero, .gear-list, .gear-list header { background: none !important; }

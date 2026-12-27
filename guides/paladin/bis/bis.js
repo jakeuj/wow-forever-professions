@@ -20,6 +20,7 @@
   function setupItem(row) {
     const item = row.querySelector('.item');
     const id = item.href.split('item=')[1];
+    const raidStatus = document.querySelector(`[data-raid-id="${id}"]`);
     const origin = row.querySelector('b').textContent;
     const text = [row.textContent, item.title, id].join(' ').toLowerCase();
     const label = document.createElement('label');
@@ -43,7 +44,7 @@
     });
     label.append(checkbox);
     row.append(label);
-    return { row, origin, text, checkbox };
+    return { row, origin, text, checkbox, raidStatus };
   }
 
   const groups = [...document.querySelectorAll('.gear-list')].map(section => ({
@@ -66,8 +67,9 @@
       const active = spec === 'both' || spec === section.id;
       let visible = 0;
       let owned = 0;
-      for (const { row, origin, text, checkbox } of items) {
+      for (const { row, origin, text, checkbox, raidStatus } of items) {
         if (checkbox.checked) owned++;
+        if (raidStatus) raidStatus.hidden = !checkbox.checked;
         row.hidden = !active || (source.value && origin !== source.value)
           || (missing.checked && checkbox.checked) || !text.includes(needle);
         if (!row.hidden) visible++;

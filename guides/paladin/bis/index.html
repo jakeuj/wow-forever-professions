@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級第一階段聖騎士攻略。對照防護與神聖各 17 件 BiS 的掉落首領、任務、製作與真幣價格，追蹤收集進度。">
+  <meta name="description" content="《魔獸世界：永恆》60 級第一階段聖騎士攻略。查防護與神聖各 17 件 BiS 的取得方式，追蹤團本進度，依 T1 製造限制和套裝效果決定先補哪件。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
-  <link rel="stylesheet" href="./bis.css">
-  <script defer src="./bis.js"></script>
+  <link rel="stylesheet" href="./bis.css?v=2">
+  <script defer src="./bis.js?v=2"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
 </head>
 <body>
@@ -38,6 +38,7 @@
         <p>永恆第一階段　·　60 級 PvE　·　部落</p>
         <nav aria-label="本頁導覽">
           <a href="#pre-raid">團本前先拿什麼</a>
+          <a href="#tier-crafting">T1 製造限制與順序</a>
           <a href="#tier">正義套裝任務</a>
           <a href="#routes">兌換與製作</a>
           <a href="#builds">配裝取捨</a>
@@ -421,9 +422,54 @@
         </dl>
       </section>
 
+      <section class="guide" id="tier-crafting" aria-labelledby="crafting-title">
+        <h2 id="crafting-title">T1 製造順序 <span>先打團，再補缺件</span></h2>
+        <p>製造版 T1 只有<strong>肩、手、腿、腳</strong>，頭和胸要靠<a href="#tier">團本部件解任務</a>。製造版能湊同一套的件數，但屬性較低。若剛做完就拿到同部位的團本版，分解製造裝也<a href="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026">拿不回延展自然精華</a>。</p>
+        <div class="tier-limit">
+          <p><strong>預設同時穿 1 件</strong> 看物品提示的「工匠級別」。可以製作多件輪替，跨套裝共用上限，團本兌換版不占名額。</p>
+          <p><strong>解鎖後可穿 2 件</strong> 60 級且<a href="https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards">海加爾守護者</a>聲望達崇敬，到海加爾山永恆山峰旅店（70.6，51.2）找 <a href="https://www.wowhead.com/forever/npc=255151">Rhylin Stonethorn</a> 購買並使用<a href="https://www.wowhead.com/forever/tw/item=274379">覺醒種莢</a>。</p>
+        </div>
+        <h3>坦補雙修，先做哪件？</h3>
+        <ol class="craft-order">
+          <li><strong>58～60 級先刷五人本。</strong>若主手需要升級，59 級可先做坦補共用的聖劍。這套神聖 BiS 採散裝，<a href="#craft">聖劍、長青盾牌、野性之皮</a>都不占工匠級別名額。</li>
+          <li><strong>滿級後先打團、衝聲望。</strong>裝備夠用的話，建議先打 1～2 週，在<a href="#gear">清單</a>勾選已拿到的團本版。若只差一件就能湊出關鍵效果，可以提早找<a href="../../../professions/artisans/">鐵匠代工</a>。</li>
+          <li><strong>防護先湊正義戰甲。</strong>頭、手、腿、腳湊 2 件加 7 防禦，4 件讓近戰被閃躲或招架的機率降低 1.2%。若已拿到頭、手、腿，就補腳。已有懲戒胸甲時，再考慮做正義戰裝的肩甲，湊 2 件加 1% 加速。</li>
+        </ol>
+        <h3 id="craft-comparison">防騎補裝對照</h3>
+        <p>下表只列主要屬性差異。拿到團本版後再勾選上方的 <a href="#gear">BiS 清單</a>，對照表就會標示「已取得」。</p>
+        <table class="craft-table" aria-labelledby="craft-comparison">
+          <thead>
+            <tr><th scope="col">製造版</th><th scope="col">比團本版少</th><th scope="col">團本版</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273917">正義手甲</a><span>防護</span></th>
+              <td>1 防禦、3 法傷</td>
+              <td><a href="#tier-hands">手部任務</a><span data-raid-id="280938" hidden>已取得</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273916">正義腿甲</a><span>防護</span></th>
+              <td>1 防禦、0.2% 命中</td>
+              <td><a href="#tier-legs">腿部任務</a><span data-raid-id="280940" hidden>已取得</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273919">正義脛甲</a><span>防護</span></th>
+              <td>3 耐力，防禦相同</td>
+              <td><a href="#tier-feet">腳部任務</a><span data-raid-id="280939" hidden>已取得</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273910">正義肩甲</a><span>懲戒</span></th>
+              <td>0.2% 命中、2 法傷</td>
+              <td><a href="#tier-shoulder">肩部任務</a><span data-raid-id="280929" hidden>已取得</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>以<a href="#builds">本頁 440 防禦配裝</a>為例，其他裝備和附魔不變，單把手甲或腿甲換成製造版就只剩 <strong>439 防禦</strong>。坦 63 級首領前，記得補足差額並確認面板。</p>
+      </section>
+
       <section class="guide" id="tier">
         <h2>正義套裝怎麼換？</h2>
-        <p>先拿聖騎士、盜賊、牧師共用的<strong>哨兵腐化部件</strong>，放進背包。到海加爾山永恆山峰塔樓旁的郵箱找 <a href="https://www.wowhead.com/forever/npc=268044">Loren Ravenlock</a>（68.6，47.8），接對應任務再下副本。帶部件與任務物品回去選獎勵，留意防護與懲戒的套名只差一個字。</p>
+        <p>先拿聖騎士、盜賊、牧師共用的<strong>哨兵腐化部件</strong>，放進背包。到海加爾山永恆山峰塔樓旁的郵箱找 <a href="https://www.wowhead.com/forever/npc=268044">Loren Ravenlock</a>（68.6，47.8），接對應任務再下副本。帶部件與任務物品回去選獎勵，留意防護與懲戒的套名只差一個字。缺部件時先看<a href="#tier-crafting">製造限制與補裝順序</a>。</p>
         <dl>
           <dt id="tier-head">頭部 · 防護</dt>
           <dd>奧妮克希亞掉<a href="https://www.wowhead.com/forever/tw/item=279032">哨兵腐化頭盔</a>。接<a href="https://www.wowhead.com/forever/quest=98974">《黑石塔之眼》</a>，到黑石塔上層取雷德‧黑手和達基薩斯將軍的眼睛。</dd>
@@ -446,7 +492,7 @@
           <dt id="coins">真幣兌換</dt>
           <dd>打高等地城首領收集<a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">黯淡的幽坑城真幣</a>，到荊棘谷藏寶海灣拍賣場旁找皮克斯‧希吉克斯（28.4，75.8）。防衛者抓握穩定器 125 枚，律法聖契和經濟聖契各 50 枚，兩系合計 <strong>225 枚</strong>。防禦不足可另花 75 枚換<a href="https://www.wowhead.com/forever/tw/item=272409">警覺戒指</a>。</dd>
           <dt id="craft">製作與代工</dt>
-          <dd>三件成品都能交易，可找<a href="../../../professions/artisans/">公會工匠</a>或查拍賣場。59 級起坦補可共用<a href="https://www.wowhead.com/forever/tw/item=22389">鑄劍大師製作的聖劍</a>。<a href="https://www.wowhead.com/forever/tw/item=18518">野性之皮</a>需要部族製皮 300。<a href="https://www.wowhead.com/forever/tw/item=279311">長青盾牌</a>需要鍛造 300，備延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10。</dd>
+          <dd>正義套裝請先查<a href="#tier-crafting">工匠級別穿戴上限</a>。以下三件都不占名額，成品可交易，可找<a href="../../../professions/artisans/">公會工匠</a>或查拍賣場。59 級起坦補可共用<a href="https://www.wowhead.com/forever/tw/item=22389">鑄劍大師製作的聖劍</a>。<a href="https://www.wowhead.com/forever/tw/item=18518">野性之皮</a>需要部族製皮 300。<a href="https://www.wowhead.com/forever/tw/item=279311">長青盾牌</a>需要鍛造 300，備延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10。</dd>
           <dt id="watchers">看守者聲望</dt>
           <dd>打地深獸穴提升<a href="https://www.method.gg/wow-forever/the-watchers-reputation-guide-and-all-reputation-rewards-in-wow-forever">看守者聲望</a>至崇拜，去冬泉谷入口外（52.8，40.4）找軍需官 Nelanna Keeneye 購買看守者戒備璽戒。</dd>
           <dt id="onyxia">黑龍頭任務</dt>
