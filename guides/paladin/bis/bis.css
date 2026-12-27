@@ -10,6 +10,7 @@
 .hero h1, .guide h2, .gear-list h3 { font-family: var(--serif); margin: 0; line-height: 1.3; }
 .hero h1 { font-size: clamp(2rem, 4.1vw, 3rem); margin-top: .5rem; letter-spacing: .04em; }
 .hero p { margin: .4rem 0 1.4rem; color: #d0d2c5; }
+.hero p span { display: inline-block; margin-right: 1rem; }
 .hero nav { display: flex; gap: .4rem 1.25rem; flex-wrap: wrap; }
 .hero h1 span, .hero nav, .guide a, .references a { color: var(--gold-bright); }
 .guide a, .references a, .gear-list p a, .hero a:hover, .item:hover {
@@ -47,6 +48,7 @@
 #gear svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .search svg { width: 19px; position: absolute; left: 14px; top: 12px; color: var(--muted); }
 .remaining { min-height: 44px; gap: .55rem; cursor: pointer; }
+.toggles { display: flex; gap: 1.25rem; }
 #gear input[type=checkbox] { margin: 0; accent-color: var(--gold-bright); cursor: pointer; width: 19px; height: 19px; }
 .status { margin: .8rem 0; gap: .3rem 1rem; flex-wrap: wrap; }
 .status p { margin: 0; }
@@ -94,6 +96,8 @@
 .item { font-size: 1rem; font-weight: 700; }
 .epic { color: #dab4ff; }
 .rare { color: #8fc7ff; }
+.uncommon { color: #91d68b; }
+.legacy a { color: var(--gold-bright); text-decoration: underline; }
 .gear-list p { margin: .1rem 0; color: #c3c7bc; }
 .gear-list b { font-weight: 500; color: var(--text); }
 .gear-list p a { color: var(--gold-bright); white-space: nowrap; margin-left: .25rem; }
@@ -144,16 +148,17 @@
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {
   .hero { padding: 1.25rem; background-size: auto, auto 160%; }
-  .hero nav { display: grid; grid-template-columns: max-content max-content; }
+  .hero nav { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); }
+  .filters { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
+  .filters button { flex: auto; min-width: 0; padding: 0 .4rem; }
+  .filters label { min-width: 0; }
+  .toggles { justify-content: space-between; }
 }
 @media (min-width: 641px) and (max-width: 1160px) {
   .gear-list li { gap: .7rem; padding-inline: .8rem .25rem; grid-template-columns: 2.8rem 40px minmax(0,1fr) auto; }
   .gear-list p { font-size: .825rem; }
 }
 @media (max-width: 850px) {
-  .filters { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
-  .filters button { flex: auto; min-width: 0; padding: 0 .4rem; }
-  .remaining { justify-content: center; }
   .guide dl { grid-template-columns: 8rem 1fr; }
 }
 @media (max-width: 640px) {
@@ -166,9 +171,8 @@
   }
   .hero p { margin-bottom: .9rem; }
   .hero nav { gap: .35rem 1rem; }
-  .specs, .search { grid-column: 1 / -1; }
-  .search { grid-row: 3; }
-  .filters, .filters label { min-width: 0; }
+  .filters { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .toggles { justify-content: space-around; }
   .status { font-size: .8rem; }
   .gear-list header { padding: .6rem .8rem; gap: .4rem; }
   .gear-list header a { padding-inline: .2rem; }
@@ -190,6 +194,9 @@
   .craft-table th:first-child { width: 31%; }
   .craft-table a { white-space: nowrap; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
+}
+@media (max-width: 410px) {
+  .gear-list h3 + span { display: none; }
 }
 @media print {
   .hero, .gear-list, .gear-list header { background: none !important; }

@@ -62,7 +62,7 @@
 
 ## 聖騎士坦補第一階段配裝
 
-2026-12-28 台服永恆，60 級 PvE。[12 月團本裝備熱修](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026)後，防護以 [Method 的主坦配裝](https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats)為底，部落第二飾品選龍血護符，避開 [Wowhead 防騎攻略](https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear)標為聯盟限定的《鑄造力量之石》。神聖依 [Wowhead 12/27 治療配裝](https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear)，含布、皮、鎖、板。永恆繁中提示框缺譯名時，新裝保留英文，舊裝沿用台服經典版名稱，屬性以永恆物品 ID 為準。
+2026-12-28 台服永恆，部落不死族聖騎士 60 級 PvE。公會[聖騎士 BiS 攻略](../../../../guides/paladin/bis/index.html)依玩家的 [Forever Leveling BiS v1.22.1](https://www.curseforge.com/wow/addons/forever-leveling-bis)「團本 T1」防護（傷害 55%）與神聖兩張最佳裝備清單整理。玩家另附畫面時以當次左欄為準，依天賦、武器設定、附魔和版本比對。若另問特定攻略，標明來源後再比較差異。
 
 問「現在換哪件」時，用實際天賦與同專精的裝備比較。問「要留嗎」或一次性任務選裝時，也要看玩家規劃的滿級專精，分清楚能立即穿、值得留給另一套與已有替代品。軍械庫只顯示登出時穿著，缺另一套資料時先查 [Syndicator 庫存](syndicator-inventory.md)。規劃中的天賦與裝備另列試算，別當成角色現況。
 
@@ -75,43 +75,50 @@
 - **兩個擇一獎勵。** 海加爾山《[任務完成](https://www.wowhead.com/forever/quest=93848)》選[維漢的角](https://www.wowhead.com/forever/tw/item=275736)，10 耐、5 防禦、1.3% 命中。西瘟疫《[在夢中](https://www.wowhead.com/forever/quest=5944)》走坦補雙修時選[弗丁徽記之戒](https://www.wowhead.com/forever/tw/item=16058)，37 治療、6 智、5 耐。下文的弗丁印記是同任務的懲戒項鍊。
 - **通靈學院。** 坦收[亡骨胸甲](https://www.wowhead.com/forever/tw/item=14624)（17 防禦）、手、腰、腿、腳。兩件加 3 防禦，三件受擊有機會暫時增加法傷與治療。補可解《[傳令官基爾圖諾斯](https://www.wowhead.com/forever/quest=5384)》拿[波尼的玫瑰](https://www.wowhead.com/forever/tw/item=15805)搭單手武器。
 - **黑石山與斯坦索姆。** 黑下維姆薩拉克掉[維姆薩拉克之心](https://www.wowhead.com/forever/tw/item=22321)，黑上達基薩斯將軍掉[龍人之盾](https://www.wowhead.com/forever/tw/item=12602)（10 防禦），可配合[部落黑龍門任](raid-preparation.md)刷。去斯坦索姆血色區取畫時可順收[大十字軍之錘](https://www.wowhead.com/forever/tw/item=18717)，雙手、135 治療，補師用。
-- **鍛造與真幣。** 鍛造角色可留意自用的[充盈瑟銀頭盔](https://www.wowhead.com/forever/tw/item=250597)與[護衛腕甲](https://www.wowhead.com/forever/tw/item=250583)。聖劍裝備後綁定，59 級起坦補共用。找鑄劍大師代工時，核對[主熔爐與營火由誰準備](endgame-crafting.md#聖劍代工與主熔爐)。兩本聖契各 50 枚，穩定器 125 枚，三件共 225 枚[黯淡的幽坑城真幣](https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview)。
+- **鍛造與真幣。** 鍛造角色可留意自用的[充盈瑟銀頭盔](https://www.wowhead.com/forever/tw/item=250597)與[護衛腕甲](https://www.wowhead.com/forever/tw/item=250583)。聖劍裝備後綁定，59 級起坦補共用。找鑄劍大師代工時，核對[主熔爐與營火由誰準備](endgame-crafting.md#聖劍代工與主熔爐)。這兩套只需為經濟聖契準備 50 枚[黯淡的幽坑城真幣](https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview)。
 
 ### 第一階段團本目標
 
-每格附物品連結和取得處。海加爾指[海加爾山之巔](https://wowfdb.com/zones/hyjal-summit/loot/)，地深指[地深獸穴](https://wowfdb.com/zones/barrow-deeps/loot/)，正義套列出兌換部件的來源。防護穿正義戰甲四件（頭手腿腳），另選正義戰裝兩件（懲戒肩胸）取命中、降低被閃招機率及兩件加速。神聖以散裝為主。
+- **辨別版本和條件。** 在安裝目錄查 `ForeverLevelingBiS.toc` 版本、`Presets.lua` 的 `t1`（不含 PvP）、`Data/Names_zhTW.lua` 的物品、首領及任務名稱，對照 `Data/Items.lua`、`Overrides.lua` 和永恆提示框的 ID、來源與綁定。60 級由 `WholeSet.lua` 組整套，計入套裝、附魔和命中，右欄單件榜首可能不同。預設重算與指定畫面不同時，保留畫面並標明差異，例如神聖副手用長青盾牌。練等單件分數不能還原整套。
+- **核對掉落。** 海加爾指[海加爾山之巔](https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels)，地深指[地深獸穴](https://wowfdb.com/zones/barrow-deeps/loot/)。正義套來源是腐化部件，還要完成[對應部位任務](../../../../guides/paladin/bis/index.html#tier)。插件有時列單一成員，攻略用整場戰鬥名。消散奇想皮褲的來源有出入，插件列星歌女士、[Method](https://www.method.gg/wow-forever/raids/hyjal-summit/council-of-thorns) 列荊棘議會、Wowhead 列奈瑟斯，現階段保留兩個說法。
+- **更新頁面。** 依畫面順序維護攻略的靜態清單、物品連結、品質、圖示和首領。免打 T1 的列加 `data-pre`，製造對照表的 `data-raid-id` 指團本成品。保留按物品 ID 儲存的勾選，核對兩欄與本表，沿用舊錨點。公開頁不放個人庫存、任務進度與單次掛價。
 
-| 部位 | 防護・兼顧生存與仇恨 | 神聖・團隊治療 |
+| 部位 | 防護 | 神聖 |
 | --- | --- | --- |
-| 主手 | [聖劍](https://www.wowhead.com/forever/tw/item=22383)／鑄劍 | [Felbrand](https://www.wowhead.com/forever/tw/item=278985)／地深 Umbrinoth |
-| 副手 | [Bulwark of Lost Seasons](https://www.wowhead.com/forever/tw/item=278216)／海加爾腐朽古樹 | [長青盾牌](https://www.wowhead.com/forever/tw/item=279262)／鍛造 |
-| 聖契 | [律法聖契](https://www.wowhead.com/forever/tw/item=272435)／真幣 | [經濟聖契](https://www.wowhead.com/forever/tw/item=272436)／真幣 |
-| 頭 | [正義戰甲・頭](https://www.wowhead.com/forever/tw/item=280937)／奧妮克希亞 | [Hood of Twisted Renewal](https://www.wowhead.com/forever/tw/item=278247)／海加爾腐朽古樹 |
-| 頸 | [Great Bear's Mark](https://www.wowhead.com/forever/tw/item=278323)／海加爾明德瑞 | [Umbrinoth's Heart](https://www.wowhead.com/forever/tw/item=278913)／地深 Umbrinoth |
-| 肩 | [正義戰裝・肩](https://www.wowhead.com/forever/tw/item=280929)／海加爾卡思莉絲 | [Spritewing Mantle](https://www.wowhead.com/forever/tw/item=278263)／海加爾時光流逝軍團 |
-| 背 | [Cloak of the Verdant Conclave](https://www.wowhead.com/forever/tw/item=278446)／海加爾荊棘議會 | [野性之皮](https://www.wowhead.com/forever/tw/item=18510)／製皮 |
-| 胸 | [正義戰裝・胸](https://www.wowhead.com/forever/tw/item=280928)／海加爾荒野之王 | [Gloomhide Chestguard](https://www.wowhead.com/forever/tw/item=278422)／海加爾老幽潛者 |
-| 腕 | [Dream Prison Shackles](https://www.wowhead.com/forever/tw/item=278507)／海加爾奈瑟斯 | [Snowdrift Bindings](https://www.wowhead.com/forever/tw/item=278321)／海加爾明德瑞 |
-| 手 | [正義戰甲・手](https://www.wowhead.com/forever/tw/item=280938)／地深拉弗斯和妲莉莎 | [Gloves of Flourishing Grace](https://www.wowhead.com/forever/tw/item=278407)／海加爾荊棘議會 |
-| 腰 | [Rootbound Girdle](https://www.wowhead.com/forever/tw/item=278240)／海加爾腐朽古樹 | [Grovemender's Cinch](https://www.wowhead.com/forever/tw/item=278392)／海加爾荊棘議會 |
-| 腿 | [正義戰甲・腿](https://www.wowhead.com/forever/tw/item=280940)／地深宋雅‧暗聖 | [Kilt of Eternal Devotion](https://www.wowhead.com/forever/tw/item=278967)／地深拉弗斯和妲莉莎 |
-| 腳 | [正義戰甲・腳](https://www.wowhead.com/forever/tw/item=280939)／海加爾追蹤者靜風 | [Broodweaver's Sabatons](https://www.wowhead.com/forever/tw/item=279496)／地深卡利斯 |
-| 戒指一 | [看守者戒備璽戒](https://www.wowhead.com/forever/tw/item=275984)／看守者崇拜 | [Darkened Apotheosis Signet](https://www.wowhead.com/forever/tw/item=280213)／海加爾荒野之王 |
-| 戒指二 | [Purified Loop](https://www.wowhead.com/forever/tw/item=278927)／地深悲傷之井 | [Astraea's Promise](https://www.wowhead.com/forever/tw/item=278498)／海加爾時光流逝軍團 |
-| 飾品一 | [防衛者抓握穩定器](https://www.wowhead.com/forever/tw/item=272440)／真幣 | [博學墜飾](https://www.wowhead.com/forever/tw/item=11832)／黑石深淵弗萊拉斯大使 |
-| 飾品二 | [奧妮克希亞龍血護符](https://www.wowhead.com/forever/tw/item=18406)／黑龍頭任務 | [埃德薩拉斯皇家徽記](https://www.wowhead.com/forever/tw/item=18472)／厄運之槌《[聖光之力](https://www.wowhead.com/forever/tw/item=18359)》 |
+| 頭部 | [不毀頭盔](https://www.wowhead.com/forever/tw/item=278315)／海加爾明德瑞 | [保存時刻頭環](https://www.wowhead.com/forever/tw/item=278940)／地深德萊納‧歌木 |
+| 頸部 | [伊露恩之誓約](https://www.wowhead.com/forever/tw/item=278538)／海加爾安娜拉‧冰風 | [奧里諾斯之心](https://www.wowhead.com/forever/tw/item=278913)／地深隱藏首領奧里諾斯 |
+| 肩部 | [雷紋肩鎧](https://www.wowhead.com/forever/tw/item=278297)／海加爾席兒維絲翠‧暮歌 | [妖翼披肩](https://www.wowhead.com/forever/tw/item=278263)／海加爾時光流逝軍團 |
+| 背部 | [攝政王帷幕](https://www.wowhead.com/forever/tw/item=278550)／奧妮克希亞的巢穴，奧妮克希亞 | [黑暗戰車披氅](https://www.wowhead.com/forever/tw/item=278917)／地深隱藏首領奧里諾斯 |
+| 胸部 | [正義護胸](https://www.wowhead.com/forever/tw/item=280941)／海加爾荒野之王 | [幽皮護胸](https://www.wowhead.com/forever/tw/item=278422)／海加爾老幽潛者 |
+| 手腕 | [夢境牢獄鐐銬](https://www.wowhead.com/forever/tw/item=278507)／海加爾『夢縛者』奈瑟斯 | [雪迅束腕](https://www.wowhead.com/forever/tw/item=278321)／海加爾明德瑞 |
+| 手部 | [正義手甲](https://www.wowhead.com/forever/tw/item=280938)／地深拉弗斯和妲莉莎 | [苦難諸界手套](https://www.wowhead.com/forever/tw/item=278923)／地深隱藏首領奧里諾斯 |
+| 腰部 | [殞落世界束腰](https://www.wowhead.com/forever/tw/item=278926)／地深隱藏首領奧里諾斯 | [癒林者繫腰](https://www.wowhead.com/forever/tw/item=278392)／海加爾荊棘議會 |
+| 腿部 | [正義腿甲](https://www.wowhead.com/forever/tw/item=280940)／地深宋雅‧暗聖 | [消散奇想皮褲](https://www.wowhead.com/forever/tw/item=278408)／海加爾荊棘議會或奈瑟斯 |
+| 腳部 | [正義脛甲](https://www.wowhead.com/forever/tw/item=280939)／海加爾追蹤者靜風 | [正義足靴](https://www.wowhead.com/forever/tw/item=280932)／海加爾追蹤者靜風 |
+| 戒指Ⅰ | [看守者戒備璽戒](https://www.wowhead.com/forever/tw/item=275984)／打地深獸穴至看守者崇拜 | [阿絲特蕾雅的承諾](https://www.wowhead.com/forever/tw/item=278498)／海加爾時光流逝軍團 |
+| 戒指Ⅱ | [無定之環](https://www.wowhead.com/forever/tw/item=278945)／地深德萊納‧歌木 | [黑暗神化璽戒](https://www.wowhead.com/forever/tw/item=280213)／海加爾荒野之王 |
+| 飾品Ⅰ | [永恆之種](https://www.wowhead.com/forever/tw/item=278208)／海加爾『峰頂守護者』邦達拉爾 | [博學墜飾](https://www.wowhead.com/forever/tw/item=11832)／黑石深淵弗萊拉斯大使 |
+| 飾品Ⅱ | [天選者印記](https://www.wowhead.com/forever/tw/item=17774)／瑪拉頓《賤民的指引》 | [比斯巨獸之眼](https://www.wowhead.com/forever/tw/item=13968)／黑石塔上層《為部落而戰！》三選一 |
+| 主手 | [聖劍](https://www.wowhead.com/forever/tw/item=22383)／鑄劍大師代工或拍賣場 | [魔化之鋒](https://www.wowhead.com/forever/tw/item=278985)／地深隱藏首領奧里諾斯 |
+| 副手 | [結晶壁壘](https://www.wowhead.com/forever/tw/item=278658)／地深紫晶雷克斯 | [長青盾牌](https://www.wowhead.com/forever/tw/item=279262)／鍛造 300 代工或拍賣場 |
+| 聖契 | [熱情聖契](https://www.wowhead.com/forever/tw/item=23203)／世界掉落，裝備後綁定，可查拍賣場 | [經濟聖契](https://www.wowhead.com/forever/tw/item=272436)／真幣 50 枚，藏寶海灣兌換 |
 
-- **防護驗算。** 依表中物品提示框，60 級基礎防禦練滿 300，加[預知](https://www.wowhead.com/forever/tw/spell=20096) 5/5 的 20、裝備 92、正義戰甲兩件 7、胸手腿腳各一片[蠻皮護甲片](https://www.wowhead.com/forever/tw/item=279258)共 16、[項鍊偏斜](https://www.wowhead.com/forever/tw/item=249505) 5，合計 440。主手、肩、腕、腰、腿合計 5.4% 命中，精確 3/3 再加 3% 達 8.4%，超過 63 級首領近戰命中目標 8%。換件要重看面板。若負責十字軍審判，可另備[熱情聖契](#熱情聖契與十字軍審判)。
-- **神聖取捨。** Wowhead 總表腿部列[皮甲 Miststalker Leggings](https://www.wowhead.com/forever/tw/item=278414)，分部位段落首選上表鎖甲，這裡取後者的智力與治療量。主手也可用黑龍的 [Matron's Call](https://www.wowhead.com/forever/tw/item=278551)。經濟聖契只降低聖光術消耗 5%，少用聖光術或短戰不缺魔時再比較其他聖契。
+### 免打 T1 的取得方式
+
+[免打 T1 清單](https://jakeuj.com/wow-forever-professions/guides/paladin/bis/?pre=1#gear)共 7 件。問「直接取得」時先分清楚能交易、要解任務、要刷地城。問個人缺件再查實穿、[庫存](syndicator-inventory.md)和已完成任務。綠勾代表實穿，未勾不代表銀行沒有。
+
+- **可交易 3 件。** 防護 59 級聖劍、60 級熱情聖契，神聖 60 級長青盾牌。可直接開[三件行情與代工試算](https://jakeuj.com/wow-forever-professions/market/gear/?items=22383.23203.279262)。[長青盾牌](https://www.wowhead.com/forever/tw/spell=1306536)雖需延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10，材料和成品都可交易。這三件都不占工匠級別。
+- **防護任務。** 淒涼之地半人馬賤民給[《賤民的指引》](https://www.wowhead.com/forever/tw/quest=7067)。瑪拉頓收五位可汗的寶石，回報得天選者印記。
+- **神聖地城與任務。** 黑石深淵弗萊拉斯大使掉博學墜飾。黑下[高圖斯的命令](https://www.wowhead.com/forever/tw/quest=4903)後找伊崔格與索爾，黑上打雷德‧黑手，交[《為部落而戰！》](https://www.wowhead.com/forever/tw/quest=4974)在比斯巨獸之眼、暴君印記、黑手飾物中選一。黑上通常組 10 人，若玩家只接受五人本請另列。任務已交時不能單憑完成紀錄推定獎勵。經濟聖契到藏寶海灣找皮克斯‧希吉克斯（28.4，75.8）用 50 枚真幣換。
+- **仍需打團。** [看守者崇拜](https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards)戒指需要打地深累積聲望。製造的同名 T1 是低裝等替代品，不能當作已取得團本版。地深的隱藏首領[奧里諾斯](https://www.wowhead.com/forever/guide/quel-shalla-secret-walkthrough)需打倒宋雅‧暗聖再復活她，兩套共 5 件出自此王。
 
 ### 坦補雙修的 T1 製造順序
 
-2026-12-28 台服永恆第一階段。先查[工匠級別上限、覺醒種莢與分解限制](endgame-crafting.md#t1-製造限制與取得方式)。詢問個人下一件時，先核對實際穿搭、已拿到的團本部件、未交任務與種莢使用狀態。網站勾選代表收集進度，不能推定穿在身上。
+先查[工匠級別上限、覺醒種莢與分解限制](endgame-crafting.md#t1-製造限制與取得方式)。先核對實際穿搭、已拿到的部件、未交任務與種莢使用狀態。網站勾選只代表收集進度。
 
-1. **團本前。** 58～60 級先拿五人本裝備。59 級起若主手有升級空間可先做聖劍。上表神聖以散裝為主，聖劍、長青盾牌、野性之皮都不占工匠級別名額。
-2. **打團後。** 裝備夠用時建議先看 1～2 週掉落，同步衝海加爾守護者。這是節省材料的建議。差一件就能補足關鍵效果時可提早製造。若快拿到同部位團本版，先留材料。
-3. **以本頁防護配裝為例。** 頭、手、腿、腳用正義戰甲。先看能否補到 2 件（+7 防禦）或 4 件（近戰被閃躲或招架機率降低 1.2%）。已有頭、手、腿就補腳。已有懲戒胸時，可考慮搭正義戰裝肩湊 2 件（+1% 加速）。分別驗算兩套，頭和胸沒有製造版。
-4. **換件後重算防禦與命中。** 對照[攻略補裝表](../../../../guides/paladin/bis/index.html#tier-crafting)的製造版與上表團本版。[手甲](https://www.wowhead.com/forever/tw/item=273917)少 1 防禦，[腿甲](https://www.wowhead.com/forever/tw/item=273916)少 1 防禦與 0.2% 命中，[脛甲](https://www.wowhead.com/forever/tw/item=273919)少 3 耐力但防禦相同，[懲戒肩甲](https://www.wowhead.com/forever/tw/item=273910)少 0.2% 命中。其餘條件不變，440 防禦範例只換手或只換腿為 439。玩家實際數值依天賦、附魔、裝備與套裝件數另算。
+1. **先打團再補缺件。** 裝備夠用時建議看 1～2 週掉落並衝海加爾守護者。差一件就能補關鍵效果時可提早做。防護正義戰甲是胸、手、腿、腳，2 件加 7 防禦、4 件降低近戰被閃躲或招架的機率 1.2%。胸甲只能靠[團本任務](https://www.wowhead.com/forever/quest=99025)選正義護胸。
+2. **兩套都要腳。** [冰霜之徑](https://www.wowhead.com/forever/quest=99039)一次選一件。防護取正義脛甲，神聖取正義足靴（正義護甲）。依主職及 4 件效果決定先換哪件。對照[補裝表](../../../../guides/paladin/bis/index.html#tier-crafting)，製造手甲少 1 防禦、腿甲少 1 防禦與 0.2% 命中、脛甲少 3 耐力，神聖足靴少 11 治療與 2 智力。
+3. **重算防禦與命中。** 截圖範例命中 5.3% 加天賦 3% 為 8.3%，熟練 6.5%。防禦顯示基礎 300、天賦 0、裝備欄 121，總計 421。其他條件相同、[預知](https://www.wowhead.com/forever/tw/spell=20096) 5/5 加 20 才是 441。這是含附魔的規劃值，提醒查當前面板，勿重複加套裝、附魔或天賦。先前 Method 的頭手腿腳搭懲戒肩胸屬另一套配裝，不能沿用其驗算。
 
 ## 熱情聖契與十字軍審判
 

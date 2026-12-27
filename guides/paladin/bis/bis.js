@@ -3,7 +3,7 @@
 
   // 清單與來源以 HTML 為準，停用腳本仍可查閱。
   const filters = document.querySelector('.filters');
-  const { source, query, missing } = filters.elements;
+  const { source, query, pre, missing } = filters.elements;
   const buttons = [...filters.querySelectorAll('[data-spec]')];
   const clear = document.querySelector('#clear');
   const count = document.querySelector('#count');
@@ -22,7 +22,8 @@
     const id = item.href.split('item=')[1];
     const raidStatus = document.querySelector(`[data-raid-id="${id}"]`);
     const origin = row.querySelector('b').textContent;
-    const text = [row.textContent, item.title, id].join(' ').toLowerCase();
+    const aliases = [...row.querySelectorAll('[title]')].map(node => node.title);
+    const text = [row.textContent, ...aliases, id].join(' ').toLowerCase();
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -55,7 +56,12 @@
 
   const origins = new Set(groups.flatMap(group => group.items.map(item => item.origin)));
   for (const name of origins) source.add(new Option(name, name));
-  if (origins.has(params.get('source'))) source.value = params.get('source');
+  // 舊分享連結仍可找到已改列備選的裝備。
+  const previous = [...document.querySelectorAll('[data-previous-source]')]
+    .find(note => note.dataset.previousSource === params.get('source'));
+  if (previous) source.add(new Option(previous.dataset.previousSource + '（備選）', previous.dataset.previousSource));
+  if (previous || origins.has(params.get('source'))) source.value = params.get('source');
+  pre.checked = params.get('pre') === '1';
 
   function render() {
     const needle = query.value.trim().toLowerCase();
@@ -70,7 +76,7 @@
       for (const { row, origin, text, checkbox, raidStatus } of items) {
         if (checkbox.checked) owned++;
         if (raidStatus) raidStatus.hidden = !checkbox.checked;
-        row.hidden = !active || (source.value && origin !== source.value)
+        row.hidden = !active || (pre.checked && !row.hasAttribute('data-pre')) || (source.value && origin !== source.value)
           || (missing.checked && checkbox.checked) || !text.includes(needle);
         if (!row.hidden) visible++;
       }
@@ -80,8 +86,9 @@
       total += visible;
     }
     count.textContent = '顯示 ' + total + ' 件裝備';
-    clear.hidden = spec === 'both' && !source.value && !needle && !missing.checked;
-    empty.hidden = total !== 0;
+    clear.hidden = spec === 'both' && !source.value && !pre.checked && !needle && !missing.checked;
+    if (previous) previous.hidden = source.value !== previous.dataset.previousSource;
+    empty.hidden = total !== 0 || previous?.hidden === false;
   }
 
   function selectSpec(next) {
@@ -91,6 +98,8 @@
     else url.searchParams.set('spec', spec);
     if (source.value) url.searchParams.set('source', source.value);
     else url.searchParams.delete('source');
+    if (pre.checked) url.searchParams.set('pre', '1');
+    else url.searchParams.delete('pre');
     if (location.protocol !== 'file:') history.replaceState(history.state, '', url);
     render();
   }
@@ -99,6 +108,7 @@
     button.addEventListener('click', () => selectSpec(button.dataset.spec));
   }
   source.addEventListener('change', () => selectSpec(spec));
+  pre.addEventListener('change', () => selectSpec(spec));
   query.addEventListener('input', render);
   missing.addEventListener('change', render);
   filters.addEventListener('submit', event => event.preventDefault());

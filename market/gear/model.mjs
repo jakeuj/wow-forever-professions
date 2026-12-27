@@ -7,6 +7,7 @@ export const gear = [
   [14552, '牢獄肩甲', 'prot', '肩部', 'inv_shoulder_20'],
   [18511, '移形披風', 'prot', '背部', 'inv_misc_cape_20', '製皮'],
   [23203, '熱情聖契', 'prot', '聖物', 'inv_relics_libramoftruth'],
+  [279262, '長青盾牌', 'holy', '副手', 'inv_shield_1h_raidhyjalc60_d_01', '鍛造'],
   [18510, '野性之皮', 'holy', '背部', 'inv_misc_cape_01', '製皮'],
   [252561, '生命頭冠', 'holy', '頭部', 'inv_helmet_32', '製皮'],
   [1443, '凱威恩的珠寶護符', 'holy', '頸部', 'inv_jewelry_amulet_01'],
@@ -75,13 +76,15 @@ export function goldInput(value) {
   return Math.round(Number(value) * 10000);
 }
 
+const materialNames = { 12753: '暗影之皮', 274030: '延展自然精華' };
+
 export function gearRecipes(library) {
   const recipes = new Map();
   for (const profession of Object.values(library.professions)) {
     for (const r of Object.values(profession.recipes)) {
       if (r.output !== 1 || !r.reagents?.length || !gear.some(item => item.id === r.product && item.profession)) continue;
       const materials = r.reagents.map(([id, quantity]) => ({
-        id, quantity, name: id === 12753 ? '暗影之皮' : library.items[id],
+          id, quantity, name: materialNames[id] ?? library.items[id],
         bound: id === 12753, vendor: library.supplies[id],
       }));
       recipes.set(r.product, { id: r.battle_net_recipe_id, materials });

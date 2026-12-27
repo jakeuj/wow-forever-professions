@@ -3,7 +3,7 @@ import { loadAuctionHistory } from '../history.mjs';
 import { loadDepth, money, quoteLabel } from '../quotes.mjs';
 import { parseFavoriteIds } from '../favorites.mjs';
 import { copyButton, element, link, readLocal, shoppingText } from '../tools.mjs';
-import { craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec } from './model.mjs?v=1';
+import { craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec } from './model.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);

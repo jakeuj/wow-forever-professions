@@ -67,7 +67,7 @@ test('缺料不可比較，拾取綁定須有含材料的代工報價', () => {
   assert.equal(craftQuote(recipe, snapshot, 20).total, 250);
 });
 
-test('坦補共用聖劍，七件製造裝都能對到配方、材料與綁定', async () => {
+test('坦補共用聖劍，神聖可試算長青盾牌，製造裝都能對到配方、材料與綁定', async () => {
   const library = JSON.parse(await readFile(new URL('../crafting-leveling/auto-recipes.json', import.meta.url)));
   const recipes = gearRecipes(library);
   assert.deepEqual([...recipes.keys()].sort(), gear.filter(item => item.profession).map(item => item.id).sort());
@@ -77,6 +77,11 @@ test('坦補共用聖劍，七件製造裝都能對到配方、材料與綁定',
   }
   assert.equal(recipes.get(18511).materials.find(m => m.bound).quantity, 4);
   assert.equal(recipes.get(22383).id, 13844);
+  const shield = recipes.get(279262);
+  assert.equal(shield.id, 58893);
+  assert.deepEqual(shield.materials.map(m => [m.name, m.quantity, m.bound]), [
+    ['延展自然精華', 2, false], ['軍團鋼錠', 1, false], ['沉重瑟銀錠', 10, false],
+  ]);
   assert.equal(new Set(gear.map(item => item.id)).size, gear.length);
   for (const spec of ['prot', 'holy']) assert.equal(gear.filter(item => matchesSpec(item, spec) && item.id === 22383).length, 1);
   assert.deepEqual(gear.filter(item => matchesSpec(item, 'quest')).map(item => item.id), [16722, 16723, 16724]);

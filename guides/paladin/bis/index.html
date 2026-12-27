@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級第一階段聖騎士攻略。查防護與神聖各 17 件 BiS 的取得方式，追蹤團本進度，依 T1 製造限制和套裝效果決定先補哪件。">
+  <meta name="description" content="《魔獸世界：永恆》60 級第一階段聖騎士攻略。依 Forever Leveling BiS 團本 T1 整理防護與神聖各 17 件裝備、掉落首領和任務。篩出免打 T1 的 7 件，勾選收集進度。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
-  <link rel="stylesheet" href="./bis.css?v=2">
-  <script defer src="./bis.js?v=2"></script>
+  <link rel="stylesheet" href="./bis.css?v=3">
+  <script defer src="./bis.js?v=3"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
 </head>
 <body>
@@ -35,10 +35,10 @@
       <section class="hero" aria-labelledby="title">
         <div class="phase"><a href="../../">攻略</a>　/　<a href="../">聖騎士</a></div>
         <h1 id="title">聖騎士 <span>BiS</span> 裝備</h1>
-        <p>永恆第一階段　·　60 級 PvE　·　部落</p>
+        <p><span>Forever Leveling BiS · 團本 T1</span> <span>60 級 PvE · 部落不死族</span></p>
         <nav aria-label="本頁導覽">
-          <a href="#pre-raid">團本前先拿什麼</a>
-          <a href="../../../market/gear/">裝備歷史行情與代工試算表</a>
+          <a href="#pre-raid">免打 T1 的 7 件</a>
+          <a href="../../../market/gear/">裝備行情與代工試算</a>
           <a href="#tier-crafting">T1 製造限制與順序</a>
           <a href="#tier">正義套裝任務</a>
           <a href="#routes">兌換與製作</a>
@@ -61,100 +61,78 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
             <input type="search" name="query" placeholder="搜尋裝備、部位、首領或 ID">
           </label>
-          <label class="remaining"><input type="checkbox" name="missing">只看未取得</label>
+          <div class="toggles">
+            <label class="remaining"><input type="checkbox" name="pre">免打 T1</label>
+            <label class="remaining"><input type="checkbox" name="missing">只看未取得</label>
+          </div>
         </form>
         <div class="status">
           <p id="count" role="status">防護、神聖各 17 件</p>
           <button type="button" hidden id="clear">清除篩選</button>
           <span id="save-note" hidden>勾選進度只存在此瀏覽器</span>
         </div>
+        <p class="note legacy" hidden data-previous-source="製皮">舊版製皮推薦已移到<a href="#craft">代工與替代裝備</a>。本版神聖披風改用黑暗戰車披氅。</p>
+        <p class="note legacy" hidden data-previous-source="厄運之槌">舊版厄運之槌飾品請看<a href="#book">聖光之力任務</a>。本版神聖第二飾品改用比斯巨獸之眼。</p>
         <div class="lists">
           <section class="gear-list" id="prot" aria-labelledby="prot-title">
             <header>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5Z"/><path d="M12 6v11M8 10h8"/></svg>
               <h3 id="prot-title">防護</h3>
-              <span>團本主坦</span>
+              <span>傷害比重 55%</span>
               <span class="progress" hidden></span>
               <a href="#gear" aria-label="回到裝備清單頂端">回頂端 ↑</a>
             </header>
             <ul>
               <li>
-                <span class="slot">主手</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_sword_51.jpg">
-                <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=22383">聖劍</a>
-                  <p><b>鍛造</b> · 鑄劍大師代工 <a href="#craft">詳情</a></p>
-                  <small>94 法傷與治療、1% 命中</small>
-                </div>
-              </li>
-              <li>
-                <span class="slot">副手</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidhyjalc60_d_01.jpg">
-                <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278216">Bulwark of Lost Seasons</a>
-                  <p><b>海加爾山之巔</b> · 腐朽古樹</p>
-                  <small>8 防禦，格擋時反擊</small>
-                </div>
-              </li>
-              <li>
-                <span class="slot">聖契</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_04.jpg">
-                <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=272435">律法聖契</a>
-                  <p><b>幽坑城真幣</b> · 50 枚 <a href="#coins">找商人</a></p>
-                  <small>審判傷害提高 4%</small>
-                </div>
-              </li>
-              <li>
                 <span class="slot">頭部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helm_plate_raidpaladinhyjalc60_d_01.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_25.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280937" title="Justice Greathelm">正義戰甲・頭盔</a>
-                  <p><b>奧妮克希亞的巢穴</b> · 頭部部件 <a href="#tier-head">兌換任務</a></p>
-                  <small>7 防禦、2% 格擋</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278315" title="Helm of the Unbreakable">不毀頭盔</a>
+                  <p><b>海加爾山之巔</b> · 明德瑞</p>
+                  <small>8 防禦、29 耐力</small>
                 </div>
               </li>
               <li>
                 <span class="slot">頸部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_04.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_11.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278323">Great Bear's Mark</a>
-                  <p><b>海加爾山之巔</b> · 明德瑞</p>
-                  <small>5 防禦、16 耐力</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278538" title="Oath of Elune">伊露恩之誓約</a>
+                  <p><b>海加爾山之巔</b> · 安娜拉‧冰風</p>
+                  <small>5 防禦、1% 閃躲</small>
                 </div>
               </li>
               <li>
                 <span class="slot">肩部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_plate_raidpaladinhyjalc60_d_01.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_26.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280929" title="Justice Spaulders">正義戰裝・肩甲</a>
-                  <p><b>海加爾山之巔</b> · 陰森的卡思莉絲 <a href="#tier-shoulder">兌換任務</a></p>
-                  <small>1.1% 命中 · 懲戒套裝</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278297" title="Thundercrest Pauldrons">雷紋肩鎧</a>
+                  <p><b>海加爾山之巔</b> · 席兒維絲翠‧暮歌</p>
+                  <small>8 防禦、17 耐力</small>
                 </div>
               </li>
               <li>
                 <span class="slot">背部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_cape_09.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_cape_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278446">Cloak of the Verdant Conclave</a>
-                  <p><b>海加爾山之巔</b> · 荊棘議會</p>
-                  <small>7 防禦，降低被閃招機率 1.6%</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278550" title="Regent's Veil">攝政王帷幕</a>
+                  <p><b>奧妮克希亞的巢穴</b> · 奧妮克希亞</p>
+                  <small>4 防禦、1% 命中</small>
                 </div>
               </li>
               <li>
                 <span class="slot">胸部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_chest_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280928" title="Justice Breastplate">正義戰裝・胸甲</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280941" title="Justice Chestguard">正義護胸</a>
                   <p><b>海加爾山之巔</b> · 荒野之王 <a href="#tier-chest">兌換任務</a></p>
-                  <small>被閃招機率降低 1.6% · 懲戒套裝</small>
+                  <small>正義戰甲 · 8 防禦、2.2% 格擋</small>
                 </div>
               </li>
               <li>
                 <span class="slot">手腕</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_15.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278507">Dream Prison Shackles</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278507" title="Dream Prison Shackles">夢境牢獄鐐銬</a>
                   <p><b>海加爾山之巔</b> · 『夢縛者』奈瑟斯</p>
                   <small>5 防禦、0.9% 命中</small>
                 </div>
@@ -163,72 +141,99 @@
                 <span class="slot">手部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280938" title="Justice Handguards">正義戰甲・手甲</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280938" title="Justice Handguards">正義手甲</a>
                   <p><b>地深獸穴</b> · 拉弗斯和妲莉莎 <a href="#tier-hands">兌換任務</a></p>
-                  <small>6 防禦、21 法傷</small>
+                  <small>正義戰甲 · 6 防禦、21 法傷</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腰部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_35.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278240">Rootbound Girdle</a>
-                  <p><b>海加爾山之巔</b> · 腐朽古樹</p>
-                  <small>6 防禦、1% 命中</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278926" title="Fallen World Girdle">殞落世界束腰</a>
+                  <p><b>地深獸穴</b> · <span title="Umbrinoth">奧里諾斯</span>（隱藏） <a href="#depths">開門</a></p>
+                  <small>9 防禦、23 格擋值</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腿部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_pant_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280940" title="Justice Legguards">正義戰甲・腿甲</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280940" title="Justice Legguards">正義腿甲</a>
                   <p><b>地深獸穴</b> · 宋雅‧暗聖 <a href="#tier-legs">兌換任務</a></p>
-                  <small>8 防禦、1.4% 命中</small>
+                  <small>正義戰甲 · 8 防禦、1.4% 命中</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腳部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_boot_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280939" title="Justice Sabatons">正義戰甲・脛甲</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280939" title="Justice Sabatons">正義脛甲</a>
                   <p><b>海加爾山之巔</b> · 追蹤者靜風 <a href="#tier-feet">兌換任務</a></p>
-                  <small>5 防禦、22 耐力</small>
+                  <small>正義戰甲 · 5 防禦、22 耐力</small>
                 </div>
               </li>
               <li>
                 <span class="slot">戒指Ⅰ</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_10.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=275984">看守者戒備璽戒</a>
-                  <p><b>聲望</b> · 看守者崇拜後購買 <a href="#watchers">詳情</a></p>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=275984" title="Warden's Signet of Vigilance">看守者戒備璽戒</a>
+                  <p><b>聲望</b> · 打地深獸穴至看守者崇拜 <a href="#watchers">軍需官</a></p>
                   <small>8 防禦、19 耐力</small>
                 </div>
               </li>
               <li>
                 <span class="slot">戒指Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_29.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_21.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278927">Purified Loop</a>
-                  <p><b>地深獸穴</b> · 悲傷之井</p>
-                  <small>6 防禦、23 神聖傷害</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278945" title="The Uncertain Circle">無定之環</a>
+                  <p><b>地深獸穴</b> · 德萊納‧歌木</p>
+                  <small>20 敏捷、12 耐力</small>
                 </div>
               </li>
               <li>
                 <span class="slot">飾品Ⅰ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/ui_profession_engineering.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/spell_lifegivingseed.jpg">
                 <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=272440">防衛者抓握穩定器</a>
-                  <p><b>幽坑城真幣</b> · 125 枚 <a href="#coins">找商人</a></p>
-                  <small>13 防禦，使用後提高格擋率</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278208" title="Seed of Eternity">永恆之種</a>
+                  <p><b>海加爾山之巔</b> · 『峰頂守護者』邦達拉爾</p>
+                  <small>10 防禦、10 耐力</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">飾品Ⅱ</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_talisman_08.jpg">
+                <div>
+                  <a class="item uncommon" href="https://www.wowhead.com/forever/tw/item=17774" title="Mark of the Chosen">天選者印記</a>
+                  <p><b>瑪拉頓</b> · 《賤民的指引》 <a href="#chosen">任務</a></p>
+                  <small>受擊時有機會全屬性提高 21 點</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">主手</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_sword_51.jpg">
+                <div>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=22383" title="Sageblade">聖劍</a>
+                  <p><b>鍛造</b> · 鑄劍大師代工或拍賣場 <a href="#craft">材料</a></p>
+                  <small>59 級 · 94 法傷與治療、1% 命中</small>
                 </div>
               </li>
               <li>
-                <span class="slot">飾品Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/spell_shadow_lifedrain.jpg">
+                <span class="slot">副手</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidbarrowc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=18406">奧妮克希亞龍血護符</a>
-                  <p><b>奧妮克希亞的巢穴</b> · 黑龍頭任務獎勵 <a href="#onyxia">詳情</a></p>
-                  <small>8 防禦、1% 招架</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278658" title="Crystalline Rampart">結晶壁壘</a>
+                  <p><b>地深獸穴</b> · 紫晶雷克斯</p>
+                  <small>1% 命中、19 法傷與治療</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">聖契</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_relics_libramoftruth.jpg">
+                <div>
+                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=23203" title="Libram of Fervor">熱情聖契</a>
+                  <p><b>世界掉落</b> · 裝備後綁定，可查拍賣場 <a href="#fervor">取得方式</a></p>
+                  <small>60 級 · 十字軍審判額外提高 33 點神聖傷害</small>
                 </div>
               </li>
             </ul>
@@ -243,175 +248,187 @@
             </header>
             <ul>
               <li>
-                <span class="slot">主手</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_sword_31.jpg">
-                <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278985">Felbrand</a>
-                  <p><b>地深獸穴</b> · 隱藏首領 Umbrinoth <a href="#depths">詳情</a></p>
-                  <small>184 治療、1% 致命、1.8% 加速</small>
-                </div>
-              </li>
-              <li>
-                <span class="slot">副手</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidhyjalc60_d_01.jpg">
-                <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279262">長青盾牌</a>
-                  <p><b>鍛造</b> · 技能 300，可代工 <a href="#craft">材料</a></p>
-                  <small>23 治療、1% 致命</small>
-                </div>
-              </li>
-              <li>
-                <span class="slot">聖契</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_11.jpg">
-                <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=272436">經濟聖契</a>
-                  <p><b>幽坑城真幣</b> · 50 枚 <a href="#coins">找商人</a></p>
-                  <small>聖光術耗魔降低 5%</small>
-                </div>
-              </li>
-              <li>
                 <span class="slot">頭部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_06.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_08.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278247">Hood of Twisted Renewal</a>
-                  <p><b>海加爾山之巔</b> · 腐朽古樹</p>
-                  <small>29 治療、2% 致命 · 布甲</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278940" title="Circlet of Preserved Moments">保存時刻頭環</a>
+                  <p><b>地深獸穴</b> · 德萊納‧歌木</p>
+                  <small>26 智力、86 治療</small>
                 </div>
               </li>
               <li>
                 <span class="slot">頸部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_organ_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278913">Umbrinoth's Heart</a>
-                  <p><b>地深獸穴</b> · 隱藏首領 Umbrinoth <a href="#depths">詳情</a></p>
-                  <small>40 治療、10 智力</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278913" title="Umbrinoth's Heart">奧里諾斯之心</a>
+                  <p><b>地深獸穴</b> · <span title="Umbrinoth">奧里諾斯</span>（隱藏） <a href="#depths">開門</a></p>
+                  <small>10 智力、40 治療</small>
                 </div>
               </li>
               <li>
                 <span class="slot">肩部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_05.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278263">Spritewing Mantle</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278263" title="Spritewing Mantle">妖翼披肩</a>
                   <p><b>海加爾山之巔</b> · 時光流逝軍團</p>
-                  <small>31 治療、1% 致命 · 布甲</small>
+                  <small>26 智力、31 治療、1% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">背部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_cape_01.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_cape_cloth_raidpriesthyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=18510">野性之皮</a>
-                  <p><b>製皮</b> · 部族製皮 300，可代工 <a href="#craft">詳情</a></p>
-                  <small>42 治療、10 智力</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278917" title="Drape of the Black March">黑暗戰車披氅</a>
+                  <p><b>地深獸穴</b> · <span title="Umbrinoth">奧里諾斯</span>（隱藏） <a href="#depths">開門</a></p>
+                  <small>26 治療、1.5% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">胸部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_chest_plate07.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278422">Gloomhide Chestguard</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278422" title="Gloomhide Chestguard">幽皮護胸</a>
                   <p><b>海加爾山之巔</b> · 老幽潛者</p>
-                  <small>68 治療、1% 致命 · 鎖甲</small>
+                  <small>21 智力、68 治療、1% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">手腕</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_18.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278321">Snowdrift Bindings</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278321" title="Snowdrift Bindings">雪迅束腕</a>
                   <p><b>海加爾山之巔</b> · 明德瑞</p>
-                  <small>18 治療、0.5% 致命 · 鎖甲</small>
+                  <small>19 智力、18 治療、0.5% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">手部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_06.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_24.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278407">Gloves of Flourishing Grace</a>
-                  <p><b>海加爾山之巔</b> · 荊棘議會</p>
-                  <small>31 治療、1% 致命 · 布甲</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278923" title="Grips of Tortured Worlds">苦難諸界手套</a>
+                  <p><b>地深獸穴</b> · <span title="Umbrinoth">奧里諾斯</span>（隱藏） <a href="#depths">開門</a></p>
+                  <small>23 智力、33 治療、1.5% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腰部</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_23.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278392">Grovemender's Cinch</a>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278392" title="Grovemender's Cinch">癒林者繫腰</a>
                   <p><b>海加爾山之巔</b> · 荊棘議會</p>
-                  <small>44 治療、1% 致命 · 鎖甲</small>
+                  <small>19 智力、44 治療、1% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腿部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_pants_mail_08.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_pants_cloth_06.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278967">Kilt of Eternal Devotion</a>
-                  <p><b>地深獸穴</b> · 拉弗斯和妲莉莎 <a href="#healing">詳情</a></p>
-                  <small>44 治療、27 智力 · 鎖甲</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278408" title="Chaps of Faded Reverie">消散奇想皮褲</a>
+                  <p><b>海加爾山之巔</b> · <span title="星歌女士 · Lady Starsong">荊棘議會</span>或奈瑟斯 <a href="#leggings">來源差異</a></p>
+                  <small>27 智力、66 治療、每 5 秒回魔 8</small>
                 </div>
               </li>
               <li>
                 <span class="slot">腳部</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_02.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_boot_plate_raidpaladinhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279496">Broodweaver's Sabatons</a>
-                  <p><b>地深獸穴</b> · 『驚懼紡織者』卡利斯</p>
-                  <small>66 治療、14 智力 · 板甲</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280932" title="Justice Treads">正義足靴</a>
+                  <p><b>海加爾山之巔</b> · 追蹤者靜風 <a href="#tier-feet">兌換任務</a></p>
+                  <small>正義護甲 · 29 治療、1% 致命</small>
                 </div>
               </li>
               <li>
                 <span class="slot">戒指Ⅰ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_45.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_31.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280213">Darkened Apotheosis Signet</a>
-                  <p><b>海加爾山之巔</b> · 荒野之王</p>
-                  <small>40 治療，降低被恐懼機率</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278498" title="Astraea's Promise">阿絲特蕾雅的承諾</a>
+                  <p><b>海加爾山之巔</b> · 時光流逝軍團</p>
+                  <small>11 智力、40 治療</small>
                 </div>
               </li>
               <li>
                 <span class="slot">戒指Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_31.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_45.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278498">Astraea's Promise</a>
-                  <p><b>海加爾山之巔</b> · 時光流逝軍團</p>
-                  <small>40 治療、11 智力</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280213" title="Darkened Apotheosis Signet">黑暗神化璽戒</a>
+                  <p><b>海加爾山之巔</b> · 荒野之王</p>
+                  <small>9 智力、40 治療</small>
                 </div>
               </li>
-              <li>
+              <li data-pre>
                 <span class="slot">飾品Ⅰ</span>
                 <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_amulet_07.jpg">
                 <div>
                   <a class="item rare" href="https://www.wowhead.com/forever/tw/item=11832" title="Burst of Knowledge">博學墜飾</a>
                   <p><b>黑石深淵</b> · 弗萊拉斯大使</p>
-                  <small>每 5 秒回 8 法力，使用後省魔</small>
+                  <small>每 5 秒回魔 8，使用後暫時降低法力消耗</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">飾品Ⅱ</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_talisman_08.jpg">
+                <div>
+                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=13968" title="Eye of the Beast">比斯巨獸之眼</a>
+                  <p><b>黑石塔上層</b> · 《為部落而戰！》三選一 <a href="#beast">任務</a></p>
+                  <small>1% 法術致命，使用後暫時提高法術命中</small>
                 </div>
               </li>
               <li>
-                <span class="slot">飾品Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_talisman_10.jpg">
+                <span class="slot">主手</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_sword_31.jpg">
                 <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=18472" title="Royal Seal of Eldre'Thalas">埃德薩拉斯皇家徽記</a>
-                  <p><b>厄運之槌</b> · 圖書館交《聖光之力》 <a href="#book">詳情</a></p>
-                  <small>22 治療，鬧鬼區域額外回魔</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278985" title="Felbrand">魔化之鋒</a>
+                  <p><b>地深獸穴</b> · <span title="Umbrinoth">奧里諾斯</span>（隱藏） <a href="#depths">開門</a></p>
+                  <small>184 治療、1.8% 加速、1% 致命</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">副手</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidhyjalc60_d_01.jpg">
+                <div>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279262" title="Evergreen Shield">長青盾牌</a>
+                  <p><b>鍛造</b> · 鍛造 300 代工或拍賣場 <a href="#craft">材料</a></p>
+                  <small>60 級 · 23 治療、1% 致命</small>
+                </div>
+              </li>
+              <li data-pre>
+                <span class="slot">聖契</span>
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_11.jpg">
+                <div>
+                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=272436" title="Libram of Economy">經濟聖契</a>
+                  <p><b>幽坑城真幣</b> · 50 枚，藏寶海灣兌換 <a href="#coins">商人</a></p>
+                  <small>聖光術的法力消耗降低 5%</small>
                 </div>
               </li>
             </ul>
           </section>
         </div>
         <p class="empty" hidden>沒有符合的裝備。請調整篩選條件，或清除篩選查看全部。</p>
-        <p class="note">點裝備名稱可查看 Wowhead 永恆物品資料。紫色是史詩，藍色是精良。未確認台服譯名的團本裝備保留英文，套裝以套名和部位區分。</p>
+        <p class="note">點裝備名稱可查看 Wowhead 永恆物品資料。紫色為史詩、藍色為精良、綠色為優良。「免打 T1」包含可交易成品和黑石塔上層的任務獎勵。</p>
       </section>
 
       <section class="guide" id="pre-raid">
-        <h2>58 級到團本前，先拿什麼？</h2>
-        <p>坦補雙修先把兩個任務獎勵選好。刷副本時，黑石塔可順解<a href="../#horde-50-60">部落黑龍門任</a>，斯坦索姆可一起取弗丁的畫。</p>
+        <h2>不用打 T1 就能先拿的 7 件</h2>
+        <p>防護 3 件、神聖 4 件都能在進海加爾山之巔、地深獸穴或奧妮克希亞的巢穴之前取得。<a href="?pre=1#gear">只看這 7 件</a></p>
+        <dl>
+          <dt>拍賣場與代工</dt>
+          <dd>防護用<a href="../../../market/gear/?item=22383">聖劍</a>和<a href="../../../market/gear/?item=23203">熱情聖契</a>，神聖用<a href="../../../market/gear/?item=279262">長青盾牌</a>。三件成品都能交易。盾牌要用團本材料，買成品或請人<a href="#craft">代工</a>就能省下親自打團的時間。</dd>
+          <dt id="chosen">瑪拉頓 · 防護</dt>
+          <dd>到淒涼之地南邊向半人馬賤民接<a href="https://www.wowhead.com/forever/tw/quest=7067">《賤民的指引》</a>。擊殺無名預言者取得護符，用護符挑戰五位可汗，集齊寶石合成任務物品，回報拿<strong>天選者印記</strong>。</dd>
+          <dt>黑石深淵 · 神聖</dt>
+          <dd>打<a href="https://www.wowhead.com/forever/tw/npc=9156">弗萊拉斯大使</a>拿<strong>博學墜飾</strong>。刷高等地城首領時一併累積 50 枚<a href="#coins">幽坑城真幣</a>，到藏寶海灣換<strong>經濟聖契</strong>。</dd>
+          <dt id="beast">黑石塔 · 神聖</dt>
+          <dd>部落 55 級起先解黑下<a href="https://www.wowhead.com/forever/tw/quest=4903">《高圖斯的命令》</a>，回奧格瑪找伊崔格與索爾，接<a href="https://www.wowhead.com/forever/tw/quest=4974">《為部落而戰！》</a>。黑上通常組 10 人，打雷德‧黑手取頭顱，回報選<strong>比斯巨獸之眼</strong>。和暴君印記、黑手飾物三選一。</dd>
+        </dl>
+        <h3>58 級起的過渡裝備</h3>
+        <p>坦補雙修可先拿維漢的角和弗丁徽記之戒。刷副本時，黑石塔可順解<a href="../#horde-50-60">部落黑龍門任</a>，斯坦索姆可一起取弗丁的畫。</p>
         <dl>
           <dt>海加爾山</dt>
           <dd>山頂主線從《山脈法杖》接《償還教約》、《維漢的殞落》。交<a href="https://www.wowhead.com/forever/tw/quest=93848">《任務完成》</a>選<a href="https://www.wowhead.com/forever/tw/item=275736">維漢的角</a>，防護拿 10 耐力、5 防禦、1.3% 命中。</dd>
           <dt>瘟疫之地</dt>
           <dd>走<a href="../#mark-of-fordring">弗丁任務線</a>到壁爐谷，完成《在夢中》後選<a href="https://www.wowhead.com/forever/tw/item=16058">弗丁徽記之戒</a>，補師拿 37 治療、6 智力。和懲戒項鍊「弗丁印記」只能選一件。</dd>
           <dt>黑石深淵</dt>
-          <dd>補師優先打弗萊拉斯大使拿<a href="https://www.wowhead.com/forever/tw/item=11832">博學墜飾</a>。傀儡統帥阿格曼奇掉<a href="https://www.wowhead.com/forever/tw/item=11819">復甦之風</a>，七賢之箱可開出單手的<a href="https://www.wowhead.com/forever/tw/item=11923">恩賜之錘</a>。</dd>
+          <dd>傀儡統帥阿格曼奇掉<a href="https://www.wowhead.com/forever/tw/item=11819">復甦之風</a>，七賢之箱可開出單手的<a href="https://www.wowhead.com/forever/tw/item=11923">恩賜之錘</a>。</dd>
           <dt>黑石塔</dt>
           <dd>黑下打維姆薩拉克拿<a href="https://www.wowhead.com/forever/tw/item=22321">維姆薩拉克之心</a>。黑上打達基薩斯將軍拿<a href="https://www.wowhead.com/forever/tw/item=12602">龍人之盾</a>補 10 防禦，遇到稀有首領傑德可順收坦補共用的<a href="https://www.wowhead.com/forever/tw/item=12930">石楠之環</a>。</dd>
           <dt>通靈學院</dt>
@@ -425,18 +442,19 @@
 
       <section class="guide" id="tier-crafting" aria-labelledby="crafting-title">
         <h2 id="crafting-title">T1 製造順序 <span>先打團，再補缺件</span></h2>
-        <p>製造版 T1 只有<strong>肩、手、腿、腳</strong>，頭和胸要靠<a href="#tier">團本部件解任務</a>。製造版能湊同一套的件數，但屬性較低。若剛做完就拿到同部位的團本版，分解製造裝也<a href="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026">拿不回延展自然精華</a>。</p>
+        <p>製造版 T1 只有<strong>肩、手、腿、腳</strong>，頭和胸要靠<a href="#tier">團本部件解任務</a>。製造版能湊同一套的件數，但屬性較低。若剛做完就拿到同部位的團本版，分解製造的團本裝也<a href="https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026">拿不回延展自然精華</a>。</p>
         <div class="tier-limit">
           <p><strong>預設同時穿 1 件</strong> 看物品提示的「工匠級別」。可以製作多件輪替，跨套裝共用上限，團本兌換版不占名額。</p>
           <p><strong>解鎖後可穿 2 件</strong> 60 級且<a href="https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards">海加爾守護者</a>聲望達崇敬，到海加爾山永恆山峰旅店（70.6，51.2）找 <a href="https://www.wowhead.com/forever/npc=255151">Rhylin Stonethorn</a> 購買並使用<a href="https://www.wowhead.com/forever/tw/item=274379">覺醒種莢</a>。</p>
         </div>
         <h3>坦補雙修，先做哪件？</h3>
         <ol class="craft-order">
-          <li><strong>58～60 級先刷五人本。</strong>若主手需要升級，59 級可先做坦補共用的聖劍。這套神聖 BiS 採散裝，<a href="#craft">聖劍、長青盾牌、野性之皮</a>都不占工匠級別名額。</li>
+          <li><strong>58～60 級先刷五人本。</strong>若主手需要升級，59 級可先做坦補共用的聖劍。<a href="#craft">聖劍和長青盾牌</a>都不占工匠級別名額。</li>
           <li><strong>滿級後先打團、衝聲望。</strong>裝備夠用的話，建議先打 1～2 週，在<a href="#gear">清單</a>勾選已拿到的團本版。若只差一件就能湊出關鍵效果，可以提早找<a href="../../../professions/artisans/">鐵匠代工</a>。</li>
-          <li><strong>防護先湊正義戰甲。</strong>頭、手、腿、腳湊 2 件加 7 防禦，4 件讓近戰被閃躲或招架的機率降低 1.2%。若已拿到頭、手、腿，就補腳。已有懲戒胸甲時，再考慮做正義戰裝的肩甲，湊 2 件加 1% 加速。</li>
+          <li><strong>防護先湊正義戰甲。</strong>這套選胸、手、腿、腳。2 件加 7 防禦，4 件讓近戰被閃躲或招架的機率降低 1.2%。已有胸、手、腿就補腳，缺胸則要等荒野之王掉部件。</li>
+          <li><strong>神聖只用正義足靴。</strong>防護和神聖的腳部共用<a href="#tier-feet">同一個部件任務</a>，一次只能選一件。防護只差腳部就能湊滿 4 件時，可先換正義脛甲，再評估是否做神聖的足靴。</li>
         </ol>
-        <h3 id="craft-comparison">防騎補裝對照</h3>
+        <h3 id="craft-comparison">防護與神聖補裝對照</h3>
         <p>下表只列主要屬性差異。拿到團本版後再勾選上方的 <a href="#gear">BiS 清單</a>，對照表就會標示「已取得」。</p>
         <table class="craft-table" aria-labelledby="craft-comparison">
           <thead>
@@ -459,31 +477,31 @@
               <td><a href="#tier-feet">腳部任務</a><span data-raid-id="280939" hidden>已取得</span></td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273910">正義肩甲</a><span>懲戒</span></th>
-              <td>0.2% 命中、2 法傷</td>
-              <td><a href="#tier-shoulder">肩部任務</a><span data-raid-id="280929" hidden>已取得</span></td>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273915">正義足靴</a><span>神聖</span></th>
+              <td>11 治療、2 智力</td>
+              <td><a href="#tier-feet">腳部任務</a><span data-raid-id="280932" hidden>已取得</span></td>
             </tr>
           </tbody>
         </table>
-        <p>以<a href="#builds">本頁 440 防禦配裝</a>為例，其他裝備和附魔不變，單把手甲或腿甲換成製造版就只剩 <strong>439 防禦</strong>。坦 63 級首領前，記得補足差額並確認面板。</p>
+        <p>若面板剛好是 <strong>440 防禦</strong>，其餘裝備和附魔不變，單換製造版手甲或腿甲就會降到 439。換裝後請再<a href="#builds">核對防禦與命中</a>。</p>
       </section>
 
       <section class="guide" id="tier">
         <h2>正義套裝怎麼換？</h2>
         <p>先拿聖騎士、盜賊、牧師共用的<strong>哨兵腐化部件</strong>，放進背包。到海加爾山永恆山峰塔樓旁的郵箱找 <a href="https://www.wowhead.com/forever/npc=268044">Loren Ravenlock</a>（68.6，47.8），接對應任務再下副本。帶部件與任務物品回去選獎勵，留意防護與懲戒的套名只差一個字。缺部件時先看<a href="#tier-crafting">製造限制與補裝順序</a>。</p>
         <dl>
-          <dt id="tier-head">頭部 · 防護</dt>
+          <dt id="tier-head">頭部 · 其他配裝</dt>
           <dd>奧妮克希亞掉<a href="https://www.wowhead.com/forever/tw/item=279032">哨兵腐化頭盔</a>。接<a href="https://www.wowhead.com/forever/quest=98974">《黑石塔之眼》</a>，到黑石塔上層取雷德‧黑手和達基薩斯將軍的眼睛。</dd>
-          <dt id="tier-shoulder">肩部 · 懲戒</dt>
+          <dt id="tier-shoulder">肩部 · 其他配裝</dt>
           <dd>陰森的卡思莉絲掉肩甲部件。接<a href="https://www.wowhead.com/forever/quest=98979">《世界之重》</a>，到斯坦索姆血色區打達索漢、亡靈區打瑞文戴爾男爵，兩邊都要取物。</dd>
-          <dt id="tier-chest">胸部 · 懲戒</dt>
-          <dd>荒野之王掉胸甲部件。接<a href="https://www.wowhead.com/forever/quest=99025">《血之心，石之心》</a>，到塑造者殿堂取恐角龍族母和看守者娜娜雅的心臟。</dd>
+          <dt id="tier-chest">胸部 · 防護</dt>
+          <dd>荒野之王掉胸甲部件。接<a href="https://www.wowhead.com/forever/quest=99025">《血之心，石之心》</a>，到塑造者殿堂取恐角龍族母和看守者娜娜雅的心臟。防護選<strong>正義護胸</strong>。</dd>
           <dt id="tier-hands">手部 · 防護</dt>
-          <dd>拉弗斯和妲莉莎掉手套部件。接<a href="https://www.wowhead.com/forever/quest=99010">《血之契印》</a>，到厄運之槌西區取伊莫塔爾的血。</dd>
+          <dd>拉弗斯和妲莉莎掉手套部件。接<a href="https://www.wowhead.com/forever/quest=99010">《血之契印》</a>，到厄運之槌西區取伊莫塔爾的血，選<strong>正義手甲</strong>。</dd>
           <dt id="tier-legs">腿部 · 防護</dt>
-          <dd>宋雅‧暗聖掉腿甲部件。接<a href="https://www.wowhead.com/forever/quest=99030">《國王的獻禮》</a>，組厄運之槌北區貢品團，從戈多克貢品箱取出王冠珠寶。</dd>
-          <dt id="tier-feet">腳部 · 防護</dt>
-          <dd>追蹤者靜風掉靴子部件。接<a href="https://www.wowhead.com/forever/quest=99039">《冰霜之徑》</a>，到通靈學院取萊斯‧霜語的永霜樣本和院長加丁的徽記戒指。</dd>
+          <dd>宋雅‧暗聖掉腿甲部件。接<a href="https://www.wowhead.com/forever/quest=99030">《國王的獻禮》</a>，組厄運之槌北區貢品團，從戈多克貢品箱取出王冠珠寶，選<strong>正義腿甲</strong>。</dd>
+          <dt id="tier-feet">腳部 · 防護／神聖</dt>
+          <dd>追蹤者靜風掉靴子部件。接<a href="https://www.wowhead.com/forever/quest=99039">《冰霜之徑》</a>，到通靈學院取萊斯‧霜語的永霜樣本和院長加丁的徽記戒指。防護選<strong>正義脛甲</strong>，神聖選<strong>正義足靴</strong>。</dd>
         </dl>
       </section>
 
@@ -491,33 +509,40 @@
         <h2>兌換、製作與特殊任務</h2>
         <dl>
           <dt id="coins">真幣兌換</dt>
-          <dd>打高等地城首領收集<a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">黯淡的幽坑城真幣</a>，到荊棘谷藏寶海灣拍賣場旁找皮克斯‧希吉克斯（28.4，75.8）。防衛者抓握穩定器 125 枚，律法聖契和經濟聖契各 50 枚，兩系合計 <strong>225 枚</strong>。防禦不足可另花 75 枚換<a href="https://www.wowhead.com/forever/tw/item=272409">警覺戒指</a>。</dd>
+          <dd>打高等地城首領收集<a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">黯淡的幽坑城真幣</a>，到荊棘谷藏寶海灣拍賣場旁找皮克斯‧希吉克斯（28.4，75.8）。本清單只需為神聖的<strong>經濟聖契</strong>準備 50 枚。防護的熱情聖契可交易。防禦不足時可另花 75 枚換<a href="https://www.wowhead.com/forever/tw/item=272409">警覺戒指</a>。</dd>
+          <dt id="fervor">熱情聖契</dt>
+          <dd>60 級可用，裝備後綁定。通靈學院的<a href="https://foreverdb.net/item/23203-libram-of-fervor">復活的戰士</a>有掉落紀錄，機率不明。想省時間可先查<a href="../../../market/gear/?item=23203">拍賣行情</a>。</dd>
           <dt id="craft">製作與代工</dt>
-          <dd>查<a href="../../../market/gear/?item=22383">聖劍</a>或<a href="../../../market/gear/?item=18510">野性之皮</a>的七天走勢，輸入自備材料和工錢，比較代工與直接購買的支出。</dd>
-          <dd>正義套裝請先查<a href="#tier-crafting">工匠級別穿戴上限</a>。以下三件都不占名額，成品可交易，可找<a href="../../../professions/artisans/">公會工匠</a>或查拍賣場。59 級起坦補可共用<a href="https://www.wowhead.com/forever/tw/item=22389">鑄劍大師製作的聖劍</a>。<a href="https://www.wowhead.com/forever/tw/item=18518">野性之皮</a>需要部族製皮 300。<a href="https://www.wowhead.com/forever/tw/item=279311">長青盾牌</a>需要鍛造 300，備延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10。</dd>
+          <dd>找<a href="../../../professions/artisans/">公會工匠</a>或買成品。點裝備名稱可比較材料費、工錢與成品掛價。
+            <p><a href="../../../market/gear/?item=22383">聖劍</a>需要<a href="https://www.wowhead.com/forever/tw/spell=27832">鑄劍大師</a>。準備奧金錠 12、聯結水晶 2、超級能量精煉藥水 2、魔化皮 4。</p>
+            <p><a href="../../../market/gear/?item=279262">長青盾牌</a>需要<a href="https://www.wowhead.com/forever/tw/spell=1306536">鍛造 300</a>。準備延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10。精華可交易。</p>
+            <p>神聖尚未打到黑暗戰車披氅，可找部族製皮 300 代工<a href="../../../market/gear/?item=18510">野性之皮</a>過渡。</p>
+          </dd>
           <dt id="watchers">看守者聲望</dt>
-          <dd>打地深獸穴提升<a href="https://www.method.gg/wow-forever/the-watchers-reputation-guide-and-all-reputation-rewards-in-wow-forever">看守者聲望</a>至崇拜，去冬泉谷入口外（52.8，40.4）找軍需官 Nelanna Keeneye 購買看守者戒備璽戒。</dd>
-          <dt id="onyxia">黑龍頭任務</dt>
+          <dd>打地深獸穴提升<a href="https://www.method.gg/wow-forever/the-watchers-reputation-guide-and-all-reputation-rewards-in-wow-forever">看守者聲望</a>至崇拜，到冬泉谷的地深獸穴入口外（52.8，40.4）找奈菈娜‧銳眼（Nelanna Keeneye）換看守者戒備璽戒。雖然是商人裝，仍要打團本累積聲望。</dd>
+          <dt id="onyxia">黑龍頭 · 備選</dt>
           <dd>取得奧妮克希亞的頭顱後，部落接<a href="https://www.wowhead.com/forever/tw/quest=7490">《部落的勝利》</a>回奧格瑪找索爾，再接<a href="https://www.wowhead.com/forever/tw/quest=7491">《萬眾敬仰》</a>找力量谷的倫薩克，選奧妮克希亞龍血護符。</dd>
-          <dt id="book">厄運之槌書籍</dt>
+          <dt id="book">厄運之槌 · 備選</dt>
           <dd>在厄運之槌拾取或從拍賣場買<a href="https://www.wowhead.com/forever/tw/item=18359">《聖光之力》</a>，54 級起右鍵接任務。到厄運之槌圖書館找<a href="https://www.wowhead.com/forever/tw/npc=14382">博學者麥庫斯</a>交書，領聖騎士版皇家徽記。</dd>
           <dt id="depths">地深隱藏首領</dt>
-          <dd>神聖的主手和項鍊都掉自 <a href="https://www.wowhead.com/forever/npc=259913/umbrinoth">Umbrinoth</a>。組團先確認會打隱藏王。擊敗宋雅‧暗聖後復活她，再與她對話請她帶路，從房間後方的通道進入。<a href="https://clancamp.gg/wow/forever/news/wow-forever-umbrinoth-barrow-deeps">開門流程</a></dd>
+          <dd>打倒宋雅‧暗聖後對她施放復活法術，等對話結束便可<a href="https://www.wowhead.com/forever/guide/quel-shalla-secret-walkthrough">通往奧里諾斯（Umbrinoth）</a>。防護的束腰、神聖的項鍊、披風、手套和主手都出自這位隱藏首領，組團前先確認會打。</dd>
+          <dt id="leggings">消散奇想皮褲</dt>
+          <dd>海加爾山之巔的掉落紀錄有出入。插件列星歌女士，<a href="https://www.method.gg/wow-forever/raids/hyjal-summit/council-of-thorns">Method 列荊棘議會</a>，<a href="https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels">Wowhead 列『夢縛者』奈瑟斯</a>。想收這件腿甲，建議兩場都打。</dd>
         </dl>
       </section>
 
       <section class="guide" id="builds">
-        <h2>配裝取捨</h2>
-        <h3>防護｜四件正義戰甲、兩件正義戰裝</h3>
-        <p>頭、手、腿、腳用防護，取 7 防禦與降低被閃躲或招架機率的效果。肩、胸選懲戒，取命中、降低被閃招機率和兩件的 1% 加速。負責十字軍審判時可把律法換成世界掉落、可交易的<a href="https://www.wowhead.com/forever/tw/item=23203">熱情聖契</a>。</p>
-        <p>坦 63 級首領若要避免近戰致命一擊，目標是 <strong>440 總防禦</strong>。這套以基礎練滿 300、<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a> 5/5 加 20、裝備 92、套裝 7、胸手腿腳四片<a href="https://www.wowhead.com/forever/tw/item=279258">蠻皮護甲片</a>共 16、<a href="https://www.wowhead.com/forever/tw/item=249505">項鍊偏斜</a> 5 計算。裝備命中 5.4% 加精確 3/3 的 3%，合計 <strong>8.4%</strong>，達到近戰命中目標 8%。換裝後請再看面板。</p>
-        <h3 id="healing">神聖｜治療量、智力與續航</h3>
-        <p>散裝可跨護甲類型。腿部選 27 智力、44 治療的鎖甲。想多拿致命一擊可改刷老幽潛者的<a href="https://www.wowhead.com/forever/tw/item=278414">Miststalker Leggings</a>。還沒打地深隱藏王，可先拿奧妮克希亞的<a href="https://www.wowhead.com/forever/tw/item=278551">Matron's Call</a>。經濟聖契只省聖光術的魔，常用聖光閃現時可搭博學墜飾的主動效果。</p>
+        <h2>這套裝備適合怎麼用？</h2>
+        <h3>防護｜正義戰甲 4 件，確認 440 防禦</h3>
+        <p>這份清單採插件的防護 55% 傷害比重，胸、手、腿、腳組成正義戰甲。範例近戰命中為裝備 5.3% 加天賦 3%，合計 <strong>8.3%</strong>，熟練 6.5%。熱情聖契適合負責十字軍審判的聖騎士。</p>
+        <p>對 63 級首領的近戰免爆目標是 <strong>440 防禦</strong>。插件範例計入附魔，基礎 300、天賦 0、裝備欄 121，合計 421。若其餘條件相同，<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點滿加 20 可達 441。面板已含天賦時請勿重複加計。</p>
+        <h3 id="healing">神聖｜散裝搭配正義足靴</h3>
+        <p>這套混穿布、皮、鎖、板，腳部選正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手前可先跟防護共用聖劍。經濟聖契只降低聖光術消耗，博學墜飾可留給需要連續施法的時段。</p>
       </section>
 
       <aside class="references" aria-label="查證依據">
-        <p>台服永恆 · <time datetime="2026-12-28">2026/12/28</time> 核對。防護依 Method 配裝調整部落飾品，神聖腿部採 Wowhead 分部位建議。</p>
-        <p><a href="https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats">Method 防護</a> · <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/bis-gear">Wowhead 防護</a> · <a href="https://www.wowhead.com/forever/guide/classes/paladin/holy/bis-gear">Wowhead 神聖</a> · <a href="https://www.wowhead.com/forever/news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297">T1 兌換</a> · <a href="https://wowfdb.com/zones/hyjal-summit/loot/">海加爾山之巔掉落</a> · <a href="https://wowfdb.com/zones/barrow-deeps/loot/">地深獸穴掉落</a></p>
+        <p>台服永恆 · <time datetime="2026-12-28">2026/12/28</time> 核對。依 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis">Forever Leveling BiS v1.22.1</a> 的 60 級「團本 T1」PvE 配裝整理。插件會依天賦、權重、附魔與篩選條件調整推薦。</p>
+        <p><a href="https://www.wowhead.com/forever/news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297">T1 兌換</a> · <a href="https://wowfdb.com/zones/hyjal-summit/loot/">海加爾山之巔掉落</a> · <a href="https://wowfdb.com/zones/barrow-deeps/loot/">地深獸穴掉落</a> · <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/stat-priority-pve-tank">防護屬性</a></p>
       </aside>
       <nav class="site-related" aria-label="延伸攻略">
         <a href="#gear">回裝備清單 ↑</a><a href="../">聖騎士練等</a><a href="../../../professions/weaponsmithing/#weapon-costs">鍛造武器成本</a><a href="../../../raid/">團本備戰</a>

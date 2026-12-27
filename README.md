@@ -23,7 +23,7 @@
 | 六項製造升級 | `crafting-leveling/planner.mjs` 控制網頁試算，`auto-search.mjs` 搜尋自動路線。Python 建置入口為 `scripts/build-crafting-leveling.py`，各模組和產物見[練等來源與產物](#練等來源與產物)。 |
 | 行情與採購 | `market/model.mjs` 合併官方與掃描快照、計算漲跌及排序，`market/market.js` 處理載入與頁面互動。批量採購、分解價差與急漲使用各自的頁面入口。購物清單由 `endgame/ah-copy.js` 匯整。跨陣營價差由 `scripts/collect-cross-faction.py` 收集官方快照，`cross-faction/cross-faction.mjs` 顯示排名。木箱貢獻頁的木箱與填法在 `waylaid/data.mjs`，`waylaid/optimizer.mjs` 依價位算最便宜的組合，用 `node --test scripts/waylaid.test.mjs` 驗證。近期急漲由 `market/risers.mjs` 和技能查詢共用。行情規則可用 `node --test scripts/market*.test.mjs` 驗證。 |
 | 團本攻略與備戰 | `raid/index.html` 是攻略與附魔清單，`raid/model.mjs` 定義首晚物資預設，`raid/raid.mjs` 負責編輯、分享與估價。查證依[團本開荒與備戰](.agents/skills/wow-forever/references/raid-preparation.md)。 |
-| 聖騎士防護與神聖 BiS | [攻略頁](guides/paladin/bis/index.html)維護裝備、首領和取得步驟。`bis.js` 依物品 ID 保存進度，[補裝表](guides/paladin/bis/index.html#tier-crafting)的 `data-raid-id` 對應團本版。核對[第一階段配裝](.agents/skills/wow-forever/references/class-gear-stats.md#聖騎士坦補第一階段配裝)與 [T1 製造限制](.agents/skills/wow-forever/references/endgame-crafting.md#t1-製造限制與取得方式)。 |
+| 聖騎士防護與神聖 BiS | [攻略頁](guides/paladin/bis/index.html)依 Forever Leveling BiS 團本 T1 維護裝備、首領和取得步驟。兩系各 17 件，`data-pre` 標記[不必親自打 T1 的 7 件](guides/paladin/bis/?pre=1#gear)。`bis.js` 依物品 ID 保存進度，[補裝表](guides/paladin/bis/index.html#tier-crafting)的 `data-raid-id` 對應團本版。核對[第一階段配裝](.agents/skills/wow-forever/references/class-gear-stats.md#聖騎士坦補第一階段配裝)與 [T1 製造限制](.agents/skills/wow-forever/references/endgame-crafting.md#t1-製造限制與取得方式)。 |
 | 鍛造武器大師 | [武器大師比較](professions/weaponsmithing/index.html#weaponsmithing)收錄專屬與共通武器、聖騎三系選擇和貢獻點圖紙。在 `professions/weaponsmithing/index.html` 維護[武器成本](professions/weaponsmithing/index.html#weapon-costs)與[大師圖紙價格](professions/weaponsmithing/index.html#weapon-plan-prices)的靜態資料，`endgame/weapon-costs.mjs` 讀台區 PvP 部落價階更新掛單。查證依[武器大師與聖騎選擇](.agents/skills/wow-forever/references/endgame-crafting.md#武器大師與聖騎選擇)。 |
 | 防騎坦克巨集 | `paladin-tank/index.html` 是巨集與仇恨插件的內容來源，`paladin-tank.js` 只處理複製按鈕。技能名稱與實測狀態同步 [職業巨集與仇恨顯示](.agents/skills/wow-forever/references/class-macros-and-threat.md)。 |
 
@@ -31,7 +31,7 @@
 
 ## 採買、軍械庫與團本工具
 
-[裝備歷史行情與代工試算表](market/gear/)提供聖騎士防護、神聖與魂鑄前置的掛價、走勢和代工比較。`market/gear/model.mjs` 維護品項，依 `auction-data` 的逐時快照計算近期低價，搭配 `market/quotes.mjs` 的價階與 `crafting-leveling/auto-recipes.json` 的配方及商人報價。`?item=22383` 選取物品，`?items=22383.18510` 限定公開品項。進度及試算值依物品 ID 留在瀏覽器，測試用 `node --test scripts/market-gear.test.mjs`。
+[裝備歷史行情與代工試算表](market/gear/)提供聖騎士防護、神聖與魂鑄前置的掛價、走勢和代工比較。`market/gear/model.mjs` 維護品項，依 `auction-data` 的逐時快照計算近期低價，搭配 `market/quotes.mjs` 的價階與 `crafting-leveling/auto-recipes.json` 的配方及商人報價。`?item=22383` 選取物品，`?items=22383.18510` 限定公開品項，`?item=279262` 開長青盾牌試算。進度及試算值依物品 ID 留在瀏覽器，測試用 `node --test scripts/market-gear.test.mjs`。
 
 [懲戒聖騎練功採買](guides/paladin/supplies/)依 40～60 級、用途與交付地圖列出當前價階、近七天低點及實際可買數量。網站採用瀏覽器收藏。私人 MCP 的 `get_my_ah_brief` 另計主角色星號、庫存、已學圖紙、已交任務與裝備。見[技能查詢與資料維護](.agents/skills/wow-forever/references/leveling-ah.md)。
 
