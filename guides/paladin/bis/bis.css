@@ -1,0 +1,170 @@
+.hero {
+  margin: 1.5rem 0;
+  background:
+    linear-gradient(90deg, #111715 20%, #111715f5 33%, #11171580 51%, #11171508 81%),
+    url("../../../assets/guild-campfire-1280.webp") right 45% / 75% auto no-repeat;
+  padding: 1.7rem 2rem;
+  border-block: 1px solid #705a394f;
+}
+.phase, .hero nav, .status, .note, .references { font-size: .875rem; color: var(--muted); }
+.hero h1, .guide h2, .gear-list h3 { font-family: var(--serif); margin: 0; line-height: 1.3; }
+.hero h1 { font-size: clamp(2rem, 4.1vw, 3rem); margin-top: .5rem; letter-spacing: .04em; }
+.hero p { margin: .4rem 0 1.4rem; color: #d0d2c5; }
+.hero nav { display: flex; gap: .4rem 1.25rem; flex-wrap: wrap; }
+.hero h1 span, .hero nav, .guide a, .references a { color: var(--gold-bright); }
+.guide a, .references a, .gear-list p a, .hero a:hover, .item:hover {
+  text-decoration: underline;
+  text-underline-offset: .23em;
+  text-decoration-color: #af9c707d;
+}
+.guide a:hover, .references a:hover, .gear-list a:hover, .hero a:hover { color: #fff6da; }
+.filters, .specs, .remaining, .status, .gear-list header { display: flex; align-items: center; }
+.filters { gap: .9rem; flex-wrap: wrap; }
+.filters button, .filters select, .search input {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #444b40;
+  padding: 0 1rem;
+  height: 44px;
+  border-radius: 5px;
+  font: inherit;
+}
+.filters button { border-radius: 0; min-width: 5rem; }
+.filters button:first-child { border-radius: 5px 0 0 5px; }
+.filters button:last-child { border-radius: 0 5px 5px 0; }
+.filters button + button { margin-left: -1px; }
+.filters button:hover, .filters select:hover, .search input:focus { border-color: var(--gold); }
+.filters button[aria-pressed="true"] {
+  color: #251c0e;
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+  font-weight: 700;
+}
+.filters select { width: 100%; cursor: pointer; }
+.search { flex: 1 1 14rem; position: relative; }
+.search input { width: 100%; padding-left: 2.65rem; }
+.search input::placeholder { color: var(--muted); }
+#gear svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.search svg { width: 19px; position: absolute; left: 14px; top: 12px; color: var(--muted); }
+.remaining { min-height: 44px; gap: .55rem; cursor: pointer; }
+#gear input[type=checkbox] { margin: 0; accent-color: var(--gold-bright); cursor: pointer; width: 19px; height: 19px; }
+.status { margin: .8rem 0; gap: .3rem 1rem; flex-wrap: wrap; }
+.status p { margin: 0; }
+#save-note, .progress { margin-left: auto; }
+#clear { color: var(--gold-bright); border: none; background: none; padding: 0; }
+#clear:hover { text-decoration: underline; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1.25rem; align-items: start; }
+.gear-list { border: 1px solid var(--line); border-radius: 7px; background: #161b19; --accent: #98c9dd; }
+#holy { --accent: var(--gold-bright); }
+.gear-list header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: .85rem 1.25rem;
+  gap: .7rem;
+  font-size: .875rem;
+  background: linear-gradient(100deg, #213337, #1a2322);
+  color: #c1c9bd;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+#holy header { background: linear-gradient(100deg, #3a3021, #24241c); }
+.gear-list header svg { width: 25px; color: var(--accent); }
+.gear-list h3 { color: var(--accent); font-size: 1.35rem; letter-spacing: .07em; }
+.gear-list header a { padding: .25rem .5rem; color: var(--muted); font-size: .82rem; }
+.gear-list header a:hover { color: var(--accent); }
+.progress { color: var(--accent); font-variant-numeric: tabular-nums; }
+.gear-list ul { list-style: none; padding: 0; margin: 0; }
+.gear-list li {
+  display: grid;
+  grid-template-columns: 3.1rem 40px minmax(0,1fr) auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .76rem .75rem .76rem 1.25rem;
+  font-size: .875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.gear-list li:not(:last-child) { border-bottom: 1px solid var(--line); }
+.gear-list li:hover { background: #aabba009; }
+.gear-list li:has(:checked) { background: #25322499; }
+.gear-list li:has(:checked) .slot { color: #b7d8a1; }
+.gear-list img { border-radius: 5px; box-shadow: 0 0 0 1px #94836470; }
+.slot, .gear-list small { color: var(--muted); font-size: .825rem; }
+.item { font-size: 1rem; font-weight: 700; }
+.epic { color: #dab4ff; }
+.rare { color: #8fc7ff; }
+.gear-list p { margin: .1rem 0; color: #c3c7bc; }
+.gear-list b { font-weight: 500; color: var(--text); }
+.gear-list p a { color: var(--gold-bright); white-space: nowrap; margin-left: .25rem; }
+.gear-list label { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+@media (min-width: 900px) {
+  .lists:has(.gear-list[hidden]) li div {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+.empty { text-align: center; padding: 3rem 1rem; background: var(--panel); }
+.guide { max-width: 62rem; margin: 3rem auto; }
+.guide h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.guide h3 { color: var(--gold-bright); margin: 1.4rem 0 .3rem; }
+.guide dl { margin: 1rem 0; display: grid; grid-template-columns: 10rem 1fr; }
+.guide dt, .guide dd { padding-block: .9rem; margin: 0; border-top: 1px solid var(--line); }
+.guide dt { font-weight: 700; color: var(--gold-bright); }
+.guide dt:target, .guide dt:target + dd { background: #c3994417; }
+.guide dd, .guide p { color: #d1d5cb; }
+.guide p { margin: .65rem 0; }
+.references { border-top: 1px solid var(--line); padding-top: 1rem; }
+.references p { margin: .3rem 0; }
+@media (max-width: 1060px) {
+  .hero { padding: 1.25rem; background-size: auto, auto 160%; }
+  .hero nav { display: grid; grid-template-columns: max-content max-content; }
+}
+@media (min-width: 641px) and (max-width: 1160px) {
+  .gear-list li { gap: .7rem; padding-inline: .8rem .25rem; grid-template-columns: 2.8rem 40px minmax(0,1fr) auto; }
+  .gear-list p { font-size: .825rem; }
+}
+@media (max-width: 850px) {
+  .filters { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
+  .filters button { flex: auto; min-width: 0; padding: 0 .4rem; }
+  .remaining { justify-content: center; }
+  .guide dl { grid-template-columns: 8rem 1fr; }
+}
+@media (max-width: 640px) {
+  .hero {
+    background:
+      linear-gradient(90deg, #111715f7, #11171577 85%), linear-gradient(transparent 40%, #111715 95%),
+      url("../../../assets/guild-campfire-640.webp") center 40% / cover;
+    margin: 0 -20px 1rem;
+    padding-inline: 20px;
+  }
+  .hero p { margin-bottom: .9rem; }
+  .hero nav { gap: .35rem 1rem; }
+  .specs, .search { grid-column: 1 / -1; }
+  .search { grid-row: 3; }
+  .filters, .filters label { min-width: 0; }
+  .status { font-size: .8rem; }
+  .gear-list header { padding: .6rem .8rem; gap: .4rem; }
+  .gear-list header a { padding-inline: .2rem; }
+  .gear-list header, .gear-list p { font-size: .8125rem; }
+  .gear-list p { text-wrap: balance; }
+  .gear-list li { padding: .8rem 0 .8rem .8rem; gap: .4rem .65rem; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .gear-list img { grid-area: 1 / 1; align-self: end; }
+  .gear-list .slot { grid-area: 2 / 1; text-align: center; align-self: start; }
+  .gear-list li div { grid-area: 1 / 2 / 3; }
+  .gear-list label { grid-area: 1 / 3 / 3; justify-self: end; }
+  .guide { margin: 2.4rem 0; }
+  .guide dl { display: block; }
+  .guide dt { padding: .85rem 0 .2rem; }
+  .guide dd { border: none; padding: 0 0 .85rem; }
+}
+@media print {
+  .hero, .gear-list, .gear-list header { background: none !important; }
+  #gear .filters, #gear .status, .gear-list label, .hero nav { display: none; }
+  .lists { display: block; }
+  .gear-list header { position: static; }
+  .gear-list li { break-inside: avoid; }
+  .section-wrap * { color: black; }
+}
