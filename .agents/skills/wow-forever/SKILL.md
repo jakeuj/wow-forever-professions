@@ -12,7 +12,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。讀存檔或插件前先確認安裝根目錄底下有 `_forever_`。腳本提示改用其他路徑時，依提示更新 `local.md` 再繼續。優先查使用者指定的角色，未指定時查檔內主角色。
 
 - **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方、庫存與金幣。談預算或由誰付款時，當下重讀 Syndicator，列出各角色金幣再合計，因為玩家會在對話途中轉帳和存檔。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
-- **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。
+- **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。推薦高價或代工裝時，同時給[第二名的分數差與價差](references/class-gear-stats.md#花大錢前先比第二名)。
 - **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
 - **從 repo 外的連結載入**（例如遊戲資料夾）時，先取 `<skill-dir>` 的實際路徑：Windows 用 `(Get-Item '<skill-dir>').Target`，macOS 用 `realpath`。以實際路徑的上三層為 repo 根目錄，據此開啟 `../../../` 連結，並在那裡執行以 `.agents/` 或 `scripts/` 開頭的指令。
 - **Windows 腳本**執行前設 `PYTHONIOENCODING=utf-8`，讓導向檔案或管線的繁中輸出使用 UTF-8。
