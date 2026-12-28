@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path
 import re
+import string
 import struct
 import sys
 import tempfile
@@ -178,8 +179,42 @@ def find_saved_files(root):
     return sorted(forever.glob("WTF/Account/*/SavedVariables/Auctionator.lua"), key=lambda p: p.stat().st_mtime, reverse=True)
 
 
+WINDOWS_INSTALLS = (r"Program Files (x86)\World of Warcraft", r"Program Files\World of Warcraft",
+                    "World of Warcraft", r"Games\World of Warcraft")
+
+
+def has_forever(root):
+    return root.name == "_forever_" and root.is_dir() or (root / "_forever_").is_dir()
+
+
+def installed_wow_roots():
+    """Installs holding _forever_ in the usual folders of every local disk, last played first (Windows)."""
+    if sys.platform != "win32":
+        return []
+    import ctypes
+    fixed = [f"{c}:\\" for c in string.ascii_uppercase if ctypes.windll.kernel32.GetDriveTypeW(f"{c}:\\") == 3]
+    roots = [Path(drive, folder) for drive in fixed for folder in WINDOWS_INSTALLS]
+
+    def last_played(root):
+        return max((p.stat().st_mtime for p in root.glob("_forever_/WTF/Account/*/SavedVariables")), default=0)
+    return sorted((r for r in roots if has_forever(r)), key=last_played, reverse=True)
+
+
+def existing_root(root, source):
+    """`root`, or the install found on another disk when the game is no longer there."""
+    if has_forever(root):
+        return root
+    found = next(iter(installed_wow_roots()), None)
+    if not found:
+        return root
+    print(f"{source} {root} 沒有 _forever_，改用 {found}。請更新 ~/.config/wow-forever/local.md 的「安裝根目錄」。",
+          file=sys.stderr)
+    return found
+
+
 def resolve_wow_root(override=None):
-    """Use --root, the install path in local.md, or the platform default."""
+    """Use --root as given, else the install path in local.md or the platform default; when the game
+    isn't there (moved to another disk), the install found on this computer."""
     if override is not None:
         return Path(override).expanduser()
 
@@ -192,11 +227,11 @@ def resolve_wow_root(override=None):
     if match:
         root = Path(os.path.expanduser(match[1].strip().strip("`")))
         if root.is_absolute():
-            return root
+            return existing_root(root, "local.md 的安裝根目錄")
 
     if sys.platform == "win32":
         program_files = os.environ.get("ProgramFiles(x86)") or r"C:\Program Files (x86)"
-        return Path(program_files) / "World of Warcraft"
+        return existing_root(Path(program_files) / "World of Warcraft", "系統預設路徑")
     return Path("/Applications/World of Warcraft")
 
 
@@ -221,6 +256,8 @@ def load_price_db(path):
             merged = {}
             for k in sorted(k for k in value if isinstance(k, int)):
                 chunk, _ = cbor(value[k].encode("latin-1"))
+                if chunk is None:
+                    continue  # Auctionator can save an empty part 0 as CBOR null
                 merged.update(chunk)
             value = merged
         realms[name] = value

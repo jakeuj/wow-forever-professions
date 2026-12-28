@@ -30,6 +30,15 @@ class LoadPriceDbTest(unittest.TestCase):
         self.assertEqual(realms["PvP Horde"], {"x": 1, "y": 2})
         self.assertEqual(realms["Old Realm"], {"z": 3})
 
+    def test_null_part_zero_is_skipped(self):
+        # /reload right after closing the auction house makes Auctionator save nil as part 0.
+        save = ('AUCTIONATOR_PRICE_DATABASE = {\n["PvP Horde"] = {\n"\xa1C123\xa1Am\x05",\n'
+                '[0] = "\xf6",\n["serialized"] = true,\n},\n}\n')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Auctionator.lua"
+            path.write_bytes(save.encode("latin-1"))
+            self.assertEqual(load_price_db(path), {"PvP Horde": {"123": {"m": 5}}})
+
 
 def saved_vars(**times):
     fields = "".join(f'["{key}"] = {value},\n' for key, value in times.items())

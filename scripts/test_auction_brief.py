@@ -1,3 +1,4 @@
+import io
 import sys
 import tempfile
 import unittest
@@ -33,6 +34,7 @@ class WowRootTest(unittest.TestCase):
             notes = home / ".config" / "wow-forever" / "local.md"
             notes.parent.mkdir(parents=True)
             install = home / "Games (test)" / "World of Warcraft"
+            (install / "_forever_").mkdir(parents=True)
             override = home / "other" / "_forever_"
             notes.write_text(f"- 安裝根目錄：`{install}`（含 `_forever_`）\n", encoding="utf-8-sig")
             with patch.object(Path, "home", return_value=home):
@@ -43,9 +45,25 @@ class WowRootTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             program_files = home / "Program Files (x86)"
-            with patch.object(Path, "home", return_value=home), patch.dict("os.environ", {"ProgramFiles(x86)": str(program_files)}):
+            with patch.object(Path, "home", return_value=home), patch.dict("os.environ", {"ProgramFiles(x86)": str(program_files)}), \
+                    patch("auctionator_prices.installed_wow_roots", return_value=[]):
                 expected = program_files / "World of Warcraft" if sys.platform == "win32" else Path("/Applications/World of Warcraft")
                 self.assertEqual(resolve_wow_root(), expected)
+
+    def test_finds_the_install_after_the_game_moved_to_another_disk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            notes = home / ".config" / "wow-forever" / "local.md"
+            notes.parent.mkdir(parents=True)
+            old, moved = home / "old" / "World of Warcraft", home / "new" / "World of Warcraft"
+            notes.write_text(f"- 安裝根目錄：`{old}`（含 `_forever_`）\n", encoding="utf-8")
+            with patch.object(Path, "home", return_value=home), patch("sys.stderr", new_callable=io.StringIO) as err:
+                with patch("auctionator_prices.installed_wow_roots", return_value=[moved]):
+                    self.assertEqual(resolve_wow_root(), moved)
+                    self.assertIn(str(moved), err.getvalue())
+                    self.assertEqual(resolve_wow_root(str(old)), old)
+                with patch("auctionator_prices.installed_wow_roots", return_value=[]):
+                    self.assertEqual(resolve_wow_root(), old)
 
 
 class PageItemsTest(unittest.TestCase):
