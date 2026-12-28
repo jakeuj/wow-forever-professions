@@ -108,6 +108,7 @@ input::-webkit-inner-spin-button { appearance: none; }
 input:focus-visible { outline: 1px solid var(--gold); }
 input:invalid { border-color: #fa937f; }
 #hits { font-size: .815rem; }
+#station-line { display: flex; align-items: center; gap: .5rem; min-height: 38px; font-size: .87rem; }
 #workbench { border-top: 1px solid #85755866; margin-top: 1rem; padding-top: .9rem; }
 h3 { font-size: 1.18rem; }
 .title-line, .actions { font-size: .85rem; margin-bottom: .75rem; }

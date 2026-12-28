@@ -3,7 +3,9 @@ import { loadAuctionHistory } from '../history.mjs';
 import { loadDepth, money, quoteLabel } from '../quotes.mjs';
 import { parseFavoriteIds } from '../favorites.mjs';
 import { copyButton, element, link, readLocal, shoppingText } from '../tools.mjs';
-import { craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec } from './model.mjs?v=2';
+import {
+  craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec, stationQuote,
+} from './model.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -17,6 +19,8 @@ const key = 'wow-forever-professions:gear-market:v1:';
 const state = new Map(catalog.map(({ id }) => [id, { ...readLocal(key + id, {}) }]));
 const prefs = id => state.get(id);
 const acquired = id => Boolean(prefs(id).owned);
+// Fees saved before stations were priced separately may already include one.
+const paysStation = id => prefs(id).station ?? !(goldInput(prefs(id).fee ?? '') > 0);
 const priceText = n => n == null ? '—' : (n / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
 const hourLabel = (h, time = true) => {
   const date = new Date((h + 8) * 3600000);
@@ -118,7 +122,9 @@ function updateQuote() {
   const { id, name } = active;
   const recipe = recipes.get(id);
   const fee = goldInput($('fee').value);
-  const quote = craftQuote(recipe, sources.depth, fee, prefs(id).inventory);
+  const station = stationQuote(sources, active.station);
+  const stationCost = $('station').checked ? station?.price ?? 0 : 0;
+  const quote = craftQuote(recipe, sources.depth, fee, prefs(id).inventory, stationCost);
   const order = [];
   quote.materials.forEach((m, i) => {
     const cells = $('materials').rows[i].cells;
@@ -127,6 +133,7 @@ function updateQuote() {
     display(cells[4], m.bound ? null : m.spent);
     if (m.bought) order.push({ name: m.name, quantity: m.bought });
   });
+  if (stationCost && !station.estimated) order.push({ name: station.name, quantity: 1 });
   const { price } = listing(sources, id);
   const result = $('result');
   display($('material-cost'), quote.subtotal);
@@ -140,13 +147,25 @@ function updateQuote() {
     result.textContent = '代工合計 ' + priceText(quote.total) + ' 金'
       + (delta == null ? ' · 無成品可比' : delta === 0 ? ' · 與直購同價'
         : ' · ' + (delta > 0 ? '代工省 ' : '直購省 ') + priceText(Math.abs(delta)) + ' 金');
-    if (price > quote.subtotal) result.append(element('small', '工錢低於 ' + money(price - quote.subtotal) + ' 才比直購省。'));
+    if (price > quote.supplies) result.append(element('small', '工錢低於 ' + money(price - quote.supplies) + ' 才比直購省。'));
   }
   const text = shoppingText('聖騎士-' + name + '材料', order);
   $('shopping').replaceChildren();
   if (text) $('shopping').append(copyButton('複製材料清單', text));
   $('shopping').append(link('查看配方 ↗', '../../professions/recipes/?recipe=' + recipe.id));
-  $('shopping-note').textContent = '清單只含台服 AH 可買的缺料。自備、商店及綁定材料另計。';
+  $('shopping-note').textContent = '清單只含台服 AH 可買的缺料和已勾選的工作台。自備、商店及綁定材料另計。';
+}
+
+function showStation() {
+  const station = stationQuote(sources, active.station);
+  const box = $('station');
+  box.disabled = !station?.price;
+  box.hidden = box.disabled;
+  box.checked = !box.disabled && paysStation(active.id);
+  $('station-text').textContent = !station ? '工作台未查到，請先問工匠。'
+    : !station.price ? station.name + '沒有行情，請併入代工費。'
+      : '另付' + station.name + (station.estimated ? '約 ' : ' ') + priceText(station.price) + ' 金'
+        + (station.estimated ? '（缺貨，七天中位數）' : '');
 }
 
 function showRecipe(recipe) {
@@ -160,6 +179,7 @@ function showRecipe(recipe) {
   $('fee-label').textContent = hasBound ? '含暗影之皮（金）' : '代工費（金）';
   $('fee').value = prefs(id).fee ?? (hasBound ? '' : '0');
   $('fee').placeholder = hasBound ? '請填總工錢' : '0';
+  showStation();
   $('materials').replaceChildren();
   for (const { id: mid, name: mat, quantity, bound } of recipe.materials) {
     const row = $('materials').insertRow();
@@ -245,14 +265,17 @@ function render() {
     if (highlight(price, limit, data)) quote.className = 'good';
     const materials = element('span', '—');
     if (item.profession && sources.depth && recipes.has(id)) {
-      const craft = craftQuote(recipes.get(id), sources.depth, 0);
+      const station = stationQuote(sources, item.station);
+      const craft = craftQuote(recipes.get(id), sources.depth, 0, {}, station?.price ?? 0);
       if (craft.missing) materials.textContent = '缺料';
       else {
-        display(materials, craft.subtotal);
-        if (craft.materials.some(m => m.bound)) {
-          materials.append('＋');
-          materials.title += '，另加工匠自備材料';
-        }
+        display(materials, craft.supplies);
+        materials.title += station?.price ? '，含' + station.name + (station.estimated ? '估價 ' : ' ') + money(station.price) : '，未含工作台';
+        if (station?.estimated) materials.prepend('≈');
+        const bound = craft.materials.some(m => m.bound);
+        if (bound) materials.title += '，另加工匠自備材料';
+        if (bound || !station?.price) materials.append('＋');
+        if (price) materials.append(element('small', price > craft.supplies ? '工錢 < ' + priceText(price - craft.supplies) : '直購較省'));
       }
     }
     entry.append(identity, chart, quote, display(element('span'), data?.low), materials);
@@ -338,7 +361,13 @@ $('limit').oninput = () => {
   save();
   showBudget();
 };
-$('fee').oninput = () => { prefs(active.id).fee = $('fee').value; save(); updateQuote(); };
+$('fee').oninput = () => {
+  prefs(active.id).station = $('station').disabled ? undefined : $('station').checked;
+  prefs(active.id).fee = $('fee').value;
+  save();
+  updateQuote();
+};
+$('station').onchange = () => { prefs(active.id).station = $('station').checked; save(); updateQuote(); };
 $('refresh').onclick = load;
 function refreshIfNeeded() {
   if (!document.hidden && Date.now() - lastLoad >= 15 * 60_000 && !document.activeElement.matches('input,select,textarea')) load();

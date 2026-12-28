@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec } from '../market/gear/model.mjs';
+import { craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec, stationQuote, stations } from '../market/gear/model.mjs';
 
 const market = { schema: 1, region: 'tw', house: 113, ruleset: 1, updatedAt: '2026-12-01T01:00:00Z' };
 const now = Date.parse(market.updatedAt);
@@ -65,6 +65,31 @@ test('缺料不可比較，拾取綁定須有含材料的代工報價', () => {
   recipe.materials[1].bound = true;
   assert.equal(craftQuote(recipe, snapshot, null).total, null);
   assert.equal(craftQuote(recipe, snapshot, 20).total, 250);
+});
+
+test('工作台另計一座，缺貨時用七天中位數並標為估價', () => {
+  const recipe = { materials: [{ id: 1, quantity: 2 }] };
+  const quote = craftQuote(recipe, snapshot, 70, {}, 35);
+  assert.equal(quote.subtotal, 230);
+  assert.equal(quote.supplies, 265);
+  assert.equal(quote.total, 335);
+  const listed = { record: null, latest: null, depth: { depth: { 279945: [[499, 3]] } } };
+  assert.deepEqual(stationQuote(listed, 279945), { id: 279945, name: '縫紉機', price: 499, estimated: false });
+  const history = { hours: [1, 2, 3], items: { 279959: [0, [[1, 10], [2, 15], [3, null]]] } };
+  const sold = { record: history, latest: null, depth: { depth: {} } };
+  assert.deepEqual(stationQuote(sold, 279959), { id: 279959, name: '織布機', price: 13, estimated: true });
+  assert.equal(stationQuote({ ...sold, record: null }, 279959).price, null);
+  assert.equal(stationQuote(sold, undefined), null);
+});
+
+test('製造分頁列出所有製造裝，工作台依專業對應，移形披風待查', () => {
+  const crafted = gear.filter(item => matchesSpec(item, 'craft'));
+  assert.deepEqual(crafted.map(item => item.id), gear.filter(item => item.profession).map(item => item.id));
+  const byProfession = { 鑄劍大師: '主熔爐', 鍛造: '主熔爐', 製皮: '縫紉機', 裁縫: '織布機' };
+  for (const item of crafted) {
+    if (item.id === 18511) assert.equal(item.station, undefined);
+    else assert.equal(stations[item.station], byProfession[item.profession], item.name);
+  }
 });
 
 test('坦補共用聖劍，神聖可試算長青盾牌，製造裝都能對到配方、材料與綁定', async () => {

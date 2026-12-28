@@ -1,25 +1,30 @@
 import { priceAt } from '../model.mjs';
 import { buyFromDepth, currentDepth, quoteLifetime } from '../quotes.mjs';
 
+// Camp stations the crafter works beside. Battle.net recipes leave them out, so their price is added separately.
+export const stations = { 279955: '主熔爐', 279945: '縫紉機', 279959: '織布機' };
+
 // Public, tradable items only. A player can track a subset with ?items=id.id…
+// The last field is the station ID. 移形披風 has none because its station is not confirmed yet.
 export const gear = [
-  [22383, '聖劍', 'both', '主手', 'inv_sword_51', '鑄劍大師'],
+  [22383, '聖劍', 'both', '主手', 'inv_sword_51', '鑄劍大師', 279955],
   [14552, '牢獄肩甲', 'prot', '肩部', 'inv_shoulder_20'],
   [18511, '移形披風', 'prot', '背部', 'inv_misc_cape_20', '製皮'],
   [23203, '熱情聖契', 'prot', '聖物', 'inv_relics_libramoftruth'],
-  [279262, '長青盾牌', 'holy', '副手', 'inv_shield_1h_raidhyjalc60_d_01', '鍛造'],
-  [18510, '野性之皮', 'holy', '背部', 'inv_misc_cape_01', '製皮'],
-  [252561, '生命頭冠', 'holy', '頭部', 'inv_helmet_32', '製皮'],
+  [279262, '長青盾牌', 'holy', '副手', 'inv_shield_1h_raidhyjalc60_d_01', '鍛造', 279955],
+  [18510, '野性之皮', 'holy', '背部', 'inv_misc_cape_01', '製皮', 279945],
+  [252561, '生命頭冠', 'holy', '頭部', 'inv_helmet_32', '製皮', 279945],
   [1443, '凱威恩的珠寶護符', 'holy', '頸部', 'inv_jewelry_amulet_01'],
-  [18405, '大法師腰帶', 'holy', '腰部', 'inv_belt_31', '裁縫'],
-  [19050, '木喉襯肩', 'holy', '肩部', 'inv_shoulder_19', '裁縫'],
-  [250600, '殉難者腿鎧', 'holy', '腿部', 'inv_pants_plate_21', '鍛造'],
+  [18405, '大法師腰帶', 'holy', '腰部', 'inv_belt_31', '裁縫', 279959],
+  [19050, '木喉襯肩', 'holy', '肩部', 'inv_shoulder_19', '裁縫', 279959],
+  [250600, '殉難者腿鎧', 'holy', '腿部', 'inv_pants_plate_21', '鍛造', 279955],
   [16722, '光鑄護腕', 'quest', '手腕', 'inv_bracer_14'],
   [16723, '光鑄腰帶', 'quest', '腰部', 'inv_belt_11'],
   [16724, '光鑄護手', 'quest', '手部', 'inv_gauntlets_19'],
-].map(([id, name, spec, slot, icon, profession]) => ({ id, name, spec, slot, icon, profession }));
+].map(([id, name, spec, slot, icon, profession, station]) => ({ id, name, spec, slot, icon, profession, station }));
 
 export function matchesSpec(item, spec) {
+  if (spec === 'craft') return Boolean(item.profession);
   return spec === 'all' || item.spec === spec || (item.spec === 'both' && ['prot', 'holy'].includes(spec));
 }
 
@@ -93,8 +98,16 @@ export function gearRecipes(library) {
   return recipes;
 }
 
+// One station, in copper. When none is listed, the seven-day median stands in for the price.
+export function stationQuote(sources, id) {
+  if (!id) return null;
+  const { price } = listing(sources, id);
+  const median = price ? null : historyStats(sources.record, id)?.median;
+  return { id, name: stations[id], price: price ?? (median ? Math.ceil(median) : null), estimated: Boolean(median) };
+}
+
 // One piece, in copper. The artisan supplies any bind-on-pickup materials as part of their fee.
-export function craftQuote(recipe, depth, fee, inventory = {}) {
+export function craftQuote(recipe, depth, fee, inventory = {}, station = 0) {
   const materials = recipe.materials.map(item => {
     const { id, quantity, vendor, bound } = item;
     if (bound) return { ...item, spent: 0, bought: 0, missing: 0 };
@@ -107,6 +120,7 @@ export function craftQuote(recipe, depth, fee, inventory = {}) {
   });
   const subtotal = materials.reduce((sum, item) => sum + item.spent, 0);
   const missing = materials.some(item => item.missing > 0);
-  const total = missing || fee == null ? null : subtotal + fee;
-  return { materials, subtotal, total, missing };
+  const supplies = subtotal + station;
+  const total = missing || fee == null ? null : supplies + fee;
+  return { materials, subtotal, supplies, total, missing };
 }

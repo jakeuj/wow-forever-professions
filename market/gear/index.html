@@ -9,9 +9,9 @@
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/market/gear/">
   <link rel="icon" href="../../assets/crest.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../style.css?v=20261202-navigation">
-  <link rel="stylesheet" href="./gear.css?v=1">
+  <link rel="stylesheet" href="./gear.css?v=2">
   <script defer src="../../site-navigation.js?v=1"></script>
-  <script type="module" src="./gear.mjs?v=3"></script>
+  <script type="module" src="./gear.mjs?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳至主要內容</a>
@@ -46,6 +46,7 @@
           <button data-spec="prot">防護</button>
           <button data-spec="holy">神聖</button>
           <button data-spec="quest">魂鑄前置</button>
+          <button data-spec="craft">製造裝</button>
         </div>
         <label><input type="checkbox" id="unowned"> 只看未取得</label>
         <a id="reset" href="./" hidden>顯示完整清單</a>
@@ -55,10 +56,10 @@
         <section aria-labelledby="list-title" id="equipment">
           <h2 id="list-title" class="visually-hidden">裝備比價清單</h2>
           <div class="list panel">
-            <div class="columns heading"><span>裝備 <span id="count"></span></span><span>七天走勢</span><span>AH 最低</span><span>七天低價</span><span>材料費</span></div>
+            <div class="columns heading"><span>裝備 <span id="count"></span></span><span>七天走勢</span><span>AH 最低</span><span>七天低價</span><span>備料費</span></div>
             <div id="rows"></div>
           </div>
-          <div class="underlist"><span>單位為金。材料費按全買估算，＋ 表示另需綁定材料。</span><span id="export"></span></div>
+          <div class="underlist"><span>單位為金。備料費為材料加一座工作台，按全買估算。「工錢 &lt;」是低於這個數才比直購省。＋ 表示有綁定材料或工作台未計入，≈ 表示工作台缺貨、用七天中位數估。</span><span id="export"></span></div>
         </section>
         <section id="detail" class="panel" aria-label="單件行情與試算" tabindex="-1">
           <div class="pick"><label>切換裝備<select id="picker"></select></label><a href="#equipment">看比價清單 ↓</a></div>
@@ -87,7 +88,7 @@
             <input id="limit" type="number" min="0" max="99999999" step="0.0001" inputmode="decimal" placeholder="選填">
             <output id="hits" for="limit"></output>
           </div>
-          <p id="shield-guide" hidden>鍛造 300，不限專精。<a href="../../guides/paladin/bis/#evergreen-shield">長青盾牌設計圖</a>由地深獸穴、海加爾山之巔的小怪隨機掉落，拾取後綁定。主熔爐若另收費，請併入代工費。</p>
+          <p id="shield-guide" hidden>鍛造 300，不限專精。<a href="../../guides/paladin/bis/#evergreen-shield">長青盾牌設計圖</a>由地深獸穴、海加爾山之巔的小怪隨機掉落，拾取後綁定。</p>
           <section id="workbench" hidden aria-labelledby="calc-title">
             <div class="title-line"><h3 id="calc-title">單件代工試算</h3><a id="artisans"></a></div>
             <div class="input-line">
@@ -95,6 +96,7 @@
               <input id="fee" type="number" min="0" max="99999999" step="0.0001" inputmode="decimal">
               <span id="material-cost"></span>
             </div>
+            <label id="station-line"><input type="checkbox" id="station"> <span id="station-text"></span></label>
             <p id="result" role="status"></p>
             <table>
               <thead><tr><th>材料</th><th>需求</th><th>自備</th><th>來源</th><th>支出（金）</th></tr></thead>
@@ -112,7 +114,7 @@
       <summary>行情來源與計算方式</summary>
       <p id="history-source"></p>
       <p>台區 PvP 部落 113 號拍賣場約每小時更新。價格為最低一口掛價，無法得知成交價。歷史低價涵蓋保留的每日與逐時紀錄。七天統計只計有貨的實際快照，同一張掛單可能持續多次。折線空白表示缺貨或沒有快照。近期低檔參考取有貨時較便宜四分之一的上限，少於 24 次不估。</p>
-      <p>材料費按單件需求逐檔買足，商人不限量報價較低時改買商店貨。自備材料按零支出算，工錢與圖樣費請合併輸入。各件獨立估算，未合併消耗庫存。拍賣小幫手請至「購買」→「匯入」貼上清單，同名清單會被取代。</p>
+      <p>材料費按單件需求逐檔買足，商人不限量報價較低時改買商店貨。自備材料按零支出算，工錢與圖樣費請合併輸入。製造時身旁要有<a href="https://theforeverera.com/zh-tw/camping/">營地工作台</a>：鍛造用主熔爐，製皮用縫紉機，裁縫用織布機。每件各算一座，工匠包辦或同次架設多件時取消勾選，避免重複計費。各件獨立估算，未合併消耗庫存。拍賣小幫手請至「購買」→「匯入」貼上清單，同名清單會被取代。</p>
       <p>魂鑄前置的光鑄護腕、腰帶、護手各需一件。坦補共用的裝備只列一次。<a href="../../guides/paladin/bis/">返回聖騎士配裝攻略</a> · <a href="../../professions/recipes/">其他配方估價</a></p>
     </details>
   </main>
