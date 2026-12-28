@@ -144,6 +144,11 @@
 .craft-table th span { color: var(--muted); font-size: .875rem; margin-inline-start: .8rem; }
 .craft-table [data-raid-id] { color: #abd9a3; font-size: .875rem; margin-inline-start: .8rem; }
 .craft-table tr:has([data-raid-id]:not([hidden])) { background: #25322499; }
+.craft-table small { display: block; color: var(--muted); font-size: .825rem; }
+.budget-table tr > :nth-child(2), .budget-table tr > :nth-child(3) { white-space: nowrap; }
+.budget-table .ah-copy { padding: .35rem .5rem; margin-block: -.35rem; }
+.budget-table .ah-copy span { display: inline; margin: 0; }
+.budget-table .ah-copy .ah-copy-label { text-decoration: none; }
 .references { border-top: 1px solid var(--line); padding-top: 1rem; }
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {
