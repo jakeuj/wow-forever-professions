@@ -32,7 +32,9 @@ ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "a": "\a", "b": "\b", "f": "\f", "v"
 
 
 class LuaReader:
-    """Parses the table literals Blizzard writes into SavedVariables files."""
+    """Parses the table literals in SavedVariables files and addon data files.
+
+    Addon data also writes constant fractions such as `scale = 2 / 3`."""
 
     def __init__(self, text):
         self.s, self.i = text, 0
@@ -63,7 +65,11 @@ class LuaReader:
             return word == "true"
         if word == "nil":
             return None
-        return int(word, 16) if "x" in word else (float(word) if any(ch in word for ch in ".eE") else int(word))
+        number = int(word, 16) if "x" in word else (float(word) if any(ch in word for ch in ".eE") else int(word))
+        while m := re.compile(r"\s*/\s*(\d+\.?\d*)").match(self.s, self.i):
+            self.i = m.end()
+            number /= float(m.group(1))
+        return number
 
     def string(self):
         quote, out = self.s[self.i], []

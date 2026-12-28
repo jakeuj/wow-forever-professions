@@ -268,7 +268,9 @@ class BisItemTest(unittest.TestCase):
         }
 ns.EffectLevelScales = { test = { 0.25, 0.5, 1 } }""")
         self.table("ModelEffects", "{ [3] = { PALADIN = { protection = { spldmg = 2, sta = 4 } } } }")
-        self.table("Overrides", "{ [3] = { stats = { sta = 5 } }, [5] = { notTank = true } }")
+        self.table("Overrides", """{ [3] = { stats = { sta = 5 } }, [5] = { notTank = true },
+            [6] = { pvpEffects = { PALADIN = { holypvp = { scale = 2 / 3 } } } }, -- a constant fraction
+            [7] = { pvpEffects = { SHAMAN = { enhancementpvp = { scale = 1 / 0.6 } } } }, [8] = false }""")
         self.table("Tables", """{ [1] = { 12909 } }
 ns.Suffixes = { [12909] = { stats = { sta = 7601, splpwr = 20000 }, caster = true } }
 ns.StatBudget = { [56] = { [2] = {24, 18, 12} } }""", "SuffixTrees")
@@ -321,6 +323,8 @@ ns.StatBudget = { [56] = { [2] = {24, 18, 12} } }""", "SuffixTrees")
             items = { [3] = { {type = "humanoid", times = 2}, {type = "orc", stats = {sta = 1}} } } }""")
         data = self.items("prot", 2)
         self.assertEqual(data.missing, [])
+        self.assertAlmostEqual(data.items[6]["pvpEffects"]["PALADIN"]["holypvp"]["scale"], 2 / 3)
+        self.assertEqual(data.hidden, {8})
         self.assertFalse(data.allowed(5))
         weights = {"STA": 2, "DMG": 3}
         item = gear.scored_item({"tooltip": "+2 耐力"}, 3, (), "Trinket", weights, data)
