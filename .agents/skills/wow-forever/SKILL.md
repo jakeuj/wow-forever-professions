@@ -9,9 +9,9 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 依指定版本、路徑或對話確認目標。永恆是 WoW Forever（`wowf`、`_forever_`）。玩法與相容性以當前 Forever 版本和內容階段查證。公告查[永恆官網](https://worldofwarcraft.blizzard.com/zh-tw/forever/)和[台灣官方新聞](https://worldofwarcraft.blizzard.com/zh-tw/news/)，繁中物品與法術查 [Wowhead 永恆](https://www.wowhead.com/forever/tw/)。以舊經典版資料提供線索時，標明永恆的驗證狀態。
 
-需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。優先查使用者指定的角色，未指定時查檔內主角色。
+需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。讀存檔或插件前先確認安裝根目錄底下有 `_forever_`。腳本提示改用其他路徑時，依提示更新 `local.md` 再繼續。優先查使用者指定的角色，未指定時查檔內主角色。
 
-- **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方與庫存。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
+- **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方、庫存與金幣。談預算或由誰付款時，當下重讀 Syndicator，列出各角色金幣再合計，因為玩家會在對話途中轉帳和存檔。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
 - **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。
 - **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
 - **從 repo 外的連結載入**（例如遊戲資料夾）時，先取 `<skill-dir>` 的實際路徑：Windows 用 `(Get-Item '<skill-dir>').Target`，macOS 用 `realpath`。以實際路徑的上三層為 repo 根目錄，據此開啟 `../../../` 連結，並在那裡執行以 `.agents/` 或 `scripts/` 開頭的指令。
@@ -87,11 +87,12 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | --- | --- |
 | 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色目前所需專精的武器和裝備。 |
 | 「這些裝備哪些值得買」、BiS 截圖轉 AH 清單、歷史低價或近期多少可以入手 | 依[裝備清單與入手價](references/auction-market.md#裝備清單與入手價)只查指定品項。扣掉已持有和不可交易的部件，逐件比現價、近期掛價與[代工成本](references/market-recipe-value.md#直接買或收料代工)。 |
+| 「查製造成本」、BiS 製造裝整批比價、要哪種工作台、會內誰會做 | 依[整份製造裝清單](references/market-recipe-value.md#整份製造裝清單)用同一輪快照算材料、工作台與工錢上限，再用配方 ID 查公會工匠。 |
 | 「這些材料現在適合買嗎」、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件歷史低價、限價內件數與買齊總價。 |
 | 「AH 有啥值得買？」「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |
-| 缺聯結水晶（分解語境的「聯盟水晶」）、做鐵羽護腿來拆、熟化毛皮加工或雷霆崖買符文線 | 見[聯結水晶與鐵羽護腿](references/auction-market.md#聯結水晶與鐵羽護腿)。自用比較直購、買裝拆和收料代工。指定「不扣庫存」時，後續查價和匯入都沿用全量。 |
+| 缺聯結水晶（分解語境的「聯盟水晶」）、做鐵羽護腿來拆、熟化毛皮加工或雷霆崖買符文線 | 見[聯結水晶與鐵羽護腿](references/auction-market.md#聯結水晶與鐵羽護腿)。自用比較直購、買裝拆和收料代工，代工要加縫紉機。指定「不扣庫存」時，後續查價和匯入都沿用全量。 |
 | 分解賺錢、查分解獲利前十、本機掃描、買裝拆賣 | 依[分解採購](references/auction-market.md#分解採購)重算。站主的 AH 報告、推薦與購物清單預設只列**每件期望淨利至少 1 金**的轉賣買點，不能用整批利潤湊門檻。玩家指定本機時用 `--local`，前十名加 `--top 10`。推薦買裝拆賣、判讀分解截圖，或問「聯結水晶賣得掉嗎」時，見[分解材料的銷量與打平價](references/auction-market.md#分解材料的銷量與打平價)。 |
 | 查分解表怎麼來、第三方資料授權或替代來源 | 見[分解表來源與替代資料](references/auction-market.md#分解表來源與替代資料)。 |
 | 專業練等路線的採買、期貨或全市場異動 | 按[行情快訊](references/auction-market.md#行情快訊現在該買賣什麼)查[限量買點](references/auction-market.md#限量買點)。專業練等先[核對練等路線](references/auction-market.md#核對練等路線)，再估缺料與預算。附[可複製名稱與購物清單](references/auction-market.md#可複製名稱與購物清單)。 |

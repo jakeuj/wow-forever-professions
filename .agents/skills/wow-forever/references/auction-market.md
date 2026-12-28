@@ -121,15 +121,16 @@ node .agents/skills/wow-forever/scripts/disenchant_ah.mjs --budget 5 --skip '裝
 
 1. **直購。** 依[最新價階](#現價用哪個來源)算買足水晶的總價。若最低檔只有一顆，分開報這顆和後續價位。
 2. **買裝拆。** 從 `market/disenchant.json` 的 `gear` 對應 `yields`，按「權重、數量、材料 ID」找出產物含 20725 的在售裝備。分開列穩定出水晶的紫裝（如生命徽章 833）與低機率藍裝。遇到只有參考價的裝備，依[逐項核對掛單](#逐項核對掛單)補查。缺一顆時，別用可能多出的第二顆攤低這次要付的錢。
-3. **代工再拆。** [鐵羽護腿](https://wowfah.com/tw/pvp/horde/item/ironfeather-leggings)（252486）是裝備後綁定紫裝，可交給附魔角色分解。Auctionator 357 估 1～2 顆，[永恆玩家回報](https://www.reddit.com/r/wowforever/comments/1yb4bwu/can_you_actually_get_2_nexus_crystals_from/)有連拆 7 件各得 1 顆的紀錄。先按每件 1 顆保守試算，說明樣本限制，未證實的額外產量另列。查[公會工匠名冊](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=165&q=鐵羽護腿)確認已學配方。用直購水晶或買裝拆兩者較低的可行總價，減材料與另付費用，得[工錢打平價](market-recipe-value.md#直接買或收料代工)。
+3. **代工再拆。** [鐵羽護腿](https://wowfah.com/tw/pvp/horde/item/ironfeather-leggings)（252486）是裝備後綁定紫裝，可交給附魔角色分解。Auctionator 357 估 1～2 顆，[永恆玩家回報](https://www.reddit.com/r/wowforever/comments/1yb4bwu/can_you_actually_get_2_nexus_crystals_from/)有連拆 7 件各得 1 顆的紀錄。先按每件 1 顆保守試算，說明樣本限制，未證實的額外產量另列。查[公會工匠名冊](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=165&q=鐵羽護腿)確認已學配方。製作要在營地工作台縫紉機旁，機價算進另付費用。用直購水晶或買裝拆兩者較低的可行總價，減材料、縫紉機與其他另付費用，得[工錢打平價](market-recipe-value.md#直接買或收料代工)。
 
-下例依 2026-12-28 [官方配方](battlenet-api.md#配方材料與產量核對) 55073 製作一件，從 repo 根目錄執行。成品缺貨仍可查材料。符文線與加工原料先列入比價。
+下例依 2026-12-28 [官方配方](battlenet-api.md#配方材料與產量核對) 55073 製作一件，從 repo 根目錄執行。成品缺貨仍可查材料。符文線、縫紉機與加工原料先列入比價。
 
 ```sh
-python .agents/skills/wow-forever/scripts/auction_buy_list.py --ids 20725 833 252486 14341 8171 15409 --need 8170=20 15420=120 1529=4 15407=2 249429=10 248825=20
+python .agents/skills/wow-forever/scripts/auction_buy_list.py --ids 20725 833 252486 279945 14341 8171 15409 --need 8170=20 15420=120 1529=4 15407=2 249429=10 248825=20
 ```
 
 - **完整用料。** 硬甲皮 ×20、鐵羽毛 ×120、翡翠 ×4、熟化毛皮 ×2、完好的鱗片 ×10、魔化皮革 ×20，另加符文線 ×4。依[代工材料與分批採買](#代工材料與分批採買)重查價階和歷史。多件合併用量再算，水晶直購也按同樣顆數走價階。
+- **縫紉機（279945）。** 護腿的[製作條件](https://theforeverera.com/zh-tw/items/252486/)要求營地工作台[縫紉機](https://theforeverera.com/zh-tw/items/279945/)，配方 `reagents` 與腳本的 `crafts` 都沒列。放置需附近有營火，和其他紮營道具共用 1 小時冷卻。比照[主熔爐的放置與分工](endgame-crafting.md#聖劍代工與主熔爐)先問誰準備。買家自備時每次架設加一台的一口價，同一次架設做多件只算一次，工匠包辦或現場已有就不加。機價波動大，2026-12-28 最低 4.99 金，前一週每日低點 2.05～2.6 金。只做一件時這筆常吃掉大半價差，結論照當下含機總價寫，別預設代工再拆較便宜。製皮 300 可自製，用不死引擎 `273130` ×1、硬甲皮 ×5、符文線 ×1，要先學藍圖 `273121`。
 - **熟化毛皮兩種買法。** 永恆[配方 10756](https://zugzugdb.com/spell/19047/cured-rugged-hide)（法術 19047）以硬甲毛皮 ×1、精煉石中鹽 ×1 做出熟化毛皮 ×2。另試算將 `15407=2` 換成 `8171=1 15409=1`，加上加工費再比。分別核對[熟化毛皮](https://jakeuj.com/wow-forever-professions/professions/artisans/?profession=165&q=熟化毛皮)和護腿的已學配方。清單擇一，別同買毛皮成品與加工原料。
 - **符文線（14341）。** [原價每條 50 銀](https://www.wowhead.com/forever/item=14341/rune-thread)，有折扣時按實際售價和 AH 比。雷霆崖中層找裁縫供應商[曼胡](https://www.wowhead.com/forever/tw/npc=3005)（[約 43.8, 45.1](https://thottbot-forever.vercel.app/forever/npc/3005/)），附近可用 `/target 曼胡`。買商人的線就把 4 條費用另加到 `order.cost`，在 AH 匯入行外列出。若選 AH，將 14341 移到 `--need` 填 `14341=4`，不再加商人費。
 
@@ -158,7 +159,7 @@ python .agents/skills/wow-forever/scripts/auction_buy_list.py --ids 20725 833 25
 
 ## 現價用哪個來源
 
-Windows 找不到本機掃描時，先確認 `local.md` 的安裝根目錄仍有 `_forever_/WTF`。若遊戲執行中，用 `Get-Process -Name Wow | Select-Object Path` 核對永恆執行檔，將 `_forever_` 的上一層傳給 `--root` 重查，避免漏掉搬移後的新掃描。
+`local.md` 的安裝根目錄沒有 `_forever_` 時，Windows 腳本會搜尋各本機硬碟的常見安裝位置，採用最近玩過的那份，並在 stderr 印出新路徑。看到這則訊息就把 `local.md` 的安裝根目錄改成新路徑。仍找不到時，趁遊戲執行中用 `Get-Process -Name Wow | Select-Object Path` 核對執行檔，將 `_forever_` 的上一層傳給 `--root`。
 
 `auction_brief.py`、`auction_changes.py --live`、`leveling_route.py --live`／`--me` 每次比較兩個來源的時間，自動用較新的：
 

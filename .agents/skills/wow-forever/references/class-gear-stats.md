@@ -76,10 +76,11 @@
 - **通靈學院。** 坦收[亡骨胸甲](https://www.wowhead.com/forever/tw/item=14624)（17 防禦）、手、腰、腿、腳。兩件加 3 防禦，三件受擊有機會暫時增加法傷與治療。補可解《[傳令官基爾圖諾斯](https://www.wowhead.com/forever/quest=5384)》拿[波尼的玫瑰](https://www.wowhead.com/forever/tw/item=15805)搭單手武器。
 - **黑石山與斯坦索姆。** 黑下維姆薩拉克掉[維姆薩拉克之心](https://www.wowhead.com/forever/tw/item=22321)，黑上達基薩斯將軍掉[龍人之盾](https://www.wowhead.com/forever/tw/item=12602)（10 防禦），可配合[部落黑龍門任](raid-preparation.md)刷。去斯坦索姆血色區取畫時可順收[大十字軍之錘](https://www.wowhead.com/forever/tw/item=18717)，雙手、135 治療，補師用。
 - **鍛造與真幣。** 鍛造角色可留意自用的[充盈瑟銀頭盔](https://www.wowhead.com/forever/tw/item=250597)與[護衛腕甲](https://www.wowhead.com/forever/tw/item=250583)。聖劍裝備後綁定，59 級起坦補共用。找鑄劍大師代工時，核對[主熔爐與營火由誰準備](endgame-crafting.md#聖劍代工與主熔爐)。這兩套只需為經濟聖契準備 50 枚[黯淡的幽坑城真幣](https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview)。
+- **製造裝。** Forever Leveling BiS v1.22.1 的團本前清單裡，防護有移形披風（`18511`）與聖劍（`22383`），神聖有生命頭冠（`252561`）、木喉襯肩（`19050`）、野性之皮（`18510`）、大法師腰帶（`18405`）與殉難者腿鎧（`250600`）。成品都是裝備後綁定，可買可代工。木喉襯肩圖樣與殉難者腿鎧設計圖拾取後綁定，前者另需木喉要塞崇敬，只能找已學會的工匠。成本依[整份製造裝清單](market-recipe-value.md#整份製造裝清單)計算。
 
 ### 第一階段團本目標
 
-- **辨別版本和條件。** 在安裝目錄查 `ForeverLevelingBiS.toc` 版本、`Presets.lua` 的 `t1`（不含 PvP）、`Data/Names_zhTW.lua` 的物品、首領及任務名稱，對照 `Data/Items.lua`、`Overrides.lua` 和永恆提示框的 ID、來源與綁定。60 級由 `WholeSet.lua` 組整套，計入套裝、附魔和命中，右欄單件榜首可能不同。預設重算與指定畫面不同時，保留畫面並標明差異，例如神聖副手用長青盾牌。練等單件分數不能還原整套。
+- **辨別版本和條件。** 在安裝目錄查 `ForeverLevelingBiS.toc` 版本、`Presets.lua` 的 `t1`（不含 PvP）、`Data/Names_zhTW.lua` 的物品、首領及任務名稱，對照 `Data/Items.lua`、`Overrides.lua` 和永恆提示框的 ID、來源與綁定。60 級由 `WholeSet.lua` 組整套，計入套裝、附魔和命中，右欄單件榜首可能不同。預設重算與指定畫面不同時，保留畫面並標明差異，例如神聖副手用長青盾牌。練等單件分數不能還原整套。要離線重算時，用 Python `lupa` 的 `lua51` 依 `.toc` 順序載入到 `UI.lua` 之前，再執行 `Core.lua` 的區域函式 `ApplyOverrides`。它平常在登入時合併特效與套裝，漏掉會低估這兩項。結果先和玩家截圖逐格比對，相符再採用。
 - **核對掉落。** 海加爾指[海加爾山之巔](https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels)，地深指[地深獸穴](https://wowfdb.com/zones/barrow-deeps/loot/)。正義套來源是腐化部件，還要完成[對應部位任務](../../../../guides/paladin/bis/index.html#tier)。插件有時列單一成員，攻略用整場戰鬥名。消散奇想皮褲的來源有出入，插件列星歌女士、[Method](https://www.method.gg/wow-forever/raids/hyjal-summit/council-of-thorns) 列荊棘議會、Wowhead 列奈瑟斯，現階段保留兩個說法。
 - **更新頁面。** 依畫面順序維護攻略的靜態清單、物品連結、品質、圖示和首領。免打 T1 的列加 `data-pre`，製造對照表的 `data-raid-id` 指團本成品。保留按物品 ID 儲存的勾選，核對兩欄與本表，沿用舊錨點。公開頁不放個人庫存、任務進度與單次掛價。
 
