@@ -149,6 +149,9 @@
 .budget-table .ah-copy { padding: .35rem .5rem; margin-block: -.35rem; }
 .budget-table .ah-copy span { display: inline; margin: 0; }
 .budget-table .ah-copy .ah-copy-label { text-decoration: none; }
+.budget-table .mats { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; }
+.budget-table .mats > span { white-space: nowrap; }
+.budget-table .mats .ah-copy { padding-inline: 0; }
 .references { border-top: 1px solid var(--line); padding-top: 1rem; }
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {
