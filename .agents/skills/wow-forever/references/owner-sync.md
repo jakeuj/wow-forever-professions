@@ -71,9 +71,9 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
-Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.toml) 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅），急速聖典（18332）上限為 6 金（60000 銅）。60 級防護與神聖 [BiS](class-gear-stats.md#聖騎士坦補第一階段配裝) 追蹤長青盾牌、侍從的徽記、牢獄肩甲、移形披風、生命頭冠、凱威恩的珠寶護符與魂鑄前置光鑄護手，上限以設定檔為準。買到或做好的品項從設定移除。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
+Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.toml) 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅），急速聖典（18332）上限為 6 金（60000 銅）。60 級防護與神聖 [BiS](class-gear-stats.md#聖騎士坦補第一階段配裝) 追蹤侍從的徽記、牢獄肩甲、凱威恩的珠寶護符與魂鑄前置光鑄護手，上限以設定檔為準。買到、做好或改用[第二名](class-gear-stats.md#花大錢前先比第二名)的品項，連同它的代工材料一起從設定移除。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
 
-代工材料另追蹤延展自然精華（274030，長青盾牌 2 個）、軍團鋼錠（251290，長青盾牌 1 根加殉難者腿鎧 12 根）與月布（14342，木喉襯肩 5 個）。設定 `quantity` 後，整點報告按單價由低到高加總限價內掛單，最多取需求量，列出可買件數與小計。「已到價」也可能只夠買一部分。月布顯示 3/5 時，表示上限內還差 2 個。追蹤列不會自動截斷，整則報告上限 2000 字，增加品項前先估算長度。行情過期或價階不明時只列需求量與狀態。
+代工材料加上 `quantity`（需求量），整點報告按單價由低到高加總限價內掛單，最多取需求量，列出可買件數與小計。「已到價」也可能只夠買一部分。例如顯示 3/5，表示上限內還差 2 個。追蹤列不會自動截斷，整則報告上限 2000 字，增加品項前先估算長度。行情過期或價階不明時只列需求量與狀態。
 
 查指定價用唯讀的 `discord-hourly-preview` 核對快照、價位、該價件數與狀態。增刪追蹤品項或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
 
@@ -103,7 +103,7 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。`hourlyOnly: true` 代表只更新整點報告，舊的 `lastCheck`、`priceWatch` 和 `budgetUsed` 屬於先前即時買點的紀錄。
 
-- **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。
+- **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。Discord 顯示的訊息日期是首次發送日，是否更新看內文的「官方快照」時間。本機沒有推播憑證時，請玩家貼訊息標頭來核對。
 - **抓行情時間**。`discord-status` 的 `collection` 是 AuctionClock：`snapshotAt` 上一份快照、`expectedAt` 下一份預計可讀的時間、`alarm` 下一次動作、`attempt` 重試次數、`result`（`waiting`、`dispatched`、`dispatch_failed`、`gave_up`）。見[系統架構](../../../../ARCHITECTURE.md)的行情段。
 - **電腦缺推送憑證**。`discord-status` 需要推送憑證。只有 Wrangler 登入時，先用 `npx wrangler deployments status --config guild/worker/wrangler.publish.toml` 確認新版本占 100%。這只證明設定已上線，訊息是否改寫要另外看 Discord 或 Worker 紀錄，回報時分開寫。
 

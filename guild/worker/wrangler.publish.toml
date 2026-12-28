@@ -20,17 +20,10 @@ DISCORD_PRICE_WATCH = [
   { id = 18335, name = "原始黑鑽石", maxCopper = 200000 },
   { id = 18332, name = "急速聖典", maxCopper = 60000 },
   # 60 級防護與神聖 BiS，單價含上限
-  { id = 279262, name = "長青盾牌", maxCopper = 2700000 },
   { id = 2246, name = "侍從的徽記", maxCopper = 600000 },
   { id = 14552, name = "牢獄肩甲", maxCopper = 1100000 },
-  { id = 18511, name = "移形披風", maxCopper = 2150000 },
-  { id = 252561, name = "生命頭冠", maxCopper = 1950000 },
   { id = 1443, name = "凱威恩的珠寶護符", maxCopper = 1200000 },
   { id = 16724, name = "光鑄護手", maxCopper = 120000 }, # 魂鑄任務前置
-  # 代工材料：長青盾牌（精華 2、軍團鋼 1）、殉難者腿鎧（軍團鋼 12）、木喉襯肩（月布 5）
-  { id = 274030, name = "延展自然精華", maxCopper = 500000, quantity = 2 },
-  { id = 251290, name = "軍團鋼錠", maxCopper = 290000, quantity = 13 },
-  { id = 14342, name = "月布", maxCopper = 420000, quantity = 5 },
 ]
 DISCORD_HOURLY_EXCLUDE_IDS = [12803, 23203] # 生命精華、熱情聖契也不列入其他整點建議
 
