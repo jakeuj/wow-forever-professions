@@ -1,6 +1,6 @@
 // The owner's own game data, pushed from their computer by owner_sync.py.
-// Only the Publisher (OWNER_PUSH_TOKEN) writes it and only the MCP endpoint reached with
-// OWNER_MCP_KEY reads it; no public path serves any part of it.
+// Only the Publisher (OWNER_PUSH_TOKEN) writes it. The Reader accepts independent
+// read-only MCP credentials for the owner, Muse and Grok.
 import { MARKET_LIFETIME, marketExpiry } from './snapshots.mjs';
 
 export const OWNER_KEY = 'owner-snapshot';
@@ -24,10 +24,17 @@ export function sameSecret(given, secret) {
 
 const bearer = request => request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1] ?? null;
 
-// 'owner', 'public', or 404. Any other Authorization on /mcp stays public, as before the owner
+// 'owner', 'muse', 'grok', 'public', or 404. Any other Authorization on /mcp stays public, as before the owner
 // route existed; a 401 there would also send MCP clients looking for OAuth.
 export function mcpAccess(request, env, pathname) {
-  if (pathname === '/mcp') return sameSecret(bearer(request), env.OWNER_MCP_KEY) ? 'owner' : 'public';
+  if (pathname === '/mcp') {
+    const token = bearer(request);
+    if (sameSecret(token, env.OWNER_MCP_KEY)) return 'owner';
+    if (sameSecret(token, env.MUSE_MCP_KEY)) return 'muse';
+    if (sameSecret(token, env.GROK_MCP_KEY)) return 'grok';
+    return 'public';
+  }
+  // Only the original owner connector supports a credential in the URL.
   const key = pathname.slice('/mcp/'.length);
   if (!key || key.includes('/')) return 404;
   try {

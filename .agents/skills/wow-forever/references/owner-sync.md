@@ -50,7 +50,7 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 ## MCP 回傳
 
-經私人網址呼叫時，原有工具多了來源欄位，另有以下私人工具：
+取得私人唯讀授權後，原有工具會多回傳來源欄位，並提供以下私人工具。
 
 - **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
@@ -71,7 +71,9 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
-Publisher 的 `DISCORD_PRICE_WATCH` 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅）。聖劍成品（22383）須低於 500 金，上限設為 4999999 銅。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
+Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.toml) 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅），急速聖典（18332）上限為 6 金（60000 銅）。60 級防護與神聖 [BiS](class-gear-stats.md#聖騎士坦補第一階段配裝) 追蹤長青盾牌、侍從的徽記、牢獄肩甲、移形披風、生命頭冠、凱威恩的珠寶護符與魂鑄前置光鑄護手，上限以設定檔為準。買到或做好的品項從設定移除。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
+
+代工材料另追蹤延展自然精華（274030，長青盾牌 2 個）、軍團鋼錠（251290，長青盾牌 1 根加殉難者腿鎧 12 根）與月布（14342，木喉襯肩 5 個）。設定 `quantity` 後，整點報告按單價由低到高加總限價內掛單，最多取需求量，列出可買件數與小計。「已到價」也可能只夠買一部分。月布顯示 3/5 時，表示上限內還差 2 個。追蹤列不會自動截斷，整則報告上限 2000 字，增加品項前先估算長度。行情過期或價階不明時只列需求量與狀態。
 
 查指定價用唯讀的 `discord-hourly-preview` 核對快照、價位、該價件數與狀態。增刪追蹤品項或調整上限後，重新部署 Publisher 才會生效。個人收藏的手動查價依[星號收藏](auction-market.md#auction-star-星號收藏)。
 
@@ -103,6 +105,7 @@ Publisher 的 `DISCORD_PRICE_WATCH` 可設定多項指定價，也接受原本�
 
 - **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。
 - **抓行情時間**。`discord-status` 的 `collection` 是 AuctionClock：`snapshotAt` 上一份快照、`expectedAt` 下一份預計可讀的時間、`alarm` 下一次動作、`attempt` 重試次數、`result`（`waiting`、`dispatched`、`dispatch_failed`、`gave_up`）。見[系統架構](../../../../ARCHITECTURE.md)的行情段。
+- **電腦缺推送憑證**。`discord-status` 需要推送憑證。只有 Wrangler 登入時，先用 `npx wrangler deployments status --config guild/worker/wrangler.publish.toml` 確認新版本占 100%。這只證明設定已上線，訊息是否改寫要另外看 Discord 或 Worker 紀錄，回報時分開寫。
 
 初次串接時，在 Discord 指定頻道建立 Webhook，在 repo 根目錄執行 `npx wrangler secret put DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`，於提示貼上網址。部署 Publisher 後，以站主的推送憑證執行下列指令。
 
@@ -112,6 +115,20 @@ Publisher 的 `DISCORD_PRICE_WATCH` 可設定多項指定價，也接受原本�
 | `discord-hourly` | 立刻改寫整點報告（內容沒變也改寫）；還沒有那則訊息時靜音新發。舊名 `discord-daily`、`discord-daily-preview` 仍可用。 |
 
 只更新整點報告時，舊指令 `discord-test`、`discord-confirm-test` 和 `discord-check` 只回傳狀態。若要停用整點報告，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
+
+## Muse 唯讀連接器
+
+在 Muse 建立自訂連接器，網址填 `https://dawnblade-guild-data.jakeuj.workers.dev/mcp`，使用 Streamable HTTP。只在 Muse 的安全憑證表單輸入 Reader 專屬的 `MUSE_MCP_KEY`，每次請求帶 `Authorization: Bearer <金鑰>`。不要把值貼進網址、對話或程式碼。這把金鑰不能管理存檔或 Discord。
+
+`tools/list` 應列出五個公開工具與 `get_my_inventory`、`get_gear_upgrades`、`get_my_ah_brief`。若只看到五個工具，檢查連接器是否有送出 Bearer 標頭。Muse 與 Grok 只開放 `guild/worker/mcp.mjs` 的 `connectorNames` 清單，新增工具時另行評估。
+
+要單獨撤銷 Muse，在 repo 根目錄執行 `npx wrangler secret delete MUSE_MCP_KEY --config guild/worker/wrangler.toml`。完成後確認舊金鑰只能列出公開工具，保留 Gemini 的 `OWNER_MCP_KEY`。
+
+## Grok 唯讀連接器
+
+在 [Grok 連接器](https://grok.com/connectors) 新增自訂 MCP，伺服器網址為 `https://dawnblade-guild-data.jakeuj.workers.dev/mcp`。用 Grok 專屬的 `GROK_MCP_KEY`。若選用 Bearer Token 驗證，只填金鑰。若使用自訂標頭，名稱填 `Authorization`，值填 `Bearer <金鑰>`。金鑰只填入連接器的憑證欄位，勿放進網址或對話。
+
+用 `tools/list` 確認與 Muse 相同的八個唯讀工具。要單獨撤銷 Grok，在 repo 根目錄執行 `npx wrangler secret delete GROK_MCP_KEY --config guild/worker/wrangler.toml`。確認 Grok 舊金鑰只能看到五個公開工具，Muse 與 Gemini 的授權各自保留。
 
 ## 隱私
 

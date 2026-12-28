@@ -13,10 +13,9 @@ export default {
   async fetch(request, env) {
     const pathname = new URL(request.url).pathname;
     if (pathname === '/mcp' || pathname.startsWith('/mcp/')) {
-      // /mcp is public; the owner's saves need OWNER_MCP_KEY as a bearer token or as /mcp/<key>.
       const access = mcpAccess(request, env, pathname);
       if (access === 404) return new Response(null, { status: 404, headers: { ...headers, 'Access-Control-Allow-Origin': '*' } });
-      return mcpResponse(request, env, { owner: access === 'owner' });
+      return mcpResponse(request, env, { access });
     }
     const lookup = pathname.match(/^\/(characters|items)\/([^/]+)\.json$/u);
     if (lookup) {

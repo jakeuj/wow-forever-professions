@@ -1,5 +1,5 @@
-// Read-only MCP endpoint (Streamable HTTP, stateless, no SSE). Public at /mcp; with OWNER_MCP_KEY
-// (see owner.mjs) it also reads the owner's uploaded saves and adds the private tools.
+// Read-only MCP endpoint (Streamable HTTP, stateless, no SSE). Only authenticated
+// owner, Muse and Grok requests can read the owner's uploaded saves (see owner.mjs).
 import { armoryResponse } from './armory.mjs';
 import { marketExpiry } from './snapshots.mjs';
 import { SOURCE_LABELS, addonScanBrief, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
@@ -627,9 +627,9 @@ const itemQuery = {
 };
 const quantity = { type: 'integer', minimum: 0, maximum: MAX_QUANTITY };
 const annotations = { readOnlyHint: true, openWorldHint: true };
-const OWNER_PRICES = '經站主私人網址呼叫時，逐項改用三小時內最新的來源：官方 API、站主上傳的無限副本手冊或拍賣小幫手完整掃描，'
-  + '每項附 source，sources 列出各來源時間；depthUnknown 表示只有最低價與總件數。';
-const OWNER_LEVEL = '經站主私人網址查站主自己的角色時，等級取角色 API 與 Syndicator 存檔中較高的一個，levelSources 列出兩邊的等級與時間。';
+const OWNER_PRICES = '取得私人授權後，每項取三小時內最新的官方 API 或遊戲完整掃描資料，'
+  + '每項附 source，sources 列出各來源時間。depthUnknown 表示只有最低價與總件數。';
+const OWNER_LEVEL = '取得私人授權並查站主自己的角色時，等級取角色 API 與 Syndicator 存檔中較高的一個，levelSources 列出兩邊的等級與時間。';
 
 const tools = new Map([
   ['get_item_prices', { ownerNote: OWNER_PRICES, run: getItemPrices, definition: {
@@ -701,7 +701,7 @@ const tools = new Map([
 const ownerTools = new Map([
   ['get_my_inventory', { run: getMyInventory, definition: {
     description: '查站主所有角色的身上裝備、背包、銀行與信箱（Syndicator 存檔，站主 /reload 或登出後上傳）。'
-      + '可依角色名或物品名稱、ID 篩選；回傳存檔時間。只在站主私人網址提供。',
+      + '可依角色名或物品名稱、ID 篩選，回傳存檔時間。需要私人唯讀授權。',
     inputSchema: { type: 'object', properties: {
       character: { type: 'string', description: '角色名稱的一部分，例如名字或姓氏。' },
       item: { anyOf: [{ type: 'string' }, { type: 'integer', minimum: 1 }], description: '物品名稱的一部分，或物品 ID。' },
@@ -710,7 +710,7 @@ const ownerTools = new Map([
   } }],
   ['get_gear_upgrades', { run: getGearUpgrades, definition: {
     description: '站主主角色在部落拍賣場可買的裝備升級：每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
-      + '附分數增加、一口價、商人回收價、使用淨成本、件數與屬性。官方 API 較新時逐項附目前官方價。只在站主私人網址提供。',
+      + '附分數增加、一口價、商人回收價、使用淨成本、件數與屬性。官方 API 較新時逐項附目前官方價。需要私人唯讀授權。',
     inputSchema: { type: 'object', properties: {
       spec: { type: 'string', description: '專精代號，例如 ret（懲戒）、prot（防護）；省略時全部。' },
       slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
@@ -728,10 +728,17 @@ const ownerTools = new Map([
   } }],
 ]);
 
+// New tools require an explicit grant for Muse and Grok. Discovery and execution use the same map.
+const privateTools = new Map([...tools, ...ownerTools]);
+const connectorNames = new Set([
+  'get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions',
+  'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief',
+]);
+const connectorTools = new Map([...privateTools].filter(([name]) => connectorNames.has(name)));
+
 function toolList(ctx) {
-  const listed = [...tools].map(([name, { definition, ownerNote }]) => ({ name, annotations, ...definition,
-    ...(ctx.owner ? { description: definition.description + ownerNote } : {}) }));
-  return ctx.owner ? [...listed, ...[...ownerTools].map(([name, { definition }]) => ({ name, annotations, ...definition }))] : listed;
+  return [...ctx.tools].map(([name, { definition, ownerNote }]) => ({ name, annotations, ...definition,
+    ...(ctx.owner && ownerNote ? { description: definition.description + ownerNote } : {}) }));
 }
 
 // ---- JSON-RPC
@@ -771,7 +778,7 @@ async function answer(ctx, message) {
     case 'tools/list':
       return reply({ tools: toolList(ctx) });
     case 'tools/call': {
-      const tool = tools.get(params.name) ?? (ctx.owner ? ownerTools.get(params.name) : undefined);
+      const tool = ctx.tools.get(params.name);
       return tool ? reply(await callTool(ctx, tool, params.arguments)) : rpcError(id, -32602, 'Unknown tool');
     }
     default:
@@ -793,7 +800,10 @@ export async function mcpResponse(request, env, options = {}) {
     return json(rpcError(null, -32700, 'Parse error'), 400);
   }
 
-  const ctx = { request, env, owner: options.owner === true, fetch: options.fetch ?? fetch, now: options.now ?? Date.now,
+  const connector = options.access === 'muse' || options.access === 'grok';
+  const owner = options.access === 'owner';
+  const ctx = { request, env, tools: connector ? connectorTools : owner ? privateTools : tools,
+    owner: owner || connector, fetch: options.fetch ?? fetch, now: options.now ?? Date.now,
     marketUrl: options.marketUrl ?? MARKET_URL, auctionsUrl: options.auctionsUrl ?? AUCTIONS_URL };
   if (!Array.isArray(body)) {
     const reply = await answer(ctx, body);

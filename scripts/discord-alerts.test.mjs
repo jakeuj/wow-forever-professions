@@ -241,6 +241,31 @@ const swordWatch = { id: 22383, name: '聖劍', maxCopper: 4999999 };
 const hourlySettings = { DISCORD_HOURLY_ONLY: true, DISCORD_MARKET_ALERTS: true,
   DISCORD_PRICE_WATCH: [diamondWatch, swordWatch], DISCORD_HOURLY_EXCLUDE_IDS: [12803, 23203] };
 
+test('聖劍材料逐檔計入限價內可買數量，部分到價也在原整點報告提示', async t => {
+  const f = dailyFixture(t);
+  Object.assign(f.server.env, hourlySettings, { DISCORD_PRICE_WATCH: [diamondWatch, swordWatch,
+    { id: 13512, name: '超級能量精煉藥水', maxCopper: 105000, quantity: 2 },
+    { id: 12810, name: '魔化皮', maxCopper: 18500, quantity: 4 }] });
+  const depth = { 13512: [[105000, 12]], 12810: [[18400, 1], [18500, 2], [18501, 10]] };
+  const market = { ...official, depth };
+  f.server.notificationData = async () => [market, null, null];
+  await f.call('hourly');
+  assert.match(f.messages[0], /超級能量精煉藥水　10金 50銀 0銅 ×12，已到價.*限價內可買 2\/2，小計 21金 0銀 0銅/u);
+  assert.match(f.messages[0], /魔化皮　1金 84銀 0銅 ×1，已到價.*限價內可買 3\/4，小計 5金 54銀 0銅/u);
+  assert.ok(f.messages[0].length <= 2000);
+  await f.call('hourly');
+  depth[13512] = [[105001, 5]];
+  delete depth[12810];
+  await f.call('hourly');
+  assert.match(f.messages[1], /超級能量精煉藥水　.*等價格回落.*限價內可買 0\/2/u);
+  assert.match(f.messages[1], /魔化皮　無掛單.*限價內可買 0\/4/u);
+  assert.deepEqual(f.hourly.map(([action]) => action), ['post', 'edit']);
+  depth[12810] = null;
+  assert.match((await f.call('hourly-preview')).content, /魔化皮　價階無法判讀.*需 4 件/u);
+  market.updatedAt = '2026-12-02T07:00:00+08:00';
+  assert.doesNotMatch((await f.call('hourly-preview')).content, /已到價|限價內可買/u);
+});
+
 test('整點報告追蹤聖劍成品低於 500 金、原始黑鑽石不超過 20 金，設計圖和普通黑鑽石不算', async t => {
   const f = dailyFixture(t);
   f.setInput(null);

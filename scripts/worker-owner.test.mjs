@@ -8,6 +8,8 @@ import { OWNER_KEY, mcpAccess, mergeOwnerSnapshot, priceSources, validOwnerSnaps
 const now = Date.parse('2026-11-24T03:00:00Z'); // 11:00 in Taiwan
 const minutes = count => new Date(now - count * 60_000).toISOString();
 const KEY = 'synthetic-mcp-key';
+const MUSE = 'synthetic-muse-key';
+const GROK = 'synthetic-grok-key';
 const PUSH = 'synthetic-push-token';
 
 const catalog = { fields: ['id', 'name', 'quality', 'vendorSellCopper'],
@@ -58,7 +60,7 @@ function setup(stored = {}) {
 async function call(name, args, { env, options }, owner = true) {
   const request = new Request('https://worker.example/mcp', { method: 'POST',
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
-  const { result, error } = await (await mcpResponse(request, env, { ...options, owner })).json();
+  const { result, error } = await (await mcpResponse(request, env, { ...options, access: owner ? 'owner' : 'public' })).json();
   if (error) return { rpcError: error.code };
   const { text } = result.content[0];
   return result.isError ? { error: text } : JSON.parse(text);
@@ -78,7 +80,44 @@ test('私人 MCP：Bearer 或 /mcp/<key> 才是站主，其他 /mcp 照舊公開
   assert.equal(mcpAccess(new Request('https://worker.example/mcp', { headers: { Authorization: 'Bearer ' } }), {}, '/mcp'), 'public');
 });
 
-test('Reader：公開 /mcp 看不到私人工具，私人網址才列出', async () => {
+test('Reader：Grok 與 Muse 各自使用唯讀 Bearer，獨立撤銷不影響 Gemini', async () => {
+  const { env, snapshots } = setup();
+  env.OWNER_MCP_KEY = KEY;
+  env.MUSE_MCP_KEY = MUSE;
+  env.GROK_MCP_KEY = GROK;
+  env.OWNER_PUSH_TOKEN = PUSH;
+  snapshots[OWNER_KEY].pushedAt = new Date().toISOString();
+  const send = (token, method = 'tools/list', params = {}) => reader.fetch(new Request('https://worker.example/mcp', {
+    method: 'POST', headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  }), env).then(response => response.json());
+  const list = async token => (await send(token)).result.tools;
+  const inventory = { name: 'get_my_inventory', arguments: { item: 2 } };
+  const tools = await list(MUSE);
+  assert.deepEqual(tools.map(t => t.name), [
+    'get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions',
+    'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief',
+  ]);
+  assert.ok(tools.every(t => t.annotations.readOnlyHint === true));
+  assert.equal((await list(PUSH)).length, 5);
+  for (const [binding, token, other] of [['GROK_MCP_KEY', GROK, MUSE], ['MUSE_MCP_KEY', MUSE, GROK]]) {
+    assert.deepEqual(await list(token), tools);
+    const { result } = await send(token, 'tools/call', inventory);
+    assert.equal(JSON.parse(result.content[0].text).source, 'Syndicator');
+    assert.equal((await reader.fetch(new Request(`https://worker.example/mcp/${token}`), env)).status, 404);
+    delete env[binding];
+    assert.equal((await list(token)).length, 5);
+    assert.equal((await send(token, 'tools/call', inventory)).error.code, -32602);
+    assert.equal((await list(other)).length, 8);
+    assert.equal((await list(KEY)).length, 8);
+    env[binding] = token;
+  }
+  delete env.OWNER_MCP_KEY;
+  assert.equal((await list(MUSE)).length, 8);
+  assert.equal((await list(GROK)).length, 8);
+});
+
+test('Reader：公開 /mcp 看不到私人工具，站主網址或 Bearer 才列出', async () => {
   const { env } = setup();
   env.OWNER_MCP_KEY = KEY;
   const list = async path => {
@@ -89,7 +128,7 @@ test('Reader：公開 /mcp 看不到私人工具，私人網址才列出', async
   const open = await list('/mcp');
   assert.deepEqual(open.map(tool => tool.name),
     ['get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions']);
-  assert.equal(open.some(tool => tool.description.includes('私人網址')), false);
+  assert.equal(open.some(tool => tool.description.includes('私人授權')), false);
   const mine = await list(`/mcp/${KEY}`);
   assert.deepEqual(mine.slice(5).map(tool => tool.name), ['get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief']);
   assert.match(mine[0].description, /source/u);
@@ -126,6 +165,11 @@ test('Publisher：OWNER_PUSH_TOKEN 才能讀寫，較舊的部分保留 KV 裡�
 
   assert.equal((await send('PUT', first, null)).status, 401);
   assert.equal((await send('PUT', first, 'other')).status, 401); // the guild publish token is not enough
+  for (const token of [MUSE, GROK]) {
+    assert.equal((await send('PUT', first, token)).status, 401);
+    assert.equal((await send('GET', undefined, token)).status, 401);
+    assert.equal((await send('DELETE', undefined, token)).status, 401);
+  }
   assert.equal((await send('GET', undefined, null)).status, 401);
   assert.equal((await send('GET')).status, 404);
   const stored = await send('PUT', first);

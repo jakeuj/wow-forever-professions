@@ -1,7 +1,7 @@
 import { formatTaipei } from '../data-source.mjs';
 import disenchantCatalog from '../../market/disenchant.json' with { type: 'json' };
 import { rankDisenchants } from '../../market/disenchant.mjs';
-import { money } from '../../market/quotes.mjs';
+import { buyFromDepth, money } from '../../market/quotes.mjs';
 import { addonScanBrief, readOwner } from './owner.mjs';
 import { notificationBrief } from './mcp.mjs';
 import { marketExpiry } from './snapshots.mjs';
@@ -109,7 +109,15 @@ function watchedQuote(watch, snapshot) {
   const [buyout, units] = tiers?.[0] ?? [null, 0];
   const status = !snapshot ? '官方價階待更新' : tiers === null ? '價階無法判讀' : !units ? '無掛單'
     : buyout <= watch.maxCopper ? '已到價' : '等價格回落';
-  return { id: watch.id, name: watch.name, maxCopper: watch.maxCopper, at: snapshot?.updatedAt ?? null, buyout, units, status };
+  const quote = { id: watch.id, name: watch.name, maxCopper: watch.maxCopper, at: snapshot?.updatedAt ?? null, buyout, units, status };
+  if (Number.isSafeInteger(watch.quantity) && watch.quantity > 0) {
+    // buyFromDepth uses an exclusive upper bound. Watches include the last copper.
+    const fill = buyFromDepth(snapshot, watch.id, watch.quantity, watch.maxCopper + 1);
+    quote.quantity = watch.quantity;
+    quote.available = fill.unknown ? null : fill.bought;
+    quote.cost = fill.unknown ? null : fill.spent;
+  }
+  return quote;
 }
 
 function watchedQuotes(config, snapshot) {
@@ -125,7 +133,10 @@ const watchKey = quote => 'price-watch/' + quote.id;
 
 function watchedPriceLine(quote) {
   const listing = quote.units ? price(quote.buyout) + ' ×' + quote.units + '，' : '';
-  return quote.name + '　' + listing + quote.status + '（上限 ' + price(quote.maxCopper) + '）';
+  const line = quote.name + '　' + listing + quote.status + '（上限 ' + price(quote.maxCopper) + '）';
+  if (!quote.quantity) return line;
+  if (quote.available === null) return line + '｜需 ' + quote.quantity + ' 件';
+  return line + `｜限價內可買 ${quote.available}/${quote.quantity}` + (quote.available ? '，小計 ' + price(quote.cost) : '');
 }
 
 function appendMatches(lines, entries, maxChars, maxRows = entries.length) {
@@ -382,6 +393,7 @@ export class DiscordAlerts {
       }
       state.hourly = { messageId, result, at: new Date(now).toISOString(), snapshotAt: snapshot?.updatedAt ?? null,
         inventoryAt: input?.brief.inventoryAt ?? null, ...(gameScan ? { gameScanAt: gameScan.at } : {}) };
+      console.info('Discord hourly delivery', result, state.hourly.snapshotAt);
       await db.put('hourly-content', result === 'sent' ? content : null);
       return save();
     }
