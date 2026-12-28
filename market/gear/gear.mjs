@@ -203,6 +203,7 @@ function showItem() {
   $('limit').value = prefs(id).limit ?? '';
   showHistory(stats.get(id));
   showBudget();
+  $('shield-guide').hidden = id !== 279262;
   const recipe = recipes.get(id);
   $('workbench').hidden = !recipe || !sources.depth;
   const actions = $('item-actions');

@@ -95,6 +95,14 @@
 - **等工匠到齊再放。** 先找有空位的營火或在可紮營處生火。鍛造 300 的玩家在火旁使用主熔爐，技能不足可把成品交給工匠放。放置會消耗一座，附近玩家可共用。營地設施共用 1 小時冷卻，先確認由誰放。已有可用主熔爐或工匠包辦時，免重複買。多把共用同一次架設只算一份。[放置與共用規則](https://www.wow-professions.com/forever/master-forge) · [營火與設施](https://theforeverera.com/zh-tw/camping/)
 - **估價與匯入。** 用[代工材料與分批採買](auction-market.md#代工材料與分批採買)的六項範例，按已備材料與工匠報價調整。玩家明確要求完整清單時保留指定項目，另標實際缺口。
 
+#### 長青盾牌設計圖與鍛造專精
+
+2026-12-28 核對台服永恆。問「需要護甲大師嗎」時，先答**鍛造 300，不限專精**。護甲鍛造師與鑄劍大師都能學。想自己做聖劍和長青盾牌，選鑄劍大師可兼顧兩件，還要分別學會兩張設計圖。[聖騎士 BiS 攻略](https://jakeuj.com/wow-forever-professions/guides/paladin/bis/#evergreen-shield)
+
+- **學配方。** [設計圖：長青盾牌](https://www.wowhead.com/forever/item=279311/plans-evergreen-shield) `279311` 拾取後綁定。請用要學配方的角色打團本小怪。[地深獸穴（10 人）](https://wowfdb.com/zones/barrow-deeps/loot/)的深疤蠻卒、荒棄哨兵，以及[海加爾山之巔（20 人）](https://wowfdb.com/zones/hyjal-summit/loot/)的[老霜刃豹](https://www.wowhead.com/forever/npc=260787/elder-frostsaber)都有隨機掉落紀錄。避免用單一小怪的小樣本推算整團掉率。
+- **製作。** 台服 Battle.net 物品 `279311` 的 `preview_item` 可核對綁定與鍛造門檻。[配方](https://jakeuj.com/wow-forever-professions/professions/recipes/?recipe=58893) `58893` 每面用延展自然精華 `274030` ×2、軍團鋼錠 `251290` ×1、沉重瑟銀錠 `251291` ×10。另查[製作法術](https://www.wowhead.com/forever/spell=1306536/evergreen-shield) `1306536` 的鐵匠之錘與主熔爐要求。代工先問誰架設，和聖劍共用同一座時只計一次[營地耗材](#聖劍代工與主熔爐)。
+- **只拿成品。** [長青盾牌](https://www.wowhead.com/forever/tw/item=279262) `279262` 裝備後綁定，60 級可用，不占工匠級別。買家不必打團或學鍛造。可[查價與試算](https://jakeuj.com/wow-forever-professions/market/gear/?item=279262)或[找公會工匠](https://jakeuj.com/wow-forever-professions/professions/artisans/?q=長青盾牌)。只把可交易的成品或材料列入 AH 購物清單，排除拾取綁定的圖紙。
+
 #### 武器圖紙價格
 
 1. 核對圖紙 ID 與綁定。查[大師圖紙價格](../../../../professions/weaponsmithing/index.html#weapon-plan-prices)與[共通武器成本表](../../../../professions/weaponsmithing/index.html#weapon-costs)。例如聖劍圖紙是 `22389`，成品是 `22383`。腐蝕圖紙可交易，成品拾取後綁定。
@@ -146,7 +154,7 @@
 依客戶端屬性整理；套裝與取得方式見上兩節。括號裡是學設計圖需要的[專精](#專精)，一個角色只能走一條。
 
 - **懲戒**：堅實頭盔、勇士腿鎧（力量、爆擊或命中加法傷）、獅心頭盔與泰坦護腿（護甲鍛造師）、奧金斧（鑄斧大師）、樹林防衛者斧頭（物品等級 65）、祝福鎧甲套裝、正義戰裝。
-- **神聖**：聖劍（鑄劍大師；治療與法傷 +94）、救贖胸甲、殉難者腿鎧、長青盾牌（物品等級 65）、正義護甲。
+- **神聖**：聖劍（鑄劍大師；治療與法傷 +94）、救贖胸甲、殉難者腿鎧、[長青盾牌](#長青盾牌設計圖與鍛造專精)（物品等級 65，鍛造 300 不限專精）、正義護甲。
 - **防護**：聖劍（鑄劍大師；法傷仇恨）、魔法瑟銀套裝與要塞護手（護甲鍛造師）、沉重瑟銀護手與貧化瑟銀脛甲（物品等級 65）、充盈瑟銀頭盔（耐力、防禦加法傷；商人貢獻點、拾取後綁定）、正義戰甲。用盾坦副本時再加盾刺。
 - **來源未知**：艾澤源質腿鎧、沉重瑟銀護手、鐵木之刃等物品等級 65 的史詩，都要延展自然精華。
 

@@ -86,3 +86,21 @@ test('坦補共用聖劍，神聖可試算長青盾牌，製造裝都能對到�
   for (const spec of ['prot', 'holy']) assert.equal(gear.filter(item => matchesSpec(item, spec) && item.id === 22383).length, 1);
   assert.deepEqual(gear.filter(item => matchesSpec(item, 'quest')).map(item => item.id), [16722, 16723, 16724]);
 });
+
+test('長青盾牌成品可免打團購買，拾取綁定的設計圖不列入拍賣清單', async () => {
+  const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+  const library = JSON.parse(await read('../crafting-leveling/auto-recipes.json'));
+  const shield = library.professions.blacksmithing.recipes[1306536];
+  assert.equal(shield.product, 279262);
+  assert.equal(shield.formula, 279311);
+  assert.equal(shield.learn, 300);
+  assert.equal(shield.restricted, false);
+  assert.ok(!gear.some(item => item.id === shield.formula));
+  const notes = await read('../notes/endgame/index.html');
+  assert.doesNotMatch(notes, /data-ah="設計圖：長青盾牌"/u);
+  const guide = await read('../guides/paladin/bis/index.html');
+  const row = guide.split('<li data-pre>').slice(1).map(part => part.split('</li>')[0])
+    .find(part => part.includes('item=' + shield.product + '"'));
+  assert.match(row, /href="#evergreen-shield"/u);
+  assert.match(guide, /id="evergreen-shield"[\s\S]*?item=279311"/u);
+});

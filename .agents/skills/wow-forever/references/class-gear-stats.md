@@ -107,7 +107,8 @@
 
 [免打 T1 清單](https://jakeuj.com/wow-forever-professions/guides/paladin/bis/?pre=1#gear)共 7 件。問「直接取得」時先分清楚能交易、要解任務、要刷地城。問個人缺件再查實穿、[庫存](syndicator-inventory.md)和已完成任務。綠勾代表實穿，未勾不代表銀行沒有。
 
-- **可交易 3 件。** 防護 59 級聖劍、60 級熱情聖契，神聖 60 級長青盾牌。可直接開[三件行情與代工試算](https://jakeuj.com/wow-forever-professions/market/gear/?items=22383.23203.279262)。[長青盾牌](https://www.wowhead.com/forever/tw/spell=1306536)雖需延展自然精華 2、軍團鋼錠 1、沉重瑟銀錠 10，材料和成品都可交易。這三件都不占工匠級別。
+- **可交易 3 件。** 防護 59 級聖劍、60 級熱情聖契，神聖 60 級長青盾牌。可直接開[三件行情與代工試算](https://jakeuj.com/wow-forever-professions/market/gear/?items=22383.23203.279262)。這三件都不占工匠級別。
+- **長青盾牌。** 材料和成品可交易，免打團可買成品或請人代工。自己學要進地深獸穴或海加爾山之巔拿拾取綁定的設計圖。鍛造 300 不限專精，鑄劍大師也能製作。材料與主熔爐見[長青盾牌設計圖與鍛造專精](endgame-crafting.md#長青盾牌設計圖與鍛造專精)。
 - **防護任務。** 淒涼之地半人馬賤民給[《賤民的指引》](https://www.wowhead.com/forever/tw/quest=7067)。瑪拉頓收五位可汗的寶石，回報得天選者印記。
 - **神聖地城與任務。** 黑石深淵弗萊拉斯大使掉博學墜飾。黑下[高圖斯的命令](https://www.wowhead.com/forever/tw/quest=4903)後找伊崔格與索爾，黑上打雷德‧黑手，交[《為部落而戰！》](https://www.wowhead.com/forever/tw/quest=4974)在比斯巨獸之眼、暴君印記、黑手飾物中選一。黑上通常組 10 人，若玩家只接受五人本請另列。任務已交時不能單憑完成紀錄推定獎勵。經濟聖契到藏寶海灣找皮克斯‧希吉克斯（28.4，75.8）用 50 枚真幣換。
 - **仍需打團。** [看守者崇拜](https://www.wowhead.com/forever/guide/reputation/the-watchers-quests-quartermaster-rewards)戒指需要打地深累積聲望。製造的同名 T1 是低裝等替代品，不能當作已取得團本版。地深的隱藏首領[奧里諾斯](https://www.wowhead.com/forever/guide/quel-shalla-secret-walkthrough)需打倒宋雅‧暗聖再復活她，兩套共 5 件出自此王。

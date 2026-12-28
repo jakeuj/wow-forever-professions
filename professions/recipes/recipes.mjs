@@ -59,6 +59,11 @@ function renderEstimate(recipe, quantity, inventory, service, box) {
 function showRecipe(recipe) {
   const details = element('article');
   details.append(element('h2', recipe.name));
+  if (recipe.product?.id === 279262) {
+    const note = element('p', '鍛造 300，不限專精。設計圖拾取後綁定，製作時需要主熔爐與鐵匠之錘。');
+    note.append(link('查看長青盾牌設計圖掉落與代工方式', '../../guides/paladin/bis/#evergreen-shield'));
+    details.append(note);
+  }
   const range = rangeText(recipe);
   if (range) details.append(element('p', `每次製作 ${range} 件。估價按每次 ${recipe.units} 件計算。`));
   const controls = element('form');
