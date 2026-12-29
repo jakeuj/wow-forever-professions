@@ -209,6 +209,29 @@ test('快照驗證與合併：缺的部分不蓋掉已存的', () => {
   assert.deepEqual(kept.gear, { at: snapshot.gear.at, from: 'stored' });
 });
 
+test('同一角色的裝備比較優先看角色存檔，避免新掛價帶回舊等級', () => {
+  const current = owner();
+  const other = owner({ savedAt: minutes(300) });
+  other.gear.specs.ret.level = other.syndicator.characters[0].level = 38;
+  other.gear.at = other.gear.specs.ret.listings.at = minutes(1);
+
+  const { merged, kept } = mergeOwnerSnapshot(current, other);
+  assert.equal(merged.gear, current.gear);
+  assert.equal(kept.gear.from, 'stored');
+  assert.equal(mergeOwnerSnapshot(other, current).merged.gear, current.gear);
+
+  // 同一份存檔重算時，仍採用較新的行情。
+  const repriced = owner();
+  repriced.gear.specs.ret.listings.at = minutes(15); // 兩份行情都比存檔早，gear.at 相同
+  assert.equal(mergeOwnerSnapshot(current, repriced).merged.gear, repriced.gear);
+  assert.equal(mergeOwnerSnapshot(repriced, current).merged.gear, repriced.gear);
+
+  // 舊格式缺角色時間時，沿用 gear.at。
+  delete other.gear.specs.ret.characterData;
+  assert.equal(mergeOwnerSnapshot(current, other).merged.gear, other.gear);
+  assert.equal(mergeOwnerSnapshot(other, current).merged.gear, other.gear);
+});
+
 test('價格來源：同一次造訪 DF 價階優先，拍賣小幫手補 DF 沒讀到的，三小時外不採用', () => {
   const sources = priceSources(market(), owner(), now);
   assert.deepEqual(sources.map(source => [source.kind, source.usable]), [['scan', true], ['auctionator', true], ['api', true]]);
@@ -334,6 +357,18 @@ test('get_gear_upgrades：官方 API 較新時逐項附目前官方價', async (
   assert.equal(plain.specs[0].slots.length, 2);
   assert.match((await call('get_gear_upgrades', { spec: 'holy' }, current)).error, /ret/u);
   assert.match((await call('get_gear_upgrades', {}, setup({ [OWNER_KEY]: { ...owner(), gear: null } }))).error, /owner_sync/u);
+});
+
+test('升級後只同步了庫存時，私人查詢不採用舊等級的裝備評分', async () => {
+  const snapshot = owner();
+  snapshot.syndicator.at = minutes(1);
+  snapshot.syndicator.characters[0].level = 42;
+  const ctx = setup({ [OWNER_KEY]: snapshot });
+  const gear = await call('get_gear_upgrades', { spec: 'ret' }, ctx);
+  assert.match(gear.error, /42 級.*41 級.*owner_sync/u);
+  const brief = await call('get_my_ah_brief', { category: '裝備' }, ctx);
+  assert.equal(brief.level, 42);
+  assert.equal([...brief.buy, ...brief.watch].some(item => item.id === 5), false);
 });
 
 test('比裝和練功快訊都帶出同一份本機評分來源，舊快照仍能查詢', async () => {

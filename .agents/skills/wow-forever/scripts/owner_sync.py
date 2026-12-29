@@ -20,7 +20,7 @@ What goes up, as one JSON of a few hundred KB, each part with its own save time:
   and mail, and where each tradable stack sits (places: bags, bank body, Nth bank bag, mail with
   its expiry, own auction listings).
 - gear: auction_gear.py's upgrades for the main character (API 角色 slug in local.md), for each
-  spec of its class, from the scan above and Syndicator.
+  spec of its class, from Syndicator and the auction API or Auctionator scan.
 The Publisher keeps a stored part when the pushed one is older, so pushing from a computer whose
 saves are older does not undo a newer push. The Worker drops the whole snapshot 30 days after
 the last push; `--delete` removes it now.
@@ -319,17 +319,16 @@ def shared_listings(notes):
     return fetch
 
 
-def gear_section(root, slug, cache, notes, workers=4, now=None, known=()):
-    """Upgrades for each spec of the main character's class, as auction_gear's auto mode: the
-    character from Syndicator, listings from the newer of the local scan and the auction API, and
-    random-stat gear from the API, since a scan cannot tell which suffix is still listed."""
+def gear_section(root, slug, cache, notes, workers=4, now=None, known=(), source="auto"):
+    """Compare Syndicator gear against the latest listings for each spec. Use the auction API
+    alone if the local scan was unavailable, otherwise let auction_gear choose the newer source."""
     specs = {}
     listings = shared_listings(notes)
     from leveling_route import recipe_library
     craftable = {r["product"]: r for r in (recipe_library("blacksmithing") or {}).values()
                  if r.get("product") and r.get("battle_net_recipe_id") in known and r.get("reagents")}
     for key in ag.SPECS:
-        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source="auto",
+        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source=source,
                                   character_source="local", root=str(root), cache=cache, workers=workers,
                                   api_listings=listings, craftable=craftable)
         try:
@@ -402,10 +401,12 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=Fal
         except (OSError, ValueError, TypeError, KeyError) as error:
             notes.append(f"鍛造路線：{type(error).__name__} {error}")
     snapshot["gear"] = None
-    if gear and slug and snapshot["auctionator"] and snapshot["syndicator"]:
+    if gear and slug and snapshot["syndicator"]:
         cache = cache or Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip"
         book = (snapshot.get("professions") or {}).get("skills", {}).get("164", {})
-        part("gear", lambda: gear_section(root, slug, cache, notes, known=book.get("known", [])))
+        # Avoid parsing a failed Auctionator save again inside analyze().
+        source = "auto" if snapshot["auctionator"] else "api"
+        part("gear", lambda: gear_section(root, slug, cache, notes, known=book.get("known", []), source=source))
     return snapshot, notes
 
 
@@ -426,7 +427,9 @@ def describe(snapshot):
         lines.append(f"Syndicator {taipei(s['at'])}：{len(s['characters'])} 個角色")
     if s := snapshot.get("gear"):
         levels = {spec["level"] for spec in s["specs"].values()}
-        lines.append(f"裝備升級：{'、'.join(s['specs'])}（{'、'.join(map(str, sorted(levels)))} 級）")
+        times = {(spec.get("characterData") or {}).get("at") for spec in s["specs"].values()}
+        saved = "、".join(taipei(at) for at in sorted(filter(None, times))) or "時間不明"
+        lines.append(f"裝備升級：{'、'.join(s['specs'])}（{'、'.join(map(str, sorted(levels)))} 級，角色資料 {saved}）")
     return lines
 
 

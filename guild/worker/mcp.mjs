@@ -543,12 +543,20 @@ async function getGearUpgrades(ctx, args) {
   if (args.spec !== undefined && args.spec !== null && !names.includes(args.spec)) {
     throw new ToolError(`spec 必須是 ${names.join('、')} 其中一個。`);
   }
+  const selected = args.spec ? [args.spec] : names;
+  const level = ownCharacter(await readOwnerOnce(ctx), gear.character)?.level;
+  for (const name of selected) {
+    const analyzed = gear.specs[name].level;
+    if (Number.isInteger(level) && Number.isInteger(analyzed) && level > analyzed) {
+      throw new ToolError(`Syndicator 存檔為 ${level} 級，${name} 裝備分析仍為 ${analyzed} 級。請用最新存檔執行 owner_sync.py 重算。`);
+    }
+  }
   const slot = textArg(args.slot, 'slot', 10);
   const [market, catalog] = await Promise.all([
     readMarket(ctx).catch(() => null),
     cachedJson(ctx, ctx.marketUrl, CATALOG_TTL, prepareCatalog).catch(() => null),
   ]);
-  const specs = (args.spec ? [args.spec] : names).map(name => {
+  const specs = selected.map(name => {
     const plan = gear.specs[name];
     const listedAt = plan.listings?.at;
     const recheck = market && Date.parse(market.updatedAt) > Date.parse(listedAt);

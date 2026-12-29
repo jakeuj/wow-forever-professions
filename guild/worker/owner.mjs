@@ -84,8 +84,23 @@ export function validOwnerSnapshot(snapshot, now = Date.now()) {
     && OWNER_SECTIONS.every(name => validSection(name, snapshot[name], now));
 }
 
-// A push replaces a section only when its save is newer, so a computer with older saves
-// (or without the game) cannot wipe what another one sent.
+function isOlderSection(name, old, fresh) {
+  if (name === 'gear' && old.character && old.character === fresh.character) {
+    // All specs use the same save and listings. gear.at is the later of the two,
+    // so a fresh auction API response alone could otherwise roll back the character.
+    const previous = Object.values(old.specs ?? {})[0];
+    const incoming = Object.values(fresh.specs ?? {})[0];
+    for (const source of ['characterData', 'listings']) {
+      const before = stamp(previous?.[source]?.at);
+      const after = stamp(incoming?.[source]?.at);
+      if (!Number.isFinite(before) || !Number.isFinite(after)) break;
+      if (before !== after) return before > after;
+    }
+  }
+  return stamp(old.at) > stamp(fresh.at);
+}
+
+// A computer with older saves (or without the game) cannot wipe what another one sent.
 export function mergeOwnerSnapshot(previous, next) {
   const merged = { schema: 1, pushedAt: next.pushedAt };
   const kept = {};
@@ -96,7 +111,7 @@ export function mergeOwnerSnapshot(previous, next) {
       && stamp(old.savedAt) > stamp(fresh.savedAt);
     const sameScanPreferAddon = name === 'scan' && old?.origin === 'forever-ah'
       && fresh && fresh.origin !== 'forever-ah' && old.at === fresh.at;
-    const keepOld = old && (!fresh || stamp(old.at) > stamp(fresh.at) || sameScanOlderSave || sameScanPreferAddon);
+    const keepOld = old && (!fresh || isOlderSection(name, old, fresh) || sameScanOlderSave || sameScanPreferAddon);
     merged[name] = keepOld ? old : fresh;
     kept[name] = merged[name] ? { at: merged[name].at, from: keepOld ? 'stored' : 'push' } : null;
   }

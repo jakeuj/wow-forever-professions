@@ -188,6 +188,25 @@ class GearTest(unittest.TestCase):
                    "later": []}],
     }
 
+    def test_gear_uses_official_prices_if_auctionator_is_unreadable_or_missing(self):
+        def analyze(args):
+            self.assertEqual((args.source, args.character_source), ("api", "local"))
+            return dict(self.RESULT, listing_source={"kind": "api", "at": SCAN.timestamp()})
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sync.ag, "analyze", side_effect=analyze):
+            root, saved = make_root(tmp)
+            for broken in (True, False):
+                with self.subTest(broken=broken):
+                    if broken:
+                        (saved / "Auctionator.lua").write_text("AUCTIONATOR_SAVEDVARS = {", encoding="utf-8")
+                    else:
+                        (saved / "Auctionator.lua").unlink()
+                    snapshot, notes = sync.build_snapshot(root, slug="測試-角色")
+                    self.assertEqual(any(note.startswith("auctionator：") for note in notes), broken)
+                    self.assertIsNone(snapshot["auctionator"])
+                    plan = snapshot["gear"]["specs"]["ret"]
+                    self.assertEqual((plan["level"], plan["listings"]["kind"]), (40, "api"))
+
     def test_compact_result_and_skipped_specs(self):
         def analyze(args):
             self.assertEqual((args.source, args.character_source, args.character), ("auto", "local", "測試-角色"))

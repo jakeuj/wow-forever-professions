@@ -21,7 +21,9 @@
 | `syndicator` | Syndicator 所有角色：等級（身上裝備連結）、金錢、身上、背包、銀行（`bankTabs` 併入）、信箱。`places` 依物品 ID 列可交易的那幾疊在哪：`bags`、`bank`（銀行本體）、`bankBag1`…（第 N 個銀行背包）、`mail`（附信件到期的 Unix 秒）、`auctions`（自己的拍賣掛單） | `Syndicator.lua` 存檔時間 |
 | `gear` | `auction_gear.analyze()` 對主角色（local.md 的 API 角色 slug）該職業每個專精的結果：角色用 Syndicator，掛單照 `auto` 取本機掃描與拍賣 API 較新的一份。掃描較新時，隨機屬性裝備能從掃描確認哪些後綴仍在架上的就用掃描，其餘改取 API（詞綴分得出來），`listings.label` 寫出各幾種。拍賣 API 只抓一次；抓不到時沿用掃描，`listings.label` 註明詞綴可能已賣掉。每件附 `search`，是拍賣場要搜的原名 | 掛單與角色兩者較新的時間 |
 
-Publisher 逐部分比時間，推來的比 KV 裡舊就保留舊的，所以家裡電腦的舊存檔不會蓋掉公司剛推的。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子；回答小號的庫存時一併說明。
+Publisher 逐部分比較時間，保留較新的資料。同一角色的裝備分析先比 `characterData.at`，角色存檔相同才比 `listings.at`，避免另一台電腦用新掛價重算時帶回舊等級。舊格式缺少來源時間時沿用 `gear.at`。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子，回答小號的庫存時一併說明。
+
+拍賣小幫手存檔缺少或無法讀取時，同步程式會用官方拍賣 API 搭配 Syndicator 重算裝備。若只更新了庫存，`get_gear_upgrades` 在存檔等級高於分析等級時會提示重算，練功快訊也會略過等級不符的裝備評分。用 `owner_sync.py status` 核對「裝備升級」的角色資料時間，再用有最新存檔的電腦執行 `owner_sync.py`。
 
 ### Windows 用 Wrangler 備援
 

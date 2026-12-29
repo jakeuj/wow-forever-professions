@@ -73,7 +73,7 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
   const compareAt = new Map(favorites.filter(f => !f.suffix && !f.petSpeciesID).map(f => [f.id, f]));
   const starred = new Set(favorites.filter(f => !f.suffix && !f.petSpeciesID).map(f => f.id));
   const spec = part('gear')?.specs?.ret;
-  const entries = [...guide, ...gearEntries(spec, level, completed)];
+  const entries = [...guide, ...(spec?.level === level ? gearEntries(spec, level, completed) : [])];
   for (const [id, name, req, dps] of weapons) {
     if (req > level + 3 || req < level - 5 || entries.some(e => e.id === id)) continue;
     entries.push({ id, name, category: '裝備', level: req, target: 1, purpose: '雙手武器，每秒傷害 ' + dps,
