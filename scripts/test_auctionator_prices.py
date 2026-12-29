@@ -1,3 +1,4 @@
+import datetime
 import sys
 import tempfile
 import unittest
@@ -5,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/wow-forever/scripts"))
-from auctionator_prices import SAME_VISIT, horde_full_scan, last_full_scan, load_price_db, scan_levels  # noqa: E402
+from auctionator_prices import (DAY0, SAME_VISIT, horde_full_scan, last_full_scan, load_price_db,  # noqa: E402
+                                scan_day, scan_levels)
 
 # One-entry CBOR maps: {"x": 1} and {"y": 2}.
 CHUNKED = (
@@ -59,6 +61,17 @@ def handbook(stamp):
 
 
 class ScanTimeTest(unittest.TestCase):
+    def test_scan_after_midnight_is_filed_under_the_day_the_game_loaded(self):
+        started = datetime.datetime(2026, 12, 30, 0, 4).timestamp()
+        today = (datetime.date(2026, 12, 30) - DAY0).days
+        scan = {str(i): {"m": 5, "a": {str(today - 1): 1}} for i in range(100)}
+        self.assertEqual(scan_day(scan, started), today - 1)
+        searched = {**scan, "0": {"m": 4, "a": {str(today - 1): 1, str(today): 1}}}
+        self.assertEqual(scan_day(searched, started), today - 1)
+        rescanned = {i: {"m": 5, "a": {str(today): 1}} for i in scan}
+        self.assertEqual(scan_day(rescanned, started), today)
+        self.assertEqual(scan_day({}, started), today)
+
     def saves(self, tmp, auctionator, prof=None):
         path = Path(tmp, "Auctionator.lua")
         path.write_text(auctionator, encoding="latin-1")

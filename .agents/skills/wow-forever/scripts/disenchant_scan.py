@@ -31,7 +31,7 @@ def scan_snapshot(root):
     started = ap.full_scan_started(path)
     if started and abs(started - stamp) <= ap.SAME_VISIT:
         database = ap.load_price_db(path).get("PvP Horde", {})
-        day = (datetime.fromtimestamp(started, updated.tzinfo).date() - ap.DAY0).days
+        day = ap.scan_day(database, started)
         for item_id in unread:
             row = rows[item_id]
             if not row.get("ref") or (row.get("q") or 0) <= 0:

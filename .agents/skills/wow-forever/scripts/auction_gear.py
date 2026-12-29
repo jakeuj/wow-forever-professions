@@ -283,6 +283,25 @@ def effect_score(item, weights):
     return sum(weights.get(k, 0) * v for k, v in item.get("effect_stats", {}).items())
 
 
+def speed_score(speed, weights):
+    """Weights.lua SpeedScore: along the curve on the weapon's side of the reference speed, else linear."""
+    if not speed or "SPEED_REF" not in weights:
+        return 0
+    off = speed - weights["SPEED_REF"]
+    curve = [weights.get(f"SPEED_{'FAST' if off < 0 else 'SLOW'}_{point}") for point in "ABC"]
+    if curve[0] is None:
+        return off * 10 * weights.get("SPEED", 0)
+    at, value, slope = 0, 0, 0
+    for step, target in enumerate(curve, 1):
+        if target is None:
+            break
+        slope = (target - value) / 0.4
+        if abs(off) <= step * 0.4:
+            break
+        at, value = step * 0.4, target
+    return value + slope * (abs(off) - at)
+
+
 def score(item, weights, slot):
     stats = dict(item["stats"], ARMOR=item["armor"])
     if "BARMOR" not in weights:
@@ -294,10 +313,7 @@ def score(item, weights, slot):
     total = sum(weights.get(k, 0) * v * mult.get(k, 1) for k, v in stats.items())
     total += effect_score(item, weights)
     if slot in WEAPON and item.get("dps"):
-        weapon = weights.get("DPS", 0) * item["dps"]
-        if item.get("speed") and weights.get("SPEED"):
-            weapon += (item["speed"] - weights["SPEED_REF"]) * 10 * weights["SPEED"]
-        total += max(0, weapon)
+        total += max(0, weights.get("DPS", 0) * item["dps"] + speed_score(item.get("speed"), weights))
     return round(total, 2)
 
 
@@ -400,7 +416,7 @@ def scan_listings(prices, stamp, suffixes, present=None):
     "gr:<item>:<suffix>" keys next to the plain item key, which then lumps every suffix together
     and is dropped.
     """
-    day = (datetime.datetime.fromtimestamp(stamp).date() - ap.DAY0).days
+    day = ap.scan_day(prices, stamp)
     out, randoms = {}, set()
     for key, rec in prices.items():
         if not isinstance(rec, dict) or not rec.get("m"):
@@ -436,7 +452,7 @@ def confirmed_randoms(prices, stamp, suffixes, present):
     """
     if not present:
         return {}
-    day = str((datetime.datetime.fromtimestamp(stamp).date() - ap.DAY0).days)
+    day = str(ap.scan_day(prices, stamp))
     lowest = {int(k): rec.get("m") for k, rec in prices.items() if str(k).isdigit() and isinstance(rec, dict)}
     seen = {}
     for key, rec in prices.items():

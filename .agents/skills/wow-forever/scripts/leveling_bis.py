@@ -17,6 +17,9 @@ STATS = {
     "splpwr": "SP", "spldmg": "DMG", "splheal": "HEAL", "holsplpwr": "HOLY",
     "firsplpwr": "FIRE", "shasplpwr": "SHADOW", "manargn": "MP5", "splpen": "PEN",
     "wpndmg": "WEAPON_DAMAGE",
+    # What a weapon scores 0.4, 0.8 and 1.2 s off the reference speed, in place of SPEED (level 60).
+    "speedFastA": "SPEED_FAST_A", "speedFastB": "SPEED_FAST_B", "speedFastC": "SPEED_FAST_C",
+    "speedSlowA": "SPEED_SLOW_A", "speedSlowB": "SPEED_SLOW_B", "speedSlowC": "SPEED_SLOW_C",
 }
 
 

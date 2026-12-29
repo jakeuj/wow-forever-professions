@@ -10,6 +10,7 @@ from wowamobi.com's market list. Read-only: never writes into the game folder.
 """
 
 import argparse
+from collections import Counter
 import datetime
 import html
 import json
@@ -308,6 +309,19 @@ def full_scan_started(path):
     """When the newest full scan of any mode started (Unix seconds), or None."""
     scan = last_full_scan(path)
     return scan[0] if scan else None
+
+
+def scan_day(prices, started):
+    """The day number `prices` files the full scan begun at `started` under.
+
+    Auctionator works the day out once, when it loads (daysSinceZero in Database/Mixin.lua), so a
+    scan after midnight without a /reload goes under the day before. Searching adds a few items to a
+    newer day, so this is the newest day holding at least a quarter of the fullest day's items."""
+    latest = (datetime.date.fromtimestamp(started) - DAY0).days
+    items = Counter(day for rec in prices.values() if isinstance(rec, dict)
+                    for day in {int(d) for key in "alh" for d in (rec.get(key) or {})} if day <= latest)
+    fullest = max(items.values(), default=0)
+    return max((day for day, n in items.items() if n * 4 >= fullest), default=latest)
 
 
 def horde_full_scan(path, same_visit=False, with_ref=False):

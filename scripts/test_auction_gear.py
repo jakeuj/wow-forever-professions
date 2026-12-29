@@ -13,7 +13,7 @@ import auctionator_prices as ap  # noqa: E402
 import auction_gear as gear  # noqa: E402
 import leveling_bis  # noqa: E402
 from auction_gear import (RET_LEVELING, SPECS, api_listings, character_weights, compare_equipped,  # noqa: E402
-                          confirmed_randoms, link_info, parse_tooltip, pick, ret_weights, scan_listings,
+                          confirmed_randoms, link_info, parse_tooltip, pick, ret_weights, scan_listings, speed_score,
                           score, spec_weights, tooltip_gear)
 from gear_vendor_prices import gear_cost, tooltip_vendor_sell  # noqa: E402
 
@@ -116,6 +116,13 @@ class TooltipTest(unittest.TestCase):
         self.assertEqual(score(item, weights, "Two-Hand"), 394.6)
         self.assertEqual(score(item, weights, "Back"), 0)
         self.assertEqual(score(parse_tooltip(SHIELD), {"BLOCKV": 2}, "Shield"), 42)
+
+    def test_level_60_weapon_speed_follows_the_addon_curve(self):
+        weights = {"SPEED": -14.05, "SPEED_REF": 1.8, "SPEED_FAST_A": 73.99, "SPEED_FAST_B": 207.7,
+                   "SPEED_SLOW_A": -38.42, "SPEED_SLOW_B": -63.69, "SPEED_SLOW_C": -78.59}
+        for speed, expected in ((1.8, 0), (2.2, -38.42), (2.4, -51.055), (2.6, -63.69), (3.4, -93.49), (1.6, 36.995)):
+            self.assertAlmostEqual(speed_score(speed, weights), expected, places=2, msg=str(speed))
+        self.assertAlmostEqual(speed_score(2.4, {"SPEED": 5, "SPEED_REF": 2.2}), 10)
 
     def test_split_healing_and_bonus_armor_do_not_double_count(self):
         item = parse_tooltip({"tooltip": "31護甲<br>+50 點護甲<br>裝備：治療效果提高最多13點，法術傷害提高最多5點。"})

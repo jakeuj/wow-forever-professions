@@ -262,6 +262,7 @@ python3 '<skill-dir>/scripts/auctionator_prices.py' --from-html speculation/inde
 
 - 資料庫依伺服器規則與角色陣營分組（357 版起亞服 PvP 部落是 `PvP Horde`，347 版是 `PvP`），**不分哪間拍賣場**；主城掃描的是部落拍賣場，在中立拍賣場掃描會混進同一份。請站主固定在主城掃，或說明在哪裡掃的。
 - 每件物品只有最近一次最低價 `m`、每日最低與最高的低價 `l`／`h`，和當天看到的最多件數 `a`；日期從 2020-01-01 起算，物品本身不記時間；同一天掃兩次時，`m` 留的是最後看到的價格，看不出下午是不是已經賣掉，不能堆疊的物品改用官方每小時資料判斷現在有沒有貨。整份掃描的時間在 `AUCTIONATOR_SAVEDVARS` 的 `TimeOfLastReplicateScan`（複製模式；舊版拍賣場是 `TimeOfLastGetAllScan`）或 `TimeOfLastBrowseScan`（摘要模式），是**開始**完整掃描的 Unix 秒，腳本取最新的一個並標出模式；之後在拍賣場搜尋過的物品也會更新價格，直到存檔。
+- 插件只在載入時算一次日期。跨過午夜沒 `/reload` 就掃描，價格會記在前一天。腳本要找某次掃描的物品時，用 `auctionator_prices.scan_day(prices, started)` 取日期，別拿掃描時刻換算。2026-12-30 00:04 的掃描曾因此讀成 0 筆掛單。
 - 完整價階中的缺貨及摘要的最低價，依[逐項核對掛單](#逐項核對掛單)判讀。
 - 檔案中目前伺服器的資料是 CBOR 壓縮字串，字串欄位是位元組字串；版面改變時腳本會報錯，再對照插件 `Source/Variables/Main.lua` 與 `Source/Database/Mixin.lua` 修正。
 - 插件「購物」分頁的「匯出結果」只匯出當次搜尋結果的 CSV，不含整個資料庫。

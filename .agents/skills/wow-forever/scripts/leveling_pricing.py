@@ -181,7 +181,7 @@ def listed_in_scan(items, scan_started):
         if days:
             seen[key] = (int(m.group(1)), max(days), rec)
     if scan_started:
-        since = (datetime.date.fromtimestamp(scan_started) - ap.DAY0).days
+        since = ap.scan_day(items, scan_started)
     else:
         since = max((day for _, day, _ in seen.values()), default=0)
     prices, dropped = {}, 0

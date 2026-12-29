@@ -179,7 +179,7 @@ def auctionator_section(save, suffixes):
     except (OSError, ValueError, IndexError):
         snapshot = None
     present = {int(i): row.get("q") for i, row in snapshot[1].items()} if snapshot else None
-    day = (datetime.datetime.fromtimestamp(at).date() - ap.DAY0).days
+    day = ap.scan_day(prices, at)
     items, random = {}, {}
     for key, rec in prices.items():
         if not isinstance(rec, dict) or not isinstance(rec.get("m"), (int, float)) or rec["m"] <= 0:
