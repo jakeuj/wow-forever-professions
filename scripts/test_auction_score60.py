@@ -70,6 +70,29 @@ class Score60Test(unittest.TestCase):
         self.assertEqual(self.contents(), self.old)
         self.assertEqual(len(list(self.backups.iterdir())), 2)
 
+    def test_earlier_patch_is_updated_or_restored(self):
+        self.fixture()
+        # Judge.lua as the first release left it: patched, but with another value.
+        earlier = {**self.new, "Judge.lua": self.new["Judge.lua"].replace(b"60", b"50")}
+        digest = hashlib.sha256(score.normalized(earlier["Judge.lua"])).hexdigest()
+        self.enterContext(patch.object(score, "EARLIER", digest))
+        self.enterContext(patch.object(score, "EARLIER_EDITS", ((b"value = 50", b"value = 60"),)))
+        for action, expected in (("apply", self.new), ("restore", self.old)):
+            with self.subTest(action=action):
+                for name, raw in earlier.items():
+                    (self.folder / name).write_bytes(raw)
+                score.run("check", self.root)
+                self.assertEqual(self.contents(), earlier)
+                score.run(action, self.root)
+                self.assertEqual(self.contents(), expected)
+        for backup in self.backups.iterdir():
+            self.assertEqual({f.name: f.read_bytes() for f in backup.iterdir()}, earlier)
+        # The other three files still have to be patched too.
+        for name, raw in {**self.old, "Judge.lua": earlier["Judge.lua"]}.items():
+            (self.folder / name).write_bytes(raw)
+        with self.assertRaises(ValueError):
+            score.run("apply", self.root)
+
     def test_version_flavor_edits_and_partial_patch(self):
         self.fixture()
         for path, data in (

@@ -2,8 +2,8 @@
 +++ b/Judge.lua
 @@ -33,0 +34,3 @@
 +J.opts.defaultUnder = UNDER_NOW
-+-- Keep the two level ranges independent. The level-60 view starts at 50-60.
-+local sixtyRange = { up = 0, under = 10, defaultUnder = 10 }
++-- Keep the two level ranges independent. The level-60 view starts at 40-60.
++local sixtyRange = { up = 0, under = 20, defaultUnder = 20 }
 @@ -77,2 +80,10 @@
 -    shown.min = math.max(1, shown.level - J.opts.under)
 -    shown.max = math.min(ns.MAX_LEVEL, shown.level + J.opts.up)
