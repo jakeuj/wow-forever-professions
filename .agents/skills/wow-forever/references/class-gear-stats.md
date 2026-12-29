@@ -109,7 +109,7 @@
 
 - **長青盾牌兩套共用。** 插件把 `279262` 歸在團本來源，團本前清單不會列出。防護評分 367.6，高於團本前首選龍人之盾 `12602` 的 314.2。神聖 50.3，也高於神權秘典 `22319` 的 49.1。
 - **先比免費掉落。** 平價裝也要對照五人本。神聖腰的木喉之智只比虔誠腰帶多 8.5 分，厄運之槌的刺藤腰帶 `18327`（63.7）與眼柄腰帶都更高，價差大時先買虔誠腰帶過渡。
-- **重算排名。** 插件更新或角色條件不同時重算。在 repo 外用 Python 的 lupa（`lua51`）依 TOC 順序載入到 `UI.lua` 之前，替 WoW API 補假函式，再呼叫 `Core.lua` 的 `ApplyOverrides`，少了這步會漏算特效與套裝。接著以 `ns.WithPreset(ns.Preset('preraid'), …)` 呼叫 `ns.Rank`，讀各部位的 `all`。持有裝用 `ns.SlotScorer` 計分。`p.level` 填要比較的等級。結果先和插件畫面核對，60 級另對上表。整套規劃要帶命中天賦，否則防護會多選命中裝。設 `p.alt = ns.INSPECTED`，`WithPreset` 的第二個參數傳 `{ talentRanks = { [20189] = 3, [20096] = 5 }, talentClass = "PALADIN" }`，各部位用 `ns.SlotPick` 讀選中的裝備。
+- **重算排名。** 插件更新或角色條件不同時重算。在 repo 外用 Python 的 lupa（`lua51`）依 TOC 順序載入到 `UI.lua` 之前，替 WoW API 補假函式，再呼叫 `Core.lua` 的 `ApplyOverrides`，少了這步會漏算特效與套裝。接著以 `ns.WithPreset(ns.Preset('preraid'), …)` 呼叫 `ns.Rank`，讀各部位的 `all`。持有裝用 `ns.SlotScorer` 計分。`p.level` 填要比較的等級。結果先和插件畫面核對，60 級另對上表。整套規劃還要補兩樣。先給 `ns.UI` 一個假物件，再載入排在 `UI.lua` 後面的 `EnchantsView.lua`，少了它整套附魔都不計分，神聖副手會誤選不能附魔的絕望之末。另外要帶命中天賦，否則防護會多選命中裝。設 `p.alt = ns.INSPECTED`，`WithPreset` 的第二個參數傳 `{ talentRanks = { [20189] = 3, [20096] = 5 }, talentClass = "PALADIN" }`，各部位用 `ns.SlotPick` 讀選中的裝備。
 
 #### 整份掛單重掃
 
@@ -145,7 +145,7 @@
 
 ### 第一階段團本目標
 
-- **辨別版本和條件。** 在安裝目錄查 `ForeverLevelingBiS.toc` 版本、`Presets.lua` 的 `t1`（不含 PvP）、`Data/Names_zhTW.lua` 的物品、首領及任務名稱，對照 `Data/Items.lua`、`Overrides.lua` 和永恆提示框的 ID、來源與綁定。60 級由 `WholeSet.lua` 組整套，計入套裝、附魔和命中，右欄單件榜首可能不同。預設重算與指定畫面不同時，保留畫面並標明差異，例如神聖副手用長青盾牌。v1.23.0 重算時兩系其餘 33 格都和下表相同，這格則選奈瑟斯掉的絕望之末 `278405`（57.8，長青盾牌 50.3）。練等單件分數不能還原整套。要離線重算時，用 Python `lupa` 的 `lua51` 依 `.toc` 順序載入到 `UI.lua` 之前，再執行 `Core.lua` 的區域函式 `ApplyOverrides`。它平常在登入時合併特效與套裝，漏掉會低估這兩項。結果先和玩家截圖逐格比對，相符再採用。
+- **辨別版本和條件。** 在安裝目錄查 `ForeverLevelingBiS.toc` 版本、`Presets.lua` 的 `t1`（不含 PvP）、`Data/Names_zhTW.lua` 的物品、首領及任務名稱，對照 `Data/Items.lua`、`Overrides.lua` 和永恆提示框的 ID、來源與綁定。60 級由 `WholeSet.lua` 組整套，計入套裝、附魔和命中，右欄單件榜首可能不同。預設重算與指定畫面不同時，保留畫面，再依[重算排名](#花大錢前先比第二名)檢查是否漏算附魔或天賦。2026-12-29 以 v1.23.0 重算，兩系 34 格與總分（防護 3046.1、神聖 1844.2）都和玩家畫面相同。神聖副手選長青盾牌，是因為盾牌可附致命一擊 +1%（27.3 分），加上後高過單件 57.8 分的絕望之末 `278405`。練等單件分數不能還原整套。要離線重算時，用 Python `lupa` 的 `lua51` 依 `.toc` 順序載入到 `UI.lua` 之前，再執行 `Core.lua` 的區域函式 `ApplyOverrides`。它平常在登入時合併特效與套裝，漏掉會低估這兩項。結果先和玩家截圖逐格比對，相符再採用。
 - **核對掉落。** 海加爾指[海加爾山之巔](https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels)，地深指[地深獸穴](https://wowfdb.com/zones/barrow-deeps/loot/)。正義套來源是腐化部件，還要完成[對應部位任務](../../../../guides/paladin/bis/index.html#tier)。插件有時列單一成員，攻略用整場戰鬥名。消散奇想皮褲的來源有出入，插件列星歌女士、[Method](https://www.method.gg/wow-forever/raids/hyjal-summit/council-of-thorns) 列荊棘議會、Wowhead 列奈瑟斯，現階段保留兩個說法。
 - **更新頁面。** 依畫面順序維護攻略的靜態清單、物品連結、品質、圖示和首領。免打 T1 的列加 `data-pre`，製造對照表的 `data-raid-id` 指團本成品。保留按物品 ID 儲存的勾選，核對兩欄與本表，沿用舊錨點。[過渡裝表](../../../../guides/paladin/bis/index.html#budget)的分數和[第二名對照](#花大錢前先比第二名)用同一次重算結果，一起更新。`data-ah` 填搜尋用的底名，隨機詞綴加 `data-ah-prefix`。公開頁不放個人庫存、任務進度與單次掛價。
 
