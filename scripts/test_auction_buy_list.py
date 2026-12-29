@@ -108,6 +108,31 @@ class BuyListTest(unittest.TestCase):
             with self.assertRaises(argparse.ArgumentTypeError):
                 buy.need(bad)
 
+    def test_basket_uses_common_hours_combined_needs_and_no_fee_or_finished_item(self):
+        cheap = {"1": [1, 10, 1], "2": [1, 10, 1]}
+        hourly = [(32, cheap),  # just outside the 168-hour window
+                  (33, {"1": [5, 3, 20], "2": [100, 2, 110]}),
+                  (34, {"1": [30, 4, 60], "2": [15, 2, 25]}),
+                  (35, {"1": [1, 2, 1], "2": [1, 10, 1]}),  # needs three
+                  (36, cheap),  # missing in auctions.json
+                  (38, {"1": [1, 5, 1]}), (201, cheap)]
+        result = buy.report([9], self.archive, self.book, {}, {}, self.lib, {}, {},
+                            needs=[(1, 2), (2, 2), (1, 1)], fee=100, hourly=hourly)
+        self.assertEqual(result["order"]["basketHistory"], {
+            "snapshots7": 4, "sufficient7": 2, "unseenIds": [],
+            "low7": 120, "low7At": "1970-01-02T18:00+08:00", "median7": 167.5})
+        self.assertEqual(result["order"]["total"], 350)
+
+    def test_basket_without_coverage_or_sufficient_supply_has_no_price(self):
+        missing = buy.basket_history({1: 2, 9: 1}, [1], [(1, {"1": [10, 2, 12]})])
+        self.assertEqual(missing["unseenIds"], [9])
+        self.assertEqual(missing["sufficient7"], 0)
+        for result in [missing, buy.basket_history({1: 2}, [1], []),
+                       buy.basket_history({1: 2}, [1], [(1, {"1": [1, 1, 1]})])]:
+            self.assertIsNone(result["low7"])
+            self.assertIsNone(result["low7At"])
+            self.assertIsNone(result["median7"])
+
 
 if __name__ == "__main__":
     unittest.main()

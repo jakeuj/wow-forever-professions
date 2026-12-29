@@ -88,6 +88,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色目前所需專精的武器和裝備。 |
+| Forever Leveling BiS「推薦購買」截圖問「最低價格、代工材料價格？」 | 依[推薦購買截圖比價](references/auction-market.md#推薦購買截圖比價)保留各專精與圖中品項，分列成品掛價、全買材料及扣庫存後支出。聖騎士先辨識[正義鞋款與鐵羽胸甲](references/market-recipe-value.md#正義鞋款與鐵羽胸甲)。 |
 | 「這些裝備哪些值得買」、BiS 截圖轉 AH 清單、歷史低價或近期多少可以入手 | 依[裝備清單與入手價](references/auction-market.md#裝備清單與入手價)只查指定品項。扣掉已持有和不可交易的部件，逐件比現價、近期掛價與[代工成本](references/market-recipe-value.md#直接買或收料代工)。 |
 | 「查製造成本」、BiS 製造裝整批比價、要哪種工作台、會內誰會做 | 依[整份製造裝清單](references/market-recipe-value.md#整份製造裝清單)用同一輪快照算材料、工作台與工錢上限，再用配方 ID 查公會工匠。 |
 | 「這些材料現在適合買嗎」、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件歷史低價、限價內件數與買齊總價。 |
