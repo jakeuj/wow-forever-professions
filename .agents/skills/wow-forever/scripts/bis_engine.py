@@ -255,6 +255,8 @@ def bargains(engine, data, spec, level):
         best[slot] = rows[0] if rows else None
     out = {}
     for row in sorted((r for r in data["offers"] if r.get("price")), key=lambda r: r["price"]):
+        if row.get("owned_unique"):
+            continue
         value, slot = scored(row)
         if value and row.get("req", 0) <= level:
             kept = out.setdefault(slot, [])

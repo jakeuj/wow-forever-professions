@@ -39,7 +39,8 @@ class BisEngineTest(unittest.TestCase):
             return {"id": item, "name": str(item), "price": price, "req": req, "units": 1, "price_source": "api"}
 
         data = {"owned": [{"id": 1, "name": "1", "where": "equipped"}, {"id": 2, "name": "2", "where": "bankTabs"}],
-                "offers": [offer(4, 300), offer(3, 100), offer(5, 400), offer(6, 1), offer(7, 1, req=60)]}
+                "offers": [offer(4, 300), offer(3, 100), offer(5, 400), offer(6, 1), offer(7, 1, req=60),
+                           dict(offer(2, 50), owned_unique=True)]}
         found, unscored = bis.bargains(Fake(), data, "holy", 59)
         # The second ring slot holds the 30-point ring; 35 costs more than 40.
         self.assertEqual(found["finger"][0], (30, "1"))

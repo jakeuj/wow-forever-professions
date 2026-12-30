@@ -99,6 +99,7 @@ class TooltipTest(unittest.TestCase):
 
     def test_required_level_after_control_character_and_equip_ap(self):
         item = parse_tooltip(RING)
+        self.assertTrue(item["unique"])
         self.assertEqual(item["req"], 39)
         self.assertEqual(item["stats"], {"STA": 7, "SPI": 5, "AP": 20})
         self.assertEqual(item["effects"], [])
@@ -288,6 +289,29 @@ ns.StatBudget = { [56] = { [2] = {24, 18, 12} } }""", "SuffixTrees")
 
     def items(self, spec="ret", level=52):
         return leveling_bis.ItemData(self.addons, self.saved, "測試 角色", spec, level)
+
+    def test_owned_unique_ring_is_priced_but_never_replaces_the_other_ring(self):
+        path = self.addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua"
+        path.parent.mkdir(parents=True)
+        path.write_text(''.join(f'{{{i},"test",{4 << 26},""}},\n' for i in (2246, 12016)), encoding="utf-8")
+        self.table("Items", "{ [2246] = {unique=true, stats={str=11}}, [12016] = {stats={str=1}} }")
+        tips = {(i, ()): {"quality": 4, "name": str(i), "tooltip": "需要等級 39"} for i in (2246, 12016)}
+        args = SimpleNamespace(spec="ret", level=52, character="測試-角色", source="api",
+                               character_source="api", root=self.root, cache=self.root, workers=1,
+                               ahead=0, below=52, top=3, candidates=True)
+        who = {"class": "PALADIN", "at": 100, "level": 52, "items": [(2246, (), 52, "equipped"),
+                                                                    (12016, (), 52, "equipped")]}
+        with (patch.object(gear, "api_character", return_value=who),
+              patch.object(gear, "api_listings", return_value=({(2246, ()): (800000, 3)}, 100)),
+              patch.object(gear, "fetch_all", return_value=tips)):
+            [offer] = gear.analyze(args)["offers"]
+            self.assertTrue(offer["owned_unique"])
+            self.assertNotIn("vs_equipped", offer)
+            self.assertNotIn("vs_owned", offer)
+            args.candidates = False
+            self.assertEqual(gear.analyze(args)["slots"][0]["now"], [])
+            self.table("Items", "{ [2246] = {stats={str=11}}, [12016] = {stats={str=1}} }")
+            self.assertEqual(gear.analyze(args)["slots"][0]["now"][0]["id"], 2246)
 
     def test_level_52_scepter_beats_axe_in_tooltip_and_shopping_list(self):
         path = self.addons / "DungeonsForeverGear/Core/Data/zhTW/Data_Gear.lua"

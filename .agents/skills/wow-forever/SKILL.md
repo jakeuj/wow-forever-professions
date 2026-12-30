@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。在 Windows 或 macOS 套用、驗證與還原 Forever Leveling BiS 的 AH 60 級評分修補。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、亡骨套裝與蠻皮護甲片、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。在 Windows 或 macOS 套用、驗證與還原 Forever Leveling BiS 的 AH 60 級評分修補。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -60,7 +60,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 「我看比較爛？」、秒傷較高卻顯示降級、Polestar 或遊戲截圖與 AH 建議不同 | 先[核對提示框的升降級](references/class-gear-stats.md#核對提示框的升降級)。傷害區間或速度有出入時再查[武器詞綴與秒傷](references/class-gear-stats.md#武器詞綴與秒傷)。 |
 | 弗丁印記、弗丁徽記之戒、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、斯坦索姆取畫與坦補、懲戒的擇一獎勵。 |
 | 懲戒練等兼坦或補、法傷板甲能否共用 | 依玩家本次指定或 `local.md` 的練等分工選裝。主懲戒、副防護見[懲戒練等兼坦的採買順序](references/class-gear-stats.md#懲戒練等兼坦的採買順序)。兼補或比較三系時見[聖騎三系共用裝備](references/class-gear-stats.md#聖騎三系共用裝備)。 |
-| 防騎、補騎 BiS、坦補雙修、正義套、440 防禦或幽坑城真幣換裝 | 依[聖騎士坦補第一階段配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)區分[58 級到團本前](references/class-gear-stats.md#58-級到團本前)與[第一階段團本目標](references/class-gear-stats.md#第一階段團本目標)。查 Forever Leveling BiS 團本 T1 時依指定截圖核對整套與[免打 T1 的 5 件](references/class-gear-stats.md#免打-t1-的取得方式)。查當期熱修、陣營和取得條件，再按實際天賦驗算整套。 |
+| 防騎防禦面板、440 免爆、亡骨套、蠻皮護甲片、換好坦裝後重掃 AH | 先按[防騎 440 防禦試算](references/class-gear-stats.md#防騎-440-防禦試算)核對實穿、預知、附魔和套裝，計算每一步淨增與法傷取捨。重掃時兼看[整份掛單](references/class-gear-stats.md#整份掛單重掃)，排除已持有的唯一戒指和飾品。 |
+| 防騎、補騎 BiS、坦補雙修、正義套或幽坑城真幣換裝 | 依[聖騎士坦補第一階段配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)區分[58 級到團本前](references/class-gear-stats.md#58-級到團本前)與[第一階段團本目標](references/class-gear-stats.md#第一階段團本目標)。查 Forever Leveling BiS 團本 T1 時依指定截圖核對整套與[免打 T1 的 5 件](references/class-gear-stats.md#免打-t1-的取得方式)。查當期熱修、陣營和取得條件，再按實際天賦驗算整套。 |
 | 聖騎士頭腿附魔、厄運之槌聖典與秘藥、體質或貪婪聖契、護甲片 | [頭腿附魔](references/class-gear-stats.md#頭腿附魔)比較防護與神聖的分數、材料與綁定。急速秘藥先套用 12/22 暗改。 |
 | 團本製造裝只能穿一件、覺醒種莢、延展自然精華或先做哪件 T1 | 查[工匠級別穿戴上限與圖紙](references/endgame-crafting.md#t1-製造限制與取得方式)。聖騎士依[坦補雙修的 T1 製造順序](references/class-gear-stats.md#坦補雙修的-t1-製造順序)比對掉落、套裝效果與防禦缺口。 |
 | 防騎 T0.5 魂鑄套熱修、法傷與力量 | 見[防騎魂鑄套與團本前配裝](references/class-gear-stats.md#防騎魂鑄套與團本前配裝)。用物品 ID 分辨三系版本，再依仇恨、生存與套裝件數比較。 |

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級第一階段聖騎士攻略。依 Forever Leveling BiS 團本 T1 整理防護與神聖各 17 件裝備、掉落首領和任務。篩出免打 T1 的 5 件，勾選收集進度。">
+  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。依 Forever Leveling BiS 整理防護與神聖 T1 各 17 件裝備、掉落首領和任務。試算防騎 440 防禦，規劃亡骨套裝、附魔和副本順序。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=5">
-  <script defer src="./bis.js?v=3"></script>
+  <link rel="stylesheet" href="./bis.css?v=6">
+  <script defer src="./bis.js?v=4"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
 </head>
@@ -41,6 +41,7 @@
         <nav aria-label="本頁導覽">
           <a href="#pre-raid">免打 T1 的 5 件</a>
           <a href="#budget">拍賣場過渡裝</a>
+          <a href="#defense">防騎 440 試算</a>
           <a href="#enchants">頭腿附魔</a>
           <a href="../../../market/gear/">裝備行情與代工試算</a>
           <a href="#tier-crafting">T1 製造限制與順序</a>
@@ -553,6 +554,76 @@
         <p class="eg-copy-hint" data-ah-hint hidden>按 ⧉ 可複製拍賣場搜尋名稱。</p>
       </section>
 
+      <section class="guide" id="defense" aria-labelledby="defense-title">
+        <h2 id="defense-title">防騎怎麼湊到 440 防禦？</h2>
+        <p>60 級坦 63 級團本首領時，<a href="https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats">440 防禦技能</a>是避免近戰致命一擊的目標。五人本可以邊打邊換裝。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
+        <p>例如基礎 300、<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點滿加 20、裝備加 61，面板就是 <strong>381</strong>，還差 <strong>59</strong>。照下表換裝可保留聖劍和長青盾牌，先補護腕和手套到 <strong>392</strong>，再打通靈學院。</p>
+        <form id="defense-plan" autocomplete="off" aria-label="防禦換裝試算">
+          <div class="defense-controls" hidden>
+            <label>面板防禦 <input type="number" name="base" min="0" max="999" required value="381" inputmode="numeric"></label>
+            <label>已穿亡骨
+              <select name="pieces">
+                <option value="0">0 件</option><option value="1">1 件</option><option value="2">2 件以上</option>
+              </select>
+            </label>
+            <button type="button" id="clear-plan">取消全選</button>
+            <button type="button" id="reset-plan">還原範例</button>
+          </div>
+          <p class="plan-help" hidden>只勾還沒做的調整。「原防禦」填換下的裝備和附魔共提供幾點防禦。只換附魔時，填舊附魔的防禦。每一點只扣一次。</p>
+          <table class="craft-table defense-table" aria-label="防護聖騎士團本前換裝與防禦增減">
+            <thead><tr><th scope="col">換裝與取得方式</th><th scope="col">原防禦</th><th scope="col">淨增</th></tr></thead>
+            <tbody>
+              <tr data-defense="7">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13931">附魔護腕 - 偏斜</a> +7<small>勇氣護腕保留，附魔師代工</small></th>
+                <td>0</td><td>+7</td>
+              </tr>
+              <tr data-defense="4">
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/279258/">握石護手貼蠻皮護甲片</a> +4<small>保留手套，再加 10 耐力</small></th>
+                <td>0</td><td>+4</td>
+              </tr>
+              <tr data-defense="17" data-deathbone>
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14624">亡骨胸甲</a> +17<small>通靈學院，換下充能胸甲</small></th>
+                <td>0</td><td>+17</td>
+              </tr>
+              <tr data-defense="13" data-deathbone>
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14623">亡骨腿甲</a> +13<small>通靈學院，換下防衛者之海蛇腿鎧</small></th>
+                <td>7</td><td>+6</td>
+              </tr>
+              <tr data-defense="10" data-deathbone>
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14621">亡骨馬靴</a> +10<small>通靈學院，換下防衛者之翡翠馬靴</small></th>
+                <td>5</td><td>+5</td>
+              </tr>
+              <tr class="set-bonus">
+                <th scope="row">亡骨 2 件套<small>由不足 2 件湊到 2 件才加一次</small></th>
+                <td>—</td><td>+3</td>
+              </tr>
+              <tr data-defense="4">
+                <th scope="row"><a href="../../../market/bulk/?item=279258">胸甲貼蠻皮護甲片</a> +4<small>換好胸甲再貼，另加 10 耐力</small></th>
+                <td>0</td><td>+4</td>
+              </tr>
+              <tr data-defense="4">
+                <th scope="row"><a href="#enchants">腿甲貼蠻皮護甲片</a> +4<small>換好腿甲再貼，另加 10 耐力</small></th>
+                <td>0</td><td>+4</td>
+              </tr>
+              <tr data-defense="7">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=18495">壁壘披風</a> +7<small>厄運之槌北區貢品，換下野性之皮</small></th>
+                <td>0</td><td>+7</td>
+              </tr>
+              <tr data-defense="4">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=11810">意志之力</a> +4<small>黑石深淵安格弗將軍，換下衛兵隊長珠寶</small></th>
+                <td>0</td><td>+4</td>
+              </tr>
+            </tbody>
+          </table>
+          <output class="defense-result" aria-live="polite" aria-atomic="true">
+            <span>381 + 61</span> <strong>442 / 440</strong> <span>超出 2 點</span>
+          </output>
+        </form>
+        <p><strong>先查庫存再買料。</strong>護腕偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。先買手套用的 1 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，胸腿換好再各補 1 片。每片加 4 防禦和 10 耐力，限物品等級 45 以上，會蓋掉同部位原有附魔。</p>
+        <p><strong>先刷通靈學院。</strong>範例的亡骨胸、腿、腳含 2 件套共多 31 防禦。移形披風和踏雲腿甲雖然評分高，兩件都沒有防禦技能。用踏雲換掉防衛者之海蛇腿鎧反而會少 7 點。</p>
+        <p><strong>保留仇恨裝。</strong>範例全換後防禦增加 61，裝備常駐法傷少 54。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。換好後再看面板和<a href="#builds">命中</a>。</p>
+      </section>
+
       <section class="guide" id="enchants">
         <h2>頭部與腿部附魔</h2>
         <p>頭和腿各留一種附魔，新的會蓋掉舊的。<strong>腿用護甲片、頭用秘藥</strong>，花費最省。分數取自 Forever Leveling BiS 的 60 級權重，越高越好，請只在同一欄裡比。</p>
@@ -728,7 +799,7 @@
         <h2>這套裝備適合怎麼用？</h2>
         <h3>防護｜正義戰甲 4 件，確認 440 防禦</h3>
         <p>這份清單採插件的防護 55% 傷害比重，胸、手、腿、腳組成正義戰甲。範例近戰命中為裝備 5.3% 加天賦 3%，合計 <strong>8.3%</strong>，熟練 6.5%。熱情聖契適合負責十字軍審判的聖騎士。</p>
-        <p>對 63 級首領的近戰免爆目標是 <strong>440 防禦</strong>。插件範例計入附魔，基礎 300、天賦 0、裝備欄 129，合計 429。若其餘條件相同，<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點 3 點加 12 就到 441，點滿加 20 是 449。面板已含天賦時請勿重複加計。</p>
+        <p>對 63 級首領的近戰免爆目標是 <a href="#defense">440 防禦</a>。插件範例計入附魔，基礎 300、天賦 0、裝備欄 129，合計 429。若其餘條件相同，<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點 3 點加 12 就到 441，點滿加 20 是 449。面板已含天賦時請勿重複加計。</p>
         <h3 id="healing">神聖｜散裝搭配正義足靴</h3>
         <p>這套混穿布、皮、鎖、板，腳部選正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手前可先跟防護共用聖劍。已經有妖翼披肩或黑暗神化璽戒的話不必急著換，單件只比首選低 7.1 和 3.1 分。經濟聖契只降低聖光術消耗，博學墜飾可留給需要連續施法的時段。</p>
       </section>

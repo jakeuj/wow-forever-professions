@@ -152,6 +152,58 @@
 .budget-table .mats { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; }
 .budget-table .mats > span { white-space: nowrap; }
 .budget-table .mats .ah-copy { padding-inline: 0; }
+#defense-plan { margin: 1rem 0; font-variant-numeric: tabular-nums; }
+.defense-controls, .defense-controls label, .defense-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.defense-controls label:first-child { margin-right: .6rem; }
+.defense-controls button:first-of-type { margin-left: auto; }
+#defense-plan :is(button, select, input[type=number]) {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  height: 2.6rem;
+  padding-inline: .6rem;
+  border: 1px solid #555d50;
+  border-radius: 5px;
+}
+#defense-plan input[type=number] { width: 5.1rem; }
+#defense-plan input:invalid { border-color: #e68e79; }
+#defense-plan button { color: var(--gold-bright); }
+#defense-plan button:hover { border-color: var(--gold); }
+#defense-plan .plan-help { font-size: .875rem; color: var(--muted); }
+.defense-table { margin-bottom: 0; }
+.defense-table tr > :not(:first-child) { width: 7rem; text-align: center; }
+.defense-table td:last-child { font-weight: 700; color: var(--gold-bright); }
+.defense-table input[type=checkbox] {
+  float: left;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: .25rem .8rem 0 0;
+  outline-offset: 3px;
+  accent-color: var(--gold-bright);
+  cursor: pointer;
+}
+.defense-table th:has(input) { padding-left: 2.8rem; }
+.defense-table th input[type=checkbox] { margin-left: -2rem; }
+.defense-table tr:has(:disabled) td { opacity: .65; }
+.defense-table .set-bonus { background: #c399440c; }
+.defense-result {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: space-between;
+  background: var(--panel-raised);
+  padding: .75rem 1rem;
+  border-block: 1px solid var(--gold);
+}
+.defense-result strong { font-size: 1.35rem; color: var(--gold-bright); }
+.defense-result span:last-child { color: #abd9a3; }
+.defense-result.short span:last-child { color: #ffb99a; }
+#defense-plan input { scroll-margin-bottom: 5rem; }
 .references { border-top: 1px solid var(--line); padding-top: 1rem; }
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {
@@ -202,6 +254,19 @@
   .craft-table th:first-child { width: 31%; }
   .craft-table a { white-space: nowrap; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
+  .defense-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }
+  .defense-controls label { justify-content: space-between; gap: .25rem; }
+  .defense-controls label:first-child, .defense-controls button:first-of-type { margin: 0; }
+  #defense-plan :is(input[type=number], select) { width: 100%; font-size: 1rem; }
+  #defense-plan .defense-table input[type=number] { width: 3.6rem; padding-inline: .25rem; }
+  .defense-table th:first-child { width: auto; }
+  .defense-table th:has(input) { padding-left: 2rem; }
+  .defense-table th input[type=checkbox] { margin-left: -1.8rem; margin-right: .6rem; }
+  .defense-table tr > :nth-child(2) { width: 4.3rem; }
+  .defense-table tr > :last-child { width: 3rem; }
+  .defense-table a { white-space: normal; }
+  .defense-result { padding: .65rem .4rem; font-size: .875rem; }
+  .defense-result strong { font-size: 1.1rem; }
 }
 @media (max-width: 410px) {
   .gear-list h3 + span { display: none; }

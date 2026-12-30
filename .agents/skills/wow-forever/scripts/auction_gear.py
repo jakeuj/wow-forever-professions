@@ -258,6 +258,8 @@ def parse_tooltip(payload, include_tooltip=False, *, item_id=None, bonus=()):
             lines = [re.sub(r"(?<=每秒傷害)\s*[\d.]+", f"{out['dps']:g}", line) for line in lines]
     if include_tooltip:
         out["tooltip"] = lines
+    if any(line.startswith(("唯一", "僅可裝備一件", "Unique")) for line in lines):
+        out["unique"] = True
     return out
 
 
@@ -327,6 +329,8 @@ def scored_item(payload, item_id, bonus, slot, weights, item_data=None, *, inclu
     parsed.update(id=item_id, bonus=bonus)
     if item_data:
         item_data.apply(parsed)
+        if item_data.items.get(item_id, {}).get("unique"):
+            parsed["unique"] = True
         if "effect_stats" in parsed:
             parsed["effect_score"] = round(effect_score(parsed, weights), 2)
     parsed["score"] = score(parsed, weights, slot)
@@ -351,7 +355,7 @@ def compare_equipped(inventory, offers):
         if item["where"] == "equipped":
             worn.setdefault(SLOT_NAMES[item["slot"]], []).append(item)
     for item in inventory + offers:
-        if item.get("where") == "equipped":
+        if item.get("where") == "equipped" or item.get("owned_unique"):
             continue
         slot = item["slot"]
         current = worn.get(SLOT_NAMES[slot], [])
@@ -863,12 +867,15 @@ def analyze(args):
 
     # Keep the same buying baseline even when the character last logged out in the other spec.
     slots, inventory = {}, []
+    unique_owned = set()
     for item_id, bonus, _, where in owned:
         info = fits(item_id)
         item = item_for(item_id, bonus) if info else None
         if not item:
             continue
         item["where"] = where
+        if item.get("unique") and info[0] in PAIRED:
+            unique_owned.add(item_id)
         if candidates and item["req"] <= hi:
             inventory.append(item)
         slot, sub, _ = info
@@ -891,7 +898,10 @@ def analyze(args):
                 item = item_for(item_id, bonus)
                 if item and lo <= item["req"] <= hi:
                     old = slots.get(SLOT_NAMES[item["slot"]], {}).get("replace")
-                    if old:
+                    if item_id in unique_owned:
+                        # Keep full price data for --candidates, without suggesting a second copy.
+                        item["owned_unique"] = True
+                    elif old:
                         item["vs_owned"] = dict(comparison(item, old), where=old["where"])
                     from_api = market is api or item_id in unsure
                     listings.append(dict(item, listing_bonus=bonus, price=price, units=units,
@@ -904,6 +914,8 @@ def analyze(args):
                 "owned": inventory, "offers": listings}
 
     for item_id, groups in wanted.items():
+        if item_id in unique_owned:
+            continue
         info = fits(item_id)
         merged = {}
         for bonus, (low, units) in groups.items():

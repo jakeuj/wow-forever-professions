@@ -121,3 +121,79 @@
   saveNote.hidden = false;
   render();
 })();
+
+// 從已包含天賦和附魔的面板值起算。這裡的選取只用於試算，不會勾選 T1 清單。
+(() => {
+  'use strict';
+  const plan = document.querySelector('#defense-plan');
+  if (!plan) return;
+  const { base, pieces } = plan.elements;
+  const result = plan.querySelector('output');
+  const bonus = plan.querySelector('.set-bonus');
+  const target = 440;
+  const signed = n => n > 0 ? '+' + n : String(n);
+  const choices = [...plan.querySelectorAll('[data-defense]')].map(row => {
+    const name = row.querySelector('a').textContent;
+    const use = document.createElement('input');
+    use.type = 'checkbox';
+    use.defaultChecked = true;
+    use.setAttribute('aria-label', '計入' + name);
+    row.cells[0].prepend(use);
+    const old = document.createElement('input');
+    old.type = 'number';
+    old.inputMode = 'numeric';
+    old.min = '0';
+    old.max = '99';
+    old.required = true;
+    old.defaultValue = row.cells[1].textContent;
+    old.setAttribute('aria-label', name + '要扣除的原防禦');
+    row.cells[1].replaceChildren(old);
+    return { row, use, old };
+  });
+
+  function calculate() {
+    let gain = 0;
+    let added = 0;
+    for (const { row, use, old } of choices) {
+      old.disabled = !use.checked;
+      const delta = Number(row.dataset.defense) - old.valueAsNumber;
+      row.cells[2].textContent = use.checked && old.validity.valid ? signed(delta) : '—';
+      if (!use.checked) continue;
+      if (row.hasAttribute('data-deathbone')) added++;
+      gain += delta;
+    }
+    const worn = Number(pieces.value);
+    const extra = worn < 2 && worn + added >= 2 ? 3 : 0;
+    bonus.cells[2].textContent = signed(extra);
+    gain += extra;
+    if (!plan.checkValidity()) {
+      result.textContent = '請填入有效的防禦點數';
+      return;
+    }
+    const total = base.valueAsNumber + gain;
+    const diff = total - target;
+    const status = diff === 0 ? '剛好達標' : diff > 0 ? '超出 ' + diff + ' 點' : '還差 ' + -diff + ' 點';
+    const summary = document.createElement('span');
+    summary.textContent = base.value + (gain < 0 ? ' − ' : ' + ') + Math.abs(gain);
+    const score = document.createElement('strong');
+    score.textContent = total + ' / ' + target;
+    const gap = document.createElement('span');
+    gap.textContent = status;
+    result.classList.toggle('short', diff < 0);
+    result.replaceChildren(summary, ' ', score, ' ', gap);
+  }
+
+  plan.querySelector('#clear-plan').addEventListener('click', () => {
+    for (const { use } of choices) use.checked = false;
+    calculate();
+  });
+  plan.addEventListener('input', calculate);
+  plan.querySelector('#reset-plan').addEventListener('click', () => {
+    plan.reset();
+    calculate();
+  });
+  plan.addEventListener('submit', event => event.preventDefault());
+  plan.querySelector('.defense-controls').hidden = false;
+  plan.querySelector('.plan-help').hidden = false;
+  calculate();
+})();
