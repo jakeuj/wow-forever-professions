@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""檢查、套用或還原 Forever Leveling BiS 拍賣場的 60 級評分開關。"""
+"""檢查、套用或還原 Forever Leveling BiS 拍賣場的 60 級評分開關，含背包、銀行與信箱比裝。"""
 
 import argparse
 import codecs
@@ -17,25 +17,24 @@ from inspect_install import read_flavor, read_toc
 
 CORE = "ForeverLevelingBiS"
 MODULE = CORE + "_Auction"
-VERSION = "v1.23.0"
+VERSION = "v1.23.1"
 PATCH = Path(__file__).resolve().parents[1] / "data" / f"auction-score60-{VERSION}.patch"
 
 # SHA-256 of the original and patched files, without a UTF-8 BOM and with LF.
 HASHES = {
-    "Judge.lua": ("4f5c0e0134db7a5aa512067efa7ebec2f84a1e632a377f467efbf228c8fa3aeb",
-                  "eae11d8a3fd37017bd1571bded2cb99c7c6fc525f1256fbefaf0d026a21cbb86"),
-    "Locales.lua": ("0ab678fa8a24b87fc0986c05d854baaf6f1404ed1b07c957eeb7c6533a14fc16",
-                    "b2dd59c9b5fcd55f9a0d820964eed029a1ca87207dfb6977d61add6476431303"),
-    "Menus.lua": ("c947e0d25083634a0f9e8283053d8acae090ddb7a3ab12c70e833ab30e824a4b",
-                  "11644ab575e235fc674aff83318dce648af2568cb8feba2ae9b59c9ff63dcfc4"),
-    "Tip.lua": ("cdfcd756a18d549031ee32afe181bede3d59ccff1ee12c7e018d88189266c9bf",
-                "f65152243ec43b4cb1f1e510431262673072a625e7f31d0201333c168874c47a"),
+    CORE + "/Equipped.lua": ("1b2f28cd9144089cc2f752240fa7f93b264539a06ac570131d9d39819bcd57b9",
+                             "69dec49b03337ab8ce900d5e47d1a458ba839e299c0870353d15d9a5404113aa"),
+    CORE + "/Tooltip.lua": ("fe1870777623883bc6343e9da13c4ad633457df9af913b7aca73d63b18511378",
+                            "1bd67b7188b3dd55494a36498c7760997f38de3eb723df850567a6b1bd3347a3"),
+    MODULE + "/Judge.lua": ("e371bee12b9b6afa2caa23a45ea55a827e89ca1f109d44616dbe5346e0b46b8e",
+                            "5cb063dfd8397a5413d7c75832728b01427048b7e8c2227bb16e13e8d9ea5f63"),
+    MODULE + "/Locales.lua": ("d8f3633a30a7b65cf53adb3789296c80207d5be164366cc9957784f17020f193",
+                              "ac50302bf66b4689e881160f00d935f85eec697d33fde2f9bf24bb852b4a5ea5"),
+    MODULE + "/Menus.lua": ("2a8b00e563b45f34fd4d15e81046f788e955465e2b4b283e13023f18f60f5579",
+                            "12dc5886ae68364ad8d700c0cf195f1ed988f534337b4204e5e42f18af3576b3"),
+    MODULE + "/Tip.lua": ("cdfcd756a18d549031ee32afe181bede3d59ccff1ee12c7e018d88189266c9bf",
+                          "f65152243ec43b4cb1f1e510431262673072a625e7f31d0201333c168874c47a"),
 }
-
-# The first release of this patch started the level-60 view at 50. Only Judge.lua differs.
-EARLIER = "cd5058ba6b605e7fb521ac53764f8133095670b412cbe29da6c1c0e9b3a3f3dc"
-EARLIER_EDITS = ((b"starts at 50-60.", b"starts at 40-60."),
-                 (b"under = 10, defaultUnder = 10", b"under = 20, defaultUnder = 20"))
 
 
 def locate(root):
@@ -47,21 +46,11 @@ def locate(root):
         version = read_toc(addons / name / (name + ".toc")).get("version")
         if version != VERSION:
             raise ValueError(f"{name} 版本為 {version}，此修補只支援 {VERSION}。請先核對新版程式。")
-    return addons / MODULE
+    return addons
 
 
 def normalized(raw):
     return raw.removeprefix(codecs.BOM_UTF8).replace(b"\r\n", b"\n")
-
-
-def upgraded(files):
-    """Bring the earlier patch up to date in memory. Other files come back unchanged."""
-    raw = files["Judge.lua"]
-    if hashlib.sha256(normalized(raw)).hexdigest() != EARLIER:
-        return files
-    for old, new in EARLIER_EDITS:
-        raw = raw.replace(old, new)
-    return {**files, "Judge.lua": raw}
 
 
 def patched(files):
@@ -84,6 +73,7 @@ def prepare(files, reverse):
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         for name, raw in files.items():
+            (work / name).parent.mkdir(exist_ok=True)
             (work / name).write_bytes(normalized(raw))
         cmd = ["git", "-c", "core.autocrlf=false", "apply", "--unidiff-zero"]
         if reverse:
@@ -113,25 +103,26 @@ def replace(path, expected, data):
         tmp.unlink(missing_ok=True)
 
 
-def install(folder, before, after):
+def install(addons, before, after):
     backups = Path.home() / ".config" / "wow-forever" / "patches"
     backups.mkdir(parents=True, exist_ok=True)
     backup = Path(tempfile.mkdtemp(prefix=datetime.now().strftime("auction-score60-%Y%m%d-%H%M%S-"), dir=backups))
     for name, raw in before.items():
+        (backup / name).parent.mkdir(exist_ok=True)
         (backup / name).write_bytes(raw)
-    print(f"變更前的四個檔案已備份到 {backup}")
+    print(f"變更前的 {len(before)} 個檔案已備份到 {backup}")
     changed = []
     try:
         for name in before:
-            replace(folder / name, before[name], after[name])
+            replace(addons / name, before[name], after[name])
             changed.append(name)
-        if any((folder / n).read_bytes() != raw for n, raw in after.items()):
+        if any((addons / n).read_bytes() != raw for n, raw in after.items()):
             raise ValueError("安裝後回讀不符。")
     except (OSError, ValueError) as error:
         failed = []
         for name in reversed(changed):
             try:
-                replace(folder / name, after[name], before[name])
+                replace(addons / name, after[name], before[name])
             except (OSError, ValueError):
                 failed.append(name)
         if failed:
@@ -140,17 +131,14 @@ def install(folder, before, after):
 
 
 def run(action, root):
-    folder = locate(root)
-    print(f"{MODULE} {VERSION}  {folder}")
-    files = {name: (folder / name).read_bytes() for name in HASHES}
-    latest = upgraded(files)
-    current, earlier = patched(latest), latest is not files
-    print("已套用舊版修補，60 級評分從需求 50 級找起。執行 apply 可更新為 40 級。" if earlier else
-          "已套用 60 級評分修補。" if current else "原版，可套用 60 級評分修補。")
-    if action == "check" or current == (action == "apply") and not earlier:
+    addons = locate(root)
+    print(f"{CORE} {VERSION}  {addons}")
+    files = {name: (addons / name).read_bytes() for name in HASHES}
+    current = patched(files)
+    print("已套用 60 級評分修補。" if current else "原版，可套用 60 級評分修補。")
+    if action == "check" or current == (action == "apply"):
         return
-    result = latest if earlier and action == "apply" else prepare(latest, reverse=current)
-    install(folder, files, result)
+    install(addons, files, prepare(files, reverse=current))
     print("已還原原版。請重新載入介面。" if action == "restore" else
           "已套用並驗證。重新載入後，到推薦購買 → 角色，勾選「以 60 級評分」。")
 

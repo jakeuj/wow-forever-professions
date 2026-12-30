@@ -16,6 +16,8 @@ import auction_score60 as score  # noqa: E402
 
 
 class Score60Test(unittest.TestCase):
+    judge = score.MODULE + "/Judge.lua"
+
     def test_distributed_patch_targets(self):
         stats = subprocess.check_output(["git", "apply", "--numstat", "--unidiff-zero"],
                                         input=score.normalized(score.PATCH.read_bytes()), cwd=ROOT)
@@ -28,7 +30,6 @@ class Score60Test(unittest.TestCase):
         self.root = self.home / "遊戲 World of Warcraft"
         self.client = self.root / "_forever_"
         self.addons = self.client / "Interface/AddOns"
-        self.folder = self.addons / score.MODULE
         for addon in (score.CORE, score.MODULE):
             (self.addons / addon).mkdir(parents=True)
             (self.addons / addon / (addon + ".toc")).write_text("## Version: " + score.VERSION + "\n")
@@ -45,16 +46,20 @@ class Score60Test(unittest.TestCase):
             edits.extend(difflib.unified_diff(first.splitlines(True), second.splitlines(True),
                                               "a/" + name, "b/" + name, n=0))
             prefix = codecs.BOM_UTF8 if i % 2 else b""
-            end = b"\r\n" if i < 2 else b"\n"
+            end = b"\r\n" if i < 3 else b"\n"
             self.old[name], self.new[name] = (prefix + x.encode().replace(b"\n", end) for x in (first, second))
-            (self.folder / name).write_bytes(self.old[name])
+            (self.addons / name).write_bytes(self.old[name])
         delta = self.home / "change.patch"
         delta.write_bytes("".join(edits).replace("\n", "\r\n").encode())
         self.enterContext(patch.object(score, "PATCH", delta))
         self.enterContext(patch.object(score, "HASHES", hashes))
 
     def contents(self):
-        return {p.name: p.read_bytes() for p in self.folder.glob("*.lua")}
+        return self.read(self.addons)
+
+    @staticmethod
+    def read(folder):
+        return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.glob("*/*.lua")}
 
     def test_roundtrip_and_idempotence(self):
         self.fixture()
@@ -64,43 +69,21 @@ class Score60Test(unittest.TestCase):
         self.assertEqual(self.contents(), self.new)
         score.run("apply", self.root)
         backup, = self.backups.iterdir()
-        self.assertEqual({f.name: f.read_bytes() for f in backup.iterdir()}, self.old)
+        self.assertEqual(self.read(backup), self.old)
         score.run("restore", self.root)
         score.run("restore", self.client)
         self.assertEqual(self.contents(), self.old)
         self.assertEqual(len(list(self.backups.iterdir())), 2)
-
-    def test_earlier_patch_is_updated_or_restored(self):
-        self.fixture()
-        # Judge.lua as the first release left it: patched, but with another value.
-        earlier = {**self.new, "Judge.lua": self.new["Judge.lua"].replace(b"60", b"50")}
-        digest = hashlib.sha256(score.normalized(earlier["Judge.lua"])).hexdigest()
-        self.enterContext(patch.object(score, "EARLIER", digest))
-        self.enterContext(patch.object(score, "EARLIER_EDITS", ((b"value = 50", b"value = 60"),)))
-        for action, expected in (("apply", self.new), ("restore", self.old)):
-            with self.subTest(action=action):
-                for name, raw in earlier.items():
-                    (self.folder / name).write_bytes(raw)
-                score.run("check", self.root)
-                self.assertEqual(self.contents(), earlier)
-                score.run(action, self.root)
-                self.assertEqual(self.contents(), expected)
-        for backup in self.backups.iterdir():
-            self.assertEqual({f.name: f.read_bytes() for f in backup.iterdir()}, earlier)
-        # The other three files still have to be patched too.
-        for name, raw in {**self.old, "Judge.lua": earlier["Judge.lua"]}.items():
-            (self.folder / name).write_bytes(raw)
-        with self.assertRaises(ValueError):
-            score.run("apply", self.root)
 
     def test_version_flavor_edits_and_partial_patch(self):
         self.fixture()
         for path, data in (
             (self.client / ".flavor.info", b"Product\nwow\n"),
             (self.addons / score.CORE / (score.CORE + ".toc"), b"## Version: v2\n"),
-            (self.folder / (score.MODULE + ".toc"), b"## Version: v2\n"),
-            (self.folder / "Judge.lua", b"-- custom\n"),
-            (self.folder / "Judge.lua", self.new["Judge.lua"]),
+            (self.addons / score.MODULE / (score.MODULE + ".toc"), b"## Version: v2\n"),
+            (self.addons / self.judge, b"-- custom\n"),
+            (self.addons / self.judge, self.new[self.judge]),
+            (self.addons / score.CORE / "Equipped.lua", self.new[score.CORE + "/Equipped.lua"]),
         ):
             with self.subTest(path=path, data=data):
                 before = path.read_bytes()

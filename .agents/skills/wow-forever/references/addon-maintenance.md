@@ -22,7 +22,7 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 
 例如 SealEchoTW 曾標示 `1.0.9`，但 `SealEchoTW.lua`、`Talent.lua`、`Settings.lua`、`Minimap.lua` 都與 [1.0.10](https://github.com/jakeuj/SealEchoTW/tree/1.0.10) 相同，且本機 `.toc` 另有 `IconTexture`。使用者只要求修正本機版號時，僅替換該 `.toc` 的 `## Version`，回讀比對其餘位元組，保留圖示、編碼、換行和載入順序。這項修改只更新版本宣告。
 
-Forever Leveling BiS 的拍賣場 60 級評分開關不改版號。換電腦、還原或更新後要確認功能時，依 [AH 60 級評分修補](auction-score60.md) 檢查四個 Lua 檔。
+Forever Leveling BiS 的拍賣場 60 級評分開關不改版號。換電腦、還原或更新後要確認功能時，依 [AH 60 級評分修補](auction-score60.md) 檢查六個 Lua 檔。
 
 ## 安裝與更新
 
