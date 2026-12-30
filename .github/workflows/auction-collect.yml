@@ -44,6 +44,16 @@ jobs:
           python3 scripts/collect-auctions.py --out auction-data/auctions.json
           --hourly-dir auction-data/hourly --publish-depth --depth-out "$RUNNER_TEMP/market-depth.json"
           ${{ inputs.force_refresh && '--force-refresh' || '' }}
+      - name: Update purchase history and private pricing service
+        id: shopping
+        continue-on-error: true
+        env:
+          DAWNBLADE_PUBLISH_URL: ${{ vars.DAWNBLADE_PUBLISH_URL }}
+          DAWNBLADE_PUBLISH_TOKEN: ${{ secrets.DAWNBLADE_PUBLISH_TOKEN }}
+        run: |
+          if [ -s "$RUNNER_TEMP/market-depth.json" ]; then
+            python3 scripts/shopping_history.py auction-data "$RUNNER_TEMP/market-depth.json"
+          fi
       - name: Build the ForeverAH history baseline
         continue-on-error: true
         run: node scripts/build-forever-ah-history.mjs auction-data/auctions.json auction-data/forever-ah-history.json
@@ -75,3 +85,6 @@ jobs:
           git add -A .
           git commit -q -m "Horde auction snapshot $(python3 -c 'import json; print(json.load(open("auctions.json"))["updatedAt"])')"
           git push -q origin HEAD:auction-data
+      - name: Check shopping publication
+        if: steps.shopping.outcome == 'failure'
+        run: exit 1

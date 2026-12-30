@@ -45,6 +45,7 @@ from pathlib import Path
 import sys
 from urllib.error import URLError
 
+from shopping_history import variants
 from blizzard_api import Api, auction_depth, commodity_rows, get_token, lowest_prices
 from collect_guild import Publisher, SnapshotError
 
@@ -230,7 +231,7 @@ def main():
 
     depth = auction_depth(single_rows, stackable_rows)
     if args.depth_out:
-        args.depth_out.write_text(json.dumps({"updatedAt": modified.isoformat(), "depth": depth},
+        args.depth_out.write_text(json.dumps({"updatedAt": modified.isoformat(), "depth": depth, "variants": variants(single_rows)},
                                              separators=(",", ":")), encoding="utf-8")
     validators_changed = False
     if publisher:
