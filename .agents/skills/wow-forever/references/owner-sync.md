@@ -40,7 +40,7 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
    if ($LASTEXITCODE -ne 0) { throw '雲端快照讀取失敗' }
    ```
 
-2. 用 Node.js 匯入 [`guild/worker/owner.mjs`](../../../../guild/worker/owner.mjs) 的 `validOwnerSnapshot` 與 `mergeOwnerSnapshot`，從管線或暫存檔讀入快照。先驗證兩份快照，再用 `mergeOwnerSnapshot(雲端, 本機)` 取得 `merged` 和 `kept`。沿用 Publisher 的逐項時間比較，保留雲端較新或本機缺少的部分，星號收藏也套用原有的時間規則。若各部分已相同，回報雲端已有資料即可。否則驗證合併結果，確認大小符合 `OWNER_MAX_BYTES` 後用 UTF-8 寫到 `$mergedSnapshotPath`。
+2. 用 Node.js 匯入 [`guild/worker/owner.mjs`](../../../../guild/worker/owner.mjs) 的 `validOwnerSnapshot` 與 `mergeOwnerSnapshot`，從管線或暫存檔讀入快照。先驗證兩份快照，再從 `guild/worker/wrangler.publish.toml` 讀取 `vars.DISCORD_PRICE_WATCH`，先與已部署版本核對，再用 `mergeOwnerSnapshot(雲端, 本機, 追蹤陣列)` 取得 `merged` 和 `kept`。沿用 Publisher 的逐項時間比較，保留雲端較新或本機缺少的部分，練等星號收藏也比較時間。滿級坦補的 `favorites` 則依合併後的角色庫存重建。若各部分已相同，回報雲端已有資料即可。否則驗證合併結果，確認大小符合 `OWNER_MAX_BYTES` 後用 UTF-8 寫到 `$mergedSnapshotPath`。
 3. 讀取、合併和寫入接續執行，避開其他電腦同時推送。用 `--path` 上傳合併檔，沿用 30 天有效期。
 
    ```powershell
@@ -57,9 +57,9 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 - **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
 - **`get_my_inventory`**：Syndicator 的身上、背包、銀行、信箱，依 `character`、`item` 篩選；兩個都不給時只列件數。
-- **`get_gear_upgrades`** 回傳推送時算好的裝備升級。依各專精的 `weightsSource` 核對[評分來源與特效](class-gear-stats.md#forever-leveling-bis-等級評分)。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）。更新價格不會重算裝備分數。隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
+- **`get_gear_upgrades`** 回傳推送時算好的裝備升級。60 級聖騎士同步防護 `prot` 和神聖 `holy`，未滿級時同步懲戒 `ret` 和防護。神聖採單手配盾或副手，兩套各自取身上、包包、銀行和信箱內的最佳持有裝。這是單件比較，實穿裝查 `get_my_inventory`。依各專精的 `weightsSource` 核對[評分來源與特效](class-gear-stats.md#forever-leveling-bis-等級評分)。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）。更新價格不會重算裝備分數。隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
 
-- **`get_my_ah_brief`**：主角色練功採買。可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
+- **`get_my_ah_brief`**：主角色採買。滿級坦補用 `category: "星號"` 查尚缺的指定品項、用途、數量與單價上限，`favorites.source` 為 `price-watch` 時以庫存時間為準。遊戲內 Auction Star 仍保留原清單。練等可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
 
 回答時照工具給的 `source` 與時間寫出用了哪份資料。
 
@@ -73,7 +73,11 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
-Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.toml) 可設定多項指定價，也接受原本的單一物件。原始黑鑽石（18335）上限為 20 金（200000 銅），急速聖典（18332）上限為 6 金（60000 銅）。60 級防護與神聖 [BiS](class-gear-stats.md#聖騎士坦補第一階段配裝) 追蹤侍從的徽記、牢獄肩甲、凱威恩的珠寶護符與魂鑄前置光鑄護手，上限以設定檔為準。買到、做好或改用[第二名](class-gear-stats.md#花大錢前先比第二名)的品項，連同它的代工材料一起從設定移除。整點報告按三小時內的台區 PvP 部落官方快照逐項檢查，最低一口價不超過各自上限且有貨時標示「已到價」。角色等級、庫存與星號收藏不影響判定。「遊戲內全場掃描」的到價清單也依目前的物品與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 從整點報告排除生命精華（12803）與熱情聖契（23203），包含自動建議和舊掃描。
+Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.toml) 是指定價來源。追蹤陣列同時供整點報告與 60 級坦補的私人關注清單使用。練等時沿用遊戲內星號。更新追蹤項目後先部署 Publisher，再推送快照，核對私人 MCP 的星號與整點預覽。只改雲端關注清單時，保留遊戲存檔原樣。
+
+- 核對防護、神聖兩套的最佳持有裝與已交任務，刪除過渡裝、已買成品及用完的整組代工材料。考慮[第二名](class-gear-stats.md#花大錢前先比第二名)與套裝效果。兩套共用的裝備只追一次。上限以設定檔為準。
+- 滿級同步時用主角身上、包包、銀行、信箱扣除已持有數量。蠻皮護甲片先追握石護手一片，`applyTo` 指定目標裝備，`enchant` 指定完成效果。已貼或不再持有目標裝備時就停止提醒。胸腿換好後再評估。分身材料另查庫存。
+- 整點報告用三小時內的台區 PvP 部落官方價階，含上限且有貨時標為「已到價」。舊遊戲掃描也依目前追蹤項目與上限過濾。`DISCORD_HOURLY_EXCLUDE_IDS` 可額外排除不想在自動建議或舊掃描看到的物品。
 
 代工材料加上 `quantity`（需求量），整點報告按單價由低到高加總限價內掛單，最多取需求量，列出可買件數與小計。「已到價」也可能只夠買一部分。例如顯示 3/5，表示上限內還差 2 個。追蹤列不會自動截斷，整則報告上限 2000 字，增加品項前先估算長度。行情過期或價階不明時只列需求量與狀態。
 
@@ -83,7 +87,7 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 每小時行情收集另把同一輪的價格與掛量摘要送給 Publisher，供私人 Discord 比對。用 `discord-hourly-preview` 可唯讀查看當輪內容。行情報價與走勢需要屬於同一輪、在三小時內。個人庫存與裝備以 24 小時為限，更新後執行 `owner_sync.py` 同步可交易庫存。
 
-自動找懲戒與防護升級、團本一晚耗材、鍛造路線缺料與可出售的多餘庫存。星號收藏可供個人查價。團本物資預設按奧妮克希亞、防護及一晚用量試算，可在 Publisher 的 `[vars]` 指定 `DISCORD_RAID_PLAN = { preset = "onyxia", role = "tank", at = "2026-12-10T20:00:00+08:00" }`。自選場次時間填在 `at`，`preset` 可填 `onyxia` 或 `hyjal`，`role` 可填 `tank` 或 `damage`。有指定的場次且已滿級，才會在 72 小時內把確認急漲、供給收縮且有缺口的品項列為提早補貨。自動採買建議整批最多使用可用金 15%。
+練等時找懲戒與防護升級。滿級坦補改看指定價裝備，常用品列極效治療藥水、極效法力藥水與強效防禦藥劑。另列團本一晚耗材、鍛造路線缺料與可出售的多餘庫存。團本物資預設按奧妮克希亞、防護及一晚用量試算，可在 Publisher 的 `[vars]` 指定 `DISCORD_RAID_PLAN = { preset = "onyxia", role = "tank", at = "2026-12-10T20:00:00+08:00" }`。自選場次時間填在 `at`，`preset` 可填 `onyxia` 或 `hyjal`，`role` 可填 `tank` 或 `damage`。有指定的場次且已滿級，才會在 72 小時內把確認急漲、供給收縮且有缺口的品項列為提早補貨。自動採買建議整批最多使用可用金 15%。
 
 賣出建議加總存檔裡所有部落角色的可交易庫存，扣掉主角色要留的量。每列後面寫出在哪隻角色的哪裡和各處件數，例如「背包 3、第2個銀行背包 1、拍賣掛單 5」；一週內到期的信件附到期日。銀行和信箱是各角色上次打開時的內容。買入仍只看主角色的庫存與金幣。
 
@@ -95,7 +99,7 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 ### 練功補貨
 
-啟用主動買賣建議時，Publisher 從[練功採買清單](leveling-ah.md#懲戒練功藥劑)的 `buy` 與 `watch` 取有缺口的藥劑。主角須達使用等級且庫存須新於 24 小時。力量、敏捷、護甲與食人妖之血沿用練功採買的同類庫存門檻與補貨數量。治療藥水按「救急」類目標計算。
+練等期間啟用主動買賣建議時，Publisher 從[練功採買清單](leveling-ah.md#懲戒練功藥劑)的 `buy` 與 `watch` 取有缺口的藥劑。主角須達使用等級且庫存須新於 24 小時。力量、敏捷、護甲與食人妖之血沿用練功採買的同類庫存門檻與補貨數量。治療藥水按「救急」類目標計算。
 
 有缺口時，用三小時內的同輪官方價階與走勢判斷。單價須同時低於或等於近期低價基準及中位價的八成，該價須有貨且買得起。主動建議用近七日的日中位價計算低價基準（第 25 百分位）和中位價，至少需要五個有效日及 24 個有效小時。單輪跳價或確認仍在下跌的品項先觀察。
 

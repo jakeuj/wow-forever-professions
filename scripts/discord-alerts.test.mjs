@@ -241,6 +241,18 @@ const swordWatch = { id: 22383, name: '聖劍', maxCopper: 4999999 };
 const hourlySettings = { DISCORD_HOURLY_ONLY: true, DISCORD_MARKET_ALERTS: true,
   DISCORD_PRICE_WATCH: [diamondWatch, swordWatch], DISCORD_HOURLY_EXCLUDE_IDS: [12803, 23203] };
 
+test('整點預覽依 60 級坦補庫存排除已買裝備並改用團本常用品', async t => {
+  const f = dailyFixture(t);
+  f.server.env.DISCORD_PRICE_WATCH = [diamondWatch, swordWatch];
+  f.input.owner = { gear: { character: '甲', specs: { holy: { level: 60 } } },
+    syndicator: { characters: [{ slug: '甲', level: 60, classId: 2, bags: [[swordWatch.id, 1]] }] } };
+  const { content } = await f.call('hourly-preview');
+  assert.match(content, /極效法力藥水/u);
+  assert.match(content, /原始黑鑽石/u);
+  assert.doesNotMatch(content, /聖劍|超強治療藥水|美味鹿肉小漢堡/u);
+  assert.equal(f.messages.length, 0);
+});
+
 test('聖劍材料逐檔計入限價內可買數量，部分到價也在原整點報告提示', async t => {
   const f = dailyFixture(t);
   Object.assign(f.server.env, hourlySettings, { DISCORD_PRICE_WATCH: [diamondWatch, swordWatch,

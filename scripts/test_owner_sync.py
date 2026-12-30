@@ -207,6 +207,12 @@ class GearTest(unittest.TestCase):
                     plan = snapshot["gear"]["specs"]["ret"]
                     self.assertEqual((plan["level"], plan["listings"]["kind"]), (40, "api"))
 
+    def test_max_level_uses_tank_and_healer(self):
+        with mock.patch.object(sync.ag, "analyze", return_value=dict(self.RESULT, level=60)) as analyze:
+            gear = sync.gear_section("/wow", "測試-角色", Path("/cache"), [], level=60)
+        self.assertEqual(list(gear["specs"]), ["prot", "holy"])
+        self.assertTrue(all(call.args[0].ahead == 0 and call.args[0].below >= 13 for call in analyze.call_args_list))
+
     def test_compact_result_and_skipped_specs(self):
         def analyze(args):
             self.assertEqual((args.source, args.character_source, args.character), ("auto", "local", "測試-角色"))

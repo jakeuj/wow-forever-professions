@@ -720,12 +720,12 @@ const ownerTools = new Map([
     description: '站主主角色在部落拍賣場可買的裝備升級：每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
       + '附分數增加、一口價、商人回收價、使用淨成本、件數與屬性。官方 API 較新時逐項附目前官方價。需要私人唯讀授權。',
     inputSchema: { type: 'object', properties: {
-      spec: { type: 'string', description: '專精代號，例如 ret（懲戒）、prot（防護）；省略時全部。' },
+      spec: { type: 'string', description: '60 級用 prot（防護）、holy（神聖），練等用 ret（懲戒）、prot。省略時全部。' },
       slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
     } },
   } }],
   ['get_my_ah_brief', { compact: true, run: getMyAhBrief, definition: {
-    description: '主角色練功 AH 快訊。依已學、庫存、金額、星號、地區及七天低價算最多五筆採買與停買價。'
+    description: '主角色 AH 快訊。60 級坦補用星號查看缺件與指定上限，練等依已學、庫存、金額、星號、地區及七天低價算最多五筆採買與停買價。'
       + '裝備列核對到的 AH 一口價 buyoutCopper、商人回收價 vendorSellCopper 與使用淨成本 netCostCopper。'
       + '木箱算貢獻點，令狀算聲望。金額單位銅。',
     inputSchema: { type: 'object', properties: {

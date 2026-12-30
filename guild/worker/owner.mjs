@@ -100,8 +100,28 @@ function isOlderSection(name, old, fresh) {
   return stamp(old.at) > stamp(fresh.at);
 }
 
+// Use the same targets for the private shopping list and the hourly price report.
+// Only the main character's own gear counts. An alt may have a soulbound copy.
+export function missingWatches(owner, config) {
+  const character = owner?.gear?.character;
+  const person = owner?.syndicator?.characters?.find(row => row.slug === character);
+  if (!character || !Array.isArray(config) || person?.classId !== 2 || person.level !== 60
+    || (!owner.gear.specs?.holy && owner.favorites?.source !== 'price-watch')) return null;
+  const counts = new Map();
+  for (const part of ['equipped', 'bags', 'bank', 'mail']) {
+    for (const [id, count] of person[part] ?? []) counts.set(id, (counts.get(id) ?? 0) + count);
+  }
+  return config.flatMap(row => {
+    if (row.applyTo && (!counts.has(row.applyTo)
+      || person.enchants?.some(([id, effect]) => id === row.applyTo && effect === row.enchant))) return [];
+    const need = (row.quantity ?? 1) - (counts.get(row.id) ?? 0);
+    if (need <= 0) return [];
+    return [row.quantity ? { ...row, quantity: need } : row];
+  });
+}
+
 // A computer with older saves (or without the game) cannot wipe what another one sent.
-export function mergeOwnerSnapshot(previous, next) {
+export function mergeOwnerSnapshot(previous, next, priceWatch) {
   const merged = { schema: 1, pushedAt: next.pushedAt };
   const kept = {};
   for (const name of OWNER_SECTIONS) {
@@ -114,6 +134,14 @@ export function mergeOwnerSnapshot(previous, next) {
     const keepOld = old && (!fresh || isOlderSection(name, old, fresh) || sameScanOlderSave || sameScanPreferAddon);
     merged[name] = keepOld ? old : fresh;
     kept[name] = merged[name] ? { at: merged[name].at, from: keepOld ? 'stored' : 'push' } : null;
+  }
+  const targets = missingWatches(merged, priceWatch);
+  if (targets) {
+    const at = merged.syndicator.at;
+    merged.favorites = { character: merged.gear.character, source: 'price-watch', at, savedAt: next.pushedAt,
+      items: targets.map(({ id, name, purpose, maxCopper, quantity }) =>
+        ({ id, name, purpose, maxCopper, need: quantity ?? 1, suffix: 0, petSpeciesID: 0 })) };
+    kept.favorites = { at, from: 'price-watch' };
   }
   return { merged, kept };
 }
@@ -145,7 +173,7 @@ export async function ownerSnapshotResponse(request, env, headers) {
   }
   const now = Date.now();
   if (!validOwnerSnapshot(snapshot, now)) return new Response(null, { status: 400, headers });
-  const { merged, kept } = mergeOwnerSnapshot(await readOwner(env, now), snapshot);
+  const { merged, kept } = mergeOwnerSnapshot(await readOwner(env, now), snapshot, env.DISCORD_PRICE_WATCH);
   await env.SNAPSHOTS.put(OWNER_KEY, JSON.stringify(merged), { expirationTtl: OWNER_LIFETIME / 1000 });
   return Response.json({ sections: kept,
     ...(merged.scan?.origin === 'forever-ah' && merged.scan.summary ? { addonScanAt: merged.scan.at } : {}) }, { headers });

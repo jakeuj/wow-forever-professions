@@ -226,7 +226,11 @@ def syndicator_section(save):
             for slot in rows:
                 if not isinstance(slot, dict) or not isinstance(slot.get("itemID"), int):
                     continue
-                info = ag.link_info(si.utf8(slot.get("itemLink") or ""))
+                link = si.utf8(slot.get("itemLink") or "")
+                info = ag.link_info(link)
+                enchant = re.search(r"\|Hitem:\d+:([1-9]\d*):", link)
+                if enchant:
+                    person.setdefault("enchants", []).append([slot["itemID"], int(enchant[1])])
                 bonus = tuple(info[2]) if info else ()
                 if part == "equipped" and info and info[1]:
                     person["level"] = max(person["level"] or 0, info[1])  # links carry the owner's level
@@ -319,7 +323,7 @@ def shared_listings(notes):
     return fetch
 
 
-def gear_section(root, slug, cache, notes, workers=4, now=None, known=(), source="auto"):
+def gear_section(root, slug, cache, notes, workers=4, now=None, known=(), source="auto", level=None):
     """Compare Syndicator gear against the latest listings for each spec. Use the auction API
     alone if the local scan was unavailable, otherwise let auction_gear choose the newer source."""
     specs = {}
@@ -327,8 +331,10 @@ def gear_section(root, slug, cache, notes, workers=4, now=None, known=(), source
     from leveling_route import recipe_library
     craftable = {r["product"]: r for r in (recipe_library("blacksmithing") or {}).values()
                  if r.get("product") and r.get("battle_net_recipe_id") in known and r.get("reagents")}
-    for key in ag.SPECS:
-        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=5, below=10, top=3, source=source,
+    capped = (level or 0) >= 60
+    for key in (("prot", "holy") if capped else ("ret", "prot")):
+        args = argparse.Namespace(spec=key, character=slug, level=None, ahead=0 if capped else 5,
+                                  below=15 if capped else 10, top=3, source=source,
                                   character_source="local", root=str(root), cache=cache, workers=workers,
                                   api_listings=listings, craftable=craftable)
         try:
@@ -393,10 +399,12 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=Fal
     part("auctionator", lambda: auctionator_section(saves[0], suffixes) if saves else None)
     synd = si.find_saved_files(root)
     part("syndicator", lambda: syndicator_section(synd[0]) if synd else None)
+    level = None
     if snapshot["syndicator"] and slug:
         try:
             for person in snapshot["syndicator"]["characters"]:
                 if person["slug"] == slug:
+                    level = person.get("level")
                     person["routeNeeds"] = active_route_needs(snapshot.get("professions"))
         except (OSError, ValueError, TypeError, KeyError) as error:
             notes.append(f"鍛造路線：{type(error).__name__} {error}")
@@ -406,7 +414,7 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=Fal
         book = (snapshot.get("professions") or {}).get("skills", {}).get("164", {})
         # Avoid parsing a failed Auctionator save again inside analyze().
         source = "auto" if snapshot["auctionator"] else "api"
-        part("gear", lambda: gear_section(root, slug, cache, notes, known=book.get("known", []), source=source))
+        part("gear", lambda: gear_section(root, slug, cache, notes, known=book.get("known", []), source=source, level=level))
     return snapshot, notes
 
 
@@ -416,7 +424,8 @@ def describe(snapshot):
         if s := snapshot.get(key):
             lines.append(f"{label} {taipei(s['at'])}")
     if s := snapshot.get("favorites"):
-        lines.append(f"Auction Star {taipei(s['at'])}：{len(s['items'])} 項星號收藏")
+        source = "坦補關注清單" if s.get("source") == "price-watch" else "Auction Star"
+        lines.append(f"{source} {taipei(s['at'])}：{len(s['items'])} 項星號收藏")
     if s := snapshot.get("scan"):
         label = "永恆拍賣買點掃描" if s.get("origin") == "forever-ah" else "無限副本手冊掃描"
         lines.append(f"{label} {taipei(s['at'])}：{len(s['levels'])} 項有價階，{len(s['unread'])} 項沒讀到價階")

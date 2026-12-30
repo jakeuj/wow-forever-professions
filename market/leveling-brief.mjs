@@ -64,7 +64,9 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
   zone = '', stars = [], nameOf = id => String(id), vendorSellOf = () => null, done = [], privateView = false }) {
   const person = owner?.syndicator?.characters.find(p => p.slug === character);
   const part = key => character && owner?.[key]?.character === character ? owner[key] : null;
-  level ??= person?.level ?? part('gear')?.specs?.ret?.level ?? 40;
+  const specs = part('gear')?.specs;
+  level ??= person?.level ?? specs?.prot?.level ?? specs?.ret?.level ?? 40;
+  const focused = level === 60 && part('favorites')?.source === 'price-watch';
   const books = part('professions')?.skills;
   const learned = new Set(Object.values(books || {}).flatMap(p => p.known));
   const completed = new Set(part('quests')?.completed || []);
@@ -72,9 +74,20 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
   const favorites = part('favorites')?.items || stars;
   const compareAt = new Map(favorites.filter(f => !f.suffix && !f.petSpeciesID).map(f => [f.id, f]));
   const starred = new Set(favorites.filter(f => !f.suffix && !f.petSpeciesID).map(f => f.id));
-  const spec = part('gear')?.specs?.ret;
-  const entries = [...guide, ...(spec?.level === level ? gearEntries(spec, level, completed) : [])];
-  for (const [id, name, req, dps] of weapons) {
+  const plans = (focused ? [specs?.prot, specs?.holy] : [specs?.ret]).filter(s => s?.level === level);
+  const entries = focused && ['全部', '星號', '裝備'].includes(category) ? [] : [...guide];
+  for (const plan of plans) {
+    for (const row of gearEntries(plan, level, completed)) {
+      if (focused) {
+        if (!starred.has(row.id) || row.bonus?.length || entries.some(e => e.id === row.id)) continue;
+        const purpose = compareAt.get(row.id).purpose;
+        row.purpose = purpose ? purpose + '，提升 ' + row.gain + ' ' + plan.unit : plan.label + row.purpose;
+        row.family = plan.label + '/' + row.family;
+      }
+      entries.push(row);
+    }
+  }
+  for (const [id, name, req, dps] of focused ? [] : weapons) {
     if (req > level + 3 || req < level - 5 || entries.some(e => e.id === id)) continue;
     entries.push({ id, name, category: '裝備', level: req, target: 1, purpose: '雙手武器，每秒傷害 ' + dps,
       check: '需要比對身上裝備、自製武器及任務獎勵' });
@@ -83,7 +96,8 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
   for (const f of favorites) {
     if (baseIds.has(f.id) && !f.suffix && !f.petSpeciesID) continue;
     entries.push({ id: f.id, name: f.name || nameOf(f.id), suffix: f.suffix, itemLevel: f.itemLevel, favoriteObservation: f,
-      category: '星號', target: 1, purpose: '個人收藏追價', check: '尚未指定採買用途' });
+      category: '星號', target: focused ? held(f.id) + f.need : 1, purpose: f.purpose || '個人收藏追價',
+      check: focused ? null : '尚未指定採買用途' });
   }
   const familyOwned = new Map();
   for (const g of guide.filter(e => e.family && (!e.level || e.level <= level))) {
@@ -106,14 +120,15 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     const quote = pick(entry.id);
     const levels = quote.ladder || [];
     const [low = null, units = 0] = levels[0] || [];
-    const limit = hist.low === null ? null : Math.min(hist.low, entry.vendorCopper ?? Infinity);
+    const limit = (focused && compareAt.get(entry.id)?.maxCopper)
+      || (hist.low === null ? null : Math.min(hist.low, entry.vendorCopper ?? Infinity));
     let check = entry.check;
     if (known) check = '已學';
     if (unavailable) check = '未達專業門檻';
     if (completed.has(entry.questId)) check = '任務已完成';
     if (entry.recipe && !books) check = '需確認已學配方與技能';
     if (privateView && (!person || !Number.isFinite(person.money))) check = '角色庫存或金額待同步';
-    if (entry.category === '裝備' && spec?.level !== level) check = '需要更新裝備比較';
+    if (entry.category === '裝備' && !plans.length) check = '需要更新裝備比較';
     if (entry.level > level) check = '再升 ' + (entry.level - level) + ' 級可穿';
     if (entry.suffix || entry.bonus?.length) check = '底名行情僅供參考，需核對同詞綴';
     const rare = levels.length === 1 && units === 1 && hist.pricesSeen < 3;
@@ -189,7 +204,7 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
     const age = now - Date.parse(q.at);
     return age >= -60000 && age < 3 * HOUR ? q : { ladder: [], unreadable: true };
   };
-  const supplies = ['全部', '木箱', '令狀'].includes(category)
+  const supplies = ((!focused && category === '全部') || ['木箱', '令狀'].includes(category))
     ? supplyOptions({ level, zone, held, pick: supplyPick, nameOf, done, money: person?.money }) : null;
   const watch = rows.filter(r => r.status !== '可買').sort((a, b) => {
     const priority = r => r.status === '庫存已足' || r.status === '已學' ? 3 : r.starred && r.low > r.limit && r.limit ? 0 : r.low ? 1 : 2;
@@ -197,15 +212,16 @@ export function levelingBrief({ record, pick, now = Date.now(), owner, character
   });
   return { level, category, zone, buy, watch, supplies,
     // recipe 是 Battle.net 角色專業的 known_recipes ID，學過的訓練項目不再提醒。
-    training: [
+    training: focused ? [] : [
       { profession: '採礦', skill: 250, name: '熔煉瑟銀', recipe: 8796, location: '奧格瑪榮譽谷，馬卡魯（73, 27）', source: '訓練師' },
       { profession: '採礦', skill: 20, name: '磁石', recipe: 52643, location: '採礦訓練師', source: '訓練師' },
     ].filter(r => !learned.has(r.recipe)),
-    quests: questNotes.filter(q => !completed.has(q.id)), inventoryAt: owner?.syndicator?.at ?? null,
-    gearAt: spec?.characterData?.at ?? null, weightsSource: spec?.weightsSource ?? null,
+    quests: focused ? [] : questNotes.filter(q => !completed.has(q.id)), inventoryAt: owner?.syndicator?.at ?? null,
+    gearAt: plans[0]?.characterData?.at ?? null, weightsSource: focused
+      ? plans.map(s => s.label + ' ' + s.weightsSource).join('、') : plans[0]?.weightsSource ?? null,
     professionsAt: part('professions')?.at ?? null, questsAt: part('quests')?.at ?? null,
     favoritesAt: part('favorites')?.at ?? null, favoritesCount: favorites.length, ...(category === '星號' ? { favorites } : {}), historyAt: record?.updatedAt ?? null,
-    shopping: shoppingText('練功採買', buy.map(r => ({ name: r.search, quantity: r.quantity }))) };
+    shopping: shoppingText(focused ? '坦補採買' : '練功採買', buy.map(r => ({ name: r.search, quantity: r.quantity }))) };
 }
 
 function gearCostForEntry(entry, quote, low, now, vendorSellOf) {

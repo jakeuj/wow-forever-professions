@@ -17,15 +17,16 @@ crons = ["12,27,42,57 * * * *"]
 DISCORD_HOURLY_ONLY = true
 DISCORD_MARKET_ALERTS = true
 DISCORD_PRICE_WATCH = [
-  { id = 18335, name = "原始黑鑽石", maxCopper = 200000 },
-  { id = 18332, name = "急速聖典", maxCopper = 60000 },
-  # 60 級防護與神聖 BiS，單價含上限
-  { id = 2246, name = "侍從的徽記", maxCopper = 600000 },
-  { id = 14552, name = "牢獄肩甲", maxCopper = 1100000 },
-  { id = 1443, name = "凱威恩的珠寶護符", maxCopper = 1200000 },
-  { id = 16724, name = "光鑄護手", maxCopper = 120000 }, # 魂鑄任務前置
+  { id = 279258, name = "蠻皮護甲片", maxCopper = 215000, quantity = 1, applyTo = 13072, enchant = 8719, purpose = "防護先貼握石護手，胸腿換好再補" },
+  { id = 16724, name = "光鑄護手", maxCopper = 120000, purpose = "魂鑄套裝任務前置" },
+  { id = 1443, name = "凱威恩的珠寶護符", maxCopper = 1200000, purpose = "神聖頸部" },
+  { id = 11302, name = "烏瑟的力量", maxCopper = 350000, purpose = "神聖過渡飾品" },
+  { id = 18511, name = "移形披風", maxCopper = 2200000, purpose = "防護備選，無防禦技能" },
+  { id = 18335, name = "原始黑鑽石", maxCopper = 200000, purpose = "厄運之槌秘藥材料" },
+  { id = 18332, name = "急速聖典", maxCopper = 60000, purpose = "防護頭部急速秘藥" },
 ]
-DISCORD_HOURLY_EXCLUDE_IDS = [12803, 23203] # 生命精華、熱情聖契也不列入其他整點建議
+# 排除已備齊的裝備、聖劍材料與舊練等用品，含自動建議及舊掃描。
+DISCORD_HOURLY_EXCLUDE_IDS = [12803, 23203, 2246, 14552, 22383, 279262, 18510, 252561, 250600, 16722, 16723, 12360, 20725, 13512, 12810, 279955, 7960, 3928, 250065]
 
 [[durable_objects.bindings]]
 name = "DISCORD_ALERTS"

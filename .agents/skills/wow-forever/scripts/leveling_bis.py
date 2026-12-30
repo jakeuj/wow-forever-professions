@@ -7,7 +7,7 @@ from auctionator_prices import LuaReader
 
 
 # Paladins share one set of saved profiles per spec. These are the default setup keys.
-SPECS = {"ret": ("retribution", "twohand"), "prot": ("protection", "shield")}
+SPECS = {"ret": ("retribution", "twohand"), "prot": ("protection", "shield"), "holy": ("holy", "held")}
 STATS = {
     "str": "STR", "agi": "AGI", "sta": "STA", "int": "INT", "spi": "SPI",
     "armor": "ARMOR", "armorbonus": "BARMOR", "defrtng": "DEF", "block": "BLOCKV",
@@ -117,12 +117,12 @@ def read_weights(addons, saved, name, spec_key, level):
         weights["WEAPON_DAMAGE"] = weights["DPS"] / ref if ref > 0 else 0
     if not profile:
         # The addon's fallback for brackets without explicit percentage weights.
-        crit, hit = (25, 25) if spec_key == "ret" else (8, 10)
+        crit, hit = {"ret": (25, 25), "prot": (8, 10), "holy": (6, 0)}[spec_key]
         weights.setdefault("CRIT", crit * level / 60)
         weights.setdefault("HIT", hit * level / 60)
     span = str(start) if start == row["upTo"] else f"{start}–{row['upTo']}"
     label = f"Forever Leveling BiS {version[1] if version else '版本未知'} {span} 級，{source}"
-    if level == 60:
+    if level == 60 and weights.get("HIT"):
         label += "，命中按未達上限估算"
     return weights, label
 

@@ -2,7 +2,7 @@ import { formatTaipei } from '../data-source.mjs';
 import disenchantCatalog from '../../market/disenchant.json' with { type: 'json' };
 import { rankDisenchants } from '../../market/disenchant.mjs';
 import { buyFromDepth, money } from '../../market/quotes.mjs';
-import { addonScanBrief, readOwner } from './owner.mjs';
+import { addonScanBrief, missingWatches, readOwner } from './owner.mjs';
 import { notificationBrief } from './mcp.mjs';
 import { marketExpiry } from './snapshots.mjs';
 import { alertRecommendations, matchingAlertTrends } from '../../market/alert-recommendations.mjs';
@@ -30,6 +30,8 @@ const dayOf = now => new Date(now + 8 * hour).toISOString().slice(0, 10);
 const fresh = (stamp, now, hours) => Date.parse(stamp) <= now && now - Date.parse(stamp) < hours * hour;
 const price = copper => money(copper).replace(/^0金 /u, '').replace(/^0銀 /u, '');
 const dailyItems = levelingGuide.filter(row => [279960, 3928, 250065].includes(row.id));
+const raidItems = [{ id: 13446, name: '極效治療藥水' }, { id: 13444, name: '極效法力藥水' },
+  { id: 13445, name: '強效防禦藥劑' }];
 const localTime = stamp => Number.isFinite(Date.parse(stamp)) ? formatTaipei(stamp, true) : '尚無資料';
 
 // Preserve the previous alert across incomplete observations. Only an actual change in price,
@@ -214,18 +216,19 @@ function hourlyReport(snapshot, input, state, env, now, summary, gameScan) {
   const current = hasMarket && expires > now;
   const trends = current ? matchingAlertTrends(snapshot, summary) : null;
   const automatic = current && alertRecommendations(snapshot, summary, input, env.DISCORD_RAID_PLAN, now);
+  const targets = missingWatches(input?.owner, env.DISCORD_PRICE_WATCH);
   lines.push('官方快照 ' + (hasMarket ? localTime(snapshot.updatedAt) + '｜下次約 '
     + formatTaipei(Date.parse(snapshot.updatedAt) + hour, true).slice(-5) : '尚無資料') + '（台灣時間）');
   if (current) {
     lines.push('**常用品最低單價**');
-    for (const { id, name } of dailyItems) {
+    for (const { id, name } of targets ? raidItems : dailyItems) {
       if (excluded.has(id)) continue;
       const tiers = snapshot.depth[id];
       const best = tiers?.[0];
       lines.push('• ' + name + '　' + (best ? price(best[0]) + ' ×' + best[1] : tiers === null ? '價階無法判讀' : '無掛單'));
     }
   }
-  const watches = watchedQuotes(env.DISCORD_PRICE_WATCH, current ? snapshot : null);
+  const watches = watchedQuotes(targets ?? env.DISCORD_PRICE_WATCH, current ? snapshot : null);
   for (const id of excluded) watches.delete(id);
   if (watches.size) lines.push('**指定價追蹤**', ...Array.from(watches.values(), quote => '• ' + watchedPriceLine(quote)));
   lines.push('庫存 ' + localTime(input?.brief.inventoryAt) + '｜七天走勢更新 ' + localTime(input?.brief.historyAt));
@@ -438,7 +441,8 @@ export class DiscordAlerts {
     const disenchants = usableOfficial && (!marketEnabled || trends)
       ? disenchantOpportunities(usableOfficial.depth, state.sent, trends) : null;
     state.disenchant = disenchants ? { at: usableOfficial.updatedAt, matches: disenchants.matches.size + disenchants.observations.size } : null;
-    const watches = watchedQuotes(this.env.DISCORD_PRICE_WATCH, usableOfficial);
+    const config = this.env.DISCORD_PRICE_WATCH;
+    const watches = watchedQuotes(missingWatches(input?.owner, config) ?? config, usableOfficial);
     state.priceWatches = [...watches.values()];
     state.priceWatch = state.priceWatches[0] ?? null; // Keep the original single-item status field.
     if (usableOfficial) state.officialMarketTime = officialTime;

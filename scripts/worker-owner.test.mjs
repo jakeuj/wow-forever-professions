@@ -371,6 +371,29 @@ test('升級後只同步了庫存時，私人查詢不採用舊等級的裝備�
   assert.equal([...brief.buy, ...brief.watch].some(item => item.id === 5), false);
 });
 
+test('60 級坦補用合併後的庫存扣掉已買和已貼護甲片，雲端清單取代過時星號', async () => {
+  const snapshot = owner();
+  snapshot.syndicator.characters[0].level = 60;
+  const { ret } = snapshot.gear.specs;
+  snapshot.gear.specs = { prot: { ...ret, label: '防護', level: 60, slots: [] },
+    holy: { ...ret, label: '神聖', level: 60, slots: [{ ...ret.slots[0], now: [{ ...ret.slots[0].now[0], id: 8 }] }] } };
+  const targets = [7719, 9966, 2, 5, 8, 279258].map(id => ({ id, name: '物品' + id, maxCopper: 123,
+    ...(id === 279258 ? { applyTo: 7719, enchant: 8719 } : {}) }));
+  const old = owner({ savedAt: minutes(30) });
+  old.favorites = { at: minutes(1), character: snapshot.gear.character, items: [{ id: 22383 }] };
+  const { merged } = mergeOwnerSnapshot(snapshot, old, targets);
+  assert.equal(validOwnerSnapshot(merged, now), true);
+  assert.deepEqual(merged.favorites.items.map(r => r.id), [8, 279258]);
+  const ctx = setup({ [OWNER_KEY]: merged });
+  const brief = await call('get_my_ah_brief', { category: '星號' }, ctx);
+  assert.equal(brief.favoritesCount, 2);
+  assert.equal(brief.watch.find(r => r.id === 8).limit, 123);
+  assert.match(brief.watch.find(r => r.id === 8).purpose, /神聖/u);
+  assert.equal((await call('get_gear_upgrades', { spec: 'holy' }, ctx)).specs[0].level, 60);
+  snapshot.syndicator.characters[0].enchants = [[7719, 8719]];
+  assert.deepEqual(mergeOwnerSnapshot(merged, snapshot, targets).merged.favorites.items.map(r => r.id), [8]);
+});
+
 test('比裝和練功快訊都帶出同一份本機評分來源，舊快照仍能查詢', async () => {
   const snapshot = owner();
   const source = 'Forever Leveling BiS v1.16.2 40–44 級，預設權重，含單件特效';

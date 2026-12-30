@@ -111,7 +111,7 @@ function raidNeeds(level, plan, now) {
 function upgradeCandidates(owner, person, now) {
   if (owner.gear?.character !== person.slug) return [];
   const candidates = [];
-  for (const [spec, label] of [['ret', '懲戒'], ['prot', '防護']]) {
+  for (const [spec, label] of [['ret', '懲戒'], ['prot', '防護'], ['holy', '神聖']]) {
     const data = owner.gear?.specs?.[spec];
     if (!data || data.level !== person.level || !fresh(data.characterData?.at, now, 24 * hour)) continue;
     for (const slot of data.slots) {
@@ -253,6 +253,7 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
   const picks = new Map();
   if (knownInventory) {
     const owned = ownerItems(person);
+    const focused = person.level === 60 && owner.favorites?.character === character && owner.favorites.source === 'price-watch';
     const reserves = new Map();
     const supplies = raidNeeds(person.level, raidPlan, now);
     const mana = supplies.find(row => row.id === 13444);
@@ -262,7 +263,7 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
       const shortage = Math.max(0, mana.quantity - reserve);
       mana.family = '團本法力藥水';
       mana.need = shortage;
-      alternatives.push({ ...mana, id: 13443, name: '超強法力藥水',
+      if (!focused) alternatives.push({ ...mana, id: 13443, name: '超強法力藥水',
         quantity: mana.quantity, reason: '極效法力藥水的低階替代，回魔較少' });
     }
     const personal = [...(brief?.buy ?? []), ...(brief?.watch ?? [])].filter(row => personalCategories.has(row.category));
@@ -271,12 +272,13 @@ export function alertRecommendations(snapshot, summary, input, raidPlan, now) {
         limit: row.vendorCopper,
       craftCost: Math.floor(Date.parse(row.at) / 60000) === Math.floor(Date.parse(snapshot.updatedAt) / 60000)
         ? row.craftCost : null }));
-    const upgrades = upgradeCandidates(owner, person, now).map(row => {
+    // The focused list already reports the chosen upgrades at their individual price ceilings.
+    const upgrades = focused ? [] : upgradeCandidates(owner, person, now).map(row => {
       const localized = nameOf(row.id);
       const name = localized && !localized.startsWith('[') ? localized : row.name.replace(/^\[(.*)\]$/u, '$1');
       return { ...row, name };
     });
-    const raidGear = person.classId === 2 ? equipment.filter(row => !upgrades.some(gear => gear.id === row.id))
+    const raidGear = !focused && person.classId === 2 ? equipment.filter(row => !upgrades.some(gear => gear.id === row.id))
       .map(row => ({ ...row, available: false, quantity: 1, reason: row.role })) : [];
     const idsByName = new Map();
     if (person.routeNeeds?.length) {

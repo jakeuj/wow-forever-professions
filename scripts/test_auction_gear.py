@@ -179,6 +179,7 @@ class LevelingBisTest(unittest.TestCase):
         self.model = folder / "Data/ModelWeights.lua"
         self.model.write_text("""local _, ns = ...
 ns.ModelWeights = { PALADIN = {
+    holy = { brackets = { { upTo = 60, stats = { int = 1.56, spi = 0.77, splheal = 1, splpwr = 1 } } } },
     retribution = { brackets = {
         { upTo = 49, stats = { str = 2 } },
         { upTo = 54, stats = { str = 3, hitPct = 15, speed = 4 }, speedRef = { speed = 3.5 } },
@@ -195,6 +196,14 @@ ns.ModelWeights = { PALADIN = {
 
     def weights(self, spec, level):
         return character_weights(self.addons, [self.save.with_name("Syndicator.lua")], "測試 角色", spec, level)
+
+    def test_holy_uses_healing_and_ignores_separate_spell_damage(self):
+        w, source, _ = self.weights("holy", 60)
+        self.assertIn("vTest", source)
+        self.assertEqual((w["HIT"], w["CRIT"]), (0, 6))
+        item = {"armor": 0, "stats": {"INT": 8, "SPI": 6, "HEAL": 98, "SP": 33}}
+        self.assertEqual(score(item, w, "One-Hand"), 115.1)
+        self.assertEqual(score({"armor": 0, "stats": {"INT": 6, "SP": 94}}, w, "Main Hand"), 103.36)
 
     def test_brackets_are_inclusive_and_percentages_are_not_rating(self):
         self.assertEqual([self.weights("ret", lv)[0]["STR"] for lv in (1, 49, 50, 52, 54, 55, 59, 60)],

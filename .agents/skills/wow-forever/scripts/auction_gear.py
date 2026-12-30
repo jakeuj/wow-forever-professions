@@ -8,6 +8,7 @@ file, so the items you own (worn, bags, bank, mail) stand in for both sets.
     python3 auction_gear.py --spec ret               # main character in local.md
     python3 auction_gear.py --spec ret --candidates --below 60  # scores relative to worn items
     python3 auction_gear.py --spec prot --ahead 3
+    python3 auction_gear.py --spec holy --below 15 --ahead 0
     python3 auction_gear.py --spec ret --character 名字-姓氏 --level 40
 
 Each kind of data comes from the newer of a local save and the Battle.net API, and
@@ -67,7 +68,7 @@ CLASS_IDS = {1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 7
 SLOT_NAMES = {"Head": "頭部", "Neck": "頸部", "Shoulder": "肩部", "Back": "背部", "Chest": "胸部",
               "Wrist": "手腕", "Hands": "手", "Waist": "腰部", "Legs": "腿部", "Feet": "腳",
               "Finger": "手指", "Trinket": "飾品", "Two-Hand": "雙手武器", "One-Hand": "主手",
-              "Main Hand": "主手", "Shield": "盾牌", "Relic": "聖契"}
+              "Main Hand": "主手", "Shield": "盾牌", "Held In Off-hand": "盾牌", "Relic": "聖契"}
 PAIRED = {"Finger", "Trinket"}  # two slots: an upgrade replaces the weaker of the two you own
 ACCESSORY = {"Back", "Neck", "Finger", "Trinket"}  # any armor type
 WEAPON = {"Two-Hand", "One-Hand", "Main Hand"}
@@ -137,6 +138,13 @@ SPECS = {
             "subs": {"雙手斧", "雙手錘", "雙手劍", "長柄武器", "聖契"},
             "unit": "攻強當量",
             "weights": ret_weights},
+    "holy": {**PALADIN, "label": "神聖", "armor": {"布甲", "皮甲", "鎖甲", "板甲"},
+             "slots": ARMOR_SLOTS | ACCESSORY | {"One-Hand", "Main Hand", "Shield", "Held In Off-hand", "Relic"},
+             "subs": {"單手斧", "單手錘", "單手劍", "盾牌", "聖契"},
+             "unit": "治療分",
+             # Forever Leveling BiS 1.23.1, PALADIN.holy at 60.
+             "weights": {"INT": 1.56, "SPI": 0.77, "SP": 1, "DMG": 0, "HEAL": 1,
+                         "HASTE": 4.66, "MP5": 4.09, "CRIT": 23.9}},
     "prot": {**PALADIN, "label": "防護",
              "slots": ARMOR_SLOTS | ACCESSORY | {"One-Hand", "Main Hand", "Shield", "Relic"},
              "subs": {"單手斧", "單手錘", "單手劍", "盾牌", "聖契"},
@@ -273,6 +281,8 @@ def tooltip_gear(payload):
         kind = lines[i + 1] if i + 1 < len(lines) else ""
         if slot == "Off Hand" and kind in ("盾", "盾牌"):
             slot, sub = "Shield", "盾牌"
+        elif slot == "Off Hand" and kind not in WEAPON_KINDS:
+            slot, sub = "Held In Off-hand", kind
         elif slot in WEAPON and kind in WEAPON_KINDS:
             sub = ("雙手" if slot == "Two-Hand" else "單手") + WEAPON_KINDS[kind]
         else:
@@ -801,7 +811,7 @@ def analyze(args):
             return None
         if slot not in spec["slots"]:
             return None
-        if slot not in ACCESSORY and sub not in allowed_subs:
+        if slot not in ACCESSORY and slot != "Held In Off-hand" and sub not in allowed_subs:
             return None
         return slot, sub, req
 
@@ -957,6 +967,10 @@ def analyze(args):
     order = list(dict.fromkeys(SLOT_NAMES.values()))
     result.sort(key=lambda r: order.index(r["slot"]))
 
+    if args.spec == "holy":
+        for row in result:
+            if row["slot"] == "盾牌":
+                row["slot"] = "副手"
     return {"character": slug, "spec": args.spec, "label": spec["label"], "level": level, "unit": unit,
             "weights": weights, "weights_source": weights_source, "sources": sources, "slots": result,
             "character_source": {"kind": who["kind"], "at": who["at"]},
