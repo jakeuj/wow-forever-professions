@@ -13,6 +13,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 - **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方、庫存與金幣。談預算或由誰付款時，當下重讀 Syndicator，列出各角色金幣再合計，因為玩家會在對話途中轉帳和存檔。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
 - **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效，未滿 60 級時分列目前等級與 60 級。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對，分數、整套與附魔用[離線引擎](references/class-gear-stats.md#離線引擎)重算。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。玩家刷新拍賣或問還缺什麼時，[重掃整份掛單](references/class-gear-stats.md#整份掛單重掃)，隨機詞綴也要算。推薦高價或代工裝時，同時給[第二名的分數差與價差](references/class-gear-stats.md#花大錢前先比第二名)。
+- **AH 採購一律附比價**。不論裝備、附魔、材料或耗材，推薦購買時列最新來源與台灣時間、掛價與數量、七天最低、歷史最低及日期、可取得的備料費與代工限制。先用 [私人採購助手](references/owner-sync.md#私人採購助手) 批查 `buy_advice.py prices` 或 MCP `get_item_prices` 的 `shopping`。資料缺少時註明，不用零元代替。詢問「AH 有啥值得注意的」時先看 `signals` 和 `advice`，需要完整插件清單再看 `bis60`。防護降防仍列推薦，分開標示實穿與最佳持有裝換裝前後防禦、440 缺口。
 - **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
 - **從 repo 外的連結載入**（例如遊戲資料夾）時，先取 `<skill-dir>` 的實際路徑：Windows 用 `(Get-Item '<skill-dir>').Target`，macOS 用 `realpath`。以實際路徑的上三層為 repo 根目錄，據此開啟 `../../../` 連結，並在那裡執行以 `.agents/` 或 `scripts/` 開頭的指令。
 - **Windows 腳本**執行前設 `PYTHONIOENCODING=utf-8`，讓導向檔案或管線的繁中輸出使用 UTF-8。
@@ -92,7 +93,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 「這些裝備哪些值得買」、BiS 截圖轉 AH 清單、歷史低價或近期多少可以入手 | 依[裝備清單與入手價](references/auction-market.md#裝備清單與入手價)只查指定品項。扣掉已持有和不可交易的部件，逐件比現價、近期掛價與[代工成本](references/market-recipe-value.md#直接買或收料代工)。 |
 | 「查製造成本」、BiS 製造裝整批比價、要哪種工作台、會內誰會做 | 依[整份製造裝清單](references/market-recipe-value.md#整份製造裝清單)用同一輪快照算材料、工作台與工錢上限，再用配方 ID 查公會工匠。 |
 | 「這些材料現在適合買嗎」、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件歷史低價、限價內件數與買齊總價。 |
-| 「AH 有啥值得買？」「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點 | 跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
+| 「AH 有啥值得買？」「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點 | 先查[私人採購助手](references/owner-sync.md#私人採購助手)的坦補與指定品，再跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |
 | 缺聯結水晶（分解語境的「聯盟水晶」）、做鐵羽護腿來拆、熟化毛皮加工或雷霆崖買符文線 | 見[聯結水晶與鐵羽護腿](references/auction-market.md#聯結水晶與鐵羽護腿)。自用比較直購、買裝拆和收料代工，代工要加縫紉機。指定「不扣庫存」時，後續查價和匯入都沿用全量。 |
@@ -125,5 +126,5 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 阿莫比「聯盟頻道」、Discord 訊息同步到公會官網或公告公開 | [Discord 訊息同步](references/profession-planner-site.md#discord-訊息同步)。 |
 | 手機隨問隨查、Gemini 連接器、資料為何落後，或哪些採買機會會通知 | 公開入口見[手機查價與攻略](https://jakeuj.com/wow-forever-professions/mobile/)，私人問法見[站主同步筆記](https://jakeuj.com/wow-forever-professions/notes/mobile/)。比對來源時間、判斷哪些功能已上線或仍在規劃，讀[系統架構與驗證紀錄](../../../ARCHITECTURE.md)；查個人存檔用下一列。 |
 | 推站主存檔到 Cloudflare、更新滿級坦補關注清單、查 Gemini 私人 MCP 網址或資料時間 | 依[站主存檔上線](references/owner-sync.md)操作。Windows 缺推送權杖時，查 [Wrangler 備援](references/owner-sync.md#windows-用-wrangler-備援)。 |
-| Discord 整點報告有沒有更新、追蹤品項有沒有到價、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`collection` 查下一次抓行情的時間。用 `discord-hourly-preview` 核對指定物品的現價與上限。正式環境只更新同一則報告。設定見 [Discord 整點報告](references/owner-sync.md#discord-買點通知)。 |
+| Discord 整點報告有沒有更新、追蹤品項有沒有到價、行情何時抓 | 用 `owner_sync.py discord-status` 的 `hourly` 查整點報告，`collection` 查下一次抓行情的時間。用 `discord-hourly-preview` 核對指定物品的現價與上限。另外用 `owner_sync.py discord-buy-status` 查私人買點、`discord-buy-preview` 模擬通知。設定見 [Discord 整點報告](references/owner-sync.md#discord-買點通知)。 |
 | 《黎明之劍》招募、公開聯絡、文案或插圖 | [公會招募素材](references/dawnblade-guild.md) |

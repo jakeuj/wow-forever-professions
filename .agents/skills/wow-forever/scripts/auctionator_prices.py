@@ -434,7 +434,31 @@ def _read_forever_ah_summary(raw, now, levels):
     return summary
 
 
-def _read_forever_ah(path, now):
+def _exact_variants(book, levels):
+    """No item links in the upload. Unknown suffixes cannot prove a variant sold."""
+    variants, covered = {}, []
+    for item, groups in (book.get("variations") or {}).items():
+        if item not in levels or not isinstance(groups, dict):
+            continue
+        left = dict(levels[item])
+        for group in groups.values():
+            match = re.search(r"item:([-0-9:]+)", group.get("link") or "")
+            parts = match[1].split(":") if match else []
+            if len(parts) < 14 or not parts[12].isdigit() or int(parts[12]) != 1 or not parts[13].isdigit():
+                continue
+            key = f"{item}/{int(parts[13])}"
+            for row in (group.get("tiers") or {}).values():
+                price, n = row.get(1), row.get(2)
+                if _whole(n) and left.get(price, 0) >= n:
+                    left[price] -= n
+                    low, count = variants.get(key, [price, 0])
+                    variants[key] = [min(low, price), count + n]
+        if not any(left.values()):
+            covered.append(item)
+    return {"variants": variants, "covered": covered}
+
+
+def _read_forever_ah(path, now, with_variants=False):
     if path.stat().st_size > 16 * 1024 * 1024:
         return None
     text = path.read_text(encoding="utf-8-sig")
@@ -464,10 +488,16 @@ def _read_forever_ah(path, now):
         summary = _read_forever_ah_summary(book.get("summary") or {}, now, levels)
     except (AttributeError, TypeError, ValueError, OverflowError):
         summary = None
-    return at, levels, set(), "forever-ah", summary
+    result = at, levels, set(), "forever-ah", summary
+    if with_variants:
+        try:
+            return (*result, _exact_variants(book, levels))
+        except (AttributeError, TypeError, ValueError):
+            pass
+    return result
 
 
-def latest_forever_ah_scan(root):
+def latest_forever_ah_scan(root, with_variants=False):
     """Newest verified standalone scan, with its optional saved in-game recommendations."""
     root = Path(root)
     forever = root if root.name == "_forever_" else root / "_forever_"
@@ -475,7 +505,7 @@ def latest_forever_ah_scan(root):
     newest = None
     for path in forever.glob("WTF/Account/*/SavedVariables/ForeverAH.lua"):
         try:
-            scan = _read_forever_ah(path, now)
+            scan = _read_forever_ah(path, now, with_variants)
         except (OSError, ValueError, IndexError, AttributeError, TypeError, OverflowError):
             continue
         if scan and (newest is None or scan[0] > newest[0]):
@@ -483,9 +513,9 @@ def latest_forever_ah_scan(root):
     return newest
 
 
-def latest_scan_with_source(root):
+def latest_scan_with_source(root, with_variants=False):
     legacy = latest_dungeons_scan(root)
-    standalone = latest_forever_ah_scan(root)
+    standalone = latest_forever_ah_scan(root, with_variants)
     if standalone and (legacy is None or standalone[0] >= legacy[0]):
         return standalone
     return (*legacy, "dungeons-forever", None) if legacy else None

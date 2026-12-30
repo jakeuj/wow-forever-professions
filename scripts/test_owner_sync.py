@@ -166,6 +166,13 @@ ForeverAHDB = {
         path.write_text(saved.replace("house = 113", "house = 116"), encoding="utf-8")
         self.assertIsNone(sync.scan_section(self.root))
 
+    def test_forever_variant_prices_exclude_unknown_copies(self):
+        group = {"link": "|Hitem:101::::::::60:1486::1:1:12754:|h[裝備]|h", "tiers": {1: {1: 125, 2: 1}}}
+        book = {"variations": {101: {1: group}}}
+        part = ap._exact_variants(book, {101: [(125, 2)]})
+        self.assertEqual(part, {"variants": {"101/12754": [125, 1]}, "covered": []})
+        self.assertEqual(ap._exact_variants(book, {101: [(125, 1)]})["covered"], [101])
+
     def test_a_broken_save_becomes_a_note(self):
         (self.saved / "Syndicator.lua").write_text("SYNDICATOR_DATA = {", encoding="utf-8")
         snapshot, notes = sync.build_snapshot(self.root, gear=False)

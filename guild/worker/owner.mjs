@@ -7,7 +7,7 @@ export const OWNER_KEY = 'owner-snapshot';
 export const OWNER_LIFETIME = 30 * 24 * 3600 * 1000;
 export const OWNER_MAX_BYTES = 4 * 1024 * 1024;
 // Each section comes from its own save file and carries that file's time.
-export const OWNER_SECTIONS = ['scan', 'auctionator', 'syndicator', 'gear', 'favorites', 'professions', 'quests'];
+export const OWNER_SECTIONS = ['scan', 'auctionator', 'syndicator', 'gear', 'favorites', 'professions', 'quests', 'shop'];
 
 const encoder = new TextEncoder();
 
@@ -67,6 +67,12 @@ export function addonScanBrief(owner, now) {
 function validSection(name, section, now) {
   if (section === null || section === undefined) return true;
   if (!isObject(section) || !(stamp(section.at) <= now + 60_000)) return false;
+  if (name === 'shop') return typeof section.character === 'string' && isObject(section.specs)
+    && ['prot', 'holy'].every(k => Array.isArray(section.specs[k]) && section.specs[k].length <= 12000
+      && section.specs[k].every(r => isObject(r) && Number.isSafeInteger(r.id) && r.id > 0
+        && Number.isSafeInteger(r.bonus) && r.bonus >= 0 && Number.isFinite(r.gain) && r.gain > 0
+        && typeof r.name === 'string' && typeof r.slot === 'string'
+        && [r.actual, r.best].every(a => !a || (Array.isArray(a) && a.length === 6 && a.every(Number.isFinite)))));
   if (name === 'professions') return typeof section.character === 'string' && isObject(section.skills)
     && Object.values(section.skills).every(skill => isObject(skill) && Number.isInteger(skill.skill) && Array.isArray(skill.known));
   if (name === 'quests') return typeof section.character === 'string' && Array.isArray(section.completed);
@@ -103,10 +109,10 @@ function isOlderSection(name, old, fresh) {
 // Use the same targets for the private shopping list and the hourly price report.
 // Only the main character's own gear counts. An alt may have a soulbound copy.
 export function missingWatches(owner, config) {
-  const character = owner?.gear?.character;
+  const character = owner?.shop?.character ?? owner?.gear?.character;
   const person = owner?.syndicator?.characters?.find(row => row.slug === character);
   if (!character || !Array.isArray(config) || person?.classId !== 2 || person.level !== 60
-    || (!owner.gear.specs?.holy && owner.favorites?.source !== 'price-watch')) return null;
+    || (!owner.shop?.specs?.holy && !owner.gear?.specs?.holy && owner.favorites?.source !== 'price-watch')) return null;
   const counts = new Map();
   for (const part of ['equipped', 'bags', 'bank', 'mail']) {
     for (const [id, count] of person[part] ?? []) counts.set(id, (counts.get(id) ?? 0) + count);
@@ -138,7 +144,7 @@ export function mergeOwnerSnapshot(previous, next, priceWatch) {
   const targets = missingWatches(merged, priceWatch);
   if (targets) {
     const at = merged.syndicator.at;
-    merged.favorites = { character: merged.gear.character, source: 'price-watch', at, savedAt: next.pushedAt,
+    merged.favorites = { character: merged.shop?.character ?? merged.gear.character, source: 'price-watch', at, savedAt: next.pushedAt,
       items: targets.map(({ id, name, purpose, maxCopper, quantity }) =>
         ({ id, name, purpose, maxCopper, need: quantity ?? 1, suffix: 0, petSpeciesID: 0 })) };
     kept.favorites = { at, from: 'price-watch' };
@@ -153,7 +159,8 @@ export async function readOwner(env, now = Date.now()) {
 
 // Publisher route: GET, PUT and DELETE with OWNER_PUSH_TOKEN.
 export async function ownerSnapshotResponse(request, env, headers) {
-  if (!sameSecret(bearer(request), env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
+  if (!sameSecret(bearer(request), env.OWNER_PUSH_TOKEN)
+    && !(request.method === 'PUT' && sameSecret(bearer(request), env.WINDOWS_SYNC_TOKEN))) return new Response(null, { status: 401, headers });
   if (request.method === 'GET') {
     const snapshot = await readOwner(env);
     return snapshot ? Response.json(snapshot, { headers }) : new Response(null, { status: 404, headers });
@@ -174,8 +181,10 @@ export async function ownerSnapshotResponse(request, env, headers) {
   const now = Date.now();
   if (!validOwnerSnapshot(snapshot, now)) return new Response(null, { status: 400, headers });
   const { merged, kept } = mergeOwnerSnapshot(await readOwner(env, now), snapshot, env.DISCORD_PRICE_WATCH);
-  await env.SNAPSHOTS.put(OWNER_KEY, JSON.stringify(merged), { expirationTtl: OWNER_LIFETIME / 1000 });
-  return Response.json({ sections: kept,
+  const encoded = JSON.stringify(merged);
+  if (encoder.encode(encoded).length > OWNER_MAX_BYTES) return new Response(null, { status: 413, headers });
+  await env.SNAPSHOTS.put(OWNER_KEY, encoded, { expirationTtl: OWNER_LIFETIME / 1000 });
+  return Response.json({ sections: kept, pushedAt: merged.pushedAt,
     ...(merged.scan?.origin === 'forever-ah' && merged.scan.summary ? { addonScanAt: merged.scan.at } : {}) }, { headers });
 }
 

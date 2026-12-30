@@ -8,7 +8,8 @@ Run it on the computer with the game, after /reload (or logging out):
     python3 owner_sync.py status          # what the Worker holds now
     python3 owner_sync.py setup           # make both secrets, print the wrangler commands
     python3 owner_sync.py mcp-url         # copy the private MCP address (for Gemini)
-    python3 owner_sync.py autosync install    # macOS: push by itself after each /reload or logout
+    python3 owner_sync.py autosync install    # Windows/macOS: push after /reload or logout
+    python3 owner_sync.py discord-buy-preview     # private eligible buys, no message sent
     python3 owner_sync.py discord-hourly-preview  # the hourly Discord report as it would read now
 
 What goes up, as one JSON of a few hundred KB, each part with its own save time:
@@ -19,6 +20,7 @@ What goes up, as one JSON of a few hundred KB, each part with its own save time:
 - syndicator: every character's level (from its worn item links), money, worn items, bags, bank
   and mail, and where each tradable stack sits (places: bags, bank body, Nth bank bag, mail with
   its expiry, own auction listings).
+- shop: level 60 upgrade candidates and stat deltas, independent of current listings.
 - gear: auction_gear.py's upgrades for the main character (API 角色 slug in local.md), for each
   spec of its class, from Syndicator and the auction API or Auctionator scan.
 The Publisher keeps a stored part when the pushed one is older, so pushing from a computer whose
@@ -143,14 +145,16 @@ def character_section(api, slug, section):
 
 def scan_section(root):
     """Return the latest complete Horde scan for the private price readers."""
-    latest = ap.latest_scan_with_source(root)
+    latest = ap.latest_scan_with_source(root, with_variants=True)
     if not latest:
         return None
-    at, levels, unread, origin, summary = latest
+    at, levels, unread, origin, summary, *extra = latest
     record = {"at": iso(at), "levels": {str(i): [list(level) for level in rows] for i, rows in sorted(levels.items())},
               "unread": sorted(unread)}
     if origin == "forever-ah":
         record["origin"] = origin
+        if extra:
+            record.update(extra[0])
         if summary:
             record["summary"] = {**summary, "historyAt": iso(summary["historyAt"]) if summary["historyAt"] else None}
     return record
@@ -205,7 +209,12 @@ def auctionator_section(save, suffixes):
         else:
             random.setdefault(str(item), []).append([bonus, *row])
     mode += "＋無限副本手冊快照" if present is not None else "，件數是當天看過最多，可能含已賣掉的"
-    return {"at": iso(at), "mode": mode, "items": items, "random": random}
+    record = {"at": iso(at), "mode": mode, "items": items, "random": random}
+    if present is not None:
+        confirmed = ag.confirmed_randoms(prices, at, suffixes, present)
+        record["confirmed"] = {str(i): sorted(k[0] for k in keys) for i, keys in confirmed.items()}
+        record["fullCounts"] = True
+    return record
 
 
 def syndicator_section(save):
@@ -369,7 +378,28 @@ def active_route_needs(professions):
     return [[name, count, limit] for name, (count, limit) in needs.items()]
 
 
-def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=False):
+def shop_section(forever, save, slug):
+    """Run only the local addon. Lua and the original saves never leave this computer."""
+    import importlib.util
+    if importlib.util.find_spec("lupa"):
+        import bis_shop
+        try:
+            result = bis_shop.build(forever, save, slug)
+        except Exception as error:
+            raise ValueError("評分引擎：" + type(error).__name__) from error
+    elif shutil.which("uv"):
+        run = subprocess.run(["uv", "run", "--script", str(Path(__file__).with_name("bis_shop.py"))],
+                             input=json.dumps({"forever": str(forever), "save": str(save), "slug": slug}),
+                             capture_output=True, text=True, encoding="utf-8")
+        if run.returncode:
+            raise ValueError("無法載入 Lua 評分引擎，請檢查 uv 與 auction_score60.py check")
+        result = json.loads(run.stdout)
+    else:
+        raise ValueError("60 級評分需要 uv 或 lupa")
+    return dict(result, at=iso(save.stat().st_mtime), character=slug)
+
+
+def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=False, fast=False):
     """(snapshot, notes). A part whose save is missing or unreadable is null, with a note."""
     root = Path(root)
     forever = root if root.name == "_forever_" else root / "_forever_"
@@ -409,7 +439,9 @@ def build_snapshot(root, slug=None, gear=True, cache=None, now=None, profile=Fal
         except (OSError, ValueError, TypeError, KeyError) as error:
             notes.append(f"鍛造路線：{type(error).__name__} {error}")
     snapshot["gear"] = None
-    if gear and slug and snapshot["syndicator"]:
+    if gear and slug and level == 60 and synd:
+        part("shop", lambda: shop_section(forever, synd[0], slug))
+    if gear and not fast and slug and snapshot["syndicator"]:
         cache = cache or Path(tempfile.gettempdir()) / "wow-forever-site-cache" / "wowhead-tooltip"
         book = (snapshot.get("professions") or {}).get("skills", {}).get("164", {})
         # Avoid parsing a failed Auctionator save again inside analyze().
@@ -434,6 +466,8 @@ def describe(snapshot):
                      f"隨機屬性 {sum(len(v) for v in s['random'].values())} 種")
     if s := snapshot.get("syndicator"):
         lines.append(f"Syndicator {taipei(s['at'])}：{len(s['characters'])} 個角色")
+    if s := snapshot.get("shop"):
+        lines.append(f"BiS {s['version']} 60 級索引：" + "、".join(f"{k} {len(v)}" for k, v in s["specs"].items()))
     if s := snapshot.get("gear"):
         levels = {spec["level"] for spec in s["specs"].values()}
         times = {(spec.get("characterData") or {}).get("at") for spec in s["specs"].values()}
@@ -455,6 +489,18 @@ def secret(account):
         if found.returncode == 0 and found.stdout.strip():
             return found.stdout.strip()
     return None
+
+
+def windows_credential(name):
+    """Read a current-user DPAPI credential without passing its value on a command line."""
+    path = Path.home() / ".config/wow-forever" / (name + ".xml")
+    if not path.is_file() or sys.platform != "win32":
+        return None
+    cmd = "$c=Import-Clixml -LiteralPath $env:WOWF_CRED;[Console]::Write($c.GetNetworkCredential().Password)"
+    proc = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", cmd],
+                          env={**os.environ, "WOWF_CRED": str(path)}, capture_output=True,
+                          creationflags=subprocess.CREATE_NO_WINDOW)
+    return proc.stdout.decode("utf-8").strip() if proc.returncode == 0 else None
 
 
 def require_secret(account):
@@ -505,8 +551,13 @@ def autosync(mode, root):
 
     Watches every account's SavedVariables folder; launchd starts it at most once a minute, and
     --settle waits for the game to finish writing every addon's save first."""
+    if sys.platform == "win32":
+        script = Path(__file__).resolve().with_name("windows_sync.ps1")
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(script),
+                        "-Mode", mode, "-Python", sys.executable, "-Root", str(root)], check=True)
+        return
     if sys.platform != "darwin" or not shutil.which("launchctl"):
-        sys.exit("autosync 只支援 macOS；其他電腦在 /reload 後手動執行 owner_sync.py")
+        sys.exit("autosync 支援 Windows 與 macOS")
     plist = Path("~/Library/LaunchAgents").expanduser() / f"{AUTOSYNC_LABEL}.plist"
     target = f"gui/{os.getuid()}/{AUTOSYNC_LABEL}"
     if mode == "status":
@@ -557,12 +608,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="push", choices=(
         "push", "status", "setup", "mcp-url", "autosync", "discord-status", "discord-test", "discord-confirm-test",
-        "discord-check", "discord-hourly", "discord-hourly-preview", "discord-daily", "discord-daily-preview"))
+        "discord-buy-status", "discord-buy-preview", "discord-check", "discord-hourly", "discord-hourly-preview", "discord-daily", "discord-daily-preview"))
     parser.add_argument("mode", nargs="?", choices=("install", "uninstall", "status"), help="for autosync")
     parser.add_argument("--root", help="WoW install root (default: 安裝根目錄 in ~/.config/wow-forever/local.md)")
     parser.add_argument("--character", help="main character's API slug 名字-姓氏 (default: API 角色 slug in local.md)")
     parser.add_argument("--url", default=os.environ.get("DAWNBLADE_PUBLISH_URL", PUBLISH_URL), help="Publisher Worker URL")
     parser.add_argument("--reader", default=READER_URL, help="Reader Worker URL, for mcp-url")
+    parser.add_argument("--fast", action="store_true", help="only update local saves and the level 60 BiS index")
     parser.add_argument("--no-gear", action="store_true", help="skip the gear upgrades (they read Wowhead tooltips)")
     parser.add_argument("--cache", type=Path, help="Wowhead tooltip cache (default: auction_gear.py's)")
     parser.add_argument("--dry-run", action="store_true", help="build without uploading")
@@ -586,7 +638,10 @@ def main():
     if args.command.startswith("discord-"):
         # discord-daily and discord-daily-preview are the old names of the hourly report's commands.
         action = args.command.removeprefix("discord-").replace("daily", "hourly")
-        result = worker(args.url, require_secret("push"), "GET" if action in ("status", "hourly-preview") else "POST",
+        token = secret("push")
+        if not token and action in ("buy-preview", "buy-status") and args.url == PUBLISH_URL:
+            token = windows_credential("owner-win")
+        result = worker(args.url, token or require_secret("push"), "GET" if action in ("status", "hourly-preview", "buy-preview", "buy-status") else "POST",
                         path=f"/discord-alerts/{action}")
         print(result["content"] if action == "hourly-preview" else json.dumps(result, ensure_ascii=False, indent=2))
         return None
@@ -610,7 +665,7 @@ def main():
     if not slug:
         from leveling_route import local_slug
         slug = local_slug("~/.config/wow-forever/local.md")
-    snapshot, notes = build_snapshot(root, slug=slug, gear=not args.no_gear, cache=args.cache, profile=True)
+    snapshot, notes = build_snapshot(root, slug=slug, gear=not args.no_gear, cache=args.cache, profile=not args.fast, fast=args.fast)
     body = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=list)
     for line in describe(snapshot) or ["沒有讀到任何存檔"]:
         print(f"- {line}")
@@ -621,9 +676,16 @@ def main():
         args.out.write_text(body, encoding="utf-8")
     if args.dry_run:
         return None
+    if args.fast and (not snapshot.get("syndicator") or any(n.startswith("shop：") for n in notes)):
+        sys.exit("等待完整角色資料和評分索引，下次再試")
     if not any(snapshot[name] for name in ("scan", "auctionator", "syndicator", "gear", "favorites")):
         sys.exit("nothing to upload: /reload in game first, or check --root")
-    result = worker(args.url, require_secret("push"), "PUT", snapshot) or {}
+    token = secret("push")
+    if not token and sys.platform == "win32" and args.url == PUBLISH_URL:
+        token = windows_credential("owner-win")
+    if snapshot.get("shop") and snapshot["shop"]["at"] != snapshot["syndicator"]["at"]:
+        sys.exit("同步途中角色存檔改變，等待下次再試")
+    result = worker(args.url, token or require_secret("push"), "PUT", snapshot) or {}
     kept = [name for name, part in (result.get("sections") or {}).items() if part and part.get("from") == "stored"]
     print("已上傳" + (f"；Worker 保留了較新的 {'、'.join(kept)}" if kept else ""))
     return None

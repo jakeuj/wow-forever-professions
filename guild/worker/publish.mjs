@@ -23,6 +23,10 @@ function validCrafts(crafts) {
       && (row.belowCost === null || (row.belowCost >= 0 && row.belowCost <= 1))));
 }
 
+function refreshBuy(env, options) {
+  if (env.DISCORD_BUY_SIGNALS === true) return dispatchDiscord(env, 'buy-check', options);
+}
+
 function refreshDiscord(env, options) {
   if (env.DISCORD_HOURLY_ONLY === true) return dispatchDiscord(env, 'hourly', options);
   return Promise.all([dispatchDiscord(env, 'check'), dispatchDiscord(env, 'hourly', options)]);
@@ -30,16 +34,18 @@ function refreshDiscord(env, options) {
 
 export default {
   async scheduled(controller, env) {
-    await Promise.all([collectAuctionIfNeeded(controller, env), refreshDiscord(env)]);
+    await Promise.all([collectAuctionIfNeeded(controller, env), refreshDiscord(env), refreshBuy(env)]);
   },
 
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/discord-alerts/')) {
       const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/u)?.[1];
-      if (!sameSecret(token, env.OWNER_PUSH_TOKEN)) return new Response(null, { status: 401, headers });
       const action = path.slice('/discord-alerts/'.length);
-      if (!['status', 'test', 'confirm-test', 'check', 'hourly', 'hourly-preview', 'daily', 'daily-preview'].includes(action)) {
+      if (!sameSecret(token, env.OWNER_PUSH_TOKEN)
+        && !(['buy-preview', 'buy-status'].includes(action) && sameSecret(token, env.WINDOWS_SYNC_TOKEN)))
+        return new Response(null, { status: 401, headers });
+      if (!['buy-preview', 'buy-status', 'status', 'test', 'confirm-test', 'check', 'hourly', 'hourly-preview', 'daily', 'daily-preview'].includes(action)) {
         return new Response(null, { status: 404, headers });
       }
       if (request.method !== (READ_ONLY_ACTIONS.includes(action) ? 'GET' : 'POST')) return new Response(null, { status: 405, headers });
@@ -53,6 +59,10 @@ export default {
       if (result.ok && request.method === 'PUT') {
         const { addonScanAt } = await result.clone().json();
         ctx?.waitUntil(refreshDiscord(env, { expectScan: Date.parse(addonScanAt) }));
+        if (env.DISCORD_BUY_SIGNALS) {
+          const { pushedAt } = await result.clone().json();
+          ctx?.waitUntil(refreshBuy(env, { expectScan: Date.parse(pushedAt) }));
+        }
       }
       return result;
     }
@@ -73,6 +83,22 @@ export default {
         return new Response(null, { status: 400, headers });
       }
       await env.SNAPSHOTS.put('character-exclusions', JSON.stringify(ids));
+      return new Response(null, { status: 204, headers });
+    }
+    if (path === '/market-shopping.json') {
+      if (request.method !== 'PUT') return new Response(null, { status: 405, headers });
+      const data = await request.json().catch(() => null);
+      const stamp = Date.parse(data?.updatedAt);
+      const now = Date.now();
+      if (data?.schema !== 1 || data.region !== 'tw' || data.house !== 113 || data.ruleset !== 1
+        || !(stamp <= now + 60_000 && stamp > now - MARKET_LIFETIME)
+        || ![data.stats, data.variants, data.products, data.npc].every(x => x && typeof x === 'object' && !Array.isArray(x))
+        || !Object.keys(data.stats).length) return new Response(null, { status: 400, headers });
+      const prev = await env.SNAPSHOTS.getWithMetadata('market-shopping');
+      if (!(prev.metadata?.stamp > stamp)) {
+        await env.SNAPSHOTS.put('market-shopping', JSON.stringify(data), { metadata: { stamp } });
+        if (env.DISCORD_BUY_SIGNALS) ctx?.waitUntil(refreshBuy(env, { expect: data.updatedAt }));
+      }
       return new Response(null, { status: 204, headers });
     }
     if (path === '/market-alert-trends.json') {

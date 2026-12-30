@@ -10,7 +10,7 @@
 
 `status` 看 Worker 現在存的時間，`status --delete` 刪掉整份快照；沒刪也會在最後一次推送 30 天後到期。
 
-**這台 Mac 自動推送。** `owner_sync.py autosync install` 裝一個 LaunchAgent，監看各帳號的 `SavedVariables` 資料夾。遊戲 `/reload` 或登出寫檔後，它等 20 秒讓各插件寫完，再執行一次推送，最多一分鐘一次。紀錄寫在 `~/Library/Logs/wow-forever-owner-sync.log`。`autosync status` 看狀態、監看的資料夾與最後幾行紀錄，`autosync uninstall` 移除。第一次推送若跳出鑰匙圈存取提示（`wow-forever-owner-sync`），請按「永遠允許」。Windows 仍在 `/reload` 後手動執行。
+**這台 Mac 自動推送。** `owner_sync.py autosync install` 裝一個 LaunchAgent，監看各帳號的 `SavedVariables` 資料夾。遊戲 `/reload` 或登出寫檔後，它等 20 秒讓各插件寫完，再執行一次推送，最多一分鐘一次。紀錄寫在 `~/Library/Logs/wow-forever-owner-sync.log`。`autosync status` 看狀態、監看的資料夾與最後幾行紀錄，`autosync uninstall` 移除。第一次推送若跳出鑰匙圈存取提示（`wow-forever-owner-sync`），請按「永遠允許」。Windows 可啟用下方的排程，或用 `owner_sync.py push --fast` 手動同步。
 
 推送內容與各部分時間：
 
@@ -24,6 +24,14 @@
 Publisher 逐部分比較時間，保留較新的資料。同一角色的裝備分析先比 `characterData.at`，角色存檔相同才比 `listings.at`，避免另一台電腦用新掛價重算時帶回舊等級。舊格式缺少來源時間時沿用 `gear.at`。Syndicator 的時間是整個檔案的存檔時間，其他角色的內容是它上次登入時的樣子，回答小號的庫存時一併說明。
 
 拍賣小幫手存檔缺少或無法讀取時，同步程式會用官方拍賣 API 搭配 Syndicator 重算裝備。若只更新了庫存，`get_gear_upgrades` 在存檔等級高於分析等級時會提示重算，練功快訊也會略過等級不符的裝備評分。用 `owner_sync.py status` 核對「裝備升級」的角色資料時間，再用有最新存檔的電腦執行 `owner_sync.py`。
+
+### Windows 自動同步
+
+在 repo 根目錄使用 `python .agents/skills/wow-forever/scripts/owner_sync.py autosync install`，以目前登入者建立 `WowForeverOwnerSync` 工作排程。用 `autosync status` 檢查狀態和最後同步時間，`autosync uninstall` 停用並移除。每 8 秒看一次關鍵檔案時間，寫完 20 秒再執行，成功或失敗後至少隔一分鐘才再試。紀錄只寫狀態。更新監看腳本後重跑 install。
+
+優先使用已有的 `WOW_FOREVER_OWNER_PUSH_TOKEN`。這台 Windows 另有專用的 `WINDOWS_SYNC_TOKEN`，本機只在使用者設定目錄以 DPAPI 形式保留 `owner-win.xml`。僅可上傳私人摘要和查買點狀態、預覽。完整讀取、刪除存檔、管理整點報告仍需站主權杖。不可將憑證寫入 repo、網址或對話。
+
+`push --fast` 更新掃描、現有庫存摘要和滿級候選，不呼叫角色 API 或逐件抓提示框。完整 `push` 另更新舊版評分及角色 API。60 級評分需要已套信箱修補的插件及 uv 或 Python 的 lupa。先執行 `auction_score60.py check`，再用 `owner_sync.py push --fast --dry-run` 檢查版本和候選數。存檔更新落後時，先查銀行、信箱上次開啟、插件掃描與 /reload 時間。裝備與 AH 的時間各自獨立。
 
 ### Windows 用 Wrangler 備援
 
@@ -50,6 +58,30 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 4. 用相同的 `kv key get` 讀回並以 JSON 比對合併結果。遇到 KV 還回傳舊值時，每隔約 10 秒重讀，最多等約兩分鐘。讀回相符才回報已驗證，並列上傳時間、更新項目及沿用的雲端資料時間。若看到另一份更新或等不到預期結果，回報狀態，重新比對前先暫停覆寫。結束後清理這次的快照暫存檔。[Cloudflare KV 讀寫與同步時間](https://developers.cloudflare.com/kv/concepts/how-kv-works/)
 
+## 私人採購助手
+
+主角色滿級後優先用下列指令，從 repo 根目錄執行。本機直接查 Reader，使用私人唯讀 MCP 憑證，Windows 也可使用已配置的 Muse 或 Grok 本機唯讀連接器。追加 `--json` 看完整欄位。
+
+```sh
+python .agents/skills/wow-forever/scripts/buy_advice.py signals
+python .agents/skills/wow-forever/scripts/buy_advice.py advice
+python .agents/skills/wow-forever/scripts/buy_advice.py bis60 --spec prot
+python .agents/skills/wow-forever/scripts/buy_advice.py bis60 --spec holy --sort gold
+python .agents/skills/wow-forever/scripts/buy_advice.py prices 18511 18405 279258=2 10280/12754 --json
+```
+
+| 需求 | MCP 與判讀 |
+|---|---|
+| 現在能買什麼 | `get_my_buy_signals` 顯示符合門檻的升級與指定品，`since` 接 ISO 時間。要看 Discord 是否真的有送，用 `discord-buy-status`。 |
+| 值得買或等代工 | `get_my_buy_advice` 合併坦補的同件物品，含價格、成本、替代品和評分，單位銅。用 `limit` 可取最多 100 筆。 |
+| 重現插件 | `get_gear_upgrades` 加 `mode=bis60`，可選 `spec=prot` 或 `holy`、`slot`、`sort=gold`、`maxCopper`。每個部位選最大提升或每金提升。 |
+| 批次比價 | `get_item_prices` 的 `shopping`、`check_buy_list` 的 `shopping`。數量按實際價階買足。精確詞綴用前者的 items 內物件 `query` 加 `bonus`。已知整批工錢才傳 `feeCopper`。 |
+
+- 先報 `at`（每項行情）、`inventoryAt`（庫存）、`historyAt`（官方統計），轉台灣時間。官方有貨小時才算七天統計。歷史低價是 `historyFrom` 起記錄過的最低一口掛價，附 `recordDate`。本機掃描可以比歷史新。詞綴分開累積，無紀錄不借底名最低價。
+- `craft.subtotal` 是可計算的備料費，`afterStock` 扣主角現有材料，`total`、`payable` 才含已知工錢。核對 `missing`、`stationUnknown`、`estimated` 和 `materials` 後才下結論。未知配方不等於無法製造。
+- 依本機 Forever Leveling BiS 的 Tooltip 判斷身上、背包、銀行、信箱的最佳持有裝，排除唯一重複。分數與每金提升之外，列出 `cheaper` 及 `better` 的價差。防護查 `actual` 實穿和 `bestOwned` 最佳持有的防禦估計，包含套裝和可辨識附魔。面板實測優先，兩個基準分開，勿將上次截圖當現況。資料不齊時標示。
+- 取不到私人 MCP 時用本機完整存檔和 [AH 推薦](auction-market.md#ah-推薦)交叉查價。若索引落後或插件更新，重驗 60 級修補並重新同步。禁止把角色名、金幣或私人庫存貼到公開網站。
+
 ## MCP 回傳
 
 取得私人唯讀授權後，原有工具會多回傳來源欄位，並提供以下私人工具。
@@ -57,7 +89,7 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 - **價格**（`get_item_prices`、`check_buy_list`、`check_price_alerts`、`get_item_trend` 的即時價階）：逐項用三小時內最新、且讀得到這項的來源。無限副本手冊和拍賣小幫手相隔 30 分鐘內算同一次造訪，先用手冊的價階，手冊沒讀到的才用拍賣小幫手。每項附 `source`（`api`／`scan`／`auctionator`）；`sources`（`check_price_alerts` 是 `sourcesTaipei`）列出所有來源的時間，超過三小時的標 `used: false`。`depthUnknown: true` 表示只有最低價與總件數，買滿試算按最低價估。拍賣小幫手掃到的隨機屬性裝備，在 `randomSuffixes` 依 bonus ID 列最低價，詞綴可能已賣掉。
 - **等級**（`get_character_professions` 查站主自己的角色）：取 API 與 Syndicator 較高的等級，`levelSources` 列兩邊等級與時間。專業點數只有 API 有。
 - **`get_my_inventory`**：Syndicator 的身上、背包、銀行、信箱，依 `character`、`item` 篩選；兩個都不給時只列件數。
-- **`get_gear_upgrades`** 回傳推送時算好的裝備升級。60 級聖騎士同步防護 `prot` 和神聖 `holy`，未滿級時同步懲戒 `ret` 和防護。神聖採單手配盾或副手，兩套各自取身上、包包、銀行和信箱內的最佳持有裝。這是單件比較，實穿裝查 `get_my_inventory`。依各專精的 `weightsSource` 核對[評分來源與特效](class-gear-stats.md#forever-leveling-bis-等級評分)。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）。更新價格不會重算裝備分數。隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
+- **`get_gear_upgrades` 未指定 mode 時** 回傳推送時算好的裝備升級。60 級聖騎士同步防護 `prot` 和神聖 `holy`，未滿級時同步懲戒 `ret` 和防護。神聖採單手配盾或副手，兩套各自取身上、包包、銀行和信箱內的最佳持有裝。這是單件比較，實穿裝查 `get_my_inventory`。依各專精的 `weightsSource` 核對[評分來源與特效](class-gear-stats.md#forever-leveling-bis-等級評分)。官方 API 比計算用的掛單新時，每項附 `apiNow`（目前官方最低價與件數，`listed: false` 是已下架）。更新價格不會重算裝備分數。隨機屬性裝備的 API 價階不分詞綴，`apiNow` 為 null，以計算時的掛單為準。
 
 - **`get_my_ah_brief`**：主角色採買。滿級坦補用 `category: "星號"` 查尚缺的指定品項、用途、數量與單價上限，`favorites.source` 為 `price-watch` 時以庫存時間為準。遊戲內 Auction Star 仍保留原清單。練等可依用途、令狀地區與今天已交的令狀 ID 篩選，預設回傳最多五筆採買與限價。同步另存 Auction Star 收藏、角色專業（含副專業的已學配方）、已完成任務，各自保留來源時間。未同步收藏時 `favoritesAt` 為 null，已掃過的空清單回傳時間和零筆。詳見[練功採買](leveling-ah.md)。
 
@@ -65,11 +97,13 @@ Windows 有 `WOW_FOREVER_OWNER_PUSH_TOKEN` 時走 Publisher。腳本回報 `no O
 
 問「手機為什麼還是昨天的」時，先確認當次可用的工具。私人 `get_my_ah_brief` 回傳 `sources` 與 `inventoryAt`、`gearAt`、`favoritesAt`、`professionsAt`、`questsAt`，只列問題涉及的來源並轉成台灣時間。庫存落後時確認該角色開過銀行或信箱，再寫檔、推送；星號落後時先開 AH；專業與任務看角色 API 的更新時間。只有公開工具時可查行情或開[手機指南](https://jakeuj.com/wow-forever-professions/mobile/)。
 
-問「會通知我嗎」時，固定物品到價用 `check_price_alerts`，個人採買用 `get_my_ah_brief`。這兩個工具在呼叫時回報結果。站主自己的 Discord 買點另由 Publisher 自動檢查。手機 App 與背景通知的驗證情形見[維護與驗證紀錄](../../../../ARCHITECTURE.md#維護與驗證紀錄)。
+問「會通知我嗎」時，先查 `get_my_buy_signals`。另查固定物品到價用 `check_price_alerts`，個人採買用 `get_my_ah_brief`。這兩個工具在呼叫時回報結果。站主自己的 Discord 買點另由 Publisher 自動檢查。手機 App 與背景通知的驗證情形見[維護與驗證紀錄](../../../../ARCHITECTURE.md#維護與驗證紀錄)。
 
 ## Discord 買點通知
 
-正式 Publisher 設定 `DISCORD_HOURLY_ONLY = true`。Discord 只保留一則整點報告，每小時靜音改寫，凌晨也照常更新。初次建立或原訊息被刪除時會靜音發出一則。報告列官方快照時間與預計下一份快照、常用品最低單價與件數、指定價、主動 AH 建議（最多 8 列），以及已學配方的製造利潤。行情到了、同一輪走勢還沒到時先等，快照過 15 分鐘仍沒走勢就照發不含建議的版本。KV 寫入後若還讀到舊值，每分鐘重讀一次，最多五次（`hourlyPending`）。只有內容有變時才改寫，存檔同步後也會檢查是否需要更新。
+獨立買點由 `DISCORD_BUY_SIGNALS = true` 控制。私人存檔、官方統計更新及排程都會重查，與整點共用原私人 Webhook。只推有提升的坦補裝備和仍缺的指定品。手動上限優先，其餘採七天有貨價格 P25，至少 3 個有貨日和 12 個有貨小時。降防照發並附警告。角色資料滿 24 小時、行情滿 3 小時或詞綴無法確認時暫停對應通知。雙專精合併，同價去重，降價或確認斷貨後重新上架可再發。無法確認 Discord 是否收到時避免自動重送。
+
+`DISCORD_HOURLY_ONLY = true` 維持舊版推播關閉。整點報告保留一則，每小時靜音改寫，凌晨也照常更新。初次建立或原訊息被刪除時會靜音發出一則。報告列官方快照時間與預計下一份快照、常用品最低單價與件數、指定價、主動 AH 建議（最多 8 列），以及已學配方的製造利潤。行情到了、同一輪走勢還沒到時先等，快照過 15 分鐘仍沒走勢就照發不含建議的版本。KV 寫入後若還讀到舊值，每分鐘重讀一次，最多五次（`hourlyPending`）。只有內容有變時才改寫，存檔同步後也會檢查是否需要更新。
 
 整點報告使用三小時內的台區 PvP 部落官方價階檢查附魔拆解。單件回本率須達 100%，每件預期淨利嚴格大於 1 金，最低一口價嚴格小於 5 金。淨利按材料最低掛價扣 5% 與買價計算，按每件淨利由高到低最多列 10 種，並附該價在售件數。拆解可獨立於角色庫存與七天走勢試算。
 
@@ -107,7 +141,7 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 ### 判讀通知狀態
 
-在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。`hourlyOnly: true` 代表只更新整點報告，舊的 `lastCheck`、`priceWatch` 和 `budgetUsed` 屬於先前即時買點的紀錄。
+在 repo 根目錄執行 `python3 .agents/skills/wow-forever/scripts/owner_sync.py discord-status`。`hourlyOnly: true` 僅描述舊流程，舊的 `lastCheck`、`priceWatch` 和 `budgetUsed` 屬於先前即時買點的紀錄。
 
 - **整點報告**。看 `hourly.result`、`hourly.at`（上次改寫，UTC）、`hourly.snapshotAt`（用的官方快照）與 `hourly.messageId`。`waitingSince` 表示那份快照的走勢還沒到。內容沒變時不改寫，`at` 會停在上次有變化的時間。Discord 顯示的訊息日期是首次發送日，是否更新看內文的「官方快照」時間。本機沒有推播憑證時，請玩家貼訊息標頭來核對。
 - **抓行情時間**。`discord-status` 的 `collection` 是 AuctionClock：`snapshotAt` 上一份快照、`expectedAt` 下一份預計可讀的時間、`alarm` 下一次動作、`attempt` 重試次數、`result`（`waiting`、`dispatched`、`dispatch_failed`、`gave_up`）。見[系統架構](../../../../ARCHITECTURE.md)的行情段。
@@ -117,16 +151,18 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 | `owner_sync.py` 子命令 | 作用 |
 | --- | --- |
+| `discord-buy-status` | 看 enabled、checked、result 和 lastSent。sent 表示 Discord 已收件，無法由此得知手機是否響鈴。 |
+| `discord-buy-preview` | 只預覽目前達標品項，不發訊息，包含已通知過的品項。 |
 | `discord-hourly-preview` | 唯讀印出此刻的整點報告內容。 |
 | `discord-hourly` | 立刻改寫整點報告（內容沒變也改寫）；還沒有那則訊息時靜音新發。舊名 `discord-daily`、`discord-daily-preview` 仍可用。 |
 
-只更新整點報告時，舊指令 `discord-test`、`discord-confirm-test` 和 `discord-check` 只回傳狀態。若要停用整點報告，執行 `npx wrangler secret delete DISCORD_WEBHOOK_URL --config guild/worker/wrangler.publish.toml`。
+只更新整點報告時，舊指令 `discord-test`、`discord-confirm-test` 和 `discord-check` 只回傳狀態。只停買點請將 `DISCORD_BUY_SIGNALS` 設為 false 再部署 Publisher。移除 Webhook 會連同整點報告一起停用。
 
 ## Muse 唯讀連接器
 
 在 Muse 建立自訂連接器，網址填 `https://dawnblade-guild-data.jakeuj.workers.dev/mcp`，使用 Streamable HTTP。只在 Muse 的安全憑證表單輸入 Reader 專屬的 `MUSE_MCP_KEY`，每次請求帶 `Authorization: Bearer <金鑰>`。不要把值貼進網址、對話或程式碼。這把金鑰不能管理存檔或 Discord。
 
-`tools/list` 應列出五個公開工具與 `get_my_inventory`、`get_gear_upgrades`、`get_my_ah_brief`。若只看到五個工具，檢查連接器是否有送出 Bearer 標頭。Muse 與 Grok 只開放 `guild/worker/mcp.mjs` 的 `connectorNames` 清單，新增工具時另行評估。
+`tools/list` 應列出五個公開工具與 `get_my_inventory`、`get_gear_upgrades`、`get_my_ah_brief`、`get_my_buy_advice`、`get_my_buy_signals`。若只看到五個工具，檢查連接器是否有送出 Bearer 標頭。Muse 與 Grok 只開放 `guild/worker/mcp.mjs` 的 `connectorNames` 清單，新增工具時另行評估。
 
 要單獨撤銷 Muse，在 repo 根目錄執行 `npx wrangler secret delete MUSE_MCP_KEY --config guild/worker/wrangler.toml`。完成後確認舊金鑰只能列出公開工具，保留 Gemini 的 `OWNER_MCP_KEY`。
 
@@ -134,7 +170,7 @@ Publisher 的 [`DISCORD_PRICE_WATCH`](../../../../guild/worker/wrangler.publish.
 
 在 [Grok 連接器](https://grok.com/connectors) 新增自訂 MCP，伺服器網址為 `https://dawnblade-guild-data.jakeuj.workers.dev/mcp`。用 Grok 專屬的 `GROK_MCP_KEY`。若選用 Bearer Token 驗證，只填金鑰。若使用自訂標頭，名稱填 `Authorization`，值填 `Bearer <金鑰>`。金鑰只填入連接器的憑證欄位，勿放進網址或對話。
 
-用 `tools/list` 確認與 Muse 相同的八個唯讀工具。要單獨撤銷 Grok，在 repo 根目錄執行 `npx wrangler secret delete GROK_MCP_KEY --config guild/worker/wrangler.toml`。確認 Grok 舊金鑰只能看到五個公開工具，Muse 與 Gemini 的授權各自保留。
+用 `tools/list` 確認與 Muse 相同的十個唯讀工具。要單獨撤銷 Grok，在 repo 根目錄執行 `npx wrangler secret delete GROK_MCP_KEY --config guild/worker/wrangler.toml`。確認 Grok 舊金鑰只能看到五個公開工具，Muse 與 Gemini 的授權各自保留。
 
 ## 隱私
 

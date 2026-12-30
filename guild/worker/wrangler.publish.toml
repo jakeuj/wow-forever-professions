@@ -15,6 +15,7 @@ crons = ["12,27,42,57 * * * *"]
 
 [vars]
 DISCORD_HOURLY_ONLY = true
+DISCORD_BUY_SIGNALS = true
 DISCORD_MARKET_ALERTS = true
 DISCORD_PRICE_WATCH = [
   { id = 279258, name = "蠻皮護甲片", maxCopper = 215000, quantity = 1, applyTo = 13072, enchant = 8719, purpose = "防護先貼握石護手，胸腿換好再補" },

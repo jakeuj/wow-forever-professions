@@ -58,13 +58,18 @@
       <h2 id="questions-title">常用問法</h2>
       <div class="question-grid">
         <article>
+          <h3>現在有哪些值得買的 60 級防護或神聖裝備？請比對身上、背包、銀行和信箱，列出現價、七天最低、歷史最低和製造成本。</h3>
+          <p>用私人連接器查坦補升級與便宜次選。防護評分提高但防禦降低時，請分別列出相對實穿和最佳持有裝的防禦差。</p>
+          <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../../market/gear/">裝備歷史行情</a></div>
+        </article>
+        <article>
           <h3>今天最值得補的三樣東西是什麼？請附可買件數、總價、單價上限與行情時間。</h3>
           <p>私人練功採買會扣主角色庫存。這輪都貴或庫存夠用，回答應是「這輪可以等」。公開行情頁可選等級、比較七天掛價，並複製採買清單。</p>
           <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../../guides/paladin/supplies/">練功採買</a></div>
         </article>
         <article>
           <h3>我 AH 星號裡哪些太貴？哪個價位再買比較划算？</h3>
-          <p>請 Gemini 查遊戲星號，比對目前單價、七天低點與可買數量。網站的 ☆ 只代表這個瀏覽器收藏的物品。</p>
+          <p>滿級坦補可查私人追蹤清單，練等時可查遊戲星號，比對目前單價、七天低點與可買數量。網站的 ☆ 只代表這個瀏覽器收藏的物品。</p>
           <div class="question-actions"><span class="copy-slot" aria-live="polite"></span><a href="../../market/#prices">部落行情列表</a></div>
         </article>
         <article>
@@ -104,12 +109,12 @@
       <h2 id="updates-title">資料時間怎麼看？</h2>
       <details open><summary>電腦關機了，手機還能查什麼？</summary><p>官方行情由雲端約每小時收一輪。只要快照有效，手機照樣能查價。個人庫存和裝備會停在最後一次成功同步的存檔。報價超過三小時或只有最低價而缺少各價位件數時，先看歷史，等新行情再決定。</p></details>
       <details><summary>剛領信或剛買完，庫存有變嗎？</summary><p>回到對應角色開啟銀行或信箱，讓 Syndicator 讀到物品。輸入 <code>/reload</code> 或登出後，在電腦執行 <code>owner_sync.py</code>。等到成功上傳再問 Gemini。剛交任務、剛學配方則要等 Battle.net 角色資料更新。</p></details>
-      <details><summary>有加遊戲星號，手機卻找不到？</summary><p>在該角色的 AH 確認 Auction Star 已讀到收藏，寫檔並同步後，請 Gemini 報星號筆數和時間。「零筆且有時間」代表讀到空清單；「尚未同步」則需要再查存檔或連接器。網站 ☆ 可以在各自的瀏覽器管理。</p></details>
+      <details><summary>有加遊戲星號，手機卻找不到？</summary><p>滿級坦補的私人清單只列尚缺的追蹤品。練等角色請先確認 Auction Star 已讀到收藏，寫檔並同步後，請 Gemini 報星號筆數和時間。「零筆且有時間」代表讀到空清單；「尚未同步」則需要再查存檔或連接器。網站 ☆ 可以在各自的瀏覽器管理。</p></details>
       <details><summary>第一次用 Gemini，個人資料怎麼接？</summary><p>站主在 Gemini 網頁版設定私人連接器，匯入線上技能，再用相同帳戶開手機 App，試問「我的磁石放在哪裡？請附存檔時間」。連接器開放條件依帳戶、地區與語言而異。一般玩家可直接用本站的行情與攻略。</p><p><a href="https://support.google.com/gemini/answer/17209137">Google 連接器設定</a> · <a href="https://support.google.com/gemini/answer/17094296">技能匯入說明</a></p></details>
       <details id="discord-alerts">
         <summary>Discord 整點報告會顯示什麼？</summary>
-        <p>站主的私人 Discord 只留一則整點報告。每份新行情進來就靜音改寫原訊息，列出官方快照時間、常用品掛價、指定品項的現價與上限、主動買賣建議，以及已學配方中淨利 1 金以上的成品。</p>
-        <p>原始黑鑽石的最低一口價不超過 20 金，或聖劍成品低於 500 金時，報告會在符合條件的品項旁標示「已到價」。指定價跟官方行情走，電腦關機也會繼續查。<a href="../../market/#fav=18335.22383">看原始黑鑽石與聖劍的掛價和走勢</a></p>
+        <p>站主的私人 Discord 保留一則整點報告，另有獨立的買點提醒。每份新行情進來就靜音改寫原訊息，列出官方快照時間、常用品掛價、指定品項的現價與上限、主動買賣建議，以及已學配方中淨利 1 金以上的成品。</p>
+        <p>坦補有提升的裝備和指定追蹤品到價時，會另送一則私人通知。指定價優先，其餘採最近七天較便宜的四分之一，至少須有三天、十二個小時有貨。防禦降低仍會提醒。同價不重發，降價或缺貨後重新到價才再提醒。</p>
       </details>
     </section>
   </main>

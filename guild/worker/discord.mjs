@@ -1,3 +1,4 @@
+import { loadShopping } from './shopping.mjs';
 import { formatTaipei } from '../data-source.mjs';
 import disenchantCatalog from '../../market/disenchant.json' with { type: 'json' };
 import { rankDisenchants } from '../../market/disenchant.mjs';
@@ -305,6 +306,27 @@ async function discordEdit(secret, id, content) {
   } catch { return 'delivery_unknown'; }
 }
 
+const alertKey = item => item.bonus ? item.id + '/' + item.bonus : String(item.id);
+const amount = n => n == null ? '待查' : (n / 10000).toFixed(4).replace(/\.?0+$/u, '') + 'G';
+
+export function buyNotice(o) {
+  const lines = ['**AH 好價提醒｜' + o.name + '**' + (o.recordMatch ? ' · 歷史低點' : ''),
+    '現價 ' + amount(o.price) + ' × ' + o.units + ' 件 · ' + o.targetKind + ' ' + amount(o.target),
+    '七天最低 ' + amount(o.low7) + ' · 歷史最低 ' + amount(o.recordLow) + (o.recordDate ? '（' + o.recordDate + '）' : ''),
+    o.craft.status + (o.craft.subtotal != null ? ' ' + amount(o.craft.subtotal) : '') + ' · ' + o.advice];
+  for (const up of o.upgrades) {
+    lines.push((up.spec === 'prot' ? '防護' : '神聖') + ' ' + up.slot + ' +' + up.gain + ' · 比較 ' + (up.replaces || '空欄'));
+    if (up.better) lines.push('同部位可比價 ' + up.better.name + ' ' + amount(up.better.price) + '（+' + up.better.gain + '）');
+    for (const [title, d] of [['實穿', up.actual], ['最佳持有', up.bestOwned]]) {
+      if (!d) continue;
+      lines.push((d.change < 0 ? '⚠️ ' : '') + title + '防禦估算 ' + d.defense + ' → ' + d.after
+        + '（' + (d.change > 0 ? '+' : '') + d.change + '），距 440 差 ' + d.gap440 + (d.partial ? '，資料不全' : ''));
+    }
+  }
+  lines.push((o.source === 'api' ? '官方' : '本機掃描') + ' · ' + localTime(o.at));
+  return lines.join('\n');
+}
+
 export class DiscordAlerts {
   constructor(ctx, env) {
     this.storage = ctx.storage;
@@ -323,6 +345,12 @@ export class DiscordAlerts {
   // A write of a new snapshot or its trends asks for the report with expect set to its time.
   async alarm() {
     const state = await this.storage.get('alerts');
+    const pending = await this.storage.get('buyPending');
+    if (pending) {
+      const buy = new URL('https://alerts.internal/buy-check');
+      for (const k of ['expect', 'expectScan']) if (pending[k]) buy.searchParams.set(k, new Date(pending[k]).toISOString());
+      await this.fetch(new Request(buy));
+    }
     const url = new URL('https://alerts.internal/hourly');
     if (state?.hourlyPending) url.searchParams.set('expect', state.hourlyPending.expect);
     if (state?.hourlyScanPending) url.searchParams.set('expectScan', state.hourlyScanPending.expect);
@@ -332,6 +360,7 @@ export class DiscordAlerts {
   async handle(path, force = false, expect = NaN, expectScan = NaN) {
     const now = Date.now();
     const db = this.storage;
+    if (path.startsWith('/buy-')) return this.buyCheck(path, now, expect, expectScan);
     const hourlyOnly = this.env.DISCORD_HOURLY_ONLY === true;
     const state = await db.get('alerts') ?? { test: 'pending', day: dayOf(now), count: 0, sent: [] };
     if (state.day !== dayOf(now)) { state.day = dayOf(now); state.count = 0; }
@@ -533,6 +562,69 @@ export class DiscordAlerts {
     return save();
   }
 
+  async buyCheck(path, now, expect, expectScan) {
+    const db = this.storage;
+    const enabled = this.env.DISCORD_BUY_SIGNALS === true;
+    const state = await db.get('buySignals') ?? { sent: {} };
+    const report = () => Response.json({ enabled, checked: state.checked, result: state.result,
+      active: Object.keys(state.sent).length, lastSent: state.lastSent, marketAt: state.marketAt });
+    if (path === '/buy-status' || (!enabled && path !== '/buy-preview')) return report();
+    const { view, data, market, owner } = await loadShopping(this.env, now);
+    const result = view.build({ mode: 'signals', limit: Infinity });
+    if (path === '/buy-preview') return Response.json({ enabled, indexReady: result.indexReady,
+      historyAt: result.historyAt, notices: result.items.map(buyNotice) });
+    const pending = await db.get('buyPending') || {};
+    const wanted = Math.max(expect || 0, pending.expect || 0);
+    const saved = Math.max(expectScan || 0, pending.expectScan || 0);
+    const behind = (wanted && (!(Date.parse(data?.updatedAt) >= wanted) || !(Date.parse(market?.updatedAt) >= wanted)))
+      || (saved && !(Date.parse(owner?.pushedAt) >= saved));
+    if (behind) {
+      const tries = pending.expect === wanted && pending.expectScan === saved ? pending.tries : 0;
+      if (tries < kvRetries) {
+        await db.put('buyPending', { expect: wanted, expectScan: saved, tries: tries + 1 });
+        await db.setAlarm?.(now + 20000);
+      } else await db.delete('buyPending');
+      return report();
+    }
+    if (pending.tries) await db.delete('buyPending');
+    state.checked = new Date(now).toISOString();
+    state.marketAt = data?.updatedAt;
+    state.result = 'no_change';
+    state.triggered ??= {};
+    for (const key of result.cleared) {
+      delete state.sent[key];
+      delete state.triggered[key];
+    }
+    // Coalesce both specs and multiple items into one message whenever possible.
+    const unsent = result.items.filter(o => (state.sent[alertKey(o)] ?? Infinity) > o.price);
+    while (unsent.length) {
+      const batch = [];
+      let content = '';
+      while (unsent.length) {
+        const line = buyNotice(unsent[0]).slice(0, discordContentLimit);
+        if (content && content.length + 2 + line.length > discordContentLimit) break;
+        content += (content ? '\n\n' : '') + line;
+        batch.push(unsent.shift());
+      }
+      const before = { ...state.sent }, times = { ...state.triggered };
+      for (const item of batch) {
+        state.sent[alertKey(item)] = item.price;
+        state.triggered[alertKey(item)] = { price: item.price, at: state.checked };
+      }
+      state.result = 'delivery_unknown';
+      await db.put('buySignals', state);
+      state.result = await this.post(content);
+      if (state.result === 'sent') state.lastSent = state.checked;
+      else if (state.result !== 'delivery_unknown') { state.sent = before; state.triggered = times; break; }
+    }
+    if (state.result !== 'no_change' || result.cleared.some(k => state.published?.[k])) {
+      await this.env.SNAPSHOTS.put('buy-episodes', JSON.stringify(state.triggered), { expirationTtl: 30 * 86400 });
+      state.published = { ...state.sent };
+    }
+    await db.put('buySignals', state);
+    return report();
+  }
+
   notificationData() {
     return Promise.all([this.env.SNAPSHOTS.get('market-depth', 'json').catch(() => null), this.brief().catch(() => null),
       this.env.SNAPSHOTS.get('market-alert-trends', 'json').catch(() => null)]);
@@ -544,7 +636,7 @@ export class DiscordAlerts {
   edit(id, content) { return discordEdit(this.env.DISCORD_WEBHOOK_URL, id, content); }
 }
 
-export const READ_ONLY_ACTIONS = ['status', 'daily-preview', 'hourly-preview'];
+export const READ_ONLY_ACTIONS = ['buy-status', 'buy-preview', 'status', 'daily-preview', 'hourly-preview'];
 
 export function dispatchDiscord(env, action, { force = false, expect = null, expectScan = null } = {}) {
   if (!env.DISCORD_ALERTS || !env.DISCORD_WEBHOOK_URL) return Promise.resolve(new Response(null, { status: 503 }));

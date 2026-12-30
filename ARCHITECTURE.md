@@ -31,7 +31,7 @@ flowchart TD
     K -->|"官方價階、站主庫存與裝備"| D
     H -->|"七天掛價"| D
     J -.->|"同輪走勢，用於主動買賣建議"| D
-    D -->|"靜音改寫同一則整點報告"| C["指定的私人 Discord 頻道"]
+    D -->|"靜音改寫整點報告，另送買點通知"| C["指定的私人 Discord 頻道"]
     F --> V["手機瀏覽器"]
     G -->|"專案 wow-forever skill"| L["本機 Codex、Claude Code、Antigravity"]
     S --> L
@@ -40,6 +40,10 @@ flowchart TD
 虛線是同輪走勢與製造利潤摘要，由行情收集送給 Publisher。
 
 **行情與歷史。** 官方快照每小時換一批，同一週分鐘數固定，每週四維護後跳一次。Publisher 的 Durable Object `AuctionClock` 在價階寫入後，排在該快照時間加 60 分 45 秒派 Actions 去抓；還沒出就每 2 分鐘重試，十次後每 10 分鐘，逾時 3 小時停手。:12、:27、:42、:57 的 cron 是備援，只在新快照逾時 15 分鐘時派工，並在 alarm 遺失時補排。Actions 取得台區 PvP 部落 113 號單件掛單與可堆疊商品，同輪資料才發布。價階記每個單價有幾件，歷史記最低掛價，用於估算相對低點。公會概況、工匠與配方另由每日台灣時間 07:20 的排程收集，實際完成時間看快照。[排程](guild/worker/collect-clock.mjs) · [備援](guild/worker/dispatch.mjs) · [拍賣收集](.github/workflows/auction-collect.yml) · [公會收集](.github/workflows/guild-collect.yml) · [永恆 API 實測](.agents/skills/wow-forever/references/battlenet-api.md)
+
+**採購與坦補評分。** 同輪的 [採購統計](scripts/shopping_history.py) 用官方逐時快照重算七天最低、中位數與 P25。物品和詞綴的累積最低掛價保留在資料分支的 `shopping-history.json`，跨過 90 天也保留。精確詞綴自開始記錄後累積。價階、統計、配方與商人單價分別從同輪官方資料及站內配方庫準備好，Reader 與 Publisher 共用 [採購判斷](guild/worker/shopping.mjs) 和 KV 的 `market-shopping`。缺失的詞綴價格不得用底名價代替。
+
+**遊戲外的推薦購買。** 本機載入已安裝的 Forever Leveling BiS，用 `Tooltip.ItemVerdict` 與角色設定在 60 級比較身上、背包、銀行與信箱。只上傳符合提升條件的索引和必要的私人摘要。後續新掛單即使未出現在上次的推薦清單，仍能在雲端重新排序。遊戲寫檔後 Windows 使用者排程及 macOS LaunchAgent 會同步存檔。原始 Lua、權杖和私人索引均不隨公開資料發布。[安裝、停用及本機查詢](.agents/skills/wow-forever/references/owner-sync.md#私人採購助手)
 
 **主動買賣的走勢摘要。** 同一個 Actions 工作流程用新一輪行情與既有逐時掛價、掛量生成摘要，經認證寫入 KV 的 `market-alert-trends` 鍵。同一步也用完整價階算配方庫每個配方的製造淨利，淨利 ≥ 1 金的一起送出。Discord 比對價階與摘要的官方時間，兩者須屬同一輪且在三小時內。[走勢收集](scripts/collect-alert-trends.mjs) · [製造利潤](market/craft-profit.mjs) · [Publisher](guild/worker/publish.mjs) · [買賣判斷](market/alert-recommendations.mjs)
 
@@ -100,7 +104,8 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 | 公開 | `check_buy_list`、`check_price_alerts` | 這張採買清單買得齊嗎？指定物品有幾件在我給的上限內？ |
 | 公開 | `get_character_professions` | 指定台服角色的鍛造技能多少？已學哪些配方？ |
 | 私人追加 | `get_my_inventory` | 上次存檔時，秘銀外殼放在背包、銀行還是信箱？ |
-| 私人追加 | `get_gear_upgrades` | 懲戒目前的雙手武器換掉能提升多少？ |
+| 私人追加 | `get_gear_upgrades` | 傳入 `mode=bis60`，坦補各部位最大提升多少？ |
+| 私人追加 | `get_my_buy_advice`、`get_my_buy_signals` | 哪些升級到價了？有更便宜的次選嗎？ |
 | 私人追加 | `get_my_ah_brief` | 哪些消耗品需要補？星號哪些太貴？去菲拉斯適合接哪張令狀？ |
 
 **磁石值得補嗎？** Gemini 透過私人連接器呼叫 `get_my_ah_brief`，有需要再用 `get_my_inventory` 看位置。Reader 取最新可用價階、七天掛價與主角色庫存，用與網站共用的估價程式計算。已有足量時先回「庫存已足」。有缺額且價格合適時，回答應列可買數量、總價、單價上限、行情及庫存的台灣時間。低點以七天第 25 百分位估算，至少需三個有貨日及十二個有貨小時。裝備分數是估值，隨機詞綴與任務替代品仍須核對。在 repo 根目錄也可執行 `python3 .agents/skills/wow-forever/scripts/auction_brief.py --leveling --json` 對照本機結果。[工具定義](guild/worker/mcp.mjs) · [採買規則](.agents/skills/wow-forever/references/leveling-ah.md)
@@ -111,7 +116,9 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 
 1. **先看得出資料落後在哪裡。** 建議新增唯讀私人 MCP 工具 `get_my_data_status`，列出行情、庫存、裝備、星號、專業與任務的來源時間，以及各自可做的更新動作。本機在偵測存檔寫完後合併短時間內的變更，僅於相關資料變動時排一次同步。失敗可重試，跨機器沿用逐段保留新檔的規則。驗收用兩台電腦先後推送，並讓手機在電腦關機後再查一次。
 2. **收新快照就重算買賣建議。** Publisher 在收到官方價階、同輪走勢摘要、私人存檔或每 15 分鐘排程時檢查。主動模式從可穿的裝備、團本耗材、鍛造缺料與可交易庫存找機會，即使星號清單為空也會評估。用近期掛價、掛量與時段變化區分短期震盪和連續漲跌，再判斷要買、提早補貨、先賣一部分或觀望。個人判斷採用 24 小時內的庫存與裝備。指定價追蹤依官方價階判斷，原始黑鑽石為 20 金以內，聖劍成品須低於 500 金。整點報告排除生命精華與熱情聖契。固定品項也可隨時用 `check_price_alerts` 查價。[買賣判斷](market/alert-recommendations.mjs)
-3. **Discord 只更新整點報告。** 正式 Publisher 設定 `DISCORD_HOURLY_ONLY = true`，透過同一組 Webhook 改寫原訊息。手機可開報告裡的行情頁複查，也可以直接問 Gemini。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook)
+3. **Discord 整點報告和私人買點。** 正式 Publisher 設定 `DISCORD_HOURLY_ONLY = true`，透過同一組 Webhook 改寫原訊息。手機可開報告裡的行情頁複查，也可以直接問 Gemini。[Discord 維護指令](.agents/skills/wow-forever/references/owner-sync.md#discord-買點通知) · [Discord Webhook](https://docs.discord.com/developers/resources/webhook)
+
+`DISCORD_BUY_SIGNALS = true` 另外啟用私人買點。官方行情、本機快照和排程共用同一個 DiscordAlerts Durable Object，按物品及詞綴合併專精並去重。指定上限優先，其餘用 P25，樣本至少三個有貨日及十二個有貨小時。防護降低防禦仍提示。維持同價不重發，進一步降價或確認缺貨後重新到價才重發。可用 `discord-buy-preview` 模擬和 `discord-buy-status` 驗收，關閉此開關不影響整點報告。
 
 整點報告取代原本 10:00 的日報：每份新快照與同輪走勢到齊後，Publisher 改寫頻道裡同一則訊息（第一則以靜音旗標發出，之後只改寫，手機不響）。報告以官方快照標記時間與預計下一份，列常用品最低單價、指定價、主動買賣建議與已學配方淨利 ≥ 1 金的成品。賣出建議加總各部落角色的可交易庫存，逐項寫出在哪隻角色的哪裡。私人存檔同步後也會改寫；內容沒變就不動。走勢逾時 15 分鐘未到時照發不含建議的版本，行情無法讀取或角色庫存過期時寫出缺少的資料。這台 Mac 可用 `owner_sync.py autosync install` 在每次 `/reload` 後自動同步存檔。
 
@@ -134,12 +141,13 @@ python3 .agents/skills/wow-forever/scripts/owner_sync.py
 
 | 驗證層 | 最近一次驗證狀態（台灣時間） | 如何重驗 |
 | --- | --- | --- |
-| 正式 Reader 與私人 MCP | 已驗證。公開 `tools/list` 列五個工具，私人列八個。私人 `get_my_ah_brief` 的星號查詢成功，含分開的庫存、星號與行情時間 | 對正式 Reader 執行公開與私人唯讀呼叫，各比對工具清單。私人回應只在私人環境檢查。 |
+| 正式 Reader 與私人 MCP | 已驗證。公開 `tools/list` 列五個工具，私人列十個。私人 `get_my_ah_brief` 的星號查詢成功，含分開的庫存、星號與行情時間 | 對正式 Reader 執行公開與私人唯讀呼叫，各比對工具清單。私人回應只在私人環境檢查。 |
 | 手機網頁入口 | 公開工具收在手機查價與攻略，Gemini 問法與同步步驟收在站主筆記 | 從攻略開查價指南，從頁尾站主筆記開同步步驟。核對問法複製與剪貼簿手動備援。 |
 | 手機 Gemini App | 待帳戶實機確認 | 要求 Gemini 查磁石庫存與存檔時間，確認實際使用「黎明之劍」的私人工具。只回公開現價，就先檢查連接器帳戶與授權。 |
-| Discord 單則更新 | 2026-12-10 正式 Publisher 已部署。自動測試確認命中買點時只更新原訊息。 | 用 `owner_sync.py discord-status` 核對 `hourlyOnly` 和 `hourly.messageId`。 |
+| Discord 單則更新 | 保留靜音更新的整點報告。額外私人買點以獨立狀態記錄。 | 用 `owner_sync.py discord-status` 核對 `hourlyOnly` 和 `hourly.messageId`。 |
 | 主動買賣建議與指定價 | 整點報告列出主動建議及指定價。賣出列寫出角色與存放位置。 | 用 `discord-hourly-preview` 核對行情與報告內容。 |
 | 整點報告與依快照抓行情 | 2026-12-03 18:49 首次靜音發出，18:51 依 18:47 快照與 18:36 存檔改寫同一則，含已學配方淨利。`AuctionClock` 已排 19:48:07 派工，alarm 實際派工待下一輪確認 | `discord-status` 的 `hourly`（`messageId`、`snapshotAt`、`at`）與 `collection`（`snapshotAt`、`expectedAt`、`result`），對照頻道裡的「部落 AH 整點報告」。 |
+| Windows 自動同步與買點 | 已驗證遊戲寫檔後自動同步，正式 Discord 收件成功，重送相同快照不重複通知。 | 查 `autosync status` 和 `discord-buy-status`，比對 checked、result 及 lastSent。 |
 | 這台 Mac 自動同步存檔 | 2026-12-03 18:52 安裝 LaunchAgent，以 `launchctl kickstart` 手動觸發一次，推送成功（exit 0）。遊戲內 `/reload` 觸發待實機確認 | `owner_sync.py autosync status` 看執行次數與最後幾行紀錄，再對照 `discord-status` 的 `hourly.inventoryAt`。 |
 
 改工具時先同步 Worker 的工具清單與手機 skill；改價格時效時一起核對網站、MCP 與此表。Pages、Reader、Publisher 有各自的發布入口。[部署方式與驗證指令](README.md#驗證)

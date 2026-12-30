@@ -5,6 +5,8 @@ import { marketExpiry } from './snapshots.mjs';
 import { SOURCE_LABELS, addonScanBrief, pickPrice, priceSources, randomRows, readOwner } from './owner.mjs';
 import { guildDataOrigin } from '../data-source.mjs';
 import { characterSlug, classNames } from '../../players/model.mjs';
+import { gear as guideGear } from '../../market/gear/model.mjs';
+import { shoppingData, shoppingView, loadShopping } from './shopping.mjs';
 import { gearCost, vendorSellPrices } from '../../market/gear-cost.mjs';
 import { priceAt } from '../../market/model.mjs';
 import { buyFromDepth } from '../../market/quotes.mjs';
@@ -191,7 +193,15 @@ function prepareCatalog(catalog) {
   const [id, name, quality] = ['id', 'name', 'quality'].map(field => fields.indexOf(field));
   const rows = items.filter(row => typeof row[name] === 'string')
     .map(row => ({ id: row[id], name: row[name], junk: row[quality] === 0, key: normalized(row[name]) }));
-  return { rows, byId: new Map(rows.map(row => [row.id, row])), vendorPrices: vendorSellPrices(catalog) };
+  const byId = new Map(rows.map(row => [row.id, row]));
+  for (const item of [...guideGear, { id: 279258, name: '蠻皮護甲片' }, { id: 252485, name: '戰熊頭盔' },
+    { id: 252486, name: '鐵羽護腿' }, { id: 12753, name: '暗影之皮' }]) {
+    if (byId.has(item.id)) continue;
+    const row = { id: item.id, name: item.name, junk: false, key: normalized(item.name) };
+    byId.set(row.id, row);
+    rows.push(row);
+  }
+  return { rows, byId, vendorPrices: vendorSellPrices(catalog) };
 }
 
 function itemId(query) {
@@ -263,15 +273,28 @@ const catalogWarning = catalog => catalog.missing ? { warning: '物品名稱目�
 
 // ---- Tools
 
+async function evidenceFor(ctx, view) {
+  ctx.shopping ??= shoppingData(ctx.env).catch(() => null);
+  const data = await ctx.shopping;
+  if (!data) return () => ({});
+  const sources = view.sources ?? [{ kind: 'api', usable: true, at: view.updatedAt, pick: view.pick }];
+  const shop = shoppingView(data, sources, view.owner, ctx.now());
+  return (id, n, fee, bonus = 0) => ({ shopping: shop.quote(id, n || 1, bonus, fee, true) });
+}
+
 async function getItemPrices(ctx, args) {
   const entries = entriesOf(args.items, 50);
   const view = await requireView(ctx);
-  const catalog = await loadCatalog(ctx, entries);
-  return { ...view.header, ...catalogWarning(catalog), items: entries.map(({ query, quantity }) => {
+  const [catalog, evidence] = await Promise.all([loadCatalog(ctx, entries), evidenceFor(ctx, view)]);
+  if (args.feeCopper != null && (!Number.isSafeInteger(args.feeCopper) || args.feeCopper < 0)) throw new ToolError('代工費請用非負整數銅。');
+  return { ...view.header, ...catalogWarning(catalog), items: entries.map(({ query, quantity, bonus = 0 }) => {
     const item = resolveItem(catalog, query);
     if (item.error) return item;
+    if (!Number.isSafeInteger(bonus) || bonus < 0) throw new ToolError('bonus 必須是詞綴 ID。');
+    const extra = evidence(item.id, quantity, args.feeCopper, bonus);
+    if (bonus) return { ...item, ...extra, ...(!extra.shopping ? { warning: '本輪詞綴資料尚未到齊' } : {}) };
     const picked = view.pick(item.id);
-    return { ...item, ...quoteOf(picked), tiers: tierRows(picked.ladder, 8),
+    return { ...item, ...extra, ...quoteOf(picked), tiers: tierRows(picked.ladder, 8),
       ...(quantity ? { buyFill: fillOf(picked.ladder, quantity) } : {}), ...sourceFields(picked),
       ...randomFields(view.owner, item.id) };
   }) };
@@ -356,6 +379,7 @@ async function checkBuyList(ctx, args) {
     trigger: priceOf(entry, 'buyBelow', entry.label), planned: priceOf(entry, 'planned', entry.label) }));
   const view = await requireView(ctx);
   const catalog = await loadCatalog(ctx, entries);
+  const evidence = await evidenceFor(ctx, view);
   const rows = entries.map(({ query, quantity, trigger, planned, note }) => {
     const item = resolveItem(catalog, query);
     const extra = typeof note === 'string' && note ? { note: note.slice(0, 200) } : {};
@@ -367,7 +391,7 @@ async function checkBuyList(ctx, args) {
     const status = buyStatus(ladder, trigger, planned, fill?.avgCopper ?? lowest);
     const aboveTrigger = trigger !== null && status !== 'near_trigger' && lowest > trigger
       ? { aboveTriggerPercent: Math.round((lowest / trigger - 1) * 100) } : {};
-    return { ...item, status, statusText: statusTexts[status], ...aboveTrigger, quantity, ...quoteOf(picked),
+    return { ...item, ...evidence(item.id, quantity), status, statusText: statusTexts[status], ...aboveTrigger, quantity, ...quoteOf(picked),
       ...(trigger === null ? {} : { buyBelowCopper: trigger, buyBelowText: moneyText(trigger),
         unitsAtOrBelowTrigger: units(ladder, trigger) }),
       ...(planned === null ? {} : { plannedCopper: planned, plannedText: moneyText(planned) }),
@@ -536,7 +560,39 @@ async function getMyInventory(ctx, args) {
 
 const RANDOM_NOTE = '隨機屬性裝備的官方 API 價階不分詞綴，這類只能看計算時的掛單（listings）。';
 
+const shopArgs = {
+  spec: { type: 'string', enum: ['prot', 'holy'] }, slot: { type: 'string' },
+  maxCopper: { type: 'integer', minimum: 1 }, limit: { type: 'integer', minimum: 1, maximum: 100 },
+  sort: { type: 'string', enum: ['gain', 'gold'] },
+};
+
+async function recommendations(ctx, args, mode) {
+  if (args.spec != null && !['prot', 'holy'].includes(args.spec)) throw new ToolError('請指定 prot 或 holy。');
+  if (args.since != null && !Number.isFinite(Date.parse(args.since))) throw new ToolError('since 需要 ISO 時間。');
+  for (const key of ['maxCopper', 'limit']) {
+    if (args[key] != null && (!Number.isSafeInteger(args[key]) || args[key] < 1 || (key === 'limit' && args[key] > 100)))
+      throw new ToolError('請檢查數量或價格上限。');
+  }
+  ctx.purchase ??= loadShopping(ctx.env, ctx.now());
+  const { view, owner } = await ctx.purchase;
+  if (!owner?.shop) throw new ToolError('尚無 60 級私人評分索引，請同步最新角色存檔。');
+  const result = view.build({ ...args, mode, limit: Infinity });
+  if (mode === 'signals' && args.since) {
+    const episodes = await ctx.env.SNAPSHOTS.get('buy-episodes', 'json');
+    result.items = result.items.filter(o => {
+      const e = episodes?.[o.bonus ? o.id + '/' + o.bonus : o.id];
+      if (e && e.price === o.price) o.triggeredAt = e.at;
+      return Date.parse(o.triggeredAt ?? o.at) > Date.parse(args.since);
+    });
+    result.total = result.items.length;
+  }
+  result.items = result.items.slice(0, args.limit ?? 40);
+  delete result.cleared;
+  return result;
+}
+
 async function getGearUpgrades(ctx, args) {
+  if (args.mode === 'bis60') return recommendations(ctx, args, 'bis60');
   const gear = await requireOwnerSection(ctx, 'gear',
     '還沒有上傳的裝備分析。請在遊戲完整掃描並 /reload，再到電腦執行 owner_sync.py。');
   const names = Object.keys(gear.specs);
@@ -552,10 +608,13 @@ async function getGearUpgrades(ctx, args) {
     }
   }
   const slot = textArg(args.slot, 'slot', 10);
-  const [market, catalog] = await Promise.all([
+  const [market, catalog, shopping] = await Promise.all([
     readMarket(ctx).catch(() => null),
     cachedJson(ctx, ctx.marketUrl, CATALOG_TTL, prepareCatalog).catch(() => null),
+    shoppingData(ctx.env).catch(() => null),
   ]);
+  const owner = await readOwnerOnce(ctx);
+  const live = shopping && shoppingView(shopping, priceSources(market, owner, ctx.now()), owner, ctx.now());
   const specs = selected.map(name => {
     const plan = gear.specs[name];
     const listedAt = plan.listings?.at;
@@ -566,7 +625,8 @@ async function getGearUpgrades(ctx, args) {
       const catalogValue = catalog?.vendorPrices.get(offer.id);
       const vendorSell = random && offer.vendorSellCopper != null
         ? offer.vendorSellCopper : catalogValue ?? offer.vendorSellCopper;
-      const priced = { ...offer, priceAt, ...gearCost(offer.priceCopper, vendorSell) };
+      const priced = { ...offer, priceAt, ...gearCost(offer.priceCopper, vendorSell),
+        ...(live ? { shopping: live.quote(offer.id, 1, offer.bonus?.[0] || 0) } : {}) };
       if (!recheck) return priced;
       if (random) return { ...priced, apiNow: null };
       const ladder = ladderOf(market, offer.id);
@@ -603,6 +663,16 @@ async function getMyAhBrief(ctx, args) {
   const gameScan = addonScanBrief(owner, ctx.now());
   const watchCount = brief.watch.length;
   brief.watch = brief.watch.slice(0, category === '全部' ? 8 : 150);
+  const live = await loadShopping(ctx.env, ctx.now()).catch(() => null);
+  if (live?.data) {
+    const { view } = live;
+    for (const row of [...brief.watch, ...brief.buy]) {
+      if (row.id) row.shopping = view.quote(row.id, row.quantity || 1, row.bonus?.[0] || 0);
+    }
+    if (owner?.shop && (category === '全部' || category === '裝備')) {
+      brief.upgrades60 = view.build({ mode: 'bis60', limit: 12 }).items;
+    }
+  }
   return { ...brief, watchCount, sources, market: '台區 PvP 部落 113', ...(gameScan ? { gameScan } : {}) };
 }
 
@@ -641,14 +711,16 @@ const OWNER_LEVEL = '取得私人授權並查站主自己的角色時，等級�
 
 const tools = new Map([
   ['get_item_prices', { ownerNote: OWNER_PRICES, run: getItemPrices, definition: {
-    description: '查《魔獸世界：永恆》亞服 PvP 部落 113 號拍賣場的最新價階：在售件數、最低單價與前 8 個價位。'
+    description: '查《魔獸世界：永恆》亞服 PvP 部落 113 號拍賣場的最新價階、七天低價、歷史最低與製造成本（shopping，單位銅），含在售件數、最低單價與前 8 個價位。'
       + '給 quantity 會試算由便宜往上買滿的總價與均價。價格是掛單的一口價，每小時更新。',
     inputSchema: { type: 'object', required: ['items'], properties: {
+      feeCopper: { type: 'integer', minimum: 0, description: '已確認的整批代工費，銅' },
       items: { type: 'array', minItems: 1, maxItems: 50, description: '要查的物品，最多 50 筆。', items: { anyOf: [
         { type: 'string', description: '物品名稱或 ID。' },
         { type: 'integer', minimum: 1, description: '物品 ID。' },
         { type: 'object', required: ['query'], properties: {
           query: itemQuery, quantity: { ...quantity, description: '想買的件數，用來試算總價。' },
+          bonus: { type: 'integer', minimum: 1, description: '選填，僅查指定隨機詞綴，結果見 shopping' },
         } },
       ] } },
     } },
@@ -717,9 +789,10 @@ const ownerTools = new Map([
     } },
   } }],
   ['get_gear_upgrades', { run: getGearUpgrades, definition: {
-    description: '站主主角色在部落拍賣場可買的裝備升級：每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
+    description: '滿級聖騎士請傳 mode=bis60，以插件 60 級評分比身上、背包、銀行、信箱，含 AH 低價與製造成本。預設舊版列每個部位列出現有最好的一件、現在能穿的升級與再升幾級能穿的升級，'
       + '附分數增加、一口價、商人回收價、使用淨成本、件數與屬性。官方 API 較新時逐項附目前官方價。需要私人唯讀授權。',
     inputSchema: { type: 'object', properties: {
+      ...shopArgs, mode: { type: 'string', enum: ['bis60', 'legacy'] },
       spec: { type: 'string', description: '60 級用 prot（防護）、holy（神聖），練等用 ret（懲戒）、prot。省略時全部。' },
       slot: { type: 'string', description: '只看某部位，例如 頭部、雙手武器、手指。' },
     } },
@@ -734,13 +807,21 @@ const ownerTools = new Map([
       doneWrits: { type: 'array', items: { type: 'integer' }, description: '今天已交的令狀物品 ID。' },
     } },
   } }],
+  ['get_my_buy_advice', { compact: true, run: (ctx, args) => recommendations(ctx, args, 'advice'), definition: {
+    description: '私人坦補 AH 全部升級及追蹤品，含較便宜次選、七天最低、歷史最低、代工成本、與實穿及最佳持有裝防禦差。單位銅。',
+    inputSchema: { type: 'object', properties: shopArgs },
+  } }],
+  ['get_my_buy_signals', { compact: true, run: (ctx, args) => recommendations(ctx, args, 'signals'), definition: {
+    description: '目前值得提醒的坦補升級或指定品。指定上限優先，否則七天 P25，至少有貨三天十二小時。since 篩選指定時間後觸發且仍在售的買點，未推播者依觀測時間，單位銅。',
+    inputSchema: { type: 'object', properties: { ...shopArgs, since: { type: 'string' } } },
+  } }],
 ]);
 
 // New tools require an explicit grant for Muse and Grok. Discovery and execution use the same map.
 const privateTools = new Map([...tools, ...ownerTools]);
 const connectorNames = new Set([
   'get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions',
-  'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief',
+  'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief', 'get_my_buy_advice', 'get_my_buy_signals',
 ]);
 const connectorTools = new Map([...privateTools].filter(([name]) => connectorNames.has(name)));
 

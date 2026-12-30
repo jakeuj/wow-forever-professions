@@ -96,7 +96,7 @@ test('Reader：Grok 與 Muse 各自使用唯讀 Bearer，獨立撤銷不影響 G
   const tools = await list(MUSE);
   assert.deepEqual(tools.map(t => t.name), [
     'get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions',
-    'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief',
+    'get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief', 'get_my_buy_advice', 'get_my_buy_signals',
   ]);
   assert.ok(tools.every(t => t.annotations.readOnlyHint === true));
   assert.equal((await list(PUSH)).length, 5);
@@ -108,13 +108,13 @@ test('Reader：Grok 與 Muse 各自使用唯讀 Bearer，獨立撤銷不影響 G
     delete env[binding];
     assert.equal((await list(token)).length, 5);
     assert.equal((await send(token, 'tools/call', inventory)).error.code, -32602);
-    assert.equal((await list(other)).length, 8);
-    assert.equal((await list(KEY)).length, 8);
+    assert.equal((await list(other)).length, 10);
+    assert.equal((await list(KEY)).length, 10);
     env[binding] = token;
   }
   delete env.OWNER_MCP_KEY;
-  assert.equal((await list(MUSE)).length, 8);
-  assert.equal((await list(GROK)).length, 8);
+  assert.equal((await list(MUSE)).length, 10);
+  assert.equal((await list(GROK)).length, 10);
 });
 
 test('Reader：公開 /mcp 看不到私人工具，站主網址或 Bearer 才列出', async () => {
@@ -130,7 +130,7 @@ test('Reader：公開 /mcp 看不到私人工具，站主網址或 Bearer 才列
     ['get_item_prices', 'get_item_trend', 'check_buy_list', 'check_price_alerts', 'get_character_professions']);
   assert.equal(open.some(tool => tool.description.includes('私人授權')), false);
   const mine = await list(`/mcp/${KEY}`);
-  assert.deepEqual(mine.slice(5).map(tool => tool.name), ['get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief']);
+  assert.deepEqual(mine.slice(5).map(tool => tool.name), ['get_my_inventory', 'get_gear_upgrades', 'get_my_ah_brief', 'get_my_buy_advice', 'get_my_buy_signals']);
   assert.match(mine[0].description, /source/u);
   assert.equal(await list('/mcp/wrong'), 404);
   const wrong = await reader.fetch(new Request('https://worker.example/mcp', { method: 'POST',
@@ -138,7 +138,7 @@ test('Reader：公開 /mcp 看不到私人工具，站主網址或 Bearer 才列
   assert.equal((await wrong.json()).result.tools.length, 5);
   const bearer = await reader.fetch(new Request('https://worker.example/mcp', { method: 'POST',
     headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }), env);
-  assert.equal((await bearer.json()).result.tools.length, 8);
+  assert.equal((await bearer.json()).result.tools.length, 10);
   const missing = await reader.fetch(new Request('https://worker.example/mcp/wrong', { method: 'POST', body: '{}' }), env);
   assert.deepEqual([missing.status, missing.headers.get('Access-Control-Allow-Origin')], [404, '*']);
   // The KV key has no public path.
@@ -182,7 +182,7 @@ test('Publisher：OWNER_PUSH_TOKEN 才能讀寫，較舊的部分保留 KV 裡�
     auctionator: null, syndicator: { at: at(2), characters: [{ name: '測試 角色' }] } };
   const merged = await (await send('PUT', second)).json();
   assert.deepEqual(merged.sections, { scan: { at: at(30), from: 'stored' }, auctionator: { at: at(30), from: 'stored' },
-    syndicator: { at: at(2), from: 'push' }, gear: null, favorites: null, professions: null, quests: null });
+    syndicator: { at: at(2), from: 'push' }, gear: null, favorites: null, professions: null, quests: null, shop: null });
   const now = await (await send('GET')).json();
   assert.deepEqual([now.pushedAt, now.scan.levels, now.syndicator.characters.length], [at(1), {}, 1]);
 

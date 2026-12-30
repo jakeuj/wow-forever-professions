@@ -66,6 +66,8 @@ python .agents/skills/wow-forever/scripts/auction_buy_list.py --ids 22383 --need
 
 ## AH 推薦
 
+滿級聖騎士先跑[私人採購助手](owner-sync.md#私人採購助手)的 `signals`、`advice` 和 `bis60`。其他來源找出的候選再一次用 `prices` 補現價、七天最低、歷史最低、備料費與庫存後花費。即使原掛單已消失也要標明，不把其他詞綴的低價當同一件。
+
 站主只問「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點時，同時查主角色的[練功採買](leveling-ah.md)、台服 PvP 部落的[分解採購](#分解採購)，以及庫存裡現在可以賣的東西。按本次指定的用途、預算或資料來源縮小範圍。當天落在暗月馬戲團開營前 4 天到收攤之間（[檔期](darkmoon-faire.md#檔期與位置)）時，賣項與買點依[暗月週的買賣判讀](darkmoon-faire.md#暗月週的買賣判讀)改判。
 
 從 repo 根目錄執行，三項可並行。
