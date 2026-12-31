@@ -1,0 +1,188 @@
+--- a/ForeverLevelingBiS/Equipped.lua
++++ b/ForeverLevelingBiS/Equipped.lua
+@@ -608,0 +609 @@
++        if changed and ns.AuctionButton then ns.AuctionButton.Changed() end
+@@ -863 +864 @@
+-    if withBank == "kept" and not bankOpen and ns.charDB and ns.charDB.bankGear then
++    if (withBank == "kept" or withBank == "mail") and not bankOpen and ns.charDB and ns.charDB.bankGear then
+@@ -865,0 +867,3 @@
++    if withBank == "mail" then
++        for _, link in ipairs(ns.MailGear()) do Add(link) end
++    end
+@@ -891,0 +896,61 @@
++
++-- Local patch: the gear waiting in the mailbox, as last seen (per character:
++-- charDB.mailGear = { { link, till }, ... }), for the Auction House's level-60
++-- view (withBank "mail"). Not what is cash on delivery: that isn't yours yet.
++local mailbox -- the open one: { since, seen (it had mail), gear }
++local function ReadMailGear()
++    if not (GetInboxNumItems and GetInboxHeaderInfo and GetInboxItem and GetInboxItemLink) then return end
++    local Instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
++    local gear, shown = {}, GetInboxNumItems() or 0
++    for i = 1, shown do
++        local _, _, _, _, _, cod, days = GetInboxHeaderInfo(i)
++        for j = 1, (cod or 0) == 0 and (ATTACHMENTS_MAX_RECEIVE or 16) or 0 do
++            local _, id = GetInboxItem(i, j)
++            local equip = id and Instant and select(4, Instant(id))
++            if id and (equip == nil or INV_TYPE[equip]) then
++                -- (no link until the item loads: without its suffix then)
++                gear[#gear + 1] = { link = GetInboxItemLink(i, j) or "item:" .. id, till = time() + (days or 30) * 86400 }
++            end
++        end
++    end
++    mailbox.gear, mailbox.seen = gear, mailbox.seen or shown > 0
++end
++
++local mailEvents = CreateFrame("Frame")
++for _, e in ipairs({ "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED" }) do mailEvents:RegisterEvent(e) end
++mailEvents:SetScript("OnEvent", function(_, event)
++    if event == "MAIL_SHOW" then
++        mailbox = { since = GetTime() }
++        return
++    elseif not (mailbox and ns.charDB) then return end
++    if event == "MAIL_INBOX_UPDATE" then ReadMailGear() end
++    -- (an empty one may only not have loaded yet: believed after a moment, or once it had mail)
++    if mailbox.gear and (mailbox.seen or GetTime() - mailbox.since > 3) then
++        ns.charDB.mailGear = mailbox.gear[1] and mailbox.gear or nil
++        if ns.Tooltip and ns.Tooltip.OwnedChanged then ns.Tooltip.OwnedChanged() end
++        if ns.AuctionButton then ns.AuctionButton.Changed() end
++    end
++    if event == "MAIL_CLOSED" then mailbox = nil end
++end)
++
++-- Its links, without what has expired and what was bought in Best Buys: the
++-- view counts that itself, for whoever it was bought for.
++function ns.MailGear()
++    local out, bought = {}, {}
++    local function Key(id, suffix) return id .. ":" .. (suffix or 0) end
++    for _, e in ipairs(ns.AuctionButton and ns.AuctionButton.InMail() or {}) do
++        if not e.n then -- (n is for consumables)
++            local key = Key(e.id, e.suffix)
++            bought[key] = (bought[key] or 0) + 1
++        end
++    end
++    for _, e in ipairs(ns.charDB and ns.charDB.mailGear or {}) do
++        local id = LinkID(e.link)
++        if id and e.till > time() then
++            local key = Key(id, LinkSuffix(e.link, ns.Items[id]))
++            if (bought[key] or 0) > 0 then bought[key] = bought[key] - 1
++            else out[#out + 1] = e.link end
++        end
++    end
++    return out
++end
+--- a/ForeverLevelingBiS/Tooltip.lua
++++ b/ForeverLevelingBiS/Tooltip.lua
+@@ -662 +662 @@
+-local OWNED = { bags = true, bank = true }
++local OWNED = { bags = true, bank = true, mail = true } -- (mail: the bank and mailbox too, only for the level-60 auctions)
+@@ -698 +698,2 @@
+-            gear, missing = ns.GetBestOwned(p, setups, ns.ArmorRule(), nil, source == "bank" and "kept" or nil)
++            gear, missing = ns.GetBestOwned(p, setups, ns.ArmorRule(), nil,
++                source == "bank" and "kept" or source == "mail" and "mail" or nil)
+--- a/ForeverLevelingBiS_Auction/Judge.lua
++++ b/ForeverLevelingBiS_Auction/Judge.lua
+@@ -86 +86 @@
+-    local below, above = f.below or BELOW, f.above or ABOVE
++    local below, above = f.below or J.LEVELS.below, f.above or ABOVE
+@@ -88,0 +89,7 @@
++
++-- Local patch. Gear only, once the main addon has also been reloaded.
++function J.CanScore60() return not J.Consumables() and ns.MailGear ~= nil end
++
++local function Score60(t)
++    return not t.alt and J.CanScore60() and ns.charDB.auctionScore60 == true
++end
+@@ -92,0 +100,2 @@
++    -- View.Go switches pages without invalidating the cached profile.
++    if shown and (shown.actual ~= nil) ~= Score60(shown) then J.Invalidate() end
+@@ -98,0 +108,7 @@
++    -- Score a copy. Keep the actual level for wear warnings and the picker.
++    if Score60(shown) then
++        shown.actual = shown.p
++        shown.p = Tip.Profile(shown.actual, shown.actual.spec, shown.actual.setup)
++        shown.level, shown.p.level, shown.p.compare = ns.MAX_LEVEL, ns.MAX_LEVEL, "mail"
++    end
++    J.LEVELS.below = shown.actual and 20 or BELOW
+@@ -237 +253,6 @@
+-            e.j = { gain = gain, base = base, pct = base and base > 0 and gain / base * 100 or nil, at = r.unlock,
++            local at = r.unlock
++            if t.actual and t.actual.level < t.level then
++                local need = math.max(item.reqLevel or 0, ns.WearLevel(item, t.actual) or ns.MAX_LEVEL)
++                if need > t.actual.level then at = need end
++            end
++            e.j = { gain = gain, base = base, pct = base and base > 0 and gain / base * 100 or nil, at = at,
+@@ -660 +681,2 @@
+-            if e.j and e.j.t.key == t.key and (e.j.at or 0) <= t.max and J.LevelOf(e) >= t.min then
++            if e.j and e.j.t.key == t.key and (e.j.t.actual ~= nil) == (t.actual ~= nil)
++                and (e.j.at or 0) <= t.max and J.LevelOf(e) >= t.min then
+--- a/ForeverLevelingBiS_Auction/Locales.lua
++++ b/ForeverLevelingBiS_Auction/Locales.lua
+@@ -30,0 +31 @@
++        ["Mailbox"] = "Briefkasten",
+@@ -47,0 +49 @@
++        ["Score at level %d"] = "Wertung auf Stufe %d",
+@@ -78,0 +81 @@
++        ["Mailbox"] = "Boîte aux lettres",
+@@ -95,0 +99 @@
++        ["Score at level %d"] = "Score au niveau %d",
+@@ -126,0 +131 @@
++        ["Mailbox"] = "Buzón",
+@@ -143,0 +149 @@
++        ["Score at level %d"] = "Puntuación al nivel %d",
+@@ -174,0 +181 @@
++        ["Mailbox"] = "Correio",
+@@ -191,0 +199 @@
++        ["Score at level %d"] = "Pontuação no nível %d",
+@@ -222,0 +231 @@
++        ["Mailbox"] = "Почта",
+@@ -239,0 +249 @@
++        ["Score at level %d"] = "Оценка на %d-м уровне",
+@@ -270,0 +281 @@
++        ["Mailbox"] = "우편함",
+@@ -287,0 +299 @@
++        ["Score at level %d"] = "%d레벨 평가",
+@@ -318,0 +331 @@
++        ["Mailbox"] = "邮箱",
+@@ -335,0 +349 @@
++        ["Score at level %d"] = "按%d级评分",
+@@ -366,0 +381 @@
++        ["Mailbox"] = "信箱",
+@@ -383,0 +399 @@
++        ["Score at level %d"] = "以 %d 級評分",
+--- a/ForeverLevelingBiS_Auction/Menus.lua
++++ b/ForeverLevelingBiS_Auction/Menus.lua
+@@ -69,0 +70,8 @@
++    local score = string.format(L["Score at level %d"], ns.MAX_LEVEL)
++    M.score60 = f.Tick(score .. " · " .. L["Worn + bags + bank"] .. " + " .. L["Mailbox"], function()
++        return ns.charDB.auctionScore60
++    end, function()
++        ns.charDB.auctionScore60 = not ns.charDB.auctionScore60 or nil
++        Rejudge(0)
++    end)
++    local afterScore = f.y + 4
+@@ -78,0 +87,5 @@
++        local gear = J.CanScore60()
++        local first = gear and afterScore or f.top
++        M.score60:SetShown(gear)
++        M.score60.text:SetShown(gear) -- f.Fit measures the visible texts
++        M.score60.Update()
+@@ -83 +96 @@
+-            local room = bottom - floor - f.gap - 2 * f.top - 2 * TITLE - 8
++            local room = bottom - floor - f.gap - first - f.top - 2 * TITLE - 8
+@@ -88 +101 @@
+-        f.y = f.top
++        f.y = first
+@@ -402 +415,2 @@
+-    M.forButton.text:SetText(t.title .. " " .. t.level)
++    M.forButton.text:SetText(t.title .. " " .. (t.actual or t).level
++        .. (t.actual and " · " .. string.format(L["Score at level %d"], t.level) or ""))
+--- a/ForeverLevelingBiS_Auction/Tip.lua
++++ b/ForeverLevelingBiS_Auction/Tip.lua
+@@ -28,2 +28,4 @@
+-    if t.key ~= "you:1" and not t.alt then
+-        Add(C(P.GOLD, t.label) .. "  " .. Gain(e.gain, e.j.at)
++    if not t.alt and (t.actual or t.key ~= "you:1") then
++        local label = t.label
++        if t.actual then label = label .. " · " .. string.format(L["Score at level %d"], t.level) end
++        Add(C(P.GOLD, label) .. "  " .. Gain(e.gain, e.j.at)

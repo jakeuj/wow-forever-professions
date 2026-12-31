@@ -17,11 +17,15 @@ import auction_score60 as score  # noqa: E402
 
 class Score60Test(unittest.TestCase):
     judge = score.MODULE + "/Judge.lua"
+    version = "v1.24.0"
 
     def test_distributed_patch_targets(self):
-        stats = subprocess.check_output(["git", "apply", "--numstat", "--unidiff-zero"],
-                                        input=score.normalized(score.PATCH.read_bytes()), cwd=ROOT)
-        self.assertEqual({line.split("\t")[-1] for line in stats.decode().splitlines()}, set(score.HASHES))
+        for version, hashes in score.HASHES.items():
+            with self.subTest(version=version):
+                delta = score.PATCH_DIR / f"auction-score60-{version}.patch"
+                stats = subprocess.check_output(["git", "apply", "--numstat", "--unidiff-zero"],
+                                                input=score.normalized(delta.read_bytes()), cwd=ROOT)
+                self.assertEqual({line.split("\t")[-1] for line in stats.decode().splitlines()}, set(hashes))
 
     def setUp(self):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
@@ -30,18 +34,23 @@ class Score60Test(unittest.TestCase):
         self.root = self.home / "遊戲 World of Warcraft"
         self.client = self.root / "_forever_"
         self.addons = self.client / "Interface/AddOns"
-        for addon in (score.CORE, score.MODULE):
-            (self.addons / addon).mkdir(parents=True)
-            (self.addons / addon / (addon + ".toc")).write_text("## Version: " + score.VERSION + "\n")
+        self.client.mkdir(parents=True)
         (self.client / ".flavor.info").write_text("Product Flavor!STRING:0\nwowf\n")
         self.backups = self.home / ".config/wow-forever/patches"
 
-    def fixture(self):
+    def set_version(self, version):
+        for addon in (score.CORE, score.MODULE):
+            (self.addons / addon).mkdir(parents=True, exist_ok=True)
+            (self.addons / addon / (addon + ".toc")).write_text("## Version: " + version + "\n")
+
+    def fixture(self, version=None):
         # Use synthetic Lua files, including the Windows autocrlf form of the patch.
+        version = version or self.version
+        self.set_version(version)
         hashes, edits, self.old, self.new = {}, [], {}, {}
-        for i, name in enumerate(score.HASHES):
+        for i, name in enumerate(score.HASHES[version]):
             first = f"-- {name}\nlocal value = 59\n"
-            second = f"-- {name}\nlocal value = 60\n"
+            second = f"-- {name}\nlocal value = 60 -- {version}\n"
             hashes[name] = tuple(hashlib.sha256(x.encode()).hexdigest() for x in (first, second))
             edits.extend(difflib.unified_diff(first.splitlines(True), second.splitlines(True),
                                               "a/" + name, "b/" + name, n=0))
@@ -49,10 +58,10 @@ class Score60Test(unittest.TestCase):
             end = b"\r\n" if i < 3 else b"\n"
             self.old[name], self.new[name] = (prefix + x.encode().replace(b"\n", end) for x in (first, second))
             (self.addons / name).write_bytes(self.old[name])
-        delta = self.home / "change.patch"
-        delta.write_bytes("".join(edits).replace("\n", "\r\n").encode())
-        self.enterContext(patch.object(score, "PATCH", delta))
-        self.enterContext(patch.object(score, "HASHES", hashes))
+        self.delta = self.home / f"auction-score60-{version}.patch"
+        self.delta.write_bytes("".join(edits).replace("\n", "\r\n").encode())
+        self.enterContext(patch.object(score, "PATCH_DIR", self.home))
+        self.enterContext(patch.dict(score.HASHES, {version: hashes}))
 
     def contents(self):
         return self.read(self.addons)
@@ -81,6 +90,7 @@ class Score60Test(unittest.TestCase):
             (self.client / ".flavor.info", b"Product\nwow\n"),
             (self.addons / score.CORE / (score.CORE + ".toc"), b"## Version: v2\n"),
             (self.addons / score.MODULE / (score.MODULE + ".toc"), b"## Version: v2\n"),
+            (self.addons / score.MODULE / (score.MODULE + ".toc"), b"## Version: v1.23.1\n"),
             (self.addons / self.judge, b"-- custom\n"),
             (self.addons / self.judge, self.new[self.judge]),
             (self.addons / score.CORE / "Equipped.lua", self.new[score.CORE + "/Equipped.lua"]),
@@ -96,9 +106,28 @@ class Score60Test(unittest.TestCase):
                 path.write_bytes(before)
         self.assertFalse(self.backups.exists())
 
+    def test_legacy_restore_and_version_specific_hashes(self):
+        self.fixture("v1.23.1")
+        score.run("apply", self.root)
+        self.assertEqual(self.contents(), self.new)
+        self.set_version(self.version)
+        with self.assertRaises(ValueError):
+            score.run("restore", self.root)
+        self.assertEqual(self.contents(), self.new)
+        self.set_version("v1.23.1")
+        score.run("restore", self.root)
+        self.assertEqual(self.contents(), self.old)
+
+    def test_unknown_matching_versions_rejected(self):
+        self.fixture()
+        self.set_version("v2")
+        with self.assertRaises(ValueError):
+            score.run("apply", self.root)
+        self.assertFalse(self.backups.exists())
+
     def test_wrong_output_never_installed(self):
         self.fixture()
-        score.PATCH.write_bytes(score.PATCH.read_bytes().replace(b"value = 60", b"value = 65"))
+        self.delta.write_bytes(self.delta.read_bytes().replace(b"value = 60", b"value = 65"))
         with self.assertRaises(ValueError):
             score.run("apply", self.root)
         self.assertEqual(self.contents(), self.old)
@@ -114,5 +143,16 @@ class Score60Test(unittest.TestCase):
             replace(path, expected, data)
 
         with patch.object(score, "replace", fail_second), self.assertRaises(PermissionError):
+            score.run("apply", self.root)
+        self.assertEqual(self.contents(), self.old)
+
+    def test_backup_mismatch_prevents_install(self):
+        self.fixture()
+        read = Path.read_bytes
+
+        def corrupt_backup(path):
+            return b"corrupt" if self.backups in path.parents else read(path)
+
+        with patch.object(Path, "read_bytes", corrupt_backup), self.assertRaisesRegex(ValueError, "備份回讀"):
             score.run("apply", self.root)
         self.assertEqual(self.contents(), self.old)

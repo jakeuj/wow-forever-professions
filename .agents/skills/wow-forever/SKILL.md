@@ -33,7 +33,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
 | 信箱插件、一鍵收信、快速附加與分身寄信 | [Posty Forever 信箱插件](references/addon-feature-guide.md#posty-forever-信箱插件)。 |
 | 問裝什麼插件能現在補團本攻略資料，或手冊與 DBM 能否當來源 | 先依[開放前查插件與客戶端](references/raid-preparation.md#開放前查插件與客戶端)讀本機資料、公開發佈包與對應版本的遊戲資料。 |
-| Forever Leveling BiS 拍賣場「推薦購買」切換 60 級評分、含銀行與信箱比裝、在 Windows 或 macOS 套用或於 CurseForge 更新後重套 | [AH 60 級評分修補](references/auction-score60.md)。玩家貼清單截圖時先讀[看清單截圖](references/auction-score60.md#看清單截圖)。 |
+| Forever Leveling BiS「推薦購買」切換 60 級評分、含銀行與信箱比裝、CurseForge 更新後重套或找不到開關 | 依 [AH 60 級評分修補](references/auction-score60.md)核對兩份 `.toc` 與六檔指紋。v1.24.0 更新後完整重啟遊戲，在「裝備」頁找開關。玩家貼清單截圖時先讀[看清單截圖](references/auction-score60.md#看清單截圖)。 |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。查 `SetCooldown`、taint、持續報錯、CPU 偏高或掉幀時，讀[找出持續報錯的插件](references/addon-maintenance.md#找出持續報錯或疑似吃-cpu-的插件)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 插件開發、戰鬥 HUD、設定頁、小地圖入口或 Lua API | [插件開發](references/addon-development.md) |
 | SealEchoTW、懲戒一鍵切印、圖示點擊施放或回音倒數 | [聖印回音與一鍵切印](references/addon-development.md#聖印回音與一鍵切印)。先分辨發佈版與本機測試版，再核對按鍵實際施放的技能和亮燈條件。 |
