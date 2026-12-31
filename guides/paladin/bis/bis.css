@@ -115,6 +115,7 @@ a.uncommon { color: #91d68b; }
 .guide h2, #gear-heading { font-size: clamp(1.45rem, 3vw, 1.9rem); }
 #gear-heading + .note { margin: .4rem 0 1rem; }
 #gear-heading + .note a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: .2em; }
+.guide h4 { color: var(--gold-bright); font-size: 1rem; margin: 1.2rem 0 .3rem; }
 .guide h3 { color: var(--gold-bright); margin: 1.4rem 0 .3rem; }
 .guide dl { margin: 1rem 0; display: grid; grid-template-columns: 10rem 1fr; }
 .guide dt, .guide dd { padding-block: .9rem; margin: 0; border-top: 1px solid var(--line); }
@@ -156,8 +157,12 @@ a.uncommon { color: #91d68b; }
 #preraid-gear th:first-child { width: 16%; white-space: nowrap; }
 #preraid-gear td { width: 42%; }
 #preraid-gear a { white-space: normal; }
+#preraid-gear b { font-weight: 500; color: var(--text); }
+.soulforge-table th:first-child { width: 28%; }
+.set-detail dl { grid-template-columns: 5rem 1fr; margin-bottom: 0; }
 .budget-table tr > :nth-child(2), .budget-table tr > :nth-child(3) { white-space: nowrap; }
 .ench-table tr > :nth-child(3) { white-space: normal; }
+.soulforge-table tr > :nth-child(2) { width: 20%; white-space: normal; }
 .budget-table .ah-copy { padding: .35rem .5rem; margin-block: -.35rem; }
 .budget-table .ah-copy span { display: inline; margin: 0; }
 .budget-table .ah-copy .ah-copy-label { text-decoration: none; }
@@ -292,6 +297,7 @@ a.uncommon { color: #91d68b; }
   .change-table img { width: 24px; height: 24px; margin-right: .35rem; }
   .set-detail { padding-inline: .55rem; }
   .ench-table th a { white-space: normal; }
+  .soulforge-table a { white-space: normal; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
   .defense-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }
   .defense-controls label { justify-content: space-between; gap: .25rem; }

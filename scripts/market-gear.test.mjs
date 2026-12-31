@@ -82,13 +82,12 @@ test('工作台另計一座，缺貨時用七天中位數並標為估價', () =>
   assert.equal(stationQuote(sold, undefined), null);
 });
 
-test('製造分頁列出所有製造裝，工作台依專業對應，移形披風待查', () => {
+test('製造分頁列出所有製造裝，工作台依專業對應', () => {
   const crafted = gear.filter(item => matchesSpec(item, 'craft'));
   assert.deepEqual(crafted.map(item => item.id), gear.filter(item => item.profession).map(item => item.id));
-  const byProfession = { 鑄劍大師: '主熔爐', 鍛造: '主熔爐', 製皮: '縫紉機', 裁縫: '織布機' };
+  const byProfession = { 鑄劍大師: '主熔爐', 鍛造: '主熔爐', 護甲鍛造師: '主熔爐', 製皮: '縫紉機', 元素製皮: '縫紉機', 裁縫: '織布機' };
   for (const item of crafted) {
-    if (item.id === 18511) assert.equal(item.station, undefined);
-    else assert.equal(stations[item.station], byProfession[item.profession], item.name);
+    assert.equal(stations[item.station], byProfession[item.profession], item.name);
   }
 });
 
@@ -101,6 +100,7 @@ test('坦補共用聖劍，神聖可試算長青盾牌，製造裝都能對到�
     for (const mat of recipe.materials) assert.ok(mat.name && !mat.name.startsWith('物品 '));
   }
   assert.equal(recipes.get(18511).materials.find(m => m.bound).quantity, 4);
+  assert.deepEqual(recipes.get(250601).materials.filter(m => m.bound).map(m => [m.name, m.quantity]), [['惡魔符文', 20]]);
   assert.equal(recipes.get(22383).id, 13844);
   const shield = recipes.get(279262);
   assert.equal(shield.id, 58893);

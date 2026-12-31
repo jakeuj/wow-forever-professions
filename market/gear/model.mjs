@@ -5,11 +5,12 @@ import { buyFromDepth, currentDepth, quoteLifetime } from '../quotes.mjs';
 export const stations = { 279955: '主熔爐', 279945: '縫紉機', 279959: '織布機' };
 
 // Public, tradable items only. A player can track a subset with ?items=id.id…
-// The last field is the station ID. 移形披風 has none because its station is not confirmed yet.
+// The last field is the station ID.
 export const gear = [
   [22383, '聖劍', 'both', '主手', 'inv_sword_51', '鑄劍大師', 279955],
   [14552, '牢獄肩甲', 'prot', '肩部', 'inv_shoulder_20'],
-  [18511, '移形披風', 'prot', '背部', 'inv_misc_cape_20', '製皮'],
+  [18511, '移形披風', 'prot', '背部', 'inv_misc_cape_20', '元素製皮', 279945],
+  [12620, '魔法瑟銀頭盔', 'prot', '頭部', 'inv_helmet_02', '護甲鍛造師', 279955],
   [23203, '熱情聖契', 'prot', '聖物', 'inv_relics_libramoftruth'],
   [279262, '長青盾牌', 'holy', '副手', 'inv_shield_1h_raidhyjalc60_d_01', '鍛造', 279955],
   [18510, '野性之皮', 'holy', '背部', 'inv_misc_cape_01', '製皮', 279945],
@@ -18,6 +19,7 @@ export const gear = [
   [18405, '大法師腰帶', 'holy', '腰部', 'inv_belt_31', '裁縫', 279959],
   [19050, '木喉襯肩', 'holy', '肩部', 'inv_shoulder_19', '裁縫', 279959],
   [250600, '殉難者腿鎧', 'holy', '腿部', 'inv_pants_plate_21', '鍛造', 279955],
+  [250601, '救贖胸甲', 'holy', '胸部', 'inv_chest_plate09', '鍛造', 279955],
   [16722, '光鑄護腕', 'quest', '手腕', 'inv_bracer_14'],
   [16723, '光鑄腰帶', 'quest', '腰部', 'inv_belt_11'],
   [16724, '光鑄護手', 'quest', '手部', 'inv_gauntlets_19'],
@@ -81,7 +83,9 @@ export function goldInput(value) {
   return Math.round(Number(value) * 10000);
 }
 
-const materialNames = { 12753: '暗影之皮', 274030: '延展自然精華' };
+// Bind-on-pickup materials the artisan must already hold.
+const boundMaterials = new Set([12753, 12662]);
+const materialNames = { 12753: '暗影之皮', 12662: '惡魔符文', 274030: '延展自然精華' };
 
 export function gearRecipes(library) {
   const recipes = new Map();
@@ -90,7 +94,7 @@ export function gearRecipes(library) {
       if (r.output !== 1 || !r.reagents?.length || !gear.some(item => item.id === r.product && item.profession)) continue;
       const materials = r.reagents.map(([id, quantity]) => ({
           id, quantity, name: materialNames[id] ?? library.items[id],
-        bound: id === 12753, vendor: library.supplies[id],
+        bound: boundMaterials.has(id), vendor: library.supplies[id],
       }));
       recipes.set(r.product, { id: r.battle_net_recipe_id, materials });
     }

@@ -5,7 +5,7 @@ import { parseFavoriteIds } from '../favorites.mjs';
 import { copyButton, element, link, readLocal, shoppingText } from '../tools.mjs';
 import {
   craftQuote, gear, gearRecipes, goldInput, historyStats, listing, marketSources, matchesSpec, stationQuote,
-} from './model.mjs?v=3';
+} from './model.mjs?v=4';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -170,13 +170,13 @@ function showStation() {
 
 function showRecipe(recipe) {
   const { id, name } = active;
-  const hasBound = recipe.materials.some(m => m.bound);
+  const hasBound = recipe.materials.find(m => m.bound);
   const artisans = roster?.artisans.filter(a => a.professions.some(p => p.recipeIds.includes(recipe.id)));
   const directory = $('artisans');
   directory.textContent = !artisans ? '查公會工匠 ↗' : artisans.length ? '公會工匠 ' + artisans.length + ' 位 ↗' : '公會暫無紀錄 ↗';
   directory.href = '../../professions/artisans/?q=' + encodeURIComponent(name);
   directory.title = roster ? '名冊更新 ' + formatTaipei(roster.fetchedAt, true) : '';
-  $('fee-label').textContent = hasBound ? '含暗影之皮（金）' : '代工費（金）';
+  $('fee-label').textContent = hasBound ? '含' + hasBound.name + '（金）' : '代工費（金）';
   $('fee').value = prefs(id).fee ?? (hasBound ? '' : '0');
   $('fee').placeholder = hasBound ? '請填總工錢' : '0';
   showStation();
