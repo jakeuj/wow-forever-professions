@@ -210,6 +210,7 @@ Timearc 的永恆裝備插件。用 `/bis` 依角色等級與專精排行各部�
 
 - **拍賣場評分。** v1.24.0 與 v1.23.1 原版的「推薦購買」按角色實際等級評分，主天賦不比背包和銀行。主視窗的模擬等級與 AH 的「等級範圍」都不會改變評分等級。要比較身上、背包、銀行和信箱的最佳持有裝，先[檢查或套用 60 級評分修補](auction-score60.md)。
 - **裝備與消耗品。** [v1.24.0](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10753649) 更新後請完整重啟遊戲。「推薦購買」分頁各自掃描，60 級開關只在「裝備」頁的角色選單。「消耗品」依所選角色的實際等級與專精推薦，選分身時裝備提示框和比較欄也以分身實穿為準。
+- **跨職業 T0 套裝。** v1.24.0 起別職業的 T0 套效只計一半分數，60 級也有藍色警示。單件照算，遊戲套效不變。補騎的虔誠與防騎的勇氣見[坦補整套改版對照](class-gear-stats.md#坦補整套改版對照)。
 - **核對提示框分數。** 聖騎士先[核對提示框的升降級](class-gear-stats.md#核對提示框的升降級)，再依[本機等級評分](class-gear-stats.md#forever-leveling-bis-等級評分)重算。查 v1.16.2 的分數組成看 `Scoring.lua` 的 `ScoreParts`，查百分比顯示看 `Tooltip.lua` 的 `DeltaText`。
 - **核對實際天賦點數。** 2026-12-07 查本機 v1.13.1，`Weights.lua` 的 `GetWeights` 依職業、專精、等級區間與武器配置選取預設模型或已選的自訂權重。`Hit.lua` 的 `ReadRanks` 只保留命中、防禦清單中的天賦，沒有依光之勇士實際點數重算智力權重。懲戒模型曾按光之勇士的機制調整。切換連結的雙天賦會切換插件專精和權重檔，光之勇士從 5/5 洗到 0/5 則仍用同一組權重，只要等級、專精、武器配置與權重檔相同。 [光之勇士權重更新紀錄](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/9203540) · [插件評分 API](https://github.com/thunder426/ForeverLevelingBiS-API)
 - **與 Polestar 一起用。** 依[自動模式的評分來源](#polestar-裝備評分與屬性權重)查哪組權重正在生效。保留 Polestar 的懲戒／防護自動切換與手動調整時，關掉「已安裝時使用 Forever Leveling BiS」，仍可開 `/bis` 查裝備來源。要核對兩套輸出，按[懲戒練等模型比較](class-gear-stats.md#懲戒練等模型比較)統一基準。

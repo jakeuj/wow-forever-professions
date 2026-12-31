@@ -39,6 +39,52 @@ class BisEngineTest(unittest.TestCase):
         skill = {row[1:4]: row[4] for row in rows if row[0] == "附魔技能表"}
         self.assertEqual(page, {key: skill.get(key) for key in page})
 
+    def test_both_presets_have_separate_gear_and_totals(self):
+        guide = bis.GUIDE.read_text(encoding="utf-8")
+        sets = {(preset, spec): (items, total) for preset, spec, items, total in bis.published_sets(guide)}
+        self.assertEqual(len(sets), 4)
+        for items, total in sets.values():
+            self.assertEqual(items.total(), 17)
+            self.assertGreater(float(total), 0)
+        holy = sets["preraid", "holy"][0]
+        self.assertIn(("offhand", 17718), holy)
+        self.assertIn(("offhand", 279262), sets["t1", "holy"][0])
+        self.assertNotIn(("offhand", 279262), holy)
+        self.assertIn(("hands", 226990), sets["preraid", "prot"][0])
+        self.assertIn(("hands", 226982), holy)
+        changes = guide.split('aria-labelledby="holy-changes"', 1)[1].split("</table>", 1)[0]
+        rows = changes.split("<tbody>")[1].split("</tr>")[:-1]
+        expected = {"肩部": ("shoulder", 16695, 18720), "胸部": ("chest", 16690, 250601),
+                    "手腕": ("wrist", 16697, 13969), "手部": ("hands", 16692, 226982),
+                    "腰部": ("waist", 16696, 226978), "腳部": ("feet", 16691, 226983)}
+        self.assertEqual(len(rows), len(expected))
+        for row in rows:
+            slot, old, new = expected.pop(re.search(r'scope="row">([^<]+)<', row)[1])
+            self.assertEqual(re.findall(r'item=(\d+)"', row), [str(old), str(new)])
+            self.assertEqual(re.findall(r"<small>(\d+)</small>", row), [str(old), str(new)])
+            self.assertNotIn((slot, old), holy)
+            self.assertIn((slot, new), holy)
+
+    def test_set_check_catches_dropped_rings_and_wrong_totals_but_ignores_order(self):
+        guide = bis.GUIDE.read_text(encoding="utf-8")
+        expected = {(spec, preset): ([(slot, item, "", 0) for slot, item in reversed(list(items.elements()))],
+                                     float(total))
+                    for preset, spec, items, total in bis.published_sets(guide)}
+
+        class Fake:
+            def set(self, spec, preset):
+                return expected[spec, preset]
+
+        self.assertEqual(bis.check_sets(Fake(), guide), [])
+        with self.assertRaisesRegex(SystemExit, "團本前戒指"):
+            list(bis.published_sets(guide.replace('item=22334"', 'item="')))
+        wrong = guide.replace('item=22334"', 'item=13178"')
+        wrong = wrong.replace('data-set-total="preraid/holy">', 'data-set-total="preraid/holy">9')
+        issues = bis.check_sets(Fake(), wrong)
+        self.assertEqual(len(issues), 3)
+        for key in ("22334", "13178", "總分"):
+            self.assertTrue(any(key in issue for issue in issues))
+
     def test_offers_must_beat_owned_gear_and_cheaper_listings(self):
         scores = {1: (30, "finger"), 2: (50, "finger"), 3: (31, "finger"), 4: (40, "finger"), 5: (35, "finger"),
                   6: (None, None), 7: (99, "finger")}

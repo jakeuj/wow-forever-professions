@@ -7,7 +7,7 @@
   border-block: 1px solid #705a394f;
 }
 .phase, .hero nav, .status, .note, .references { font-size: .875rem; color: var(--muted); }
-.hero h1, .guide h2, .gear-list h3 { font-family: var(--serif); margin: 0; line-height: 1.3; }
+.hero h1, .guide h2, #gear-heading, .gear-list h3 { font-family: var(--serif); margin: 0; line-height: 1.3; }
 .hero h1 { font-size: clamp(2rem, 4.1vw, 3rem); margin-top: .5rem; letter-spacing: .04em; }
 .hero p { margin: .4rem 0 1.4rem; color: #d0d2c5; }
 .hero p span { display: inline-block; margin-right: 1rem; }
@@ -94,9 +94,9 @@
 .gear-list img { border-radius: 5px; box-shadow: 0 0 0 1px #94836470; }
 .slot, .gear-list small { color: var(--muted); font-size: .825rem; }
 .item { font-size: 1rem; font-weight: 700; }
-.epic { color: #dab4ff; }
-.rare { color: #8fc7ff; }
-.uncommon { color: #91d68b; }
+a.epic { color: #dab4ff; }
+a.rare { color: #8fc7ff; }
+a.uncommon { color: #91d68b; }
 .legacy a { color: var(--gold-bright); text-decoration: underline; }
 .gear-list p { margin: .1rem 0; color: #c3c7bc; }
 .gear-list b { font-weight: 500; color: var(--text); }
@@ -112,7 +112,9 @@
 }
 .empty { text-align: center; padding: 3rem 1rem; background: var(--panel); }
 .guide { max-width: 62rem; margin: 3rem auto; }
-.guide h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.guide h2, #gear-heading { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+#gear-heading + .note { margin: .4rem 0 1rem; }
+#gear-heading + .note a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: .2em; }
 .guide h3 { color: var(--gold-bright); margin: 1.4rem 0 .3rem; }
 .guide dl { margin: 1rem 0; display: grid; grid-template-columns: 10rem 1fr; }
 .guide dt, .guide dd { padding-block: .9rem; margin: 0; border-top: 1px solid var(--line); }
@@ -145,6 +147,15 @@
 .craft-table [data-raid-id] { color: #abd9a3; font-size: .875rem; margin-inline-start: .8rem; }
 .craft-table tr:has([data-raid-id]:not([hidden])) { background: #25322499; }
 .craft-table small { display: block; color: var(--muted); font-size: .825rem; }
+.set-totals tr > :not(:first-child) { text-align: right; white-space: nowrap; }
+.set-totals tbody tr:last-child { background: #c3994417; }
+.set-totals [data-set-total], .change-table td:nth-child(3) a { font-weight: 700; }
+.change-table tr > :nth-child(-n+3) { white-space: nowrap; }
+.change-table img { float: left; margin: .35rem .65rem 0 0; border-radius: 4px; }
+.change-table th, .change-table td { vertical-align: middle; }
+#preraid-gear th:first-child { width: 16%; white-space: nowrap; }
+#preraid-gear td { width: 42%; }
+#preraid-gear a { white-space: normal; }
 .budget-table tr > :nth-child(2), .budget-table tr > :nth-child(3) { white-space: nowrap; }
 .ench-table tr > :nth-child(3) { white-space: normal; }
 .budget-table .ah-copy { padding: .35rem .5rem; margin-block: -.35rem; }
@@ -183,8 +194,8 @@
 .defense-table { margin-bottom: 0; }
 .goal-table td:nth-child(2) { white-space: nowrap; font-weight: 700; color: var(--gold-bright); }
 .defense-facts { padding-inline-start: 1.4rem; }
-.defense-basis { margin-block: 1rem; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 5px; }
-.defense-basis summary { cursor: pointer; color: var(--gold-bright); }
+.defense-basis, .set-detail { margin-block: 1rem; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 5px; }
+.defense-basis summary, .set-detail summary { cursor: pointer; color: var(--gold-bright); }
 .defense-table tr > :not(:first-child) { width: 5.2rem; text-align: center; }
 .defense-table td:nth-child(3) { font-weight: 700; color: var(--gold-bright); }
 .defense-table .coin-cost { margin: 0; color: inherit; font-size: inherit; }
@@ -232,6 +243,16 @@
 }
 @media (max-width: 850px) {
   .guide dl { grid-template-columns: 8rem 1fr; }
+  .change-table, .change-table thead, .change-table tbody { display: block; }
+  .change-table tr {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr 1.15fr;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .change-table tr > :is(th, td) { border: none; }
+  .change-table thead th:last-child { display: none; }
+  .change-table td:last-child { grid-column: 2 / -1; padding-top: 0; color: var(--muted); }
 }
 @media (max-width: 640px) {
   .hero {
@@ -265,6 +286,11 @@
   .craft-table th, .craft-table td { padding: .55rem .3rem; }
   .craft-table th:first-child { width: 31%; }
   .craft-table a { white-space: nowrap; }
+  .set-totals th:first-child, .change-table th:first-child { width: auto; }
+  .change-table tr { grid-template-columns: 2.6rem 1fr 1.2fr; }
+  .change-table td:last-child a { white-space: normal; }
+  .change-table img { width: 24px; height: 24px; margin-right: .35rem; }
+  .set-detail { padding-inline: .55rem; }
   .ench-table th a { white-space: normal; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
   .defense-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }
@@ -281,7 +307,7 @@
   .defense-table tr { display: grid; grid-template-columns: 4.3rem repeat(4, minmax(0, 1fr)); align-items: end; border-bottom: 1px solid var(--line); }
   .defense-table tr > :is(th, td) { border: 0; }
   .defense-table tr > th:first-child { grid-column: 1 / -1; width: auto; text-align: start; padding-bottom: .1rem; }
-  .defense-table tr > td { width: auto; }
+  .defense-table tr > td:not(:first-child) { width: auto; }
   .defense-table td::before { content: attr(data-label); display: block; font-size: .75rem; font-weight: 400; color: var(--muted); }
   .defense-table th .coin-cost { display: inline; margin: 0; }
   .defense-table a { white-space: normal; }
@@ -290,6 +316,10 @@
 }
 @media (max-width: 410px) {
   .gear-list h3 + span { display: none; }
+}
+@media (max-width: 350px) {
+  .change-table img { display: none; }
+  .craft-table a { white-space: normal; }
 }
 @media print {
   .hero, .gear-list, .gear-list header { background: none !important; }

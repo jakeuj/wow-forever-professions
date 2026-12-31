@@ -10,6 +10,7 @@ API stubbed out, for an Undead paladin on the addon's default weights. Reads the
 writes to it. Unlike auction_gear.py this covers Holy, whole sets, enchants and hit caps.
 
     uv run bis_engine.py set --spec holy                 # whole T1 set, as the window's left column
+    uv run bis_engine.py set --spec holy --preset preraid  # without raids, PvP or owned items
     uv run bis_engine.py rank --spec prot --slot legs    # best items for one slot without raids
     uv run bis_engine.py score 15066 10280/12754         # one item, or item/bonus ids for a suffix
     uv run bis_engine.py enchants --spec holy --slot head
@@ -20,6 +21,7 @@ Without uv, install lupa first and use python. Scores of one item leave out set 
 """
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -306,6 +308,45 @@ def published_enchants(guide, table):
                 yield "附魔技能表", spec, SLOT_NAMES[slot], int(enchant), float(score)
 
 
+def published_sets(guide):
+    """Current picks by slot. Keep both copies of a pair, but ignore which one appears first."""
+    slots = dict(zip("頭部 頸部 肩部 背部 胸部 手腕 手部 腰部 腿部 腳部 戒指 飾品 主手 副手 聖契".split(), SLOTS, strict=True))
+    totals = dict(re.findall(r'data-set-total="([^"]+)">(\d+\.\d+)</td>', guide))
+    pre = guide.split('id="preraid-gear"', 1)[1].split("</table>", 1)[0]
+    for col, spec in enumerate(("prot", "holy")):
+        section = guide.split(f'<section class="gear-list" id="{spec}"', 1)[1].split("</section>", 1)[0]
+        raid = Counter()
+        for row in section.split("</li>")[:-1]:
+            slot = re.search(r'class="slot">([^<]+)<', row)[1].rstrip("ⅠⅡ")
+            item = re.search(r'class="item [^"]*" href="[^"]*item=(\d+)"', row)[1]
+            raid[slots[slot], int(item)] += 1
+        yield "t1", spec, raid, totals.get(f"t1/{spec}")
+        gear = Counter()
+        for row in pre.split("<tbody>", 1)[1].split("</tr>")[:-1]:
+            slot = re.search(r'scope="row">([^<]+)<', row)[1].rstrip("ⅠⅡ")
+            items = re.findall(r'item=(\d+)"', row)
+            if len(items) != 2:
+                raise SystemExit(f"團本前{slot}應各列一件防護和神聖裝備，讀到 {len(items)} 件。")
+            gear[slots[slot], int(items[col])] += 1
+        yield "preraid", spec, gear, totals.get(f"preraid/{spec}")
+
+
+def check_sets(engine, guide):
+    problems = []
+    for preset, spec, page, score in published_sets(guide):
+        rows, total = engine.set(spec, preset)
+        picks = Counter((slot, item) for slot, item, _, _ in rows)
+        label = spec + (" 團本 T1" if preset == "t1" else " 團本前")
+        print(f"{label}：頁面 {page.total()} 件，算出 {len(rows)} 件，總分 {total:.1f}")
+        if score != f"{total:.1f}":
+            problems.append(f"{label} 總分：寫 {score}，算出 {total:.1f}")
+        for slot, item in (page - picks).elements():
+            problems.append(f"{label} {slot} 頁面有、算出沒有：{item}")
+        for slot, item in (picks - page).elements():
+            problems.append(f"{label} {slot} 算出有、頁面沒有：{item}")
+    return problems
+
+
 def check(engine, guide, table):
     problems, count = [], 0
     ranked = {}
@@ -324,15 +365,7 @@ def check(engine, guide, table):
         count += 1
         if value is None or abs(value - score) > 0.06:
             problems.append(f"{where} {spec} {level} 級 {name} {item}：寫 {score}，算出 {value and round(value, 1)}")
-    for spec in ("prot", "holy"):
-        start = guide.index(f'<section class="gear-list" id="{spec}"')
-        page = [int(i) for i in re.findall(r'class="item [^"]*" href="[^"]*item=(\d+)"',
-                                           guide[start:guide.index("</section>", start)])]
-        rows, total = engine.set(spec)
-        picks = {row[1]: row[2] for row in rows}
-        print(f"{spec} 團本 T1：頁面 {len(page)} 件，算出 {len(rows)} 件，總分 {total:.1f}")
-        problems += [f"{spec} T1 頁面有、算出沒有：{i}" for i in page if i not in picks]
-        problems += [f"{spec} T1 算出有、頁面沒有：{picks[i]} {i}" for i in picks if i not in page]
+    problems.extend(check_sets(engine, guide))
     print(f"單件分數核對 {count} 筆，全部不符合計 {len(problems)} 筆")
     for line in problems:
         print("  " + line)
