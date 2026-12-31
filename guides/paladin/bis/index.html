@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。依 Forever Leveling BiS 整理防護與神聖 T1 各 17 件裝備、掉落首領和任務。比較幽坑城真幣兌換品，試算防騎 440 防禦，規劃亡骨套裝、附魔和副本順序。">
+  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。依 Forever Leveling BiS 整理防護與神聖 T1 各 17 件裝備、掉落首領和任務。比較幽坑城真幣兌換品，試算防騎 440 防禦與血量，規劃亡骨套裝、附魔和副本順序。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=7">
-  <script defer src="./bis.js?v=4"></script>
+  <link rel="stylesheet" href="./bis.css?v=8">
+  <script defer src="./bis.js?v=5"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
 </head>
@@ -684,7 +684,7 @@
         <h3>兌換順序</h3>
         <ol class="craft-order">
           <li><strong>經濟聖契，50 枚。</strong>要打神聖就先換。只玩防護可以跳過。</li>
-          <li><strong>防衛者抓握穩定器，125 枚。</strong>一件補 13 防禦，離 <a href="#defense">440 防禦</a>還遠時最有感。</li>
+          <li><strong>防衛者抓握穩定器，125 枚。</strong>一件補 13 防禦，<a href="#defense-route">只用一件亡骨湊到 441</a>的路線就靠它。還沒換到也能先開荒。</li>
           <li><strong>堅實披風，75 枚。</strong>刷不到壁壘披風、也沒有<a href="https://www.wowhead.com/forever/tw/item=18511">移形披風</a> 75.6 再換。進團後很快會被奧妮克希亞的<a href="https://www.wowhead.com/forever/tw/item=278550">攝政王帷幕</a> 100.2 取代。</li>
           <li><strong>救贖者腰索，100 枚。</strong>不能自製護衛護腰、也還沒有團本腰帶時再換。前四件共 350 枚。</li>
         </ol>
@@ -698,8 +698,36 @@
 
       <section class="guide" id="defense" aria-labelledby="defense-title">
         <h2 id="defense-title">防騎怎麼湊到 440 防禦？</h2>
-        <p>60 級坦 63 級團本首領時，<a href="https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats">440 防禦技能</a>是避免近戰致命一擊的目標。五人本可以邊打邊換裝。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
-        <p>例如基礎 300、<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點滿加 20、裝備加 61，面板就是 <strong>381</strong>，還差 <strong>59</strong>。照下表換裝可保留聖劍和長青盾牌，先補護腕和手套到 <strong>392</strong>，再打通靈學院。</p>
+        <p><strong>440 是免致命一擊，不是免碾壓，也不是入團門檻。</strong>客戶端的防禦提示寫明，440 防禦時副本首領無法對你造成致命一擊。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
+        <h3>打哪裡要多少防禦？</h3>
+        <table class="craft-table goal-table" aria-label="各場合的防禦目標">
+          <thead><tr><th scope="col">場合</th><th scope="col">防禦</th><th scope="col">做法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5 人副本</th><td>376–400</td><td>先顧仇恨、耐力和命中。62 級首領免致命一擊要 <strong>435</strong>，不必為此等裝備</td></tr>
+            <tr><th scope="row">目前團本開荒</th><td>約 400–420</td><td>可以開始打，邊打邊補。別為防禦換掉大量耐力</td></tr>
+            <tr><th scope="row">近戰尖刺高的首領</th><td>440</td><td>湊滿後再堆耐力和護甲，減傷技能提早開</td></tr>
+          </tbody>
+        </table>
+        <p class="note">這三個範圍是依推算和攻略做的取捨，不是官方門檻。<a href="https://us.forums.blizzard.com/en/wow/t/2446356">12 月 10 日官方調整</a>把地深獸穴和海加爾山之巔所有敵人的近戰傷害降低 25%，更早的倒坦經驗不能直接套用。</p>
+        <h3>440 擋不住什麼？</h3>
+        <ul class="defense-facts">
+          <li><strong>碾壓還在。</strong>高 3 級以上的生物可打出 150% 的碾壓。防禦不會直接降低碾壓率，要靠未命中、閃躲、招架和格擋把它擠出圓桌。</li>
+          <li><strong>神聖之盾補不滿。</strong>它加 30% 格擋，最多擋 4 次。以下方範例推算，440 防禦時四項合計約 45%，開盾約 75%，離 100% 還很遠。</li>
+          <li><strong>法術和不能閃擋的技能不看防禦。</strong>這類首領優先耐力與抗性。</li>
+        </ul>
+        <details class="defense-basis">
+          <summary>依據：哪些已證實，哪些是推算？</summary>
+          <dl>
+            <dt>已證實</dt>
+            <dd>440 免首領致命一擊、碾壓 150%、神聖之盾的格擋與次數，取自<a href="https://wago.tools/db2/GlobalStrings?build=1.60.1.71619&amp;locale=zhTW">台服客戶端 1.60.1.71619</a> 的文字和天賦提示。近戰 −25% 取自官方公告。</dd>
+            <dt>推算</dt>
+            <dd>每點防禦讓被致命一擊率降 0.04%，未命中、閃躲、招架、格擋各加 0.04%。62 級首領的 435 由此算出。永恆沒有公布完整的攻擊判定表，圓桌順序、15% 碾壓率與等級修正都沿用經典版假設。</dd>
+            <dt>社群意見</dt>
+            <dd><a href="https://conquestcapped.com/guides/wow-forever/wow-forever-protection-paladin-stat-priority/">ConquestCapped</a> 也列 435 和 440，團本前配裝則有 375 與 395 兩套。<a href="https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-stat-priority">Icy Veins</a> 先湊 440 再堆耐力，<a href="https://wowcalc.net/en/forever/guides/classes/paladin/protection">wowcalc</a> 把耐力排在前面。沒有查到多數防騎實際穿多少防禦的統計。</dd>
+          </dl>
+        </details>
+        <h3 id="defense-route">只用一件亡骨湊到 441</h3>
+        <p>範例穿骯髒的金屬靴時是 <strong>376</strong>，換成防衛者之翡翠馬靴（5 防禦）後是 <strong>381</strong>。這 381 包含基礎 300、<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點滿的 20 和裝備 61，還差 <strong>59</strong>。下表從 381 起算，由上往下做，聖劍和長青盾牌不用換。</p>
         <form id="defense-plan" autocomplete="off" aria-label="防禦換裝試算">
           <div class="defense-controls" hidden>
             <label>面板防禦 <input type="number" name="base" min="0" max="999" required value="381" inputmode="numeric"></label>
@@ -711,59 +739,72 @@
             <button type="button" id="clear-plan">取消全選</button>
             <button type="button" id="reset-plan">還原範例</button>
           </div>
-          <p class="plan-help" hidden>只勾還沒做的調整。「原防禦」填換下的裝備和附魔共提供幾點防禦。只換附魔時，填舊附魔的防禦。每一點只扣一次。</p>
+          <p class="plan-help" hidden>只勾還沒做的調整。「原防禦」填換下的裝備和附魔共提供幾點防禦。只換附魔時，填舊附魔的防禦。每一點只扣一次。耐力、血量和護甲按表列換下的裝備計算，不會跟著「原防禦」改變。</p>
           <table class="craft-table defense-table" aria-label="防護聖騎士團本前換裝與防禦增減">
-            <thead><tr><th scope="col">換裝與取得方式</th><th scope="col">原防禦</th><th scope="col">淨增</th></tr></thead>
+            <thead><tr><th scope="col">換裝與取得方式</th><th scope="col">原防禦</th><th scope="col">防禦</th><th scope="col">耐力</th><th scope="col">血量</th><th scope="col">護甲</th></tr></thead>
             <tbody>
-              <tr data-defense="7">
+              <tr data-defense="7" data-stamina="0" data-armor="0">
                 <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13931">附魔護腕 - 偏斜</a> +7<small>勇氣護腕保留，附魔師代工</small></th>
-                <td>0</td><td>+7</td>
+                <td data-label="原防禦">0</td><td data-label="防禦">+7</td><td data-label="耐力">0</td><td data-label="血量">0</td><td data-label="護甲">0</td>
               </tr>
-              <tr data-defense="4">
-                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/279258/">握石護手貼蠻皮護甲片</a> +4<small>保留手套，再加 10 耐力</small></th>
-                <td>0</td><td>+4</td>
+              <tr data-defense="4" data-stamina="10" data-armor="0">
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/279258/">握石護手貼蠻皮護甲片</a> +4<small>保留手套</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+100</td><td data-label="護甲">0</td>
               </tr>
-              <tr data-defense="17" data-deathbone>
+              <tr data-defense="4" data-stamina="10" data-armor="0">
+                <th scope="row"><a href="#enchants">腿甲貼蠻皮護甲片</a> +4<small>快換到新腿甲就先等</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+100</td><td data-label="護甲">0</td>
+              </tr>
+              <tr data-defense="7" data-stamina="7" data-armor="-3">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=18495">壁壘披風</a> +7<small>厄運之槌北區貢品，換下野性之皮</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+7</td><td data-label="耐力">+7</td><td data-label="血量">+70</td><td data-label="護甲">−3</td>
+              </tr>
+              <tr data-defense="13" data-stamina="0" data-armor="0">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272440">防衛者抓握穩定器</a> +13<small><span class="coin-cost">125 枚<a href="#coin-shop">真幣</a></span>，換下衛兵隊長珠寶</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+13</td><td data-label="耐力">0</td><td data-label="血量">0</td><td data-label="護甲">0</td>
+              </tr>
+              <tr data-defense="17" data-stamina="-4" data-armor="20" data-deathbone>
                 <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14624">亡骨胸甲</a> +17<small>通靈學院，換下充能胸甲</small></th>
-                <td>0</td><td>+17</td>
+                <td data-label="原防禦">0</td><td data-label="防禦">+17</td><td data-label="耐力">−4</td><td data-label="血量">−40</td><td data-label="護甲">+20</td>
               </tr>
-              <tr data-defense="13" data-deathbone>
+              <tr data-defense="4" data-stamina="10" data-armor="0">
+                <th scope="row"><a href="../../../market/bulk/?item=279258">胸甲貼蠻皮護甲片</a> +4<small>換好胸甲再貼</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+100</td><td data-label="護甲">0</td>
+              </tr>
+              <tr data-defense="4" data-stamina="10" data-armor="0">
+                <th scope="row"><a href="../../../market/bulk/?item=279258">鞋子貼蠻皮護甲片</a> +4<small>會蓋掉馬刺，換鞋要重貼</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+100</td><td data-label="護甲">0</td>
+              </tr>
+            </tbody>
+            <tbody data-optional>
+              <tr class="alt-heading"><th scope="rowgroup" colspan="6">備選，缺件時再勾</th></tr>
+              <tr data-defense="13" data-stamina="1" data-armor="66" data-deathbone>
                 <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14623">亡骨腿甲</a> +13<small>通靈學院，換下防衛者之海蛇腿鎧</small></th>
-                <td>7</td><td>+6</td>
+                <td data-label="原防禦">7</td><td data-label="防禦">+6</td><td data-label="耐力">+1</td><td data-label="血量">+10</td><td data-label="護甲">+66</td>
               </tr>
-              <tr data-defense="10" data-deathbone>
+              <tr data-defense="10" data-stamina="-2" data-armor="71" data-deathbone>
                 <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14621">亡骨馬靴</a> +10<small>通靈學院，換下防衛者之翡翠馬靴</small></th>
-                <td>5</td><td>+5</td>
+                <td data-label="原防禦">5</td><td data-label="防禦">+5</td><td data-label="耐力">−2</td><td data-label="血量">−20</td><td data-label="護甲">+71</td>
               </tr>
               <tr class="set-bonus">
                 <th scope="row">亡骨 2 件套<small>由不足 2 件湊到 2 件才加一次</small></th>
-                <td>—</td><td>+3</td>
+                <td data-label="原防禦">—</td><td data-label="防禦">+3</td><td data-label="耐力">0</td><td data-label="血量">0</td><td data-label="護甲">0</td>
               </tr>
-              <tr data-defense="4">
-                <th scope="row"><a href="../../../market/bulk/?item=279258">胸甲貼蠻皮護甲片</a> +4<small>換好胸甲再貼，另加 10 耐力</small></th>
-                <td>0</td><td>+4</td>
-              </tr>
-              <tr data-defense="4">
-                <th scope="row"><a href="#enchants">腿甲貼蠻皮護甲片</a> +4<small>換好腿甲再貼，另加 10 耐力</small></th>
-                <td>0</td><td>+4</td>
-              </tr>
-              <tr data-defense="7">
-                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=18495">壁壘披風</a> +7<small>厄運之槌北區貢品，換下野性之皮</small></th>
-                <td>0</td><td>+7</td>
-              </tr>
-              <tr data-defense="4">
-                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=11810">意志之力</a> +4<small>黑石深淵安格弗將軍，換下衛兵隊長珠寶</small></th>
-                <td>0</td><td>+4</td>
+              <tr data-defense="4" data-stamina="0" data-armor="0">
+                <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=11810">意志之力</a> +4<small>黑石深淵安格弗將軍，換下另一個飾品</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">0</td><td data-label="血量">0</td><td data-label="護甲">0</td>
               </tr>
             </tbody>
           </table>
           <output class="defense-result" aria-live="polite" aria-atomic="true">
-            <span>381 + 61</span> <strong>442 / 440</strong> <span>超出 2 點</span>
+            <span>381 + 60</span> <strong>441 / 440</strong> <span class="gap">超出 1 點</span> <small>耐力 +43 · 血量 +430 · 護甲 +17</small>
           </output>
         </form>
-        <p><strong>先查庫存再買料。</strong>護腕偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。先買手套用的 1 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，胸腿換好再各補 1 片。每片加 4 防禦和 10 耐力，限物品等級 45 以上，會蓋掉同部位原有附魔。</p>
-        <p><strong>先刷通靈學院。</strong>範例的亡骨胸、腿、腳含 2 件套共多 31 防禦。移形披風和踏雲腿甲雖然評分高，兩件都沒有防禦技能。用踏雲換掉防衛者之海蛇腿鎧反而會少 7 點。</p>
-        <p><strong>保留仇恨裝。</strong>範例全換後防禦增加 61，裝備常駐法傷少 54。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。換好後再看面板和<a href="#builds">命中</a>。</p>
+        <p><strong>做到哪就能打到哪。</strong>護腕、手套和腿甲做完是 396，加壁壘披風是 403，已經可以開荒。再換穩定器是 416，換上亡骨胸甲並貼好胸、鞋的護甲片就是 441。</p>
+        <p><strong>真幣還不夠，改刷亡骨。</strong>取消穩定器，勾選亡骨腿甲和馬靴，連同 2 件套是 442。穩定器仍是坦克<a href="#coin-shop">換真幣的首選</a>，存到 125 枚就能少刷兩件。</p>
+        <p><strong>這條路線不會變脆，代價是仇恨。</strong>從 381 起算，441 路線多 430 血，常駐法傷少 37，分別是胸 15、披風 14、飾品 8。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。</p>
+        <p><strong>先查庫存再買料。</strong>護腕偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。全路線要 4 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，先買手套那片，其餘等裝備確定再買。每片加 4 防禦和 10 耐力，限物品等級 45 以上，會蓋掉同部位原有附魔。</p>
+        <p class="note">血量以每點耐力 10 點計，護甲是裝備面板值，沒有乘上堅韌天賦，都不含團隊增益。骯髒的金屬靴換成翡翠馬靴另加 6 耐力，但少 185 護甲、17 力量和 1% 閃躲。移形披風和踏雲腿甲沒有防禦技能，用踏雲換掉海蛇腿鎧反而少 7 點。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
       </section>
 
       <section class="guide" id="enchants">

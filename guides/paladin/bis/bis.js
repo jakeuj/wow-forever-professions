@@ -131,12 +131,12 @@
   const result = plan.querySelector('output');
   const bonus = plan.querySelector('.set-bonus');
   const target = 440;
-  const signed = n => n > 0 ? '+' + n : String(n);
+  const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
   const choices = [...plan.querySelectorAll('[data-defense]')].map(row => {
     const name = row.querySelector('a').textContent;
     const use = document.createElement('input');
     use.type = 'checkbox';
-    use.defaultChecked = true;
+    use.defaultChecked = !row.closest('[data-optional]');
     use.setAttribute('aria-label', '計入' + name);
     row.cells[0].prepend(use);
     const old = document.createElement('input');
@@ -154,6 +154,8 @@
   function calculate() {
     let gain = 0;
     let added = 0;
+    let stamina = 0;
+    let armor = 0;
     for (const { row, use, old } of choices) {
       old.disabled = !use.checked;
       const delta = Number(row.dataset.defense) - old.valueAsNumber;
@@ -161,6 +163,8 @@
       if (!use.checked) continue;
       if (row.hasAttribute('data-deathbone')) added++;
       gain += delta;
+      stamina += Number(row.dataset.stamina);
+      armor += Number(row.dataset.armor);
     }
     const worn = Number(pieces.value);
     const extra = worn < 2 && worn + added >= 2 ? 3 : 0;
@@ -178,9 +182,12 @@
     const score = document.createElement('strong');
     score.textContent = total + ' / ' + target;
     const gap = document.createElement('span');
+    gap.className = 'gap';
     gap.textContent = status;
+    const side = document.createElement('small');
+    side.textContent = '耐力 ' + signed(stamina) + ' · 血量 ' + signed(stamina * 10) + ' · 護甲 ' + signed(armor);
     result.classList.toggle('short', diff < 0);
-    result.replaceChildren(summary, ' ', score, ' ', gap);
+    result.replaceChildren(summary, ' ', score, ' ', gap, ' ', side);
   }
 
   plan.querySelector('#clear-plan').addEventListener('click', () => {
