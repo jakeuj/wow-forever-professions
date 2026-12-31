@@ -152,6 +152,10 @@
 .budget-table .mats { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; }
 .budget-table .mats > span { white-space: nowrap; }
 .budget-table .mats .ah-copy { padding-inline: 0; }
+.coin-table [scope=rowgroup] { font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.coin-good { --accent: #abd9a3; }
+.coin-maybe { --accent: var(--gold-bright); }
+.coin-no { --accent: var(--muted); }
 #defense-plan { margin: 1rem 0; font-variant-numeric: tabular-nums; }
 .defense-controls, .defense-controls label, .defense-result {
   display: flex;

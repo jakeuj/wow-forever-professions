@@ -21,8 +21,9 @@ class BisEngineTest(unittest.TestCase):
     def test_every_published_score_is_read(self):
         guide, table = bis.GUIDE.read_text(encoding="utf-8"), bis.TABLE.read_text(encoding="utf-8")
         rows = list(bis.published(guide, table))
-        self.assertEqual({row[:2] for row in rows}, {(w, s) for w in ("技能表", "過渡裝") for s in ("prot", "holy")})
+        self.assertEqual({row[:2] for row in rows}, {(w, s) for w in ("技能表", "過渡裝", "真幣") for s in ("prot", "holy")})
         self.assertIn(("過渡裝", "prot", 58, 10280, "防衛者之海蛇腿鎧", 56.3), rows)
+        self.assertIn(("真幣", "prot", 60, 272440, "防衛者抓握穩定器", 39.6), rows)
         budget = guide[guide.index('aria-labelledby="budget"'):]
         cells = re.findall(r"<td>\d+\.\d</td>", budget[:budget.index("</table>")])
         self.assertEqual(sum(row[0] == "過渡裝" and row[2] == 58 for row in rows) * 2, len(cells))

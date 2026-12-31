@@ -283,6 +283,12 @@ def published(guide, table):
         for item, name, score in links[1:]:
             if score:
                 yield "過渡裝", spec, 60, int(item), name, float(score)
+    part = guide[guide.index('aria-labelledby="coin-title">\n          <thead>'):]
+    for row in part[:part.index("</table>")].split("<tr>")[2:]:
+        if scores := re.findall(r"<td>(\d+\.\d)</td>", row):
+            item, name = re.search(r'item=(\d+)">([^<]+)</a>', row).groups()
+            for spec, score in zip(("prot", "holy"), scores, strict=True):
+                yield "真幣", spec, 60, int(item), name, float(score)
 
 
 def check(engine, guide, table):
