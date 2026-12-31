@@ -735,6 +735,8 @@
   color: #8f9981;
 }
 
+.legacy-spend { display: table; margin-top: 16px; font-size: 13px; }
+
 .reset-link {
   display: block;
   border: 0;
@@ -1327,6 +1329,8 @@
   }
 
   .legacy-score>small { grid-column: 1/-1; font-size: 10px; }
+
+  .legacy-spend { grid-column: 1/-1; justify-self: start; margin-top: 4px; }
 
   .legacy-score .reset-link {
     grid-column: 1/-1;

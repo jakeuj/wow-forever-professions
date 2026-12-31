@@ -70,7 +70,8 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 熱情聖契去哪打或買、強在哪、和律法聖契怎麼選 | 掉落與拍賣見[熱情聖契取得方式](references/class-gear-stats.md#熱情聖契取得方式)。配裝見[熱情聖契與十字軍審判](references/class-gear-stats.md#熱情聖契與十字軍審判)，依審判覆蓋率判斷收益，並核對額外加成的共享與換裝機制。 |
 | 背包、銀行、信箱或跨角色庫存，信件多久到期 | [Syndicator 庫存](references/syndicator-inventory.md)。查包包裡有哪些魚，走[魚類庫存與物品 ID](references/syndicator-inventory.md#魚類庫存與物品-id)。 |
 | 清背包、哪些任務道具能丟或已經能交 | 依[清背包與任務道具](references/syndicator-inventory.md#清背包與任務道具)核對角色進度、物品用途與實際可騰出的一般背包格數。 |
-| 傳承點數、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
+| 傳承點數怎麼點、天賦效果與門檻、坦補 8 點配法 | [傳承天賦表](references/professions-and-legacy.md#傳承天賦表)。只問坦補先點什麼，讀 [60 級坦補 8 點配法](references/professions-and-legacy.md#60-級坦補-8-點配法)。 |
+| 傳承點數怎麼取得、雙採集、雙製造小號或跨角色分工 | [專業與傳承](references/professions-and-legacy.md)。個人規劃依當前角色職業、種族和專業，公開網站方案可作範例。 |
 | 依技能門檻與庫存算練等路線、材料或成本 | [專業練等試算](references/leveling-route.md) |
 | 遊戲內自動選路、完整掃描與缺料清單 | [DungeonsForever＋Auctionator 專業衝等](references/profession-addon-workflow.md) |
 | 採礦升點、秘銀與真銀礦點、何時能挖或熔瑟銀 | [採礦 235 到 250](references/professions-and-legacy.md#採礦-235-到-250) |
