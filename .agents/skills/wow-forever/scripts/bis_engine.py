@@ -31,6 +31,9 @@ from inspect_install import read_toc
 ADDON = "ForeverLevelingBiS"
 SPECS = {"holy": ("holy", "held"), "prot": ("protection", "shield"), "ret": ("retribution", "twohand")}
 SPEC_NAMES = {"神聖": "holy", "防護": "prot"}
+SLOT_NAMES = {"頭": "head", "頸": "neck", "背": "back", "胸": "chest", "腕": "wrist", "手": "hands", "腿": "legs",
+              "腳": "feet", "主手": "mainhand", "盾": "offhand"}
+SHIELD = 279262  # what the shield enchants are scored on
 SLOTS = ("head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet",
          "finger", "trinket", "mainhand", "offhand", "ranged")
 REPO = Path(__file__).resolve().parents[4]
@@ -161,7 +164,7 @@ end
 
 function ENCHANTS(spec, setup, level, slot, id)
   local out, found = {}, ns.EnchantsFor(slot, Player(spec, setup, level), id and ns.Items[id])
-  for _, e in ipairs(found and found.ranked or {}) do out[#out + 1] = { e.score, e.e.text .. "  " .. e.e.name } end
+  for _, e in ipairs(found and found.ranked or {}) do out[#out + 1] = { e.score, e.e.text .. "  " .. e.e.name, e.e.item or e.e.id } end
   return out
 end
 
@@ -291,8 +294,31 @@ def published(guide, table):
                 yield "真幣", spec, 60, int(item), name, float(score)
 
 
+def published_enchants(guide, table):
+    """(where, spec, slot, enchanter's spell or applied item id, score) for every enchant score."""
+    for spec, slot, enchant, score in re.findall(r'data-enchant="(\w+)/(\w+)/(\d+)">(\d+\.\d)', guide):
+        yield "附魔頁", spec, slot, int(enchant), float(score)
+    slot = "(?:" + "|".join(SLOT_NAMES) + ")"
+    row = rf"\| [^|`]+ `(\d+)`[^|]* \| ({slot}(?:、{slot})*) \| (\d+(?:\.\d)?) \| (\d+(?:\.\d)?) \|"
+    for enchant, slots, *scores in re.findall(row, table):
+        for slot in slots.split("、"):
+            for spec, score in zip(("prot", "holy"), scores):
+                yield "附魔技能表", spec, SLOT_NAMES[slot], int(enchant), float(score)
+
+
 def check(engine, guide, table):
     problems, count = [], 0
+    ranked = {}
+    for where, spec, slot, enchant, score in published_enchants(guide, table):
+        if (spec, slot) not in ranked:
+            rows = engine.enchants(spec, 60, slot, SHIELD if slot == "offhand" else None)
+            ranked[spec, slot] = {row[2]: row[0] for row in rows}
+        value = ranked[spec, slot].get(enchant, 0)  # the addon leaves out what the spec gets nothing from
+        count += 1
+        if abs(value - score) > 0.06:
+            problems.append(f"{where} {spec} {slot} {enchant}：寫 {score}，算出 {round(value, 1)}")
+    print(f"附魔分數核對 {count} 筆，不符 {len(problems)} 筆")
+    count = 0
     for where, spec, level, item, name, score in published(guide, table):
         value, _ = engine.score(item, spec, level, name=name)
         count += 1
@@ -307,7 +333,7 @@ def check(engine, guide, table):
         print(f"{spec} 團本 T1：頁面 {len(page)} 件，算出 {len(rows)} 件，總分 {total:.1f}")
         problems += [f"{spec} T1 頁面有、算出沒有：{i}" for i in page if i not in picks]
         problems += [f"{spec} T1 算出有、頁面沒有：{picks[i]} {i}" for i in picks if i not in page]
-    print(f"單件分數核對 {count} 筆，不符 {len(problems)} 筆")
+    print(f"單件分數核對 {count} 筆，全部不符合計 {len(problems)} 筆")
     for line in problems:
         print("  " + line)
     return not problems
@@ -355,7 +381,7 @@ def main():
         for score, item, name, sources, req in engine.rank(args.spec, args.level, args.slot)[:args.top]:
             print(f"{score:6.1f}  {name} {item}  需求 {req}  {sources}")
     elif args.command == "enchants":
-        for score, name in engine.enchants(args.spec, args.level, args.slot, args.item)[:args.top]:
+        for score, name, _ in engine.enchants(args.spec, args.level, args.slot, args.item)[:args.top]:
             print(f"{score:6.1f}  {name}")
     elif args.command == "score":
         for text in args.items:

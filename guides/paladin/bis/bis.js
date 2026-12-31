@@ -185,7 +185,7 @@
     gap.className = 'gap';
     gap.textContent = status;
     const side = document.createElement('small');
-    side.textContent = '耐力 ' + signed(stamina) + ' · 血量 ' + signed(stamina * 10) + ' · 護甲 ' + signed(armor);
+    side.textContent = '耐力 ' + signed(stamina) + ' · 血量 ' + signed(stamina * 15) + ' · 護甲 ' + signed(armor);
     result.classList.toggle('short', diff < 0);
     result.replaceChildren(summary, ' ', score, ' ', gap, ' ', side);
   }

@@ -146,6 +146,7 @@
 .craft-table tr:has([data-raid-id]:not([hidden])) { background: #25322499; }
 .craft-table small { display: block; color: var(--muted); font-size: .825rem; }
 .budget-table tr > :nth-child(2), .budget-table tr > :nth-child(3) { white-space: nowrap; }
+.ench-table tr > :nth-child(3) { white-space: normal; }
 .budget-table .ah-copy { padding: .35rem .5rem; margin-block: -.35rem; }
 .budget-table .ah-copy span { display: inline; margin: 0; }
 .budget-table .ah-copy .ah-copy-label { text-decoration: none; }
@@ -264,6 +265,7 @@
   .craft-table th, .craft-table td { padding: .55rem .3rem; }
   .craft-table th:first-child { width: 31%; }
   .craft-table a { white-space: nowrap; }
+  .ench-table th a { white-space: normal; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
   .defense-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }
   .defense-controls label { justify-content: space-between; gap: .25rem; }

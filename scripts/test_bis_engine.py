@@ -28,6 +28,17 @@ class BisEngineTest(unittest.TestCase):
         cells = re.findall(r"<td>\d+\.\d</td>", budget[:budget.index("</table>")])
         self.assertEqual(sum(row[0] == "過渡裝" and row[2] == 58 for row in rows) * 2, len(cells))
 
+    def test_every_enchant_score_is_read(self):
+        guide, table = bis.GUIDE.read_text(encoding="utf-8"), bis.TABLE.read_text(encoding="utf-8")
+        rows = list(bis.published_enchants(guide, table))
+        self.assertEqual({row[:2] for row in rows}, {(w, s) for w in ("附魔頁", "附魔技能表") for s in ("prot", "holy")})
+        self.assertIn(("附魔頁", "prot", "wrist", 13931, 20.6), rows)
+        self.assertIn(("附魔技能表", "prot", "feet", 279258, 39.8), rows)
+        self.assertEqual(sum(row[0] == "附魔頁" for row in rows), guide.count("data-enchant="))
+        page = {row[1:4]: row[4] for row in rows if row[0] == "附魔頁"}
+        skill = {row[1:4]: row[4] for row in rows if row[0] == "附魔技能表"}
+        self.assertEqual(page, {key: skill.get(key) for key in page})
+
     def test_offers_must_beat_owned_gear_and_cheaper_listings(self):
         scores = {1: (30, "finger"), 2: (50, "finger"), 3: (31, "finger"), 4: (40, "finger"), 5: (35, "finger"),
                   6: (None, None), 7: (99, "finger")}
