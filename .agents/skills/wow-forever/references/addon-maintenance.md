@@ -58,29 +58,55 @@ Forever Leveling BiS 的拍賣場 60 級評分開關不改版號。換電腦、�
 
 ## DungeonsForever 繁中修補與徽章自動換裝
 
-**狀態（2026-12-31，DungeonsForever 2.3.13）：** 本機已套用下列三項修補。模擬環境測試與 Lua 5.1 語法檢查通過，三項都尚未進遊戲實測。
+**狀態（2027-01-01，DungeonsForever 2.3.13）：** 本機已套用下列五階段修補。模擬環境與 Lua 5.1 語法檢查通過，全部階段都尚未進遊戲實測。
 
-| 套用順序 | 解決的問題 | 修改的檔案 |
+| 階段 | 解決的問題 | 主要檔案 |
 | --- | --- | --- |
-| 1. 東瘟疫之地 | `AD_FIELD_ZONES` 只有簡體與英文地名，台服野外比對不到。補上 `["東瘟疫之地"] = true`。 | `Core/ZoneHint.lua` |
-| 2. 設定視窗 | 顯示簡體，部分字變方框。 | `Locales/zhTW.lua`、`Core/SettingsUI.lua` |
-| 3. 待辦與副本追蹤面板 | 同上。 | `Locales/zhTW.lua`，`Core` 的 `ZoneOrb.lua`、`ZoneHint.lua`、`RealTrack.lua`、`BossKill.lua`、`BagCleanup.lua` |
+| 1. 東瘟疫之地 | `AD_FIELD_ZONES` 只有簡體與英文地名，台服野外比對不到，補上 `["東瘟疫之地"] = true` | `Core/ZoneHint.lua` |
+| 2. 設定視窗 | 顯示簡體，部分字變方框 | `Core/SettingsUI.lua`、`Locales/zhTW.lua` |
+| 3. 待辦與副本追蹤 | 同上 | `Core` 的 `ZoneOrb.lua`、`ZoneHint.lua`、`RealTrack.lua` 等，`Locales/zhTW.lua` |
+| 4. 主視窗與副本視窗 | 列表、詳情、掉落、任務、攻略與地圖有簡體，繁中搜尋與技能圖示對不上 | `Core` 的 `MainFrame.lua`、`DungeonUI.lua`、`MapUI.lua` 等，`Core/Data/zhTW/`、`Locales/zhTW.lua` |
+| 5. 台服官方譯名 | 711 項地名、首領、技能、物品與任務等名稱改用官方譯名 | `Core/Data/zhTW/`、`Locales/zhTW.lua`，比對別名在 `BossKill.lua`、`MapUI.lua`、`RaidLockout.lua` 等 |
 
-- **原因。** 簡體字寫死在程式裡，沒走語系表。台服字型缺這些字時才顯示方框。
+- **原因。** 許多簡體字寫死在程式裡，沒走語系表。台服字型缺這些字時才顯示方框。
 - **不用啟用 `DF_CNLocale`。** 它供非中文客戶端強制切成簡體，解決不了台服的方框。
-- **尚未翻譯。** 主視窗、副本視窗、地圖、快捷欄、拾取過濾、背包清理視窗（`BagCleanupUI.lua`）和團隊視窗等仍有簡體，看到時不代表修補失效。
-- **已回報作者。** [地名 #42](https://github.com/ayuanbro/DungeonsForever/issues/42)、[設定視窗簡體與方框 #43](https://github.com/ayuanbro/DungeonsForever/issues/43)。更新插件前先看處理狀態。
+- **辨識改善（模擬結果）。** 首領擊殺名稱可比對 514／516 個（第五階段前 331），分區 40／42 個（原 23），攻略技能圖示 142／147 個。
+- **仍有簡體或舊譯名的畫面。** 團本頁與團隊視窗、快捷欄、拾取過濾、背包清理視窗（`BagCleanupUI.lua`）、獨立的世界地圖標記，以及子插件自己的頁面（職業、專業最多）。看到時不代表修補失效。
+- **名稱缺口。** 插件 ID 在各來源查無 63 個（例：比斯巨獸 `10193`），插件沒附 ID 161 個（例：溫德索爾元帥）。有同名官方 ID 的已改，其餘保留原名。完整清單見第五階段備份的 `REPORT.md`。
+- **已回報作者。** [地名 #42](https://github.com/ayuanbro/DungeonsForever/issues/42)、[設定視窗簡體與方框 #43](https://github.com/ayuanbro/DungeonsForever/issues/43)。2027-01-01 查詢時都未關閉、沒有回覆。
+
+**待實測。** `/reload` 後依序確認：
+
+1. 設定視窗、待辦、副本追蹤和主視窗沒有方框、截字或 Lua 錯誤。
+2. 副本列表搜尋「厄運」「死亡礦坑」，再看厄運之槌、血色修道院的五個頁籤。
+3. 進副本能辨識所在副本與分區，擊殺首領有記錄，舊紀錄還在。
+4. 帶徽章進出東瘟疫之地，會換上並換回原飾品。
 
 ### 更新後重套與還原
 
-備份與重套工具只在套用修補的那台電腦，放在 `AddOns` 外，換電腦就沒有。操作前先讀 `DungeonsForever-2.3.13-todo-tracker-zhTW/README.md`。
+備份與重套工具只在套用修補的那台電腦，放在 `AddOns` 外，換電腦就沒有。操作前先讀最新階段 `DungeonsForever-2.3.13-official-names-zhTW` 的 `README.md`，舊階段的說明不含後來的步驟。
 
-- **插件更新後。** 更新會蓋掉修補。先確認新版是否已修好，仍需要時備份新版，再對未修補的新版副本跑 `reapply/reapply.py`，一次重套三項。版本不同或修改點對不上時工具會停下，先比對差異再調整。依 README 檢查通過後，只複製有變更的檔案。不可用舊檔覆蓋新版。
-- **還原。** 只限仍是 2.3.13 時，由新到舊逐階複製備份，不可跳過前一階：
-  1. `DungeonsForever-2.3.13-todo-tracker-zhTW` 的 `Locales`、`Core`，退掉待辦與副本追蹤。
-  2. `DungeonsForever-2.3.13-settings-zhTW` 的 `Locales/zhTW.lua`、`Core/SettingsUI.lua`，退掉設定視窗。
-  3. `DungeonsForever-2.3.13/ZoneHint.lua` 放回 `Core`，退掉東瘟疫之地，即為作者原版。
+- **插件更新後。** 更新會蓋掉修補。
+  1. 先看 #42、#43 和新版檔案，確認作者是否已修。
+  2. 仍需要時備份新版，用最新階段的 `reapply/reapply.py` 對未修補的新版副本一次重套五階段。不可用舊檔覆蓋新版。
+  3. 版本不同或修改點對不上時，工具會停下。先比對差異，再調整對應的 `build*.py` 或 `names.json`。
+  4. 重新核對新增的簡體字串、新增或改動的 ID 與名稱、首領／分區／圖示的比對數、三語系顯示、舊存檔和徽章換裝。依 README 檢查通過後，只複製有變更的檔案。
+- **還原。** 只限仍是 2.3.13 時，由新到舊逐階複製備份的 `Locales` 和 `Core`，不可跳階：
+  1. `DungeonsForever-2.3.13-official-names-zhTW` 退掉官方譯名。
+  2. `DungeonsForever-2.3.13-main-dungeon-zhTW` 退掉主視窗與副本視窗。
+  3. `DungeonsForever-2.3.13-todo-tracker-zhTW` 退掉待辦與副本追蹤。
+  4. `DungeonsForever-2.3.13-settings-zhTW` 退掉設定視窗。
+  5. `DungeonsForever-2.3.13/ZoneHint.lua` 放回 `Core`，退掉東瘟疫之地，即為作者原版。
 - 套用或還原後，在遊戲內 `/reload`。
+
+### 核對台服官方譯名
+
+修正插件譯名時用遊戲 ID 對照，不靠簡轉繁或字面翻譯。
+
+1. **來源順序。** 先查本機台服客戶端快取（WDB 的生物、物件、任務），再查與安裝版本同組建的繁中客戶端資料表（可從 wago.tools 下載），最後依 ID 查 Wowhead 永恆繁中頁。其他插件的對照只當輔助，只有它有或寫法衝突時另外註記。
+2. **核對 ID。** 插件附的 ID 可能指到別的東西，先比對英文名。同名技能有多個 ID 時，再核對所屬首領、說明與鄰近 ID。
+3. **保留別名。** 名稱也用來比對副本、首領、分區和技能圖示，改名時讓官方名與舊名都認得。生物名和首領戰名不同時，畫面用生物名，兩者都能比對。
+4. **驗證。** 比較改前改後的比對數、搜尋、舊存檔讀回，以及簡中和英文顯示有沒有變動。
 
 ### 銀色黎明徽章自動換裝
 
