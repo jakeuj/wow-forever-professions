@@ -56,6 +56,18 @@ Forever Leveling BiS 的拍賣場 60 級評分開關不改版號。換電腦、�
 
 當時安裝的 SealEchoTW 在懲戒模式只讀取暴雪按鈕的 `action` 與 `bindingAction`，施法按鈕由插件另建。堆疊和模擬都沒有顯示它直接觸發冷卻錯誤。同日同版 Questie 啟用的另一段約 34 分鐘也沒有錯誤。之後只停用 Questie 主體，三次載入共約 52 分鐘同樣沒有錯誤，但未確認玩家是否重做了報錯時的活動，所以仍未定案。整個 `Wow` 行程的取樣從約 2–2.5 核降到 0.8–1.4 核，地點、活動與視窗前景狀態都沒有固定，無法歸因於 Questie。觸發動作尚未確認。重現時可先開啟 Questie 除錯模式，讓內建的 `TaintWatch` 記錄污染線索。
 
+## DungeonsForever 銀色黎明徽章自動換裝
+
+**狀態（2026-12-31，DungeonsForever 2.3.13）：** 本機已套用一行修補，只核對過檔案差異，尚未進遊戲實測。
+
+- **功能。** 在東、西瘟疫之地、斯坦索姆和通靈學院自動換上銀色黎明委任徽章（`12846`），或升級版黎明之印（`13209`）、黎明符文（`19812`），離開後換回原飾品。戰鬥中會等脫戰。銀色黎明聲望崇拜後不再換 `12846`，只換升級版。
+- **開啟。** 預設關閉（存檔 `zoneHint.argentAuto = false`）。在上述地區打開待辦圓球清單，按「銀色黎明」列的「自動」。
+- **問題。** `Core/ZoneHint.lua` 的 `AD_FIELD_ZONES` 只有簡體與英文地名，比對不到台服野外的「東瘟疫之地」。「西瘟疫之地」繁簡同字，原本就能比對。副本另走 `CurInstSlugs` 的名稱比對，讀程式判斷應不受影響。
+- **修補。** 在 `AD_FIELD_ZONES` 加一個鍵 `["東瘟疫之地"] = true`，存檔後在遊戲內 `/reload`。
+- **插件更新後。** 更新會蓋掉修補。先看新版 `AD_FIELD_ZONES` 是否已含繁體，沒有才備份新版檔案，再補同一個鍵。不可用舊檔覆蓋新版。
+- **還原。** 只限同為 2.3.13 時，把 `AddOns` 外的備份 `DungeonsForever-2.3.13/ZoneHint.lua` 複製回 `Core/ZoneHint.lua`，再 `/reload`。
+- **和 AutoCarrotForever 擇一。** 4.0.25 的徽章規則會和它互搶飾品欄，用 `/ac remove 12846` 移除該規則。AutoCarrotForever 保留徽章欄位的 `ARGENT_DAWN_ZONES` 也只列英文地名，讀程式推論在台服可能無效。
+
 ## CurseForge 專案介紹與圖庫
 
 - 在作者後台的 **Description** 更新專案介紹時，依發佈 tag 查功能和指令，延續原有語言與排版。使用 **Source code** 編輯 HTML 時，依序點 **Apply** 和 **Save**，確認出現 `Changes saved successfully` 並核對新段落。
