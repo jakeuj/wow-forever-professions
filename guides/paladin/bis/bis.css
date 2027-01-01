@@ -332,7 +332,7 @@ a.uncommon { color: #91d68b; }
   .change-table tr td, .change-table td a { white-space: normal; }
   .change-table img { width: 24px; height: 24px; margin-right: .35rem; }
   .set-detail { padding-inline: .55rem; }
-  .ench-table th a { white-space: normal; }
+  .ench-table th a { white-space: normal; word-break: keep-all; }
   .soulforge-table a { white-space: normal; }
   .craft-table th span, .craft-table [data-raid-id]:not([hidden]) { display: block; margin: .15rem 0 0; }
   .defense-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }

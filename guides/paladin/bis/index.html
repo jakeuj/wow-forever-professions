@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=14">
+  <link rel="stylesheet" href="./bis.css?v=15">
   <script defer src="./bis.js?v=7"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
@@ -52,6 +52,7 @@
           <a href="#defense">防騎 440 試算</a>
           <a href="#mana">防騎缺魔</a>
           <a href="#enchants">附魔順序</a>
+          <a href="#enchants-cloak">移形披風附魔</a>
           <a href="#legacy">傳承點數</a>
           <a href="../../../market/gear/">裝備行情與代工試算</a>
           <a href="#tier-crafting">T1 製造限制與順序</a>
@@ -1000,8 +1001,8 @@
 
       <section class="guide" id="defense" aria-labelledby="defense-title">
         <h2 id="defense-title">防騎怎麼湊到 440 防禦？</h2>
-        <p><strong>440 是免致命一擊，不是免碾壓，也不是入團門檻。</strong>客戶端的防禦提示寫明，440 防禦時副本首領無法對你造成致命一擊。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
-        <p><strong>換盾先算差額。</strong>失落季節壁壘有 8 防禦，從結晶壁壘或長青盾牌換過來多 8，從龍人之盾換過來少 2。換成堅定、律法或熱情聖契都不改面板防禦。堅定只在神聖之盾生效時提高格擋值。<a href="#builds">看 T1 整套試算</a>。</p>
+        <p><strong>440 防禦能免除 63 級首領的近戰致命一擊，仍可能被碾壓。</strong>入團不必先湊滿 440。以角色面板「防禦」斜線左邊的數值為準，對照<a href="#defense-415">415 起算的附魔範例</a>或<a href="#defense-route">381 起算的換裝試算</a>。</p>
+        <p><strong>換盾先算差額。</strong>失落季節壁壘有 8 防禦，從結晶壁壘或長青盾牌換過來多 8，從龍人之盾換過來少 2。換成堅定聖契、律法聖契或熱情聖契都不改面板防禦。堅定聖契只在神聖之盾生效時提高格擋值。<a href="#builds">看 T1 整套試算</a>。</p>
         <p>自己有鍛造，先用<a href="#gormak-plan-title">苟馬克六件換裝試算</a>扣掉原裝與拆套損失，再把換後的防禦填入下方試算。已計入的裝備與附魔別重複勾選。</p>
         <h3>打哪裡要多少防禦？</h3>
         <table class="craft-table goal-table" aria-label="各場合的防禦目標">
@@ -1030,6 +1031,14 @@
             <dd><a href="https://conquestcapped.com/guides/wow-forever/wow-forever-protection-paladin-stat-priority/">ConquestCapped</a> 也列 435 和 440，團本前配裝則有 375 與 395 兩套。<a href="https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-stat-priority">Icy Veins</a> 先湊 440 再堆耐力，<a href="https://wowcalc.net/en/forever/guides/classes/paladin/protection">wowcalc</a> 把耐力排在前面。沒有查到多數防騎實際穿多少防禦的統計。</dd>
           </dl>
         </details>
+        <h3 id="defense-415">從 415 算到 440，貼完四片還差多少？</h3>
+        <p><strong>推算到 431，還差 9 點。</strong>假設貼之前的 415 已含<a href="https://www.wowhead.com/forever/tw/spell=1248665">附魔護腕 - 超強偏斜</a>的 9 點，胸、腿、手、腳都沒有附魔，物品等級至少 45。60 級在這四格各貼一片<a href="https://www.wowhead.com/forever/tw/item=279258">蠻皮護甲片</a>，每片加 4 防禦、10 耐力，合計多 16 防禦、40 耐力，約 600 血。</p>
+        <p>Forever Leveling BiS 的「防禦 440」過濾器設定整套配裝目標。附魔頁的綠勾表示該格已符合推薦或更好。這個範例只確認四格已貼、護腕已附魔。換戒指和項鍊附魔是接下來的試算。</p>
+        <ol class="craft-order">
+          <li><strong>431 → 435</strong>　用防衛者之叢林戒指換下<a href="https://www.wowhead.com/forever/tw/item=2246">侍從的徽記</a>。先核對隨機詞綴。這枚（物品 12016、詞綴 12754）有 4 防禦、11 耐力、6 法術能量。換後多 4 防禦、6 法術能量，少 6 耐力、11 力量、7 敏捷。</li>
+          <li><strong>435 → 440</strong>　原本未附魔的項鍊用<a href="#enchant-neck">附魔項鍊 - 偏斜</a>，再加 5 防禦。若保留侍從的徽記，只附項鍊就到 <strong>436</strong>。<a href="#enchants-cloak">移形披風的三種附魔</a>都不加防禦技能。</li>
+        </ol>
+        <p class="note">用<a href="#defense-plan">下方試算表</a>時先按「取消全選」。面板防禦填 431 時，只勾備選的戒指和項鍊。填 415 時，再勾四列蠻皮護甲片。兩種起點都不用重加護腕。</p>
         <h3 id="defense-route">只用一件亡骨湊到 441</h3>
         <p>範例穿骯髒的金屬靴時是 <strong>376</strong>，換成防衛者之翡翠馬靴（5 防禦）後是 <strong>381</strong>。這 381 包含基礎 300、<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點滿的 20 和裝備 61，還差 <strong>59</strong>。下表從 381 起算，由上往下做，聖劍和長青盾牌不用換。</p>
         <form id="defense-plan" autocomplete="off" aria-label="防禦換裝試算">
@@ -1076,12 +1085,20 @@
                 <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+150</td><td data-label="護甲">0</td>
               </tr>
               <tr data-defense="4" data-stamina="10" data-armor="0">
-                <th scope="row"><a href="../../../market/bulk/?item=279258">鞋子貼蠻皮護甲片</a> +4<small>會蓋掉馬刺，換鞋要重貼</small></th>
+                <th scope="row"><a href="../../../market/bulk/?item=279258">鞋子貼蠻皮護甲片</a> +4<small>會蓋掉秘銀馬刺，換鞋要重貼</small></th>
                 <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">+10</td><td data-label="血量">+150</td><td data-label="護甲">0</td>
               </tr>
             </tbody>
             <tbody data-optional>
-              <tr class="alt-heading"><th scope="rowgroup" colspan="6">備選，缺件時再勾</th></tr>
+              <tr class="alt-heading"><th scope="rowgroup" colspan="6">備選，只勾還沒做的調整</th></tr>
+              <tr data-defense="4" data-stamina="-6" data-armor="0">
+                <th scope="row"><a href="#defense-415">防衛者之叢林戒指</a> +4<small>核對隨機詞綴，換下侍從的徽記</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+4</td><td data-label="耐力">−6</td><td data-label="血量">−90</td><td data-label="護甲">0</td>
+              </tr>
+              <tr data-defense="5" data-stamina="0" data-armor="0">
+                <th scope="row"><a href="#enchant-neck">附魔項鍊 - 偏斜</a> +5<small>保留原項鍊，只換附魔</small></th>
+                <td data-label="原防禦">0</td><td data-label="防禦">+5</td><td data-label="耐力">0</td><td data-label="血量">0</td><td data-label="護甲">0</td>
+              </tr>
               <tr data-defense="13" data-stamina="1" data-armor="66" data-deathbone>
                 <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=14623">亡骨腿甲</a> +13<small>通靈學院，換下防衛者之海蛇腿鎧</small></th>
                 <td data-label="原防禦">7</td><td data-label="防禦">+6</td><td data-label="耐力">+1</td><td data-label="血量">+15</td><td data-label="護甲">+66</td>
@@ -1104,11 +1121,11 @@
             <span>381 + 60</span> <strong>441 / 440</strong> <span class="gap">超出 1 點</span> <small>耐力 +43 · 血量 +645 · 護甲 +17</small>
           </output>
         </form>
-        <p><strong>做到哪就能打到哪。</strong>護腕、手套和腿甲做完是 396，加壁壘披風是 403，已經可以開荒。再換穩定器是 416，換上亡骨胸甲並貼好胸、鞋的護甲片就是 441。</p>
-        <p><strong>真幣還不夠，改刷亡骨。</strong>取消穩定器，勾選亡骨腿甲和馬靴，連同 2 件套是 442。穩定器仍是坦克<a href="#coin-shop">換真幣的首選</a>，存到 125 枚就能少刷兩件。</p>
+        <p><strong>做到哪就能打到哪。</strong>護腕、手套和腿甲做完是 396，加壁壘披風是 403，已經可以開荒。再換防衛者抓握穩定器是 416，換上亡骨胸甲並在胸、腳貼好蠻皮護甲片就是 441。</p>
+        <p><strong>真幣還不夠，改刷亡骨。</strong>取消防衛者抓握穩定器，勾選亡骨腿甲和亡骨馬靴，連同 2 件套是 442。防衛者抓握穩定器仍是坦克<a href="#coin-shop">換真幣的首選</a>，存到 125 枚就能少刷兩件。</p>
         <p><strong>這條路線提高血量，代價是仇恨。</strong>從 381 起算，441 路線多 645 血，常駐法傷少 37，分別是胸 15、披風 14、飾品 8。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。</p>
-        <p><strong>先查庫存再買料。</strong>護腕偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。全路線要 4 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，先買手套那片，其餘等裝備確定再買。每片加 4 防禦和 10 耐力，限物品等級 45 以上，會蓋掉同部位原有附魔。</p>
-        <p class="note">血量依 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">12 月 1 日官方熱修</a>，以每點耐力 15 點計（總耐力 20 點以上的部分），護甲是裝備面板值，沒有乘上堅韌天賦，都不含團隊增益。骯髒的金屬靴換成翡翠馬靴另加 6 耐力，但少 185 護甲、17 力量和 1% 閃躲。移形披風和踏雲腿甲沒有防禦技能，用踏雲換掉海蛇腿鎧反而少 7 點。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
+        <p><strong>先查庫存再買料。</strong>這條路線的附魔護腕 - 偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。四格共需 4 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，先扣已貼和手上現有的數量，只買確定留用的部位。</p>
+        <p class="note">血量依 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">12 月 1 日官方熱修</a>，以每點耐力 15 點計（總耐力 20 點以上的部分），護甲是裝備面板值，沒有乘上堅韌天賦，都不含團隊增益。骯髒的金屬靴換成防衛者之翡翠馬靴另加 6 耐力，但少 185 護甲、17 力量和 1% 閃躲。移形披風和踏雲腿甲沒有防禦技能，用踏雲腿甲換掉防衛者之海蛇腿鎧反而少 7 點。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
       </section>
 
       <section class="guide" id="mana" aria-labelledby="mana-title">
@@ -1168,16 +1185,17 @@
 
       <section class="guide" id="enchants" aria-labelledby="enchants-title">
         <h2 id="enchants-title">附魔先附哪些？</h2>
-        <p><strong>便宜又立刻有感的先附。蠻皮護甲片和揭露這類貴的，留給會穿很久的裝備。</strong>一件裝備只能留一種永久附魔，護甲片、盾刺、馬刺和秘藥都算，新的會蓋掉舊的。</p>
+        <p><strong>先確認哪些部位會留用，再挑附魔。</strong>一件裝備只能留一種永久附魔，護甲片、盾刺、馬刺和秘藥都算，新的會蓋掉舊的。</p>
         <ul class="craft-order">
-          <li><strong>快換的裝備只用便宜附魔。</strong>材料與工錢分開比。買之前看<a href="../../../market/">部落現價</a>或用<a href="../../../market/bulk/">批量採購試算</a>。</li>
-          <li><strong>防禦還不夠，先看<a href="#defense">防騎 440 試算</a>。</strong>護腕選偏斜，蠻皮從手套貼起。只靠附魔通常補不滿，還要換裝。這裡的附魔都不加命中。</li>
+          <li><strong>快換的裝備只用便宜附魔。</strong>先扣手上能用的數量，留給練專業的材料另計。材料和工錢分開比。買之前看<a href="../../../market/">部落現價</a>或用<a href="../../../market/bulk/">批量採購試算</a>。</li>
+          <li><strong>缺防禦先看<a href="#defense-415">蠻皮護甲片和項鍊的試算</a>。</strong>已用附魔護腕 - 偏斜（+7），換附魔護腕 - 超強偏斜（+9）只多 2 點。這裡的附魔都不加命中。</li>
           <li><strong>防騎缺魔別急著附智力。</strong>胸甲智力 +10 只多 150 法力，先看<a href="#mana">缺魔怎麼辦</a>。</li>
-          <li><strong>盾刺和馬刺先想清楚再蓋。</strong>坦王時盾牌的耐力分數比盾刺高。兩樣都要會鍛造才裝得上，蓋掉後不能自己補回。趕路用的馬刺靴子另外留一雙，別拿去附戰鬥附魔。</li>
-          <li><strong>坦補共用的武器和盾只能選一邊。</strong><a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>兩系都能用，先附你最常打的專精。</li>
+          <li><strong>盾刺和馬刺先想清楚再蓋。</strong>坦王時盾牌的耐力分數比盾刺高。蓋掉後要會鍛造才能自行補回。趕路用的馬刺靴子另外留一雙，別拿去附戰鬥附魔。</li>
+          <li><strong>共用武器或盾牌時，先看現有附魔。</strong><a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>兩系都能用。若想保留瑟銀盾刺的格擋反傷，就別在同一面盾牌再附耐力。</li>
         </ul>
-        <p>分數取自 Forever Leveling BiS v1.24.1 的 60 級預設權重，越高越好。防護和神聖的分數不能互比。</p>
+        <p>分數是 Forever Leveling BiS v1.24.1 的 60 級預設估值。防護選單手＋盾牌，專精旁的 55% 是傷害比重，生存占 45%。等級或權重改變，排序也可能變。防護和神聖的分數不能互比。</p>
         <h3 id="enchants-prot">防護附魔</h3>
+        <p>附魔頁左欄沒打勾時，點部位看右側「已裝備」。顯示「未附魔」可直接看下表分數，已有其他附魔則要扣掉原分數。背部另看<a href="#enchants-cloak">移形披風三選一</a>。</p>
         <table class="craft-table budget-table coin-table ench-table" aria-label="防護聖騎士各部位附魔" data-ah-list="聖騎BiS-防護附魔">
           <thead>
             <tr><th scope="col">附魔</th><th scope="col">分數</th><th scope="col">材料與提醒</th></tr>
@@ -1207,12 +1225,7 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=15564">毛皮護甲片</a> <span class="copy-name" data-ah="毛皮護甲片"><span class="visually-hidden">毛皮護甲片</span></span><small>腿、手 · 耐力 +5、護甲 +40</small></th>
               <td data-enchant="prot/legs/15564">18.4</td>
-              <td>買成品<small>蠻皮的便宜替代，40 級可用</small></td>
-            </tr>
-            <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13746">附魔披風 - 強效防禦</a><small>背 · 護甲 +60</small></th>
-              <td data-enchant="prot/back/13746">6.6</td>
-              <td><div class="mats"><span><span data-ah="幻象之塵">幻象之塵</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%8A%AB%E9%A2%A8%20-%20%E5%BC%B7%E6%95%88%E9%98%B2%E7%A6%A6">會內誰會</a></small></td>
+              <td>買成品<small>蠻皮護甲片的過渡替代，40 級可用</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13898">附魔武器 - 灼熱武器</a><small>主手 · 攻擊有機率造成 40 點火焰傷害</small></th>
@@ -1225,12 +1238,12 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=279258">蠻皮護甲片</a> <span class="copy-name" data-ah="蠻皮護甲片"><span class="visually-hidden">蠻皮護甲片</span></span><small>手、腿、胸、腳 · 防禦 +4、耐力 +10</small></th>
               <td data-enchant="prot/hands/279258">39.8</td>
-              <td>買成品<small>60 級可用。先貼最不會換的那件，通常是手套</small></td>
+              <td>買成品<small>角色 60 級、物品等級至少 45。先貼最久才換的部位</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=20026">附魔胸甲 - 極效耐力</a><small>胸 · 耐力 +10</small></th>
               <td data-enchant="prot/chest/20026">28.0</td>
-              <td><div class="mats"><span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×6</span> <span><span data-ah="小塊魔光碎片">小塊魔光碎片</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E8%83%B8%E7%94%B2%20-%20%E6%A5%B5%E6%95%88%E8%80%90%E5%8A%9B">會內誰會</a></small><small>胸甲不貼蠻皮時的替代</small></td>
+              <td><div class="mats"><span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×6</span> <span><span data-ah="小塊魔光碎片">小塊魔光碎片</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E8%83%B8%E7%94%B2%20-%20%E6%A5%B5%E6%95%88%E8%80%90%E5%8A%9B">會內誰會</a></small><small>胸甲不貼蠻皮護甲片時的替代</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1248665">附魔護腕 - 超強偏斜</a><small>腕 · 防禦 +9</small></th>
@@ -1242,8 +1255,8 @@
               <td data-enchant="prot/offhand/1219581">33.6</td>
               <td><div class="mats"><span><span data-ah="大塊魔光碎片">大塊魔光碎片</span>&nbsp;×6</span> <span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×18</span> <span><span data-ah="大地精華">大地精華</span>&nbsp;×2</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E7%9B%BE%E7%89%8C%20-%20%E9%A0%82%E7%B4%9A%E8%80%90%E5%8A%9B">會內誰會</a></small></td>
             </tr>
-            <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1249060">附魔項鍊 - 偏斜</a><small>頸 · 防禦 +5</small></th>
+            <tr id="enchant-neck">
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1249060">附魔項鍊 - 偏斜</a><small>頸 · 防禦 +5</small><small>需大塊強光碎片。大塊魔光碎片是附魔護腕 - 超強偏斜的材料</small></th>
               <td data-enchant="prot/neck/1249060">14.7</td>
               <td><div class="mats"><span><span data-ah="強效虛空精華">強效虛空精華</span>&nbsp;×8</span> <span><span data-ah="大塊強光碎片">大塊強光碎片</span>&nbsp;×2</span> <span><span data-ah="夢境之塵">夢境之塵</span>&nbsp;×2</span> <span><span data-ah="天藍染料">天藍染料</span>&nbsp;×2</span> <span><span data-ah="洋紅染料">洋紅染料</span>&nbsp;×2</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E9%A0%85%E9%8D%8A%20-%20%E5%81%8F%E6%96%9C">會內誰會</a></small></td>
             </tr>
@@ -1255,8 +1268,32 @@
           </tbody>
         </table>
         <p><strong>冰寒先別急著附。</strong>插件給 <a href="https://www.wowhead.com/forever/tw/spell=20029">附魔武器 - 冰寒</a> <span data-enchant="prot/mainhand/20029">41.8</span> 分，是主手最高，但 57 到 59 級只把它當成 102 點護甲，兩種估法差很多。它靠減慢敵人攻速減傷，團本首領吃不吃這個效果還沒查到。</p>
+        <h3 id="enchants-cloak">移形披風怎麼附？</h3>
+        <p><strong>長期穿用選附魔披風 - 敏捷，過渡選附魔披風 - 強效防禦。</strong>想多撐護甲可選附魔披風 - 超級防禦。三種只能選一種，<strong>都不加防禦技能</strong>，要補到 440 請看<a href="#defense-415">戒指和項鍊的試算</a>。</p>
+        <table class="craft-table budget-table ench-table" aria-labelledby="enchants-cloak" data-ah-list="聖騎BiS-防護附魔">
+          <thead><tr><th scope="col">附魔與效果</th><th scope="col">分數</th><th scope="col">材料與用途</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1219587">附魔披風 - 敏捷</a><small>敏捷 +5</small></th>
+              <td data-enchant="prot/back/1219587">8.8</td>
+              <td><div class="mats"><span><span data-ah="強效不滅精華">強效不滅精華</span>&nbsp;×3</span> <span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×9</span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×1</span></div><small>長期留用，預設評分最高 · <a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%8A%AB%E9%A2%A8%20-%20%E6%95%8F%E6%8D%B7">會內誰會</a></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=20015">附魔披風 - 超級防禦</a><small>護甲 +70</small></th>
+              <td data-enchant="prot/back/20015">7.7</td>
+              <td><div class="mats"><span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×8</span></div><small>優先提高護甲，減輕物理傷害 · <a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%8A%AB%E9%A2%A8%20-%20%E8%B6%85%E7%B4%9A%E9%98%B2%E7%A6%A6">會內誰會</a></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13746">附魔披風 - 強效防禦</a><small>護甲 +60</small></th>
+              <td data-enchant="prot/back/13746">6.6</td>
+              <td><div class="mats"><span><span data-ah="幻象之塵">幻象之塵</span>&nbsp;×1</span></div><small>準備換裝，過渡只用一份材料 · <a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%8A%AB%E9%A2%A8%20-%20%E5%BC%B7%E6%95%88%E9%98%B2%E7%A6%A6">會內誰會</a></small></td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>看清楚「影」和「象」。</strong>前兩種用<a href="../../../market/bulk/?item=16204">幻影之塵</a>，護甲 +60 用<a href="../../../market/bulk/?item=11137">幻象之塵</a>。若已有護甲 +60，改成 +70 只多 10 護甲，插件估值多 1.1 分。</p>
+        <p class="note"><time datetime="2027-01-02">2027/1/2</time> 以台服 Battle.net 配方 51809、11383、7657 核對材料。分數按 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis">Forever Leveling BiS</a> v1.24.1 的 60 級防護預設權重，假設<a href="https://www.wowhead.com/forever/tw/item=18511">移形披風</a>尚未附魔。</p>
         <h3 id="enchants-holy">神聖附魔</h3>
-        <p>過渡先附護腕治療 +16、胸甲智力 +8，手套改附<strong>初級加速 +1%</strong>。裝備穩定後再補揭露、盾牌致命、護腕治療 +24 和胸甲智力 +10，鞋子留神秘毛皮護甲片。</p>
+        <p>過渡先附護腕治療 +16、胸甲智力 +8，手套用<strong>附魔手套 - 初級加速</strong>（+1%）。與防護共用手套時，這會蓋掉蠻皮護甲片，少 4 防禦和 10 耐力。裝備穩定後再補附魔武器 - 揭露、附魔盾牌 - 致命一擊、附魔護腕 - 治療能力和附魔胸甲 - 極效智力，鞋子留神秘毛皮護甲片。</p>
         <table class="craft-table budget-table coin-table ench-table" aria-label="神聖聖騎士各部位附魔" data-ah-list="聖騎BiS-神聖附魔">
           <thead>
             <tr><th scope="col">附魔</th><th scope="col">分數</th><th scope="col">材料與提醒</th></tr>
@@ -1314,7 +1351,7 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=252487">神秘毛皮護甲片</a> <span class="copy-name" data-ah="神秘毛皮護甲片"><span class="visually-hidden">神秘毛皮護甲片</span></span><small>腿、手、腳 · 法術能量 +6、護甲 +40</small></th>
               <td data-enchant="holy/legs/252487">6.0</td>
-              <td>買成品<small>50 級可用。腳用這片，腿可省錢用，手改附初級加速</small></td>
+              <td>買成品<small>50 級可用。腳用這片，腿可省錢用，手用附魔手套 - 初級加速</small></td>
             </tr>
           </tbody>
         </table>
@@ -1573,7 +1610,7 @@
         <h2>這套裝備適合怎麼用？</h2>
         <h3>防護｜正義戰甲 4 件，確認 440 防禦</h3>
         <p>防護傷害比重 55%，胸、手、腿、腳組成正義戰甲。結晶壁壘換失落季節壁壘少 1% 命中。裝備 4.3% 加精確 3%，近戰命中 7.3%，距離 8% 差 0.7 個百分點。熟練含 4 件效果共 6.5%。這套幾乎不計續航，<a href="#mana">缺魔先改按法</a>。</p>
-        <p>團本 T1 的防禦為基礎 300 ＋ 裝備 100 ＋ 正義 2 件 7 ＋ 附魔 30（蠻皮 4 片共 16、腕 9、頸 5）＝ <strong>437</strong>。預知 1/5 到 441，5/5 到 457。團本前整套是 300 ＋ 裝備 71 ＋ 附魔 30 ＋ 預知 20 ＝ 421。這兩套和上方從 381 出發的過渡範例不同，面板已含天賦就別重複加。</p>
+        <p>團本 T1 的防禦為基礎 300 ＋ 裝備 100 ＋ 正義 2 件 7 ＋ 附魔 30（蠻皮護甲片 4 片共 16、腕 9、頸 5）＝ <strong>437</strong>。預知 1/5 到 441，5/5 到 457。團本前整套是 300 ＋ 裝備 71 ＋ 附魔 30 ＋ 預知 20 ＝ 421。這兩套與上方從 415 或 381 起算的過渡範例不同，面板已含天賦就別重複加。</p>
         <h3 id="healing">神聖｜散裝搭配正義足靴</h3>
         <p>神聖混穿布、皮、鎖、板，腳用正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手可先跟防護共用聖劍。博學墜飾留給連續施法時段。比斯巨獸之眼常駐法術致命 +1%，主動效果只加法術命中。若任務已選其他獎勵，保留龍鱗碎片或用復甦之風。</p>
       </section>

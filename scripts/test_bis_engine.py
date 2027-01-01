@@ -40,6 +40,26 @@ class BisEngineTest(unittest.TestCase):
         skill = {row[1:4]: row[4] for row in rows if row[0] == "附魔技能表"}
         self.assertEqual(page, {key: skill.get(key) for key in page})
 
+    def test_protection_enchant_reagents_match_the_skill_and_shopping_list(self):
+        guide, table = bis.GUIDE.read_text(encoding="utf-8"), bis.TABLE.read_text(encoding="utf-8")
+        # Battle.net zh_TW recipes 51809, 11383, 7657, 54423 and 54449, keyed here by spell ID.
+        recipes = {
+            1219587: ("back", {"強效不滅精華": 3, "幻影之塵": 9, "火焰精華": 1}),
+            20015: ("back", {"幻影之塵": 8}),
+            13746: ("back", {"幻象之塵": 1}),
+            1249060: ("neck", {"強效虛空精華": 8, "大塊強光碎片": 2, "夢境之塵": 2, "天藍染料": 2, "洋紅染料": 2}),
+            1248665: ("wrist", {"大塊魔光碎片": 3}),
+        }
+        for spell, (slot, reagents) in recipes.items():
+            with self.subTest(spell=spell):
+                token = f'data-enchant="prot/{slot}/{spell}"'
+                self.assertEqual(guide.count(token), 1)
+                row = guide.split(token)[1].split("</tr>")[0]
+                line = next(line for line in table.splitlines() if f"`{spell}`" in line and line.startswith("| "))
+                expected = [(name, str(qty)) for name, qty in reagents.items()]
+                self.assertCountEqual(re.findall(r'data-ah="([^"]+)">\1</span>&nbsp;×(\d+)', row), expected)
+                self.assertCountEqual(re.findall(r'([^ 、|]+) ×(\d+)', line), expected)
+
     def test_both_presets_have_separate_gear_and_totals(self):
         guide = bis.GUIDE.read_text(encoding="utf-8")
         sets = {(preset, spec): (items, total) for preset, spec, items, total in bis.published_sets(guide)}
