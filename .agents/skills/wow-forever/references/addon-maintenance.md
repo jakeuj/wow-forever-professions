@@ -56,43 +56,78 @@ python '<skill-dir>/scripts/inspect_install.py' --root '<WoW 安裝根目錄>' -
 
 ## DungeonsForever 繁中修補與徽章自動換裝
 
-**狀態（2027-01-01，DungeonsForever 2.3.14）：** 本機已重套下列五階段修補。2.3.14 只改到設定視窗，第二階段重新移植，其餘四階段沿用。模擬環境與 Lua 5.1 語法檢查通過，全部階段都尚未進遊戲實測。
+**狀態（2027-01-01，DungeonsForever 2.3.14）：** 使用者的 fork 有兩條互不影響的分支。
+
+- [`zhtw`](https://github.com/jakeuj/DungeonsForever/tree/zhtw) 是自用分支，遊戲裝的就是它：作者的 `master`，加上 8 筆繁中修補（到 `8940f31`）和 `tools/zhtw/` 的更新工具。更新、重裝、還原都用這個工具，見[日常更新、重裝與還原](#日常更新重裝與還原)。
+- `zhtw-localization` 是 [PR #46](https://github.com/ayuanbro/DungeonsForever/pull/46)，內容是同樣的 8 筆修補，不含工具。
+
+修補共 36 個檔案：主插件 33 個（新增 4 個），搜尋子插件 `DungeonsForeverSearch` 3 個。使用者已在遊戲內確認目前畫面正常，`/reload` 會載入新增的檔案。
+
+PR 的前五筆提交對應階段 1 到 5，後三筆是階段 6。
 
 | 階段 | 解決的問題 | 主要檔案 |
 | --- | --- | --- |
-| 1. 東瘟疫之地 | `AD_FIELD_ZONES` 只有簡體與英文地名，台服野外比對不到，補上 `["東瘟疫之地"] = true` | `Core/ZoneHint.lua` |
+| 1. 東瘟疫之地 | `AD_FIELD_ZONES` 只有簡體與英文地名，台服野外比對不到。補上 `["東瘟疫之地"] = true`，另用地圖 ID `1422`、`1423` 取客戶端的地名 | `Core/ZoneHint.lua` |
 | 2. 設定視窗 | 顯示簡體，部分字變方框 | `Core/SettingsUI.lua`、`Locales/zhTW.lua` |
 | 3. 待辦與副本追蹤 | 同上 | `Core` 的 `ZoneOrb.lua`、`ZoneHint.lua`、`RealTrack.lua` 等，`Locales/zhTW.lua` |
-| 4. 主視窗與副本視窗 | 列表、詳情、掉落、任務、攻略與地圖有簡體，繁中搜尋與技能圖示對不上 | `Core` 的 `MainFrame.lua`、`DungeonUI.lua`、`MapUI.lua` 等，`Core/Data/zhTW/`、`Locales/zhTW.lua` |
-| 5. 台服官方譯名 | 711 項地名、首領、技能、物品與任務等名稱改用官方譯名 | `Core/Data/zhTW/`、`Locales/zhTW.lua`，比對別名在 `BossKill.lua`、`MapUI.lua`、`RaidLockout.lua` 等 |
+| 4. 主視窗與副本視窗 | 列表、詳情、掉落、任務、攻略與地圖有簡體，繁中搜尋與技能圖示對不上 | `Core` 的 `MainFrame.lua`、`DungeonUI.lua`、`MapUI.lua` 等，`Core/Data/zhTW/`（新增任務流程、任務 NPC、首領技能名三個檔案）、`Locales/zhTW.lua` |
+| 5. 台服官方譯名 | 711 項地名、首領、技能、物品與任務等名稱改用官方譯名 | `Core/Data/zhTW/`（新增首領別名 `Data_BossAlias.lua`）、`Locales/zhTW.lua`，比對在 `BossKill.lua`、`MapUI.lua`、`RaidLockout.lua` 等 |
+| 6. 截圖回報修正 | 人名間隔號變方框，搜尋列、搜尋結果與快捷欄團本名是簡體，攻略有 `&lt;`、誤譯與轉錯的字 | `Locales/zhCN.lua`（`ns.Dot`）、`Locales/zhTW.lua`、`Core/Data/zhTW/`、`Core/QuickBar.lua`，子插件的 `IntentSearch.lua`、`ModuleSearch.lua`、`TopSearch.lua` |
 
-- **原因。** 許多簡體字寫死在程式裡，沒走語系表。台服字型缺這些字時才顯示方框。
+- **原因。** 許多簡體字寫死在程式裡，沒走語系表。PR 改成經過 `ns.TR` 查 `Locales/zhTW.lua`。台服字型缺這些字時才顯示方框。
+- **間隔號。** 台服介面字型 `ARKai_T` 的 U+2027「‧」是空字形，會畫成方框，繁中文字一律用 U+00B7「·」。客戶端自己的名稱兩種混用，顯示前和比對前都先過 `ns.Dot`。`/target` 巨集和拍賣場搜尋要用客戶端原名，不能只給統一後的寫法。「‹ ›」和「❶」也缺字形。
+- **官方名稱（階段 6）。** Ring of Law 是秩序競技場，Fineous Darkvire 是弗諾斯·達克維爾，三個團本是地深獸穴、海加爾山之巔、奧妮克希亞的巢穴。完整清單與依據見 `DungeonsForever-2.3.14-pr46` 的 `REPORT.md`。
+- **簡中和英文資料也有 `&lt;`／`&gt;`。** 各 19 對，PR 沒有改，可在 PR 說明告訴作者。
 - **不用啟用 `DF_CNLocale`。** 它供非中文客戶端強制切成簡體，解決不了台服的方框。
-- **辨識改善（模擬結果）。** 首領擊殺名稱可比對 514／516 個（第五階段前 331），分區 40／42 個（原 23），攻略技能圖示 142／147 個。
-- **仍有簡體或舊譯名的畫面。** 團本頁與團隊視窗、快捷欄、拾取過濾、背包清理視窗（`BagCleanupUI.lua`）、獨立的世界地圖標記、背包圖示上的物品縮寫（預設關閉，由 `DungeonsForeverGear` 繪製），以及子插件自己的頁面（職業、專業最多）。看到時不代表修補失效。
+- **辨識改善（先前本機修補版的模擬結果）。** 首領擊殺名稱可比對 514／516 個（第五階段前 331），分區 40／42 個（原 23），攻略技能圖示 142／147 個。
+- **仍有簡體或舊譯名的畫面。** 團本頁與團隊視窗、拾取過濾、背包清理視窗（`BagCleanupUI.lua`）、獨立的世界地圖標記、背包圖示上的物品縮寫（預設關閉，由 `DungeonsForeverGear` 繪製），搜尋頁任務詳情的種族與職業名，以及子插件自己的頁面（職業、專業最多）。裝備庫商人「皮克斯‧希吉克斯」仍有方框。看到時不代表修補失效。
 - **名稱缺口。** 插件 ID 在各來源查無 63 個（例：比斯巨獸 `10193`），插件沒附 ID 161 個（例：溫德索爾元帥）。有同名官方 ID 的已改，其餘保留原名。完整清單見 `DungeonsForever-2.3.13-official-names-zhTW` 的 `REPORT.md`。
-- **已回報作者。** [地名 #42](https://github.com/ayuanbro/DungeonsForever/issues/42)、[設定視窗簡體與方框 #43](https://github.com/ayuanbro/DungeonsForever/issues/43)。2027-01-01 查詢時都未關閉、沒有回覆。
+- **已回報作者。** [地名 #42](https://github.com/ayuanbro/DungeonsForever/issues/42)、[設定視窗簡體與方框 #43](https://github.com/ayuanbro/DungeonsForever/issues/43)。PR #46 合併時會一併關閉。2027-01-01 查詢時 PR 開啟中，三者都沒有回覆。
 
-**待實測。** `/reload` 後依序確認：
+**沒有逐項回報的實測。** 使用者確認過整體畫面正常，換大版本或有人回報問題時依序看，第 1 項是階段 6：
 
-1. 設定視窗、待辦、副本追蹤和主視窗沒有方框、截字或 Lua 錯誤。
-2. 副本列表搜尋「厄運」「死亡礦坑」，再看厄運之槌、血色修道院的五個頁籤。
-3. 進副本能辨識所在副本與分區，擊殺首領有記錄，舊紀錄還在。
-4. 帶徽章進出東瘟疫之地，會換上並換回原飾品。
-5. 設定視窗「原生介面增強」的背包頁：兩個下拉選單、「自訂縮寫」視窗的藥劑頁、分類按鈕與換頁都是繁體。
+1. 搜尋列提示是繁體，輸入「地圖待辦不見了」有解答。快捷欄推薦團本三個名稱是繁體，點了會開到正確頁面。黑石深淵攻略頁有「<皇家藥劑師學會>」「弗諾斯·達克維爾」「6個秩序競技場boss打法」，任務頁人名的間隔號沒有方框。
+2. 設定視窗、待辦清單、副本追蹤卡、主視窗與攻略頁沒有方框、截字、漏字或 Lua 錯誤，尤其是帶數字、金額、時間的句子。設定裡寫「銀色黎明徽章提醒」，不是「外衣」。
+3. 帶徽章進出東瘟疫之地，會換上並換回原飾品。
+4. 進副本能辨識所在副本與分區，擊殺首領有記錄，舊紀錄還在。
+5. 副本列表搜尋「厄運」「死亡礦坑」，再看厄運之槌、血色修道院的五個頁籤。
+6. 設定視窗「原生介面增強」的背包頁：兩個下拉選單、「自訂縮寫」視窗的藥劑頁、分類按鈕與換頁都是繁體。
 
-### 更新後重套與還原
+### 日常更新、重裝與還原
 
-備份與重套工具只在套用修補的那台電腦，放在 `AddOns` 外，換電腦就沒有。操作前先讀最新的 `DungeonsForever-2.3.14-zhTW` 的 `README.md`。
+在 `H:\repos\DungeonsForever` 執行，資料夾固定停在 `zhtw`。遊戲可以開著，照結束時的提示 `/reload` 或重開。
 
-- **插件更新後。** 更新會蓋掉修補。
-  1. 先看 #42、#43 和新版檔案，確認作者是否已修。
-  2. 仍需要時備份新版，和上一版原檔比對，看作者改到哪些檔案。不可用舊檔覆蓋新版。
-  3. 依 README 用 `reapply/probe.py` 列出設定視窗對不上的修改點，移植後以 `reapply.py` 對未修補的新版副本一次重套五階段。對不上時工具會停下，不要強制套用。
-  4. 用 `lits.py` 找新增的簡體字串。新增或改動的名稱照[核對台服官方譯名](#核對台服官方譯名)處理，屬性名稱查客戶端的 `GlobalStrings`（例：Haste 是「加速」，Expertise 是「熟練」）。
-  5. 依 README 跑完三語系顯示、舊存檔、首領／分區／圖示比對與徽章換裝檢查，在副本上測過套用與還原，再寫入正式資料夾。
-- **還原。** 仍是 2.3.14 時執行 `install.py restore <插件資料夾>`，一次退回作者原版，`apply` 可重新套用。版本不符或檔案被改過時會停下。作者原檔在 `DungeonsForever-2.3.14-original`。名稱含 `2.3.13` 的備份只適用 2.3.13。
-- 套用或還原後，在遊戲內 `/reload`。
+```powershell
+H:\repos\DungeonsForever\tools\zhtw\update.ps1
+```
+
+| 情況 | 參數 | 結果 |
+| --- | --- | --- |
+| 作者出新版 | 不加 | 抓更新、接上修補、檢查、備份、安裝、推到 fork 的 `zhtw`。已是最新就只說明 |
+| 先看有沒有新版、會不會衝突 | `-Check` | 分支、資料夾、遊戲和 fork 都不變 |
+| CurseForge 蓋掉繁中 | `-Reinstall` | 重裝目前的 `zhtw`。CurseForge 裝的版本較新時會換回舊版，想留新版就改跑不加參數的更新 |
+| 新版有問題 | `-Restore` | 換回上一個備份，再執行一次會換回來。可接備份名稱指定 |
+| 衝突或檢查沒過 | `-Resolve` | 留下工作樹，見下方 |
+
+**衝突時。** 作者幾乎每天發版，又常改到同一批檔案，衝突是常態。此時分支、遊戲都還是舊版，可以慢慢處理。
+
+1. 執行 `-Resolve`，它會印出工作樹位置和衝突的檔案。
+2. 在工作樹裡解掉衝突標記後存檔。作者改了功能就以作者的程式為主，把 `ns.TR`／`ns.Dot` 和譯文補回去。新增或改動的名稱照[核對台服官方譯名](#核對台服官方譯名)處理，屬性名稱查客戶端的 `GlobalStrings`（例：Haste 是「加速」，Expertise 是「熟練」）。
+3. 再執行 `-Resolve`，直到它列出「結果」，表示檢查通過、已安裝並推送。檢查沒過就直接在工作樹裡改，再執行一次。要放棄用 `-Abort`。
+
+**更新後補翻譯。** 工具會列出作者新增、還沒有繁中的文字，不阻擋安裝。清單在 `%LOCALAPPDATA%\DungeonsForever-zhtw`：先處理 `visible.txt`（模擬畫面上真的看得到的），再看 `untranslated.txt`（靜態比對，含不會顯示的字串）。譯文改在 `zhtw` 上，提交後執行 `-Reinstall`，會重跑檢查再安裝、推送。fork 是公開的，提交信箱用 noreply，這個資料夾的本機設定已經改好；工具看到真實信箱會拒絕推送。
+
+**PR 的後續。**
+
+- PR 要改時在 `zhtw-localization` 上做，再把同樣的提交 cherry-pick 到 `zhtw`，`tools/zhtw/` 留在 `zhtw`。
+- PR 合併後照常更新，已經收進去的修補會自動略過。作者若壓成一筆合併，會從第一筆就衝突，依工具 `README.md` 的做法採用作者的內容。之後更新本節狀態。
+
+**背景。**
+
+- 發佈包和 repo 不完全相同：`Bindings.xml`（快捷鍵）已從 repo 刪除，但發佈包一直附著，工具會保留它並核對快捷鍵名稱。換電腦或整個重裝時，先用 CurseForge 裝一次取得這個檔案，再執行 `-Reinstall`。
+- 備份在 `%LOCALAPPDATA%\DungeonsForever-zhtw\backups`，留最近 5 份。`AddOns` 外更早的手動備份（`DungeonsForever-2.3.13*`、`DungeonsForever-2.3.14-*`）只適用名稱上的版本，工具不會動它們。作者 2.3.14 原檔在 `DungeonsForever-2.3.14-original`。
+- `DungeonsForever-2.3.14-pr46` 的 `install.py` 是工具出現前的做法，只適用 2.3.14，留作查閱。`checks` 裡的首領名稱、間隔號與點擊檢查沒有收進工具，大改比對名稱的程式後可另外執行。
+- 新增的檔案 `/reload` 就會載入，[只有刪除或改名已載入的 `.toc` 才要重開遊戲](https://warcraft.wiki.gg/wiki/TOC_format)，2027-01-01 已在這個客戶端確認前者。
 
 ### 核對台服官方譯名
 
