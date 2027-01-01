@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。在 Windows 或 macOS 套用、驗證與還原 Forever Leveling BiS 的 AH 60 級評分修補。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -33,7 +33,6 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 拍賣小幫手的完整掃描有沒有價階、能不能匯出，或有人提過功能請求嗎 | [拍賣小幫手的價階與功能回報](references/auction-market.md#拍賣小幫手的價階與功能回報) |
 | 信箱插件、一鍵收信、快速附加與分身寄信 | [Posty Forever 信箱插件](references/addon-feature-guide.md#posty-forever-信箱插件)。 |
 | 問裝什麼插件能現在補團本攻略資料，或手冊與 DBM 能否當來源 | 先依[開放前查插件與客戶端](references/raid-preparation.md#開放前查插件與客戶端)讀本機資料、公開發佈包與對應版本的遊戲資料。 |
-| Forever Leveling BiS「推薦購買」切換 60 級評分、含銀行與信箱比裝、CurseForge 更新後重套或找不到開關 | 依 [AH 60 級評分修補](references/auction-score60.md)核對兩份 `.toc` 與六檔指紋。更新到 v1.24.0 或 v1.24.1 後完整重啟遊戲，在「裝備」頁找開關。同版已重啟過，只重套修補可用 `/reload`。玩家貼清單截圖時先讀[看清單截圖](references/auction-score60.md#看清單截圖)。 |
 | DungeonsForever 畫面出現簡體、方框或非台服譯名，更新後重套或還原繁中修補，依 ID 核對官方譯名，銀色黎明徽章自動換裝 | [DungeonsForever 繁中修補與徽章自動換裝](references/addon-maintenance.md#dungeonsforever-繁中修補與徽章自動換裝) |
 | 插件版本、啟用狀態、安裝、更新或 Lua 錯誤 | [插件維護](references/addon-maintenance.md)。查 `SetCooldown`、taint、持續報錯、CPU 偏高或掉幀時，讀[找出持續報錯的插件](references/addon-maintenance.md#找出持續報錯或疑似吃-cpu-的插件)。分辨同名套件時讀 [AtlasLoot 專案與版本](references/environment-and-atlasloot.md)。 |
 | 插件開發、戰鬥 HUD、設定頁、小地圖入口或 Lua API | [插件開發](references/addon-development.md) |

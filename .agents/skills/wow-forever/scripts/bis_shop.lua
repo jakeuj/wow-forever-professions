@@ -14,8 +14,6 @@ C_Item = {
     IsItemDataCachedByID = function() return true end,
     GetItemUniquenessByID = function(id) return ns.Items[id] and ns.Items[id].unique end,
 }
--- Syndicator supplied all three containers. Never count the addon's saved copies twice.
-ns.charDB.bankGear, ns.charDB.mailGear = nil, nil
 local owned = {}
 local function count(link)
     local id = tonumber(link:match("item:(%d+)"))
@@ -80,7 +78,8 @@ local function inspect(p, spec)
     local f = ns.db.auctionFilter or {}
     local low = math.max(1, 60 - (f.below or 20))
     local profile = T.Profile(p, spec, p.setup)
-    profile.level, profile.compare = 60, "mail"
+    -- Bag 0 already contains Syndicator bags, bank and eligible mail.
+    profile.level, profile.compare = 60, "bags"
     local state = assert(T.State(profile), "missing tooltip state")
     local best, actual = state.gear, ns.GetEquipped(profile)
     local beforeBest, beforeActual = totals(best, {}), totals(actual, {})

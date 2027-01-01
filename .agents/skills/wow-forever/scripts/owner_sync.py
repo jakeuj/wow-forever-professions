@@ -392,7 +392,7 @@ def shop_section(forever, save, slug):
                              input=json.dumps({"forever": str(forever), "save": str(save), "slug": slug}),
                              capture_output=True, text=True, encoding="utf-8")
         if run.returncode:
-            raise ValueError("無法載入 Lua 評分引擎，請檢查 uv 與 auction_score60.py check")
+            raise ValueError("無法載入 Lua 評分引擎，請檢查 uv、Forever Leveling BiS 安裝與角色存檔")
         result = json.loads(run.stdout)
     else:
         raise ValueError("60 級評分需要 uv 或 lupa")

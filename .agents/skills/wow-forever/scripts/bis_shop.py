@@ -25,8 +25,6 @@ def build(forever, save, slug):
     folder = forever / "Interface" / "AddOns" / bis.ADDON
     engine = bis.Engine(folder)
     tip = (folder / "Tooltip.lua").read_text(encoding="utf-8-sig")
-    if '"mail"' not in tip:
-        raise ValueError("請先核對 auction_score60.py check，缺少信箱比較修補")
     engine.call.LOAD(tip, "Tooltip.lua")
     lua, ns = engine.lua, engine.call.ns
     ns.charDB = lua.table_from(char, recursive=True)

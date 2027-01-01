@@ -31,7 +31,7 @@ Publisher 逐部分比較時間，保留較新的資料。同一角色的裝備�
 
 優先使用已有的 `WOW_FOREVER_OWNER_PUSH_TOKEN`。這台 Windows 另有專用的 `WINDOWS_SYNC_TOKEN`，本機只在使用者設定目錄以 DPAPI 形式保留 `owner-win.xml`。僅可上傳私人摘要和查買點狀態、預覽。完整讀取、刪除存檔、管理整點報告仍需站主權杖。不可將憑證寫入 repo、網址或對話。
 
-`push --fast` 更新掃描、現有庫存摘要和滿級候選，不呼叫角色 API 或逐件抓提示框。完整 `push` 另更新舊版評分及角色 API。60 級評分需要已套信箱修補的插件及 uv 或 Python 的 lupa。先執行 `auction_score60.py check`，再用 `owner_sync.py push --fast --dry-run` 檢查版本和候選數。存檔更新落後時，先查銀行、信箱上次開啟、插件掃描與 /reload 時間。裝備與 AH 的時間各自獨立。
+`push --fast` 更新掃描、現有庫存摘要和滿級候選，不呼叫角色 API 或逐件抓提示框。完整 `push` 另更新舊版評分及角色 API。60 級評分需要本機 Forever Leveling BiS 及 uv 或 Python 的 lupa。用 `owner_sync.py push --fast --dry-run` 檢查版本和候選數。存檔更新落後時，先查銀行、信箱上次開啟、插件掃描與 /reload 時間。裝備與 AH 的時間各自獨立。
 
 ### Windows 用 Wrangler 備援
 
@@ -80,7 +80,7 @@ python .agents/skills/wow-forever/scripts/buy_advice.py prices 18511 18405 27925
 - 先報 `at`（每項行情）、`inventoryAt`（庫存）、`historyAt`（官方統計），轉台灣時間。官方有貨小時才算七天統計。歷史低價是 `historyFrom` 起記錄過的最低一口掛價，附 `recordDate`。本機掃描可以比歷史新。詞綴分開累積，無紀錄不借底名最低價。
 - `craft.subtotal` 是可計算的備料費，`afterStock` 扣主角現有材料，`total`、`payable` 才含已知工錢。核對 `missing`、`stationUnknown`、`estimated` 和 `materials` 後才下結論。未知配方不等於無法製造。
 - 依本機 Forever Leveling BiS 的 Tooltip 判斷身上、背包、銀行、信箱的最佳持有裝，排除唯一重複。分數與每金提升之外，列出 `cheaper` 及 `better` 的價差。防護查 `actual` 實穿和 `bestOwned` 最佳持有的防禦估計，包含套裝和可辨識附魔。面板實測優先，兩個基準分開，勿將上次截圖當現況。資料不齊時標示。
-- 取不到私人 MCP 時用本機完整存檔和 [AH 推薦](auction-market.md#ah-推薦)交叉查價。若索引落後或插件更新，重驗 60 級修補並重新同步。禁止把角色名、金幣或私人庫存貼到公開網站。
+- 取不到私人 MCP 時用本機完整存檔和 [AH 推薦](auction-market.md#ah-推薦)交叉查價。若索引落後或插件更新，重新同步。禁止把角色名、金幣或私人庫存貼到公開網站。
 
 ## MCP 回傳
 
