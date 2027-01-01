@@ -51,6 +51,15 @@ HASHES = {
     },
 }
 
+# v1.24.1 changes the two core files. All four auction files match v1.24.0 on both sides.
+HASHES["v1.24.1"] = {
+    **HASHES["v1.24.0"],
+    CORE + "/Equipped.lua": ("15dda24f2a944347b0a56791a25600d9abc7885decba80d260488739cecd6886",
+                             "6bd40f4deb91c74421ae3dda37fe7796224da02dcfa42ac6bb1af1b9e4644fc9"),
+    CORE + "/Tooltip.lua": ("97b84bbbe0334bd75fb6e647cac2a5c55cbc958e612ed965b16f64e1376d62eb",
+                            "f768413d5127770f147b72a158a4a3f098fca8770086bc7f853354756b04c7c9"),
+}
+
 
 def locate(root):
     client = root if root.name.lower() == "_forever_" else root / "_forever_"
@@ -160,6 +169,9 @@ def run(action, root):
     install(addons, files, prepare(files, version, reverse=current))
     if action == "restore":
         print("已還原原版。請重新載入介面。")
+    elif version == "v1.24.1":
+        print("已套用並驗證。更新後請完整重啟遊戲以載入背景排名模組。若更新後已重啟，只需 /reload。"
+              "到推薦購買 → 裝備 → 左上角角色選單，勾選「以 60 級評分」。")
     elif version == "v1.24.0":
         print("已套用並驗證。更新後請完整重啟遊戲以載入消耗品模組，再到推薦購買 → 裝備 → 角色，勾選「以 60 級評分」。")
     else:

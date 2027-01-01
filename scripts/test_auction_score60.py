@@ -17,7 +17,7 @@ import auction_score60 as score  # noqa: E402
 
 class Score60Test(unittest.TestCase):
     judge = score.MODULE + "/Judge.lua"
-    version = "v1.24.0"
+    version = "v1.24.1"
 
     def test_distributed_patch_targets(self):
         for version, hashes in score.HASHES.items():
@@ -76,7 +76,11 @@ class Score60Test(unittest.TestCase):
         self.assertFalse(self.backups.exists())
         score.run("apply", self.client)
         self.assertEqual(self.contents(), self.new)
-        score.run("apply", self.root)
+        self.assertIn("背景排名模組", sys.stdout.getvalue())
+        self.assertIn("推薦購買 → 裝備", sys.stdout.getvalue())
+        with patch.object(score, "install") as install:
+            score.run("apply", self.root)
+            install.assert_not_called()
         backup, = self.backups.iterdir()
         self.assertEqual(self.read(backup), self.old)
         score.run("restore", self.root)
@@ -107,16 +111,27 @@ class Score60Test(unittest.TestCase):
         self.assertFalse(self.backups.exists())
 
     def test_legacy_restore_and_version_specific_hashes(self):
-        self.fixture("v1.23.1")
-        score.run("apply", self.root)
-        self.assertEqual(self.contents(), self.new)
-        self.set_version(self.version)
-        with self.assertRaises(ValueError):
-            score.run("restore", self.root)
-        self.assertEqual(self.contents(), self.new)
-        self.set_version("v1.23.1")
-        score.run("restore", self.root)
-        self.assertEqual(self.contents(), self.old)
+        for version in ("v1.23.1", "v1.24.0"):
+            with self.subTest(version=version):
+                self.fixture(version)
+                score.run("apply", self.root)
+                self.assertEqual(self.contents(), self.new)
+                self.set_version(self.version)
+                with self.assertRaises(ValueError):
+                    score.run("restore", self.root)
+                self.assertEqual(self.contents(), self.new)
+                self.set_version(version)
+                score.run("restore", self.root)
+                self.assertEqual(self.contents(), self.old)
+
+    def test_1241_only_core_fingerprints_changed(self):
+        old, new = score.HASHES["v1.24.0"], score.HASHES["v1.24.1"]
+        self.assertEqual(old.keys(), new.keys())
+        for name in old:
+            if name.startswith(score.MODULE + "/"):
+                self.assertEqual(old[name], new[name])
+            else:
+                self.assertTrue(set(old[name]).isdisjoint(new[name]))
 
     def test_unknown_matching_versions_rejected(self):
         self.fixture()
