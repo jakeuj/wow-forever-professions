@@ -204,3 +204,62 @@
   plan.querySelector('.plan-help').hidden = false;
   calculate();
 })();
+
+// 留白代表不換，填 0 代表換下沒有防禦的裝備。試算不寫入 T1 進度。
+(() => {
+  'use strict';
+  const form = document.querySelector('#gormak-plan');
+  if (!form) return;
+  const { base, bonus } = form.elements;
+  const result = form.querySelector('output');
+  const list = form.querySelector('.materials');
+  const pieces = [...form.querySelectorAll('tbody tr:has(input)')].map(row => ({
+    old: row.querySelector('input'),
+    defense: Number(row.cells[1].textContent),
+    points: Number(row.querySelector('th b').textContent),
+    materials: [...row.querySelectorAll('.mats > span')].map(item =>
+      [item.querySelector('[data-ah]').dataset.ah, Number(item.querySelector('.qty').textContent)]),
+  }));
+
+  function calculate() {
+    const selected = pieces.filter(piece => piece.old.value !== '');
+    const valid = form.checkValidity();
+    result.hidden = !selected.length && valid;
+    list.hidden = !valid || result.hidden;
+    result.replaceChildren();
+    if (result.hidden) return;
+    if (!valid) {
+      result.textContent = '請填入有效的防禦點數，減少的附魔與套裝效果請填負數。';
+      return;
+    }
+    const materials = new Map();
+    let gain = bonus.valueAsNumber;
+    let points = 0;
+    for (const piece of selected) {
+      gain += piece.defense - piece.old.valueAsNumber;
+      points += piece.points;
+      for (const [name, amount] of piece.materials) {
+        materials.set(name, (materials.get(name) ?? 0) + amount);
+      }
+    }
+    const total = base.valueAsNumber + gain;
+    const delta = document.createElement('strong');
+    delta.textContent = '防禦 ' + (gain > 0 ? '+' : '') + gain;
+    const status = document.createElement('span');
+    status.className = 'gap';
+    status.textContent = !base.value ? '填面板防禦可算缺口'
+      : '換後 ' + total + ' / 440 · ' + (total < 440 ? '還差 ' + (440 - total) + ' 點' : '已達標');
+    result.classList.toggle('short', total < 440);
+    list.textContent = '合計用料　' + [...materials].map(([name, amount]) => name + ' ×' + amount).join('、');
+    result.append(delta, ' ', status, ' ', '全換 ' + selected.length + ' 張圖需 ' + points + ' 點');
+  }
+
+  form.querySelector('.defense-controls button').addEventListener('click', () => {
+    form.reset();
+    calculate();
+  });
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('input', calculate);
+  for (const field of form.querySelectorAll('.defense-controls, .note, table [hidden]')) field.hidden = false;
+  calculate();
+})();

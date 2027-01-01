@@ -182,7 +182,7 @@ a.uncommon { color: #91d68b; }
 }
 .defense-controls label:first-child { margin-right: .6rem; }
 .defense-controls button:first-of-type { margin-left: auto; }
-#defense-plan :is(button, select, input[type=number]) {
+.defense-controls :is(button, select), :is(#defense-plan, #gormak-plan) input[type=number] {
   font: inherit;
   color: var(--text);
   background: var(--panel);
@@ -191,10 +191,10 @@ a.uncommon { color: #91d68b; }
   border: 1px solid #555d50;
   border-radius: 5px;
 }
-#defense-plan input[type=number] { width: 5.1rem; }
-#defense-plan input:invalid { border-color: #e68e79; }
-#defense-plan button { color: var(--gold-bright); }
-#defense-plan button:hover { border-color: var(--gold); }
+:is(#defense-plan, #gormak-plan) input[type=number] { width: 5.1rem; }
+:is(#defense-plan, #gormak-plan) input:invalid { border-color: #e68e79; }
+.defense-controls button { color: var(--gold-bright); }
+.defense-controls button:hover { border-color: var(--gold); }
 #defense-plan .plan-help { font-size: .875rem; color: var(--muted); }
 .defense-table { margin-bottom: 0; }
 .goal-table td:nth-child(2) { white-space: nowrap; font-weight: 700; color: var(--gold-bright); }
@@ -234,6 +234,40 @@ a.uncommon { color: #91d68b; }
 .defense-result.short .gap { color: #ffb99a; }
 .defense-result small { flex-basis: 100%; color: var(--muted); }
 #defense-plan input { scroll-margin-bottom: 5rem; }
+.gormak-table thead th { white-space: nowrap; }
+.gormak-table th:first-child { width: 11rem; }
+.gormak-table td:nth-child(2) { color: var(--gold-bright); font-weight: 700; }
+.gormak-table thead th:not(:first-child), .gormak-table td[data-label] { text-align: center; }
+.gormak-table thead th:nth-child(5) { text-align: left; }
+.gormak-table tr:focus-within { background: #c3994417; }
+#gormak-plan input { scroll-margin-bottom: 6rem; }
+#gormak-plan .materials { font-size: .9rem; }
+#gormak-plan .note { color: var(--muted); }
+@media (max-width: 850px) {
+  .gormak-table, .gormak-table tbody { display: block; }
+  .gormak-table thead { display: none; }
+  .gormak-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 5.5rem;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .gormak-table tr > :is(th, td) { border: 0; padding: .4rem; }
+  .gormak-table tr > th:first-child, .gormak-table td:has(.mats) { grid-column: 1 / -1; width: auto; }
+  .gormak-table th small { display: inline-block; margin-left: .7rem; }
+  .gormak-table td:has(.mats) { order: 1; }
+  .gormak-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 400;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  #gormak-plan .defense-controls { display: grid; grid-template-columns: 1fr auto; }
+  #gormak-plan .defense-controls label { justify-content: space-between; margin: 0; }
+  #gormak-plan .defense-controls button { grid-column: 2; grid-row: 1 / 3; }
+  #gormak-plan input[type=number] { font-size: 1rem; max-width: 100%; }
+}
 .references { border-top: 1px solid var(--line); padding-top: 1rem; }
 .references p { margin: .3rem 0; }
 @media (max-width: 1060px) {

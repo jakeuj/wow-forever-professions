@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。對照 Forever Leveling BiS v1.24.1 防護與神聖的團本 T1、團本前整套，說明坦補聖契、換盾與神聖手套加速。整理可代工的裝備、材料和魂鑄任務四階段。比較幽坑城真幣兌換品，試算防騎 440 防禦與血量，規劃亡骨套裝、逐部位附魔、傳承 8 點配法和副本順序。">
+  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。對照 Forever Leveling BiS v1.24.1 防護與神聖的團本 T1、團本前整套，說明坦補聖契、換盾與神聖手套加速。整理苟馬克鍛造圖樣、護衛與充盈瑟銀換裝試算、可代工的裝備和魂鑄任務四階段。比較幽坑城真幣兌換品，試算防騎 440 防禦與血量，規劃亡骨套裝、逐部位附魔、傳承 8 點配法和副本順序。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=13">
-  <script defer src="./bis.js?v=6"></script>
+  <link rel="stylesheet" href="./bis.css?v=14">
+  <script defer src="./bis.js?v=7"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
 </head>
@@ -47,6 +47,7 @@
           <a href="#pre-raid">免打 T1 的 6 件</a>
           <a href="#budget">拍賣場過渡裝</a>
           <a href="#coin-shop">真幣換什麼</a>
+          <a href="#gormak">苟馬克鍛造圖樣</a>
           <a href="#paladin-librams">聖契選擇與代工</a>
           <a href="#defense">防騎 440 試算</a>
           <a href="#mana">防騎缺魔</a>
@@ -547,7 +548,7 @@
 
       <section class="guide" id="preraid-craft" aria-labelledby="preraid-craft-title">
         <h2 id="preraid-craft-title">團本前哪些裝備能代工？</h2>
-        <p><strong>只有製造裝可以，魂鑄不行。</strong>這裡的成品都是裝備後綁定，沒穿過就能交易，可以買成品或自備材料找人做。防護的聖劍、神聖的野性之皮也能代工，看<a href="#craft">製作與代工</a>。其他部位的來源在<a href="#preraid-sets">團本前整套</a>。</p>
+        <p><strong>下表成品都是裝備後綁定。</strong>沒穿過就能交易，可以買成品或自備材料找人做。魂鑄要解任務，<a href="#gormak">苟馬克的護衛與充盈瑟銀鎧甲</a>要自己鍛造。防護的聖劍、神聖的野性之皮也能代工，看<a href="#craft">製作與代工</a>。其他部位的來源在<a href="#preraid-sets">團本前整套</a>。</p>
         <table class="craft-table budget-table coin-table ench-table" aria-labelledby="preraid-craft-title" data-ah-list="聖騎BiS-團本前代工">
           <thead>
             <tr><th scope="col">裝備</th><th scope="col">分數</th><th scope="col">材料與建議</th></tr>
@@ -667,7 +668,7 @@
           <dt>斯坦索姆</dt>
           <dd>血色區打大十字軍戰士達索漢拿<a href="https://www.wowhead.com/forever/tw/item=18717">大十字軍之錘</a>，雙手武器有 135 治療。亡靈區遇到稀有首領石脊可收<a href="https://www.wowhead.com/forever/tw/item=13954">翠綠足墊</a>。</dd>
           <dt>專業製作</dt>
-          <dd>鍛造角色可自製拾取綁定的<a href="https://www.wowhead.com/forever/tw/item=250597">充盈瑟銀頭盔</a>和<a href="https://www.wowhead.com/forever/tw/item=250583">護衛腕甲</a>，各有 8 防禦。神聖可找鐵匠代工<a href="https://www.wowhead.com/forever/tw/item=250600">殉難者腿鎧</a>拿 73 治療。</dd>
+          <dd>鍛造角色可自製拾取綁定的<a href="https://www.wowhead.com/forever/tw/item=250597">充盈瑟銀頭盔</a>和<a href="https://www.wowhead.com/forever/tw/item=250583">護衛腕甲</a>，各有 8 防禦。<a href="#gormak">比較六張圖樣和換裝差額</a>。神聖可找鐵匠代工<a href="https://www.wowhead.com/forever/tw/item=250600">殉難者腿鎧</a>拿 73 治療。</dd>
         </dl>
         <h3 id="budget">拍賣場買得到的過渡裝</h3>
         <p>這些裝備 58 級前後就能穿，裝備後綁定。分數採 Forever Leveling BiS v1.24.1 預設權重，只計單件，不含套裝與附魔。58 級和 60 級的權重不同，請只在同一欄裡和自己那件比。</p>
@@ -916,14 +917,92 @@
         <h3>真幣怎麼拿、去哪換</h3>
         <p>52 級以上地城的首領每天各掉 1 枚，終局地城的尾王掉 3 枚，小型首領不掉。到荊棘谷藏寶海灣找<a href="https://www.wowhead.com/forever/tw/npc=227853">皮克斯‧希吉克斯</a>（28.4，75.8）兌換。</p>
         <h3 id="warder-belt">鐵匠可先看護衛護腰</h3>
-        <p><a href="https://www.wowhead.com/forever/tw/item=250573">護衛護腰</a>有 10 防禦、15 法傷，防護 119.7 分，不花真幣。成品拾取後綁定，要自己有鍛造 250 才能做。<a href="https://foreverdb.net/item/251425">設計圖</a>賣 90 商人貢獻點，部落找貧瘠之地的苟馬克，聯盟找赤脊山的史東崔·暗錘。<a href="https://www.wowhead.com/forever/tw/item=251425">提示框</a>另要求聲望「尊敬」，但沒寫是哪個陣營。推測是賣補給品的杜洛塔物資流通（聯盟為艾澤拉斯貿易協會），換之前先看商人視窗。</p>
+        <p><a href="https://www.wowhead.com/forever/tw/item=250573">護衛護腰</a>有 10 防禦、15 法傷，防護 119.7 分，不花真幣。鍛造 250 可自製。部落在杜洛塔物資流通尊敬後找<a href="#gormak">苟馬克換圖</a>，聯盟在艾澤拉斯貿易協會尊敬後找赤脊山的<a href="https://foreverdb.net/item/251425">史東崔·暗錘</a>，都是 90 商人貢獻點。</p>
         <p class="note"><time datetime="2026-12-31">2026/12/31</time> 核對。價格與掉落依 <a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">Wowhead 永恆真幣攻略</a>，物品數值依各件提示框，尚未進遊戲逐件比對商人視窗。</p>
+      </section>
+
+      <section class="guide" id="gormak" aria-labelledby="gormak-title">
+        <h2 id="gormak-title">苟馬克的鍛造圖樣，防騎先換哪張？</h2>
+        <p>部落到<strong>貧瘠之地十字路口西側（49.8，29.6）</strong>找苟馬克。交工匠令狀把<strong>杜洛塔物資流通</strong>升到<strong>尊敬</strong>，交<a href="../../../waylaid/">裝滿的木箱</a>賺商人貢獻點。打開角色的貨幣頁看餘額，再查鍛造清單、背包和銀行。這六張設計圖和六件成品都<strong>拾取後綁定</strong>，要穿的人得自己換圖、自己打，不限鍛造專精。</p>
+        <div class="tier-limit">
+          <p><strong>先換圖</strong>先比哪個部位能補最多防禦。腰帶沒有防禦時，可先花 90 點換護衛護腰的圖樣。若已穿 6 防禦的勇氣腰帶，換成 10 防禦的護腰只多 4 點。這時若護腕沒有防禦，先做護衛腕甲能多 8 點。</p>
+          <p><strong>再決定要不要做</strong>先試手邊最好的裝備。護衛三件不用軍團鋼，能補足缺口就先做。缺仇恨可看有 23 法傷的充盈瑟銀頭盔。胸腿已有亡骨時先算拆套損失。六件都沒加智力或閃躲，別忘了比較耐力、迴避和<a href="#mana">法力續航</a>。快拿到<a href="#tier-crafting">團本替代品</a>就先留材料。</p>
+        </div>
+        <p>護衛三圖共 270 點，充盈瑟銀三圖共 360 點，六張全換才需 630 點。已學或手上有圖就省下那筆點數。別把鍛造 150 的<a href="https://theforeverera.com/zh-tw/items/250558/">護衛腰帶</a>（鎖甲）當成鍛造 250 的護衛護腰（鎧甲）。<a href="https://foreverdb.net/item/271622">鍛造證照</a>要 1,000 點，只解鎖「鐵匠」頭銜。<a href="../../../professions/weaponsmithing/#weapon-favor">軍團鋼長勾刀</a>是雙手長柄武器，不能配盾。</p>
+        <h3 id="gormak-plan-title">換上去能補多少防禦？</h3>
+        <p>表內是裝備本身的數值。從<a href="#defense">面板防禦</a>扣掉原裝，加上新裝，再計入附魔和套裝的變化。例如附魔相同時，充盈瑟銀胸甲換下 17 防禦的<a href="https://theforeverera.com/zh-tw/items/14624/">亡骨胸甲</a>，多 9 耐力與 14 法傷，少 11 智力和 8 防禦。若亡骨從兩件剩一件，還要扣 3 點，原本 440 就會降到 429。</p>
+        <form id="gormak-plan" autocomplete="off" aria-labelledby="gormak-plan-title">
+          <div class="defense-controls" hidden>
+            <label>面板防禦 <input type="number" name="base" min="0" max="999" inputmode="numeric" placeholder="目前值"></label>
+            <label>附魔與套裝增減 <input type="number" name="bonus" min="-99" max="99" value="0" required></label>
+            <button type="button">清除試算</button>
+          </div>
+          <p class="note" hidden>要換的部位填「原裝防禦」，沒有防禦填 0，不換就留白。附魔與套裝另填總差額，例如失去亡骨兩件效果填 -3。點材料名可複製。合計用量未扣庫存，營地用品另計。</p>
+          <table class="craft-table budget-table coin-table gormak-table" aria-label="苟馬克六件防騎鎧甲的屬性、材料與換裝試算">
+            <thead><tr><th scope="col">裝備與圖樣</th><th scope="col">防禦</th><th scope="col">耐力</th><th scope="col">法傷</th><th scope="col">每件材料</th><th scope="col" hidden>原裝防禦</th></tr></thead>
+            <tbody class="coin-good" data-ah-list="苟馬克-護衛鎧甲">
+              <tr><th scope="rowgroup" colspan="6">護衛 · 鐵匠之錘與一般鐵砧</th></tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250573/">護衛護腰</a><small>鍛造 250 · <a href="https://foreverdb.net/item/251425">圖樣 <b>90</b> 點</a></small></th>
+                <td data-label="防禦">10</td><td data-label="耐力">14</td><td data-label="法傷">15</td>
+                <td><div class="mats"><span><span data-ah="瑟銀錠">瑟銀錠</span>&nbsp;×<span class="qty">16</span></span> <span><span data-ah="堅固的砂輪">堅固的砂輪</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="砂紙">砂紙</span>&nbsp;×<span class="qty">6</span></span> <span><span data-ah="硫酸">硫酸</span>&nbsp;×<span class="qty">6</span></span> <span><span data-ah="黑珍珠">黑珍珠</span>&nbsp;×<span class="qty">5</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上護衛護腰前的原裝防禦"></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250583/">護衛腕甲</a><small>鍛造 225 · <a href="https://foreverdb.net/item/251435">圖樣 <b>90</b> 點</a></small></th>
+                <td data-label="防禦">8</td><td data-label="耐力">11</td><td data-label="法傷">7</td>
+                <td><div class="mats"><span><span data-ah="瑟銀錠">瑟銀錠</span>&nbsp;×<span class="qty">10</span></span> <span><span data-ah="堅固的砂輪">堅固的砂輪</span>&nbsp;×<span class="qty">2</span></span> <span><span data-ah="砂紙">砂紙</span>&nbsp;×<span class="qty">6</span></span> <span><span data-ah="硫酸">硫酸</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="黑珍珠">黑珍珠</span>&nbsp;×<span class="qty">3</span></span> <span><span data-ah="大塊閃光碎片">大塊閃光碎片</span>&nbsp;×<span class="qty">1</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上護衛腕甲前的原裝防禦"></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250563/">護衛脛甲</a><small>鍛造 240 · <a href="https://foreverdb.net/item/251415">圖樣 <b>90</b> 點</a></small></th>
+                <td data-label="防禦">9</td><td data-label="耐力">13</td><td data-label="法傷">14</td>
+                <td><div class="mats"><span><span data-ah="瑟銀錠">瑟銀錠</span>&nbsp;×<span class="qty">12</span></span> <span><span data-ah="堅固的砂輪">堅固的砂輪</span>&nbsp;×<span class="qty">3</span></span> <span><span data-ah="砂紙">砂紙</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="硫酸">硫酸</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="黑珍珠">黑珍珠</span>&nbsp;×<span class="qty">3</span></span> <span><span data-ah="完好的皮革">完好的皮革</span>&nbsp;×<span class="qty">4</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上護衛脛甲前的原裝防禦"></td>
+              </tr>
+            </tbody>
+            <tbody class="coin-maybe" data-ah-list="苟馬克-充盈瑟銀">
+              <tr><th scope="rowgroup" colspan="6">充盈瑟銀 · 鐵匠之錘與主熔爐</th></tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250597/">充盈瑟銀頭盔</a><small>鍛造 300 · <a href="https://foreverdb.net/item/251449">圖樣 <b>120</b> 點</a></small></th>
+                <td data-label="防禦">8</td><td data-label="耐力">21</td><td data-label="法傷">23</td>
+                <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×<span class="qty">6</span></span> <span><span data-ah="沉重瑟銀錠">沉重瑟銀錠</span>&nbsp;×<span class="qty">10</span></span> <span><span data-ah="艾澤源質錠">艾澤源質錠</span>&nbsp;×<span class="qty">3</span></span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×<span class="qty">6</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上充盈瑟銀頭盔前的原裝防禦"></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250595/">充盈瑟銀胸甲</a><small>鍛造 300 · <a href="https://foreverdb.net/item/251447">圖樣 <b>120</b> 點</a></small></th>
+                <td data-label="防禦">9</td><td data-label="耐力">25</td><td data-label="法傷">14</td>
+                <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×<span class="qty">8</span></span> <span><span data-ah="沉重瑟銀錠">沉重瑟銀錠</span>&nbsp;×<span class="qty">16</span></span> <span><span data-ah="艾澤源質錠">艾澤源質錠</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×<span class="qty">4</span></span> <span><span data-ah="空氣精華">空氣精華</span>&nbsp;×<span class="qty">4</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上充盈瑟銀胸甲前的原裝防禦"></td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://theforeverera.com/zh-tw/items/250596/">充盈瑟銀護腿</a><small>鍛造 300 · <a href="https://foreverdb.net/item/251448">圖樣 <b>120</b> 點</a></small></th>
+                <td data-label="防禦">9</td><td data-label="耐力">26</td><td data-label="法傷">14</td>
+                <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×<span class="qty">10</span></span> <span><span data-ah="沉重瑟銀錠">沉重瑟銀錠</span>&nbsp;×<span class="qty">12</span></span> <span><span data-ah="艾澤源質錠">艾澤源質錠</span>&nbsp;×<span class="qty">3</span></span> <span><span data-ah="空氣精華">空氣精華</span>&nbsp;×<span class="qty">6</span></span></div></td>
+                <td data-label="原裝防禦" hidden><input type="number" min="0" max="99" inputmode="numeric" aria-label="換上充盈瑟銀護腿前的原裝防禦"></td>
+              </tr>
+            </tbody>
+          </table>
+          <output class="defense-result" aria-live="polite" aria-atomic="true" hidden></output>
+          <p class="materials" hidden></p>
+        </form>
+        <h3 id="gormak-materials">合做三件怎麼備料？</h3>
+        <p><strong>護衛三件</strong>用瑟銀錠 38、堅固的砂輪 9、砂紙 16、硫酸 14、黑珍珠 11、大塊閃光碎片 1、完好的皮革 4。<a href="../../../market/#fav=12359.7966.249432.249410.7971.11139.249427">查護衛材料行情</a>。也可備鋁土礦 32、亞麻布卷 16 請工程師做<a href="https://theforeverera.com/zh-tw/recipes/engineering/sandpaper/">砂紙</a>，黃鐵 28、空瓶 14 請鍊金師做<a href="https://theforeverera.com/zh-tw/recipes/alchemy/sulfuric-acid/">硫酸</a>。</p>
+        <p><strong>充盈瑟銀三件</strong>用軍團鋼錠 24、沉重瑟銀錠 38、艾澤源質錠 10、火焰精華 10、空氣精華 10。備齊後在營火旁放一座<a href="https://theforeverera.com/zh-tw/items/279955/">主熔爐</a>，一次做完三件。現場有可用的爐火就共用，缺營火才帶基礎營火組。<a href="../../../market/#fav=251290.251291.249726.7078.7082.279955.279981">查充盈瑟銀材料與營地用品行情</a>。</p>
+        <h3 id="gormak-bars">軍團鋼錠要直接買，還是請人轉化？</h3>
+        <ol class="craft-order">
+          <li><strong>趕著穿，先看買不買得齊。</strong>合併要做的部位，扣掉自己和分身能調度的存貨，再到<a href="../../../market/bulk/?item=251290">軍團鋼錠批量採購</a>填缺量，比較買足的總價。最低單價可能只買得到一根。</li>
+          <li><strong>能等就比轉化。</strong>鍊金師用 1 根沉重瑟銀錠和 1 顆惡魔水晶<a href="https://foreverdb.net/spell/1317279">轉出 1 根軍團鋼錠</a>，每次冷卻約 47 小時。三件都從零備料，若只買到 20 根，另轉 4 次，要準備沉重瑟銀錠 42 根和惡魔水晶 4 顆。全轉則是 62 根和 24 顆，其他材料照舊。能直接買齊時，用直購總價減去備料與額外架設費，再除以轉化次數。每次工錢低於這個數字才省錢。</li>
+          <li><strong>會熔錠，再比<a href="../../../market/#fav=251290.251291.248815.248819.249726.249426.3857.279952">礦石、錠和水晶行情</a>。</strong>在<a href="https://theforeverera.com/zh-tw/recipes/mining/smelt-heavy-thorium/">熔岩鑄造場</a>用 1 個沉重瑟銀礦石熔 1 根沉重瑟銀錠。一般熔爐用 2 個方鈾礦和 1 個煤塊熔 1 根<a href="https://theforeverera.com/zh-tw/recipes/mining/smelt-azerothium/">艾澤源質錠</a>。先扣現有錠，只為缺的錠買礦。熔岩鑄造場要另算架設費，和主熔爐共用 1 小時營地冷卻，可找人分別放置。</li>
+        </ol>
+        <p class="note"><time datetime="2027-01-01">2027/1/1</time> 核對台服永恆 Battle.net 物品與配方。裝備連結可查工作台，圖樣連結可查售價。另見<a href="https://wowfah.com/npc/gormak-248197">苟馬克位置與商品</a>、<a href="https://www.method.gg/wow-forever/azerorth-commerce-authority-and-durotar-supply-and-logistics-reputation-guide">聲望與鍛造門檻</a>。</p>
       </section>
 
       <section class="guide" id="defense" aria-labelledby="defense-title">
         <h2 id="defense-title">防騎怎麼湊到 440 防禦？</h2>
         <p><strong>440 是免致命一擊，不是免碾壓，也不是入團門檻。</strong>客戶端的防禦提示寫明，440 防禦時副本首領無法對你造成致命一擊。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
         <p><strong>換盾先算差額。</strong>失落季節壁壘有 8 防禦，從結晶壁壘或長青盾牌換過來多 8，從龍人之盾換過來少 2。換成堅定、律法或熱情聖契都不改面板防禦。堅定只在神聖之盾生效時提高格擋值。<a href="#builds">看 T1 整套試算</a>。</p>
+        <p>自己有鍛造，先用<a href="#gormak-plan-title">苟馬克六件換裝試算</a>扣掉原裝與拆套損失，再把換後的防禦填入下方試算。已計入的裝備與附魔別重複勾選。</p>
         <h3>打哪裡要多少防禦？</h3>
         <table class="craft-table goal-table" aria-label="各場合的防禦目標">
           <thead><tr><th scope="col">場合</th><th scope="col">防禦</th><th scope="col">做法</th></tr></thead>
@@ -1381,6 +1460,7 @@
           <p><strong>預設同時穿 1 件</strong> 看物品提示的「工匠級別」。可以製作多件輪替，跨套裝共用上限，團本兌換版不占名額。</p>
           <p><strong>解鎖後可穿 2 件</strong> 60 級且<a href="https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards">海加爾守護者</a>聲望達崇敬，到海加爾山永恆山峰旅店（70.6，51.2）找 <a href="https://www.wowhead.com/forever/npc=255151">Rhylin Stonethorn</a> 購買並使用<a href="https://www.wowhead.com/forever/tw/item=274379">覺醒種莢</a>。</p>
         </div>
+        <p>還沒拿到團本部件的防騎，可先比<a href="#gormak">苟馬克的鍛造過渡裝</a>，再決定哪些部位值得花延展自然精華。</p>
         <h3>坦補雙修，先做哪件？</h3>
         <ol class="craft-order">
           <li><strong>58～60 級先刷五人本。</strong>若主手需要升級，59 級可先做坦補共用的聖劍。<a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>都不占工匠級別名額。</li>
