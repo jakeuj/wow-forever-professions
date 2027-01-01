@@ -58,7 +58,7 @@ Timesaver 整理了神聖聖騎約 8 分鐘單刷瑞文戴爾男爵、同一人 
 
 ## 小怪群
 
-先拉 3–4 隻近戰怪，背靠牆、面向怪。怪到齊再開神聖之盾，避免 4 次格擋太早用完。奉獻提示框寫前 4 個進入的敵人才受到額外傷害。避開法系怪，缺魔時審判智慧聖印。 [天賦與循環](https://foreverstacks.com/rotations/paladin/protection/aoe-farming/)
+先拉 3–4 隻近戰怪，背靠牆、面向怪。怪到齊再開神聖之盾，避免 4 次格擋太早用完。奉獻提示框寫前 4 個進入的敵人才受到額外傷害。避開法系怪，缺魔時審判智慧聖印，奉獻次數見[防騎缺魔](class-gear-stats.md#防騎缺魔)。 [天賦與循環](https://foreverstacks.com/rotations/paladin/protection/aoe-farming/)
 
 ## 熱修
 

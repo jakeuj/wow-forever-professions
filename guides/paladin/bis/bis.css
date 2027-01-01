@@ -198,6 +198,8 @@ a.uncommon { color: #91d68b; }
 #defense-plan .plan-help { font-size: .875rem; color: var(--muted); }
 .defense-table { margin-bottom: 0; }
 .goal-table td:nth-child(2) { white-space: nowrap; font-weight: 700; color: var(--gold-bright); }
+.mana-table tr > :not(:first-child) { text-align: right; white-space: nowrap; }
+#mana dd { overflow-wrap: anywhere; }
 .defense-facts { padding-inline-start: 1.4rem; }
 .defense-basis, .set-detail { margin-block: 1rem; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 5px; }
 .defense-basis summary, .set-detail summary { cursor: pointer; color: var(--gold-bright); }

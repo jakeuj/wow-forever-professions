@@ -40,14 +40,16 @@
 2026-12-26 以台服截圖、[YEMS Forever 1.4.20](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer/files/10472194) 本機原始碼和 Lua 5.1 離線模擬核對。模擬只確認每次按鍵產生的巨集指令，防騎整套尚未在遊戲內實測。先看玩家指定的技能和用途，要求五招同鍵時保留憤怒之錘，另說明主坦拆鍵的取捨。
 
 1. 脫戰輸入 `/yems`，在 `Edit macro` 選已綁鍵的巨集。右上角已有「防護」就點選它。要保留原組，可右鍵點空的 `+ 2` 或 `+ 3`，選 `Copy active set here`，再左鍵選取新組。這三組要手動切換。若要隨天賦切換，用 `Keys → Profiles` 分配按鍵配置。不同配置若指向同一個巨集，編輯內容會一起變動。
-2. `Always` 只放**審判**，每次按鍵先嘗試它。其餘招式排在同一列 `Order`。勾 `Auto attack`、`Back to the start after combat`。關閉 `Target enemy if none` 避免拉到下一群，並關閉 `On me`、`Order 2`、`Write it myself`、`Weapons`。
+2. `Always` 只放**審判**，每次按鍵先嘗試它。`Order` 預設只放**神聖之盾 → 神聖打擊**，奉獻另綁鍵手動放，原因見[防騎缺魔](class-gear-stats.md#防騎缺魔)。勾 `Auto attack`、`Back to the start after combat`。關閉 `Target enemy if none` 避免拉到下一群，並關閉 `On me`、`Order 2`、`Write it myself`、`Weapons`。
 3. 取消勾選 `Advance only once cast`。每按一次就往前一格，冷卻中、超出射程或未到斬殺線時可能空按。**下次按鍵**才會嘗試下一格。要按順序起手，等公共冷卻結束再按。[YEMS 作者說明](https://www.curseforge.com/wow/addons/yems-forever-your-easy-macro-sequencer)
 
 | 用途 | `Order` 由左到右 | 操作重點 |
 | --- | --- | --- |
-| 五招同鍵 | 神聖之盾 → 奉獻 → 神聖打擊 → 憤怒之錘 | 第五次按回到盾。目標血量高於 20% 時，錘那一步仍占一次按鍵。 |
-| 五人副本群坦 | 神聖之盾 → 奉獻 → 神聖打擊 | 在怪群站定處鋪奉獻，斬殺另綁。 |
-| 單體坦王 | 神聖之盾 → 神聖打擊 → 奉獻 | 缺魔可移出奉獻。點了盾牌之誓，盡量在盾生效時打神聖打擊。 |
+| **預設，群坦與坦王** | 神聖之盾 → 神聖打擊 | 盾先生效，神聖打擊才能經盾牌之誓額外觸發盾傷。奉獻聚怪後手動放 1 次，血厚再補第 2 次。斬殺另綁。 |
+| 舊設定：五招同鍵 | 神聖之盾 → 奉獻 → 神聖打擊 → 憤怒之錘 | 只在玩家指定少按鍵、戰鬥短或法力充足時用。奉獻冷卻一好就會放，容易缺魔。第五次按回到盾，目標血量高於 20% 時錘那一步仍占一次按鍵。 |
+| 舊設定：含奉獻的群坦 | 神聖之盾 → 奉獻 → 神聖打擊 | 只在短時間爆量搶群體仇恨時用，同樣容易缺魔。 |
+
+**不用插件的寫法。** `/castsequence reset=combat 神聖之盾, 神聖打擊, 神聖打擊` 可行，但會停在冷卻中或超出近戰的那一步。玩家反映手感卡，所以推薦 YEMS。
 
 **看截圖時先查神聖之盾右上角的 B。** 金色表示啟用增益檢查。固定輪替要點成灰色，滑鼠移上去會看到 `Check off`。各格左下角的 `P` 也保持灰色，亮金色會額外優先嘗試該招。關掉盾的 B 後，`Recast buff under 30 s` 對該格無效。這組沒有 D 標記，`Recast debuffs` 可維持原狀。
 

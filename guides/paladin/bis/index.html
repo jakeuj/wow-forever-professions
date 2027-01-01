@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=12">
+  <link rel="stylesheet" href="./bis.css?v=13">
   <script defer src="./bis.js?v=6"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
@@ -49,6 +49,7 @@
           <a href="#coin-shop">真幣換什麼</a>
           <a href="#paladin-librams">聖契選擇與代工</a>
           <a href="#defense">防騎 440 試算</a>
+          <a href="#mana">防騎缺魔</a>
           <a href="#enchants">附魔順序</a>
           <a href="#legacy">傳承點數</a>
           <a href="../../../market/gear/">裝備行情與代工試算</a>
@@ -1031,12 +1032,68 @@
         <p class="note">血量依 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">12 月 1 日官方熱修</a>，以每點耐力 15 點計（總耐力 20 點以上的部分），護甲是裝備面板值，沒有乘上堅韌天賦，都不含團隊增益。骯髒的金屬靴換成翡翠馬靴另加 6 耐力，但少 185 護甲、17 力量和 1% 閃躲。移形披風和踏雲腿甲沒有防禦技能，用踏雲換掉海蛇腿鎧反而少 7 點。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
       </section>
 
+      <section class="guide" id="mana" aria-labelledby="mana-title">
+        <h2 id="mana-title">防騎缺魔怎麼辦？</h2>
+        <p><strong>先改按法：奉獻不要好了就放。</strong>冷卻一好就按，奉獻約占輪替耗魔的七成。BiS 沒有配錯，只是它的 60 級防護評分幾乎不計續航。下面以 60 級、法力約 2700、裝備偏耐力的防騎估算。</p>
+        <h3>照這個順序改</h3>
+        <ol class="craft-order">
+          <li><strong>每群怪聚好只放 1 次<a href="https://www.wowhead.com/forever/tw/spell=20924">奉獻</a>。</strong>怪血厚再補第 2 次，快打完就別補。第 4 級便宜 23%，基礎傷害也少 28%，少放一次比降級有用。</li>
+          <li><strong>神聖之盾先開，再接神聖打擊。</strong>點了<a href="https://www.wowhead.com/forever/tw/spell=1328544">盾牌之誓</a>，神聖打擊會額外觸發神聖之盾和盾牌專精，每次回 4% 法力上限，約 108。</li>
+          <li><strong>沒人給智慧祝福就自己上。</strong>每 5 秒回 40 法力，代價是少了自己的王者祝福。</li>
+          <li><strong>還是缺魔才洗天賦。</strong>看下方的<a href="#mana-talents">省魔配點</a>。</li>
+          <li><strong>最後才靠藥水。</strong>極效法力藥水平均回 1800，冷卻 2 分鐘。</li>
+        </ol>
+        <p>裝備分數接近時，選有智力的那件。20 智力只多 300 法力，不到一次奉獻，不值得拿耐力或防禦去換。</p>
+        <h3 id="mana-pull">一群怪打 30 秒要多少法力？</h3>
+        <table class="craft-table mana-table" aria-label="三種天賦打一群怪 30 秒的估算耗魔">
+          <thead><tr><th scope="col">天賦</th><th scope="col">奉獻 4 次</th><th scope="col">2 次</th><th scope="col">1 次</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">標準 0/35/16</th><td>3250</td><td>2120</td><td>1560</td></tr>
+            <tr><th scope="row">祈福 0/32/19</th><td>2930</td><td>1910</td><td>1400</td></tr>
+            <tr><th scope="row">省魔 14/37/0</th><td>2350</td><td>1680</td><td>1340</td></tr>
+          </tbody>
+        </table>
+        <p>這是估算，還沒扣掉回魔。同樣是標準天賦，從 4 次減到 1 次就省約 1700，比洗天賦省得更多。</p>
+        <h3 id="mana-boss">打王時怎麼放奉獻？</h3>
+        <p><strong>單體戰最先省奉獻。</strong>開場放 2–3 次拉仇恨，之後法力高於六成才補，低於三成就停。請補騎或懲戒騎上智慧審判，命中首領時有機會回 59 法力。</p>
+        <table class="craft-table mana-table" aria-label="3 分鐘首領戰可放的奉獻次數估算">
+          <thead><tr><th scope="col">3 分鐘可放幾次</th><th scope="col">不喝藥水</th><th scope="col">喝 1 瓶</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">標準 0/35/16</th><td>約 7</td><td>約 10</td></tr>
+            <tr><th scope="row">省魔 14/37/0</th><td>約 11</td><td>約 16</td></tr>
+          </tbody>
+        </table>
+        <p>冷卻好就放約 22 次，兩種天賦都撐不住。表中假設自上智慧祝福，一般格擋每分鐘回 800 法力。<strong>這 800 是假設，不是實測。</strong>沒在挨打的副坦，或打法術系的怪，格擋回魔會少很多。完全沒有這筆回魔時，標準天賦不喝藥水只剩約 2 次，省魔天賦約 4 次。</p>
+        <h3 id="mana-talents">省魔配點怎麼點？</h3>
+        <dl>
+          <dt>省魔 14/37/0</dt><dd><a href="https://theforeverera.com/zh-tw/talents/paladin/#050052002-05302102513501531">050052002-05302102513501531</a><br>神聖點神聖之力 5、強化聖印 5、淨化能量 2、<a href="https://www.wowhead.com/forever/tw/spell=1237268">神聖導體</a> 2，奉獻便宜 40%。防護照標準，堅韌補到 5，保留清算。代價是少 5% 招架、6% 致命一擊和 15% 跑速，審判冷卻回到 10 秒，也沒有神聖仲裁者和聖化審判。</dd>
+          <dt>折衷 0/35/16</dt><dd><a href="https://theforeverera.com/zh-tw/talents/paladin/#-05302102313501531-05233000201">-05302102313501531-05233000201</a><br>只把標準的偏斜 5 換成<a href="https://www.wowhead.com/forever/tw/spell=20101">祈福</a> 5，所有瞬發技能便宜 10%，少 5% 招架。</dd>
+          <dt>標準 0/35/16</dt><dd><a href="https://theforeverera.com/zh-tw/talents/paladin/#-05302102313501531-50233000201">-05302102313501531-50233000201</a><br>團隊主坦先用這套，靠按法省魔。</dd>
+        </dl>
+        <p>三套都用天賦表核對過，共 51 點，也符合每一列的門檻。匯入字串還沒在遊戲內實測。</p>
+        <p>用無限副本手冊選天賦時，省魔的祈福版是「防護·升級」0/32/19。名稱相近的「防護·PvE#5」也是 0/32/19，但點的是偏斜，不省魔。</p>
+        <h3 id="mana-macro">YEMS 怎麼設？</h3>
+        <ul class="craft-order">
+          <li><code>Order</code> 只放<strong>神聖之盾 → 神聖打擊</strong>，<code>Always</code> 放審判。</li>
+          <li>不要勾 <code>Advance only once cast</code>，卡在冷卻時下一按會往前走。</li>
+          <li><strong>奉獻另外綁一個鍵</strong>，怪聚好再手動放。</li>
+        </ul>
+        <p>不裝插件可用 <code>/castsequence reset=combat 神聖之盾, 神聖打擊, 神聖打擊</code>，但下一招還在冷卻或打不到怪時會停住，手感較卡。其他按鍵見<a href="../../../paladin-tank/">防騎坦克巨集</a>。</p>
+        <details class="set-detail"><summary>估算方式與來源</summary>
+          <p>60 級台服提示框：奉獻 565 法力、神聖之盾 195、神聖打擊 20、憤怒聖印 40，審判為 6% 基礎法力。基礎法力以 1512 推算，審判約 91。30 秒內放盾 3 次、神聖打擊 5 次、審判 4 次（省魔天賦 3 次）、聖印 1 次，聖化審判退回六成聖印消耗。</p>
+          <p>首領戰每分鐘其他技能約耗 1950，回魔約 2360：盾牌之誓 1080、智慧祝福 480、一般格擋假設 800。智慧審判機率不明，沒有算進去。</p>
+          <p>評分核對 Forever Leveling BiS v1.24.1：60 級防護每點智力 0.06 分，法傷 1 分，55–59 級智力是 0.79 分。</p>
+          <p><a href="https://www.method.gg/wow-forever/class-guides/protection-paladin/rotation-and-playstyle">Method 輪替</a> · <a href="https://www.method.gg/wow-forever/class-guides/protection-paladin/talents">Method 天賦</a> · <a href="https://wowforever.be/classes/paladin/protection/">WoW Forever 防騎</a> · <a href="https://www.hardcorehelper.com/forever/guides/paladin-talent-builds">HardcoreHelper 天賦</a> · <a href="https://us.forums.blizzard.com/en/wow/t/prot-pally-threat-and-mana-issues/2407426">暴雪論壇缺魔討論</a></p>
+        </details>
+      </section>
+
       <section class="guide" id="enchants" aria-labelledby="enchants-title">
         <h2 id="enchants-title">附魔先附哪些？</h2>
         <p><strong>便宜又立刻有感的先附。蠻皮護甲片和揭露這類貴的，留給會穿很久的裝備。</strong>一件裝備只能留一種永久附魔，護甲片、盾刺、馬刺和秘藥都算，新的會蓋掉舊的。</p>
         <ul class="craft-order">
           <li><strong>快換的裝備只用便宜附魔。</strong>材料與工錢分開比。買之前看<a href="../../../market/">部落現價</a>或用<a href="../../../market/bulk/">批量採購試算</a>。</li>
           <li><strong>防禦還不夠，先看<a href="#defense">防騎 440 試算</a>。</strong>護腕選偏斜，蠻皮從手套貼起。只靠附魔通常補不滿，還要換裝。這裡的附魔都不加命中。</li>
+          <li><strong>防騎缺魔別急著附智力。</strong>胸甲智力 +10 只多 150 法力，先看<a href="#mana">缺魔怎麼辦</a>。</li>
           <li><strong>盾刺和馬刺先想清楚再蓋。</strong>坦王時盾牌的耐力分數比盾刺高。兩樣都要會鍛造才裝得上，蓋掉後不能自己補回。趕路用的馬刺靴子另外留一雙，別拿去附戰鬥附魔。</li>
           <li><strong>坦補共用的武器和盾只能選一邊。</strong><a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>兩系都能用，先附你最常打的專精。</li>
         </ul>
@@ -1435,7 +1492,7 @@
       <section class="guide" id="builds">
         <h2>這套裝備適合怎麼用？</h2>
         <h3>防護｜正義戰甲 4 件，確認 440 防禦</h3>
-        <p>防護傷害比重 55%，胸、手、腿、腳組成正義戰甲。結晶壁壘換失落季節壁壘少 1% 命中。裝備 4.3% 加精確 3%，近戰命中 7.3%，距離 8% 差 0.7 個百分點。熟練含 4 件效果共 6.5%。</p>
+        <p>防護傷害比重 55%，胸、手、腿、腳組成正義戰甲。結晶壁壘換失落季節壁壘少 1% 命中。裝備 4.3% 加精確 3%，近戰命中 7.3%，距離 8% 差 0.7 個百分點。熟練含 4 件效果共 6.5%。這套幾乎不計續航，<a href="#mana">缺魔先改按法</a>。</p>
         <p>團本 T1 的防禦為基礎 300 ＋ 裝備 100 ＋ 正義 2 件 7 ＋ 附魔 30（蠻皮 4 片共 16、腕 9、頸 5）＝ <strong>437</strong>。預知 1/5 到 441，5/5 到 457。團本前整套是 300 ＋ 裝備 71 ＋ 附魔 30 ＋ 預知 20 ＝ 421。這兩套和上方從 381 出發的過渡範例不同，面板已含天賦就別重複加。</p>
         <h3 id="healing">神聖｜散裝搭配正義足靴</h3>
         <p>神聖混穿布、皮、鎖、板，腳用正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手可先跟防護共用聖劍。博學墜飾留給連續施法時段。比斯巨獸之眼常駐法術致命 +1%，主動效果只加法術命中。若任務已選其他獎勵，保留龍鱗碎片或用復甦之風。</p>
