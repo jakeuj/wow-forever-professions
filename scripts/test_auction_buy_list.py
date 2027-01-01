@@ -1,6 +1,9 @@
 import argparse
+import io
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -107,6 +110,62 @@ class BuyListTest(unittest.TestCase):
         for bad in ("1=0", "1=-3", "0=1", "1=2.5"):
             with self.assertRaises(argparse.ArgumentTypeError):
                 buy.need(bad)
+
+    def test_recommendation_prices_keep_distinct_boot_ids_and_unlisted_crafts(self):
+        ids = [273911, 273915, 273919, 15066]
+        lib = {**self.lib, "items": {**self.lib["items"], **{str(i): f"物品 {i}" for i in ids[:3]}}}
+        rows = buy.report(ids, self.archive, {**self.book, 273911: [(500, 1)]}, {}, {}, lib,
+                          {273915: self.recipes[9]}, {"15066": {"name": "鐵羽胸甲"}})["items"]
+        self.assertEqual([(r["id"], r["name"]) for r in rows],
+                         list(zip(ids, ["正義護脛", "正義足靴", "正義脛甲", "鐵羽胸甲"])))
+        self.assertEqual(rows[0]["price"], 500)
+        self.assertIsNone(rows[1]["price"])
+        self.assertEqual(rows[1]["crafts"][0]["cost"], 225)
+        self.assertNotIn("vsBuyout", rows[1]["crafts"][0])
+
+    def test_basket_cli_reads_eighth_taiwan_date_and_quotes_only_requested_units(self):
+        with tempfile.TemporaryDirectory() as folder:
+            # Hour 33 is in the earliest Taiwan date of the 168-hour window ending at 200.
+            sample = {"hour": 33, "items": {"1": [20, 3, 25]}}
+            (Path(folder) / "1970-01-02.jsonl").write_text(json.dumps(sample), encoding="utf-8")
+            archive = dict(self.archive, region="tw", ruleset=1, house=113)
+            argv = ["auction_buy_list.py", "--ids", "9", "--need", "1=2", "--basket-history", folder]
+            with (patch.object(sys, "argv", argv), patch.object(sys, "stdout", new_callable=io.StringIO) as out,
+                  patch.object(buy.ac, "load_record", return_value=archive),
+                  patch.object(buy.ac.ap, "resolve_wow_root", return_value=None),
+                  patch.object(buy.ac, "current_levels", return_value=(self.book, {})),
+                  patch.object(buy.cp, "item_facts", return_value={}),
+                  patch.object(buy.auction_hours, "market_names", return_value={})):
+                buy.main()
+            order = json.loads(out.getvalue())["order"]
+            self.assertEqual(order["cost"], 100)
+            self.assertEqual(order["basketHistory"]["low7"], 40)
+            self.assertEqual(order["basketHistory"]["low7At"], "1970-01-02T17:00+08:00")
+
+    def test_basket_uses_common_hours_combined_needs_and_no_fee_or_finished_item(self):
+        cheap = {"1": [1, 10, 1], "2": [1, 10, 1]}
+        hourly = [(32, cheap),  # just outside the 168-hour window
+                  (33, {"1": [5, 3, 20], "2": [100, 2, 110]}),
+                  (34, {"1": [30, 4, 60], "2": [15, 2, 25]}),
+                  (35, {"1": [1, 2, 1], "2": [1, 10, 1]}),  # needs three
+                  (36, cheap),  # missing in auctions.json
+                  (38, {"1": [1, 5, 1]}), (201, cheap)]
+        result = buy.report([9], self.archive, self.book, {}, {}, self.lib, {}, {},
+                            needs=[(1, 2), (2, 2), (1, 1)], fee=100, hourly=hourly)
+        self.assertEqual(result["order"]["basketHistory"], {
+            "snapshots7": 4, "sufficient7": 2, "unseenIds": [],
+            "low7": 120, "low7At": "1970-01-02T18:00+08:00", "median7": 167.5})
+        self.assertEqual(result["order"]["total"], 350)
+
+    def test_basket_without_coverage_or_sufficient_supply_has_no_price(self):
+        missing = buy.basket_history({1: 2, 9: 1}, [1], [(1, {"1": [10, 2, 12]})])
+        self.assertEqual(missing["unseenIds"], [9])
+        self.assertEqual(missing["sufficient7"], 0)
+        for result in [missing, buy.basket_history({1: 2}, [1], []),
+                       buy.basket_history({1: 2}, [1], [(1, {"1": [1, 1, 1]})])]:
+            self.assertIsNone(result["low7"])
+            self.assertIsNone(result["low7At"])
+            self.assertIsNone(result["median7"])
 
 
 if __name__ == "__main__":

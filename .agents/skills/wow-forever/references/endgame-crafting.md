@@ -147,7 +147,7 @@
 - **穿戴上限。** 標有「工匠級別」的製造版 T1 跨套裝合計預設同時穿 1 件。可以製作或持有多件輪替。60 級、海加爾守護者聲望崇敬，到海加爾山永恆山峰旅店（70.6，51.2）找 [Rhylin Stonethorn](https://www.wowhead.com/forever/npc=255151) 購買並使用[覺醒種莢](https://www.wowhead.com/forever/tw/item=274379)後提高至 2 件。單看聲望無法確認已使用。團本兌換版及未標工匠級別的散裝不占名額。
 - **成品與代工。** [可製造肩、手、腿、腳](https://www.method.gg/wow-forever/all-wow-forever-tier-one-raid-sets-sources-and-quests)，頭、胸從團本取得。成品裝備後綁定，可交易或找已學配方的工匠代工。製造版與團本版可湊同套件數，物品 ID 和屬性不同。先核對已取得部件和目標套裝，再比較補哪件能觸發效果，計入[精華成本](#材料瓶頸)。
 - **鍛造圖紙。** 同旅店的 Aisarra Nightmeadow（71.0，51.2）販售圖紙。依[聲望攻略](https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards)和[正義手甲設計圖](https://www.wowhead.com/forever/tw/item=273985)，腿部另需 Friendly Advice，手、肩、腳另有對應部位專精要求。查自製時再核對角色已學圖紙與商人條件。
-- **聖騎士辨識。** 正義戰裝（懲戒，護腿、護手、肩甲、護脛）、正義護甲（神聖，腿鎧、手套、肩冑、足靴）、正義戰甲（防護，腿甲、手甲、肩鎧、脛甲）分開計數。參照[坦補補裝順序](class-gear-stats.md#坦補雙修的-t1-製造順序)。戰士「榮耀」分戰裝與戰甲兩套。
+- **聖騎士辨識。** 正義戰裝（懲戒，護腿、護手、肩甲、護脛）、正義護甲（神聖，腿鎧、手套、肩冑、足靴）、正義戰甲（防護，腿甲、手甲、肩鎧、脛甲）分開計數。參照[坦補補裝順序](class-gear-stats.md#坦補雙修的-t1-製造順序)和[正義鞋款的成品、配方與設計圖 ID](market-recipe-value.md#正義鞋款與鐵羽胸甲)。戰士「榮耀」分戰裝與戰甲兩套。
 
 ### 聖騎依專精挑選
 

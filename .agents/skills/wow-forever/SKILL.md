@@ -93,9 +93,10 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 任務 | 參考 |
 | --- | --- |
 | 「AH 報告」 | 跑 [AH 報告](references/auction-market.md#ah-報告)，查買賣行情及主角色目前所需專精的武器和裝備。 |
+| Forever Leveling BiS「推薦購買」截圖，問最低價或代工材料費 | 依[推薦購買截圖比價](references/auction-market.md#推薦購買截圖比價)按專精保留圖中每列，分列成品掛價、全買材料與扣庫存後的支出。聖騎士先核對[正義鞋款與鐵羽胸甲](references/market-recipe-value.md#正義鞋款與鐵羽胸甲)。 |
 | 「這些裝備哪些值得買」、BiS 截圖轉 AH 清單、歷史低價或近期多少可以入手 | 依[裝備清單與入手價](references/auction-market.md#裝備清單與入手價)只查指定品項。扣掉已持有和不可交易的部件，逐件比現價、近期掛價與[代工成本](references/market-recipe-value.md#直接買或收料代工)。 |
 | 「查製造成本」、BiS 製造裝整批比價、要哪種工作台、會內誰會做 | 依[整份製造裝清單](references/market-recipe-value.md#整份製造裝清單)用同一輪快照算材料、工作台與工錢上限，再用配方 ID 查公會工匠。 |
-| 「這些材料現在適合買嗎」、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件歷史低價、限價內件數與買齊總價。 |
+| 「這些材料現在適合買嗎」、整批材料七天低價、代工備料、含工錢的預算或分批匯入 Auctionator | 依[代工材料與分批採買](references/auction-market.md#代工材料與分批採買)沿用清單和已談好的報價，分開看單件低價、整批同輪低價估算、限價內件數與買齊總價。 |
 | 「AH 有啥值得買？」「AH 推薦？」「現在買什麼？」或掃描後問有哪些買點 | 先查[私人採購助手](references/owner-sync.md#私人採購助手)的坦補與指定品，再跑 [AH 推薦](references/auction-market.md#ah-推薦)，查練功採買、自用換裝、分解和庫存賣點。可穿的分解候選先[比自用價值](references/auction-market.md#分解候選的自用價值)。要加入專業練等備料時，先[核對練等路線](references/auction-market.md#核對練等路線)。 |
 | 主角色懲戒練到 60 要買什麼、星號收藏裡哪些值得買、常用圖紙、消耗品或任務備料 | 跑[聖騎練功採買](references/leveling-ah.md)。 |
 | 懲戒練功喝什麼藥劑、怎麼搭配、低點會不會提醒補貨 | 先讀[懲戒練功藥劑](references/leveling-ah.md#懲戒練功藥劑)，再依 [Discord 練功補貨](references/owner-sync.md#練功補貨)核對庫存缺口、官方行情與通知狀態。 |

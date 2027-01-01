@@ -2,7 +2,8 @@
 """Compare TW PvP Horde prices. --need quotes an AH shopping list at actual quantities.
 
 Only --need items enter the purchase total. --ids can include a finished item to
-compare with the order. JSON amounts are copper. Historical prices are per unit.
+compare with the order. JSON amounts are copper. Item history is per unit.
+--basket-history estimates a lower bound for all --need quantities together.
 """
 
 import argparse
@@ -15,8 +16,11 @@ import sys
 import tempfile
 
 import auction_changes as ac
+import auction_hours
 import craft_profit as cp
-from auction_hours import market_names
+
+# These TW item endpoints return 404. Names verified against the Forever recipe API (2027-01-01).
+CRAFTED_NAMES = {273919: "正義脛甲", 273911: "正義護脛", 273915: "正義足靴"}
 
 
 def gold_amount(text):
@@ -42,8 +46,12 @@ def need(text):
     return int(item), int(quantity)
 
 
+def taipei_time(hour):
+    return datetime.datetime.fromtimestamp(hour * 3600, ac.TAIPEI)
+
+
 def date_of(hour):
-    return datetime.datetime.fromtimestamp(hour * 3600, ac.TAIPEI).date().isoformat()
+    return taipei_time(hour).date().isoformat()
 
 
 def history(series, hours, threshold):
@@ -61,6 +69,27 @@ def history(series, hours, threshold):
             "low7": min(prices, default=None), "median7": statistics.median(prices) if prices else None,
             "listed7": len(prices), "dailyLow7": daily, "threshold": threshold,
             "atOrBelow7": sum(p <= threshold for p in prices) if threshold is not None else None}
+
+
+def basket_history(quantities, hours, snapshots):
+    """Same-hour AH lower bounds. Listed units span all tiers, not just the cheapest."""
+    window = set(hours)
+    required = {str(item): qty for item, qty in quantities.items()}
+    observed, totals = 0, []
+    unseen = set(required)
+    for hour, items in snapshots:
+        if hour not in window:
+            continue
+        observed += 1
+        available = required.keys() & items.keys()
+        unseen.difference_update(available)
+        if all(key in available and items[key][0] > 0 and items[key][1] >= qty
+               for key, qty in required.items()):
+            totals.append((sum(items[key][0] * qty for key, qty in required.items()), hour))
+    low, when = min(totals, default=(None, None))
+    return {"snapshots7": observed, "sufficient7": len(totals), "unseenIds": sorted(map(int, unseen)),
+            "low7": low, "low7At": taipei_time(when).isoformat(timespec="minutes") if when is not None else None,
+            "median7": statistics.median(value for value, _ in totals) if totals else None}
 
 
 def quote(recipe, lib, levels, facts, unread):
@@ -98,7 +127,7 @@ def purchase(book, qty, limit):
             "withinCap": sum(n for p, n in tiers if p <= limit) if limit is not None else None}
 
 
-def report(ids, archive, levels, source, caps, lib, recipes, facts, *, needs=(), fee=None):
+def report(ids, archive, levels, source, caps, lib, recipes, facts, *, needs=(), fee=None, hourly=None):
     end = archive["hours"][-1]
     hours = [h for h in archive["hours"] if end - 168 < h <= end]
     unread = set(source.get("unread", []))
@@ -111,7 +140,10 @@ def report(ids, archive, levels, source, caps, lib, recipes, facts, *, needs=(),
         book = levels.get(item, []) if item not in unread else []
         price = book[0][0] if book else None
         fact = facts.get(key, {})
-        row = {"id": item, "name": fact.get("name") or lib["items"].get(key), "bind": fact.get("bind"),
+        name = fact.get("name") or lib["items"].get(key)
+        if not name or name == f"物品 {key}":
+            name = CRAFTED_NAMES.get(item, name)
+        row = {"id": item, "name": name, "bind": fact.get("bind"),
                "price": price, "atPrice": book[0][1] if book else None,
                "units": None if item in unread else sum(n for _, n in book),
                **history(archive["items"].get(key, [0, []])[1], hours, caps.get(item, price))}
@@ -136,6 +168,8 @@ def report(ids, archive, levels, source, caps, lib, recipes, facts, *, needs=(),
         cost = sum(costs) if None not in costs else None
         result["order"] = {"cost": cost, "fee": fee,
                            "total": cost + fee if cost is not None and fee is not None else None}
+        if hourly is not None:
+            result["order"]["basketHistory"] = basket_history(quantities, hours, hourly)
     return result
 
 
@@ -145,6 +179,8 @@ def main():
     parser.add_argument("--need", type=need, nargs="+", action="extend", default=[], metavar="ID=QTY",
                         help="實際要從 AH 買的物品與數量，重複 ID 合併計價")
     parser.add_argument("--fee", type=gold_amount, help="整筆代工費（金），明確免工錢才填 0")
+    parser.add_argument("--basket-history", nargs="?", const="", metavar="DIR",
+                        help="估算 --need 整批材料近七天同輪低價，可指定本機 hourly 目錄")
     parser.add_argument("--cap", action="append", type=cap, default=[], help="含上限的金額，可重複指定 ID=金額")
     parser.add_argument("--auctions", help="auctions.json 路徑或網址")
     ac.add_source_options(parser)
@@ -154,6 +190,8 @@ def main():
         parser.error("請列出有效的物品 ID，含指定上限的物品")
     if args.fee is not None and not args.need:
         parser.error("--fee 需搭配 --need")
+    if args.basket_history is not None and not args.need:
+        parser.error("--basket-history 需搭配 --need")
     data = ac.load_record(args.auctions)
     if not data.get("hours") or data.get("house") != 113 or data.get("region") != "tw" or data.get("ruleset") != 1:
         parser.error("請使用含逐時快照的台服 PvP 部落 113 號拍賣紀錄")
@@ -171,13 +209,21 @@ def main():
     except (OSError, ValueError) as error:
         print(f"無法取得物品明細，請另查綁定與繁中名稱（{error}）", file=sys.stderr)
         facts = {}
-    catalog = market_names(cp.REPO)
+    catalog = auction_hours.market_names(cp.REPO)
     for item in lookup:
         key = str(item)
         if key in catalog and not facts.get(key, {}).get("name"):
             facts.setdefault(key, {})["name"] = catalog[key][0]
+    hourly = None
+    if args.basket_history is not None:
+        # A rolling 168 hours can span eight Taiwan calendar dates.
+        last_day = taipei_time(data["hours"][-1]).date()
+        try:
+            hourly = auction_hours.load(args.basket_history, 8, today=last_day)
+        except (OSError, ValueError) as error:
+            print(f"無法取得整批材料歷史，仍列出現價與單件紀錄（{error}）", file=sys.stderr)
     result = report(args.ids, data, levels, source, dict(args.cap), lib, recipes, facts,
-                    needs=args.need, fee=args.fee)
+                    needs=args.need, fee=args.fee, hourly=hourly)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
