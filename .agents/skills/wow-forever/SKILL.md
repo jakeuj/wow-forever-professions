@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。離線讀取 ForeverAH 的裝備管理員防護與神聖套裝、附魔與隨機詞綴。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、苟馬克鍛造圖樣與自製鎧甲備料、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。離線讀取 ForeverAH 的裝備管理員防護與神聖套裝、附魔與隨機詞綴。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、苟馬克鍛造圖樣與自製鎧甲備料、祖爾法拉克單刷與設計圖：護衛手套掉落、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -82,6 +82,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 科多馱運獸、商人坐騎、雙載，或營地機器人賣雜物、修裝、藍圖與查價 | [坐騎與營地商人](references/mounts-and-camping.md) |
 | 防騎缺魔、奉獻耗魔、14/37/0、打王回魔 | [防騎缺魔](references/class-gear-stats.md#防騎缺魔)有技能耗魔與算法，做法與估算表在公開頁。按鍵設定見[YEMS 防騎一鍵輪替](references/class-macros-and-threat.md#yems-防騎一鍵輪替)。 |
 | 聖騎士 60 級單刷、防騎刷金、祖爾法拉克或瑪拉頓首領路線、哭泣之洞刷生命精華、外服每小時收益能不能信 | [聖騎士 60 級單刷](references/paladin-solo-farming.md)。引用外服收益前先做[台服換算](references/paladin-solo-farming.md#外服收益換算成台服)。 |
+| 設計圖：護衛手套掉落、祖爾法拉克金字塔怎麼開門、護衛手套能否代工、和苟馬克的設計圖：護衛護手有何不同 | 查[護衛手套的取得與鍛造](references/paladin-solo-farming.md#護衛手套的取得與鍛造)。依首領分列兩站樣本，走金字塔事件，先找維格利炸門。 |
 | 祖爾法拉克之槌、加茲瑞拉召喚或棍子上的胡蘿蔔 | [祖爾法拉克取槌與任務](references/zul-farrak.md) |
 | 團本開放、首領打法、門任、火抗、附魔或首晚物資 | [團本開荒與備戰](references/raid-preparation.md) |
 | 苟馬克還要換哪些圖樣、商人貢獻點餘額、充盈瑟銀或護衛鎧甲值不值得做 | 先查[苟馬克的鍛造設計圖](references/endgame-crafting.md#苟馬克的鍛造設計圖)，扣除本人已學、已有圖和成品。依[防騎換圖與製作順序](references/class-gear-stats.md#防騎換圖與製作順序)算淨增與 440 缺口，再比[軍團鋼轉化、買錠與自熔](references/endgame-crafting.md#軍團鋼轉化與自熔比價)。 |

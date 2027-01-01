@@ -137,6 +137,8 @@
 
 公會版有[六件換裝與合併備料試算](../../../../guides/paladin/bis/index.html#gormak)，查個人缺圖與實付金額時再按下列步驟核對。
 
+手部先核對物品 ID。苟馬克用 60 商人貢獻點兌換的[設計圖：護衛護手](https://azeroth.wiki/zh-TW/forever/物品/設計圖-護衛護手)（`251420`）需鍛造 175，製作鎖甲護衛護手。想做板甲護衛手套要刷副本首領掉落的[設計圖：護衛手套](paladin-solo-farming.md#護衛手套的取得與鍛造)（`251405`），需本人鍛造 250，不計入苟馬克兌換預算。
+
 2027-01-01 核對台服永恆。部落找貧瘠之地十字路口西側的[苟馬克](https://wowfah.com/npc/gormak-248197)（Gor'mak `248197`，約 `49.8, 29.6`）。下列六圖均需[杜洛塔物資流通尊敬](https://www.method.gg/wow-forever/azerorth-commerce-authority-and-durotar-supply-and-logistics-reputation-guide)。座標、點數及聲望依商人紀錄與攻略，台服品名、綁定和數值依 [Battle.net 物品與配方](battlenet-api.md#配方材料與產量核對)，學習條件另核[設計圖提示框](public-data-sources.md#wowhead-永恆繁中)，工作台見各成品連結。
 
 1. **先排除重買。** 用[角色專業](battlenet-local-tools.md#本機查詢工具) `forever_api.py character <slug> --part professions` 查本人鍛造點數與 `primaries[].tiers[].known_recipes[].id`（比配方 ID）。查[身上、背包、銀行與信箱](syndicator-inventory.md)用設計圖和成品的物品 ID。分列已學、有圖待學、已有成品與仍缺的圖。缺資料或剛學過時以玩家確認、遊戲專業視窗為準。
