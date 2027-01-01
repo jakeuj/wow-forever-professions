@@ -7,6 +7,7 @@
 ## 最新資料去哪查
 
 - 等級與專業點數：`scripts/forever_api.py character <slug> --part professions`（角色登出後才更新，可能落後一兩天）
+- 裝備管理員的防護與神聖、各格附魔及詞綴請用 [`scripts/equipment_sets.py --json`](equipment-sets.md) 查角色快照，和實穿、庫存分開看。
 - 背包、銀行、信箱：`scripts/syndicator_inventory.py`（`--item`、`--character` 篩選）；`/reload` 或登出後才更新。某角色的銀行或信箱沒資料時，請玩家上那隻角色開一次再 `/reload`
 - 拍賣價格：`scripts/auction_brief.py`、`scripts/auction_changes.py --live` 自動取官方 API 和完整掃描中較新的
 - 練等路線與材料：同資料夾的 `route.json` 保留試算。採買前依[核對練等路線](auction-market.md#核對練等路線)確認目前進度。

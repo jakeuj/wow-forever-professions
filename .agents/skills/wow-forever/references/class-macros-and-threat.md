@@ -123,7 +123,7 @@
 - **位置**：角色視窗右上的第二個分頁（頭盔加劍圖示）。穿好一套按「新設定」命名，之後選套裝按「裝備」。2026-11-30 盤點已安裝的插件，沒有一個改動這個面板，玩家截圖看到的就是內建版本。
 - **一鍵**：把清單裡的套裝拖到快捷列，或寫巨集 `/equipset 套裝名`；名稱要完全一致（[Warcraft Wiki](https://warcraft.wiki.gg/wiki/Equipment_manager)）。
 - **一顆互切**：坦騎和懲戒差在有沒有拿盾，`/equipset [equipped:盾牌] 懲戒; 防騎` 拿盾時換懲戒，否則換防騎。條件寫台服名稱，見[裝備條件](#巨集裡的台服名稱)。還沒在遊戲內實測；戰鬥中防具換不了，兩套只差武器時能不能照樣換也還沒測。
-- **換了裝備要重存**：選那一套按「儲存」，不然下次換裝會穿回舊的。另一套的物品要放背包，銀行裡的只有開著銀行時拿得到。
+- **換了裝備要重存**：選那一套按「儲存」，不然下次換裝會穿回舊的。另一套的物品要放背包，銀行裡的只有開著銀行時拿得到。需離線核對兩套時，見[用 ForeverAH 讀取已存的防護與神聖](equipment-sets.md)。
 - **綁天賦**：正式版點套裝列的齒輪可以指定給專精，切天賦就自動換裝。永恆有沒有這個選項還沒在遊戲內確認；Forever Fishing 會呼叫 `C_EquipmentSet.GetEquipmentSetAssignedSpec`，但有防呆，不能當證據。Warcraft Wiki 的 `/equipset [spec:1] 懲戒; [spec:2] 防騎` 搭 `/usetalents` 寫法在永恆也還沒實測。永恆插件讀雙天賦用的是 `GetActiveTalentGroup`、`C_SpecializationInfo.GetActiveSpecGroup`。
 
 **想穿上套裝時順便切天賦**，才需要 [ItemRack TBC Classic & Forever](https://www.curseforge.com/wow/addons/itemrack-forever)（Chairface30，Public Domain，[原始碼](https://github.com/Chairface30/Itemrack-BCC)）。以 2026-10-05 的 v6.0.4（`Interface: 16001`）為準：

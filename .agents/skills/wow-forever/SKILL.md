@@ -1,6 +1,6 @@
 ---
 name: wow-forever
-description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
+description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩法、坐騎與營地、節慶（暗月馬戲團）、團本開荒與備戰、角色背包與任務道具、插件與客戶端、聖騎士巨集與 YEMS 防騎輪替、永恆插件在 CurseForge 的相容性、專業傳承與練等、拍賣行情與 AH 報告、裝備與代工材料購物清單、歷史低價與分批採買、分解轉賣與聯結水晶自用採購、物價通膨、現金／G 比值與配方利潤。離線讀取 ForeverAH 的裝備管理員防護與神聖套裝、附魔與隨機詞綴。查防護與神聖聖騎士的 Forever Leveling BiS 團本 T1、免打團取得方式、防騎 440 防禦試算、團本前缺件來源與可否代工、魂鑄（T0.5）任務材料、亡骨套裝與蠻皮護甲片、長青盾牌設計圖掉落與鍛造專精、T1 製造限制與補裝順序、雙天賦任務選裝。懲戒與防護的練等換裝、裝備截圖與 AH 採買依本機 Forever Leveling BiS 核對等級、專精、特效與最佳持有裝。維護本 repo 的公會官網、GitHub Pages 玩家工具、Battle.net API 資料串接、Discord 公開訊息整合與手機 Gemini 查詢。
 ---
 
 # 魔獸世界永恆
@@ -12,7 +12,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 需要角色、陣營、安裝目錄或 API slug 時，讀家目錄的 `.config/wow-forever/local.md`（Windows 為 `%USERPROFILE%\.config\wow-forever\local.md`）。讀存檔或插件前先確認安裝根目錄底下有 `_forever_`。腳本提示改用其他路徑時，依提示更新 `local.md` 再繼續。優先查使用者指定的角色，未指定時查檔內主角色。
 
 - **個人進度**依[最新資料去哪查](references/local.example.md#最新資料去哪查)重查等級、專業點數、已學配方、庫存與金幣。談預算或由誰付款時，當下重讀 Syndicator，列出各角色金幣再合計，因為玩家會在對話途中轉帳和存檔。角色 API 可能落後一兩天，Syndicator 在 `/reload` 或登出時寫入存檔。同一項資料有兩個來源時取較新者，回報兩邊的時間。
-- **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效，未滿 60 級時分列目前等級與 60 級。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對，分數、整套與附魔用[離線引擎](references/class-gear-stats.md#離線引擎)重算。背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。玩家刷新拍賣或問還缺什麼時，[重掃整份掛單](references/class-gear-stats.md#整份掛單重掃)，隨機詞綴也要算。推薦高價或代工裝時，同時給[第二名的分數差與價差](references/class-gear-stats.md#花大錢前先比第二名)。
+- **聖騎士比裝**先按本次需求或 `local.md` 分清目前練等與滿級要用的專精。懲戒、防護依本機 [Forever Leveling BiS 等級評分](references/class-gear-stats.md#forever-leveling-bis-等級評分)分開列分數、增減百分比與特效，未滿 60 級時分列目前等級與 60 級。神聖與滿級套裝依[坦補配裝](references/class-gear-stats.md#聖騎士坦補第一階段配裝)核對，分數、整套與附魔用[離線引擎](references/class-gear-stats.md#離線引擎)重算。指定坦補套裝或查個人附魔時，先讀該角色的[裝備管理員快照](references/equipment-sets.md)，分清已存配裝、上次實穿與最佳持有裝。一般背包與任務裝比實穿，截圖比圖中指定的裝備。AH 採買先查同部位可穿的最佳持有裝，勝過它才列為升級並附買價。玩家刷新拍賣或問還缺什麼時，[重掃整份掛單](references/class-gear-stats.md#整份掛單重掃)，隨機詞綴也要算。推薦高價或代工裝時，同時給[第二名的分數差與價差](references/class-gear-stats.md#花大錢前先比第二名)。
 - **AH 採購一律附比價**。不論裝備、附魔、材料或耗材，推薦購買時列最新來源與台灣時間、掛價與數量、七天最低、歷史最低及日期、可取得的備料費與代工限制。先用 [私人採購助手](references/owner-sync.md#私人採購助手) 批查 `buy_advice.py prices` 或 MCP `get_item_prices` 的 `shopping`。資料缺少時註明，不用零元代替。詢問「AH 有啥值得注意的」時先看 `signals` 和 `advice`，需要完整插件清單再看 `bis60`。防護降防仍列推薦，分開標示實穿與最佳持有裝換裝前後防禦、440 缺口。
 - **私人設定**依[本機設定範本](references/local.example.md)記在 repo 外的 `local.md`。使用者提供或更正設定時，按需確認欄位，只記穩定事實、決定與存檔查不到的資訊。憑證只記存放位置。帳號目錄、私人角色、BattleTag、未公開聯絡方式與本機絕對路徑留在操作環境。公開文件、範例與測試使用佔位符或相對路徑，公會聯絡方式以現有招募內容為準。
 - **從 repo 外的連結載入**（例如遊戲資料夾）時，先取 `<skill-dir>` 的實際路徑：Windows 用 `(Get-Item '<skill-dir>').Target`，macOS 用 `realpath`。以實際路徑的上三層為 repo 根目錄，據此開啟 `../../../` 連結，並在那裡執行以 `.agents/` 或 `scripts/` 開頭的指令。
@@ -57,6 +57,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 | 聖騎士平常放力量還是王者 | 依[聖騎士的力量祝福與王者祝福](references/class-gear-stats.md#聖騎士的力量祝福與王者祝福)用當前技能等級、面板和武器比較。 |
 | 懲戒騎 1–60 級何時換雙手武器、影片推薦哪把、不買拍賣裝怎麼練 | 比對影片武器的台服名稱、裝備等級與取得方式，見[影片武器路線](references/ret-leveling-weapons.md#影片的兩條路線)。想省金時按角色陣營選[免拍賣場的任務武器](references/ret-leveling-weapons.md#免拍賣場的任務武器)。 |
 | 部落懲戒騎 50–60 級、海加爾山新任務與郵差包、黑龍門任和弗丁印記怎麼併 | 讀[部落懲戒騎後段練等](references/horde-ret-leveling.md)，按角色進度排野外路線、黑石塔三個黑上目標、斯坦索姆取畫與米蘭達交接。 |
+| 查我的防護與神聖兩套、哪格沒附魔、盾牌是否共用、主手或聖契差異 | 從 repo 根目錄跑 `python .agents/skills/wow-forever/scripts/equipment_sets.py --json`，按[離線查裝備管理員](references/equipment-sets.md)逐格核對時間、詞綴與附魔。缺檔或過舊時依[取得與驗收](references/equipment-sets.md#取得與驗收)更新。 |
 | 背包換裝、任務獎勵、拍賣比裝 | 依[按角色天賦比較拍賣裝](references/class-gear-stats.md#按角色天賦比較拍賣裝)核對實穿、庫存、詞綴與護甲偏好。任務裝見[任務獎勵反查](references/public-data-sources.md#任務獎勵反查)。 |
 | 「我看比較爛？」、秒傷較高卻顯示降級、Polestar 或遊戲截圖與 AH 建議不同 | 先[核對提示框的升降級](references/class-gear-stats.md#核對提示框的升降級)。傷害區間或速度有出入時再查[武器詞綴與秒傷](references/class-gear-stats.md#武器詞綴與秒傷)。 |
 | 弗丁印記、弗丁徽記之戒、《愛與家庭》、《在夢中》 | [弗丁印記任務線](references/class-gear-stats.md#弗丁印記任務線)有 52 級起點、部落路線、斯坦索姆取畫與坦補、懲戒的擇一獎勵。 |

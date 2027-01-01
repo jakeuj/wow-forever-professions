@@ -1,4 +1,4 @@
 interface:
   display_name: "魔獸世界永恆"
-  short_description: "查永恆台服玩法、聖騎坦補 BiS、防騎 440 防禦、練等配裝、專業傳承、AH 歷史低價與代工成本，維護插件與網站"
-  default_prompt: "使用 $wow-forever 以台灣繁體中文查證永恆玩法、規劃專業傳承、查 AH 行情或維護插件、網站與官方 API 串接。聖騎士配裝請區分練等、團本前與 Forever Leveling BiS 團本 T1，製造 T1 前核對團本掉落與套裝件數，採買前比較最佳持有裝。"
+  short_description: "查永恆台服玩法、聖騎坦補配裝與附魔、BiS、防騎 440 防禦、練等配裝、專業傳承、AH 歷史低價與代工成本，維護插件與網站"
+  default_prompt: "使用 $wow-forever 以台灣繁體中文查證永恆玩法、規劃專業傳承、查 AH 行情或維護插件、網站與官方 API 串接。聖騎士配裝請區分練等、團本前與 Forever Leveling BiS 團本 T1，製造 T1 前核對團本掉落與套裝件數，個人配裝查裝備管理員快照，採買前比較最佳持有裝。"
