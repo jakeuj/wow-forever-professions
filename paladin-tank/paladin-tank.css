@@ -203,6 +203,8 @@
 }
 
 .fix-list strong { color: var(--gold); }
+.macro-grid + .fix-list { margin-top: 18px; }
+#basics p a, #multi-key :is(p, li) a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: .2em; }
 
 .tank-table-wrap {
   overflow-x: auto;

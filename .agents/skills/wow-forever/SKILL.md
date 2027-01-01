@@ -50,7 +50,7 @@ description: 查證《魔獸世界：永恆》（WoW Forever／wowf）台服玩�
 
 | 任務 | 參考 |
 | --- | --- |
-| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。聖騎士同鍵輪替、`/castsequence` 與原生 `/swapactionbar` 見[聖騎士的審判與斬殺巨集](references/class-macros-and-threat.md#聖騎士的審判與斬殺巨集)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)。換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
+| 職業巨集、巨集放不出來或遭封鎖、標記目標、坦克技能、仇恨顯示（內建設定、仇恨插件）或雙天賦一鍵換裝 | [職業巨集與仇恨顯示](references/class-macros-and-threat.md)。聖騎士同鍵輪替、`/castsequence` 與原生 `/swapactionbar` 見[聖騎士的審判與斬殺巨集](references/class-macros-and-threat.md#聖騎士的審判與斬殺巨集)。防騎不裝插件的 Q／E／R 組合見[防騎多按鍵內建巨集](references/class-macros-and-threat.md#防騎多按鍵內建巨集)。地面標記（內建面板、EasyMarks Forever）讀[地面標記](references/class-macros-and-threat.md#地面標記)。換裝（內建裝備管理員、ItemRack）讀[雙天賦換裝](references/class-macros-and-threat.md#雙天賦換裝)。 |
 | YEMS Forever、防騎一鍵循環、截圖的 B／P 標記、奉獻跳過或憤怒之錘卡住 | 先看 [YEMS 防騎一鍵輪替](references/class-macros-and-threat.md#yems-防騎一鍵輪替)，預設只輪替神聖之盾與神聖打擊，奉獻手動放。只輪替神聖打擊和憤怒之錘見 [YEMS 雙招實測](references/class-macros-and-threat.md#yems-forever-同鍵輪替)。 |
 | 按名稱選怪、`/targetexact` 巨集或 Polestar 目標清單 | [Polestar 目標清單與選取巨集](references/class-macros-and-threat.md#polestar-目標清單與選取巨集)。 |
 | 配裝屬性與專精天賦 | 恢復薩滿見[職業配裝屬性](references/class-gear-stats.md)。懲戒騎挑力量、智力、法傷時，先依[懲戒騎練等屬性](references/class-gear-stats.md#懲戒騎練等屬性)按等級換成力量當量；細算白字、法傷和喝水時間見[智力、力量與普攻換算](references/class-gear-stats.md#智力力量與普攻換算)。洗點見[懲戒騎洗點與換裝](references/class-gear-stats.md#懲戒騎洗點與換裝)。 |

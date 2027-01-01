@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/paladin-tank/">
   <link rel="icon" type="image/svg+xml" href="../assets/crest.svg">
   <link rel="stylesheet" href="../style.css?v=20261202-navigation">
-  <link rel="stylesheet" href="./paladin-tank.css?v=20261129-macros">
+  <link rel="stylesheet" href="./paladin-tank.css?v=20270101-keys">
   <script src="./paladin-tank.js?v=20261129-macros" defer></script>
   <script defer src="../site-navigation.js?v=1"></script>
 </head>
@@ -38,12 +38,13 @@
       <h1>防護聖騎士坦克巨集</h1>
       <p class="tank-intro">按「複製」再到遊戲巨集視窗貼上。技能名稱照台服用戶端寫；巨集名稱、等級文字或物品類型差一個字，按了就不會有反應。放不出來時先看<a href="#fixes">常見原因</a>。</p>
       <ul class="tank-meta" aria-label="頁面摘要">
-        <li><strong>13</strong> 個巨集</li>
+        <li><strong>17</strong> 個巨集</li>
         <li>客戶端 <strong>1.60.1</strong></li>
         <li>查證日期 <time datetime="2026-11-28">2026 年 11 月 28 日</time></li>
       </ul>
       <ul class="tank-toc" aria-label="章節">
         <li><a href="#basics">坦克要點</a></li>
+        <li><a href="#multi-key">多按鍵組合</a></li>
         <li><a href="#pull">開怪與嘲諷</a></li>
         <li><a href="#rotation">仇恨輸出</a></li>
         <li><a href="#defense">保命與救人</a></li>
@@ -66,6 +67,58 @@
     </section>
 
     <div id="macros" tabindex="-1">
+      <section class="tank-section section-wrap" id="multi-key" aria-labelledby="multi-key-title">
+        <h2 id="multi-key-title">不裝插件的多按鍵組合</h2>
+        <p><strong>開怪前上憤怒聖印，怪快到先按 E，聚好按一次 Shift＋Q，之後連按 Q。</strong>E 一亮就先按 E，有怪跑掉按 R。奉獻手動放，才不會<a href="../guides/paladin/bis/#mana">缺魔</a>。</p>
+        <p>這組不用施法序列，不會卡在某一步。想一鍵按到底就用 <a href="../guides/paladin/bis/#mana-macro">YEMS</a>，願意多按一個 E 就用這組。四個巨集都已核對技能名稱與語法，整組還沒在遊戲內實測。</p>
+        <div class="macro-grid">
+          <article class="macro-card" id="macro-keys-q" aria-labelledby="macro-keys-q-title">
+            <h3 id="macro-keys-q-title">Q：審判＋神聖打擊</h3>
+            <p class="macro-keys">連按放審判和神聖打擊；<kbd>Shift</kbd> 放奉獻。</p>
+            <pre><code id="code-keys-q">#showtooltip
+/startattack
+/cast [nomod] 審判
+/cast [mod:shift] 奉獻; 神聖打擊</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>審判不佔公共冷卻，所以能和神聖打擊同一下放出。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-keys-q" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-keys-e" aria-labelledby="macro-keys-e-title">
+            <h3 id="macro-keys-e-title">E：神聖之盾</h3>
+            <p class="macro-keys">冷卻一好就先按。</p>
+            <pre><code id="code-keys-e">#showtooltip 神聖之盾
+/startattack
+/cast 神聖之盾</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>盾先生效，點了盾牌之誓的神聖打擊才能額外觸發它。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-keys-e" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-keys-r" aria-labelledby="macro-keys-r-title">
+            <h3 id="macro-keys-r-title">R：迅捷審判抓怪</h3>
+            <p class="macro-keys">滑鼠指著跑掉的怪就放，沒指著怪就放目前目標。</p>
+            <pre><code id="code-keys-r">#showtooltip 迅捷審判
+/cast [@mouseover,harm,nodead][] 迅捷審判</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>掛著憤怒聖印才會嘲諷。射程 10 碼，冷卻 1 分鐘，要先點天賦。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-keys-r" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+
+          <article class="macro-card" id="macro-keys-bop" aria-labelledby="macro-keys-bop-title">
+            <h3 id="macro-keys-bop-title">保護祝福</h3>
+            <p class="macro-keys">給滑鼠指著的隊友，沒指著就給選中的隊友。</p>
+            <pre><code id="code-keys-bop">#showtooltip 保護祝福
+/cast [@mouseover,help,nodead][help,nodead] 保護祝福</code></pre>
+            <p class="macro-note"><span class="macro-tag is-untested">待實測</span>兩邊都沒有隊友就不放，避免誤放自己。想保目標正在打的人，用<a href="#macro-protection">救隊友版</a>。</p>
+            <div class="macro-actions"><button type="button" class="button-compact" data-copy-target="code-keys-bop" hidden><span data-copy-label>複製</span></button><p data-copy-status role="status"></p></div>
+          </article>
+        </div>
+        <ul class="fix-list">
+          <li><strong>其他技能直接綁鍵。</strong>憤怒聖印、聖殿騎士之壁壘、制裁之錘從技能書拖到快捷列就好。</li>
+          <li><strong>先清掉衝突的按鍵。</strong>YEMS 有綁 Q 要解除，Shift＋Q 也不能綁別的功能。</li>
+          <li><strong>改用數字鍵時，</strong>Shift＋1～6 會被快捷列翻頁吃掉，先看<a href="#fixes">清除方法</a>。</li>
+          <li><strong>副坦別用這個 Q。</strong>憤怒聖印的審判會把王嘲諷過來。</li>
+        </ul>
+      </section>
+
       <section class="tank-section section-wrap" id="pull" aria-labelledby="pull-title">
         <h2 id="pull-title">開怪與嘲諷</h2>
         <div class="macro-grid">

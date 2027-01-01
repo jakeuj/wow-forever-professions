@@ -49,7 +49,7 @@
 | 舊設定：五招同鍵 | 神聖之盾 → 奉獻 → 神聖打擊 → 憤怒之錘 | 只在玩家指定少按鍵、戰鬥短或法力充足時用。奉獻冷卻一好就會放，容易缺魔。第五次按回到盾，目標血量高於 20% 時錘那一步仍占一次按鍵。 |
 | 舊設定：含奉獻的群坦 | 神聖之盾 → 奉獻 → 神聖打擊 | 只在短時間爆量搶群體仇恨時用，同樣容易缺魔。 |
 
-**不用插件的寫法。** `/castsequence reset=combat 神聖之盾, 神聖打擊, 神聖打擊` 可行，但會停在冷卻中或超出近戰的那一步。玩家反映手感卡，所以推薦 YEMS。
+**不用插件的寫法。** `/castsequence reset=combat 神聖之盾, 神聖打擊, 神聖打擊` 可行，但會停在冷卻中或超出近戰的那一步。玩家反映手感卡，所以推薦 YEMS 或[多按鍵內建巨集](#防騎多按鍵內建巨集)。
 
 **看截圖時先查神聖之盾右上角的 B。** 金色表示啟用增益檢查。固定輪替要點成灰色，滑鼠移上去會看到 `Check off`。各格左下角的 `P` 也保持灰色，亮金色會額外優先嘗試該招。關掉盾的 B 後，`Recast buff under 30 s` 對該格無效。這組沒有 D 標記，`Recast debuffs` 可維持原狀。
 
@@ -61,6 +61,16 @@
 - **斬殺。** 若憤怒之錘仍需讀條，施法時無法格擋、閃躲或招架。群坦建議移出輪替。主鍵是 Q 時，可用 `+ New macro` 另綁 `Shift+Q`，只放憤怒之錘並關閉自動選怪。搭配 SealEchoTW 的斬殺提示，等安全時機再按。[Icy Veins 防騎循環](https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-rotation-cooldowns-abilities) · [Mobalytics 施法限制](https://mobalytics.gg/wow-forever/classes/protection-paladin-guide)
 - **仇恨。** 憤怒聖印下的審判會嘲諷。副坦或要精準換坦時，將審判移出 `Always` 手動施放，或改用其他聖印。迅捷審判可留作救援。奉獻對前四隻怪的仇恨較高，超過四隻要切目標用審判和神聖打擊補仇恨。[暴雪聖騎士解析](https://news.blizzard.com/zh-tw/article/24302099/《魔獸世界：永恆》職業深入解析：聖騎士) · [Method 單體與群坦優先順序](https://www.method.gg/wow-forever/class-guides/protection-paladin/rotation-and-playstyle)
 - **盾牌之誓。** 神聖打擊冷卻縮短 4 秒，能觸發已生效的神聖之盾與盾牌專精，不消耗盾的次數，並可格擋法術 6 秒。需要準時補盾時可直接用獨立按鍵或 SealEchoTW 防護右格。[Wowhead 永恆繁中天賦](https://www.wowhead.com/forever/tw/changes/talents/paladin/shieldsworn)
+
+### 防騎多按鍵內建巨集
+
+2027-01-01 核對，**整組尚未在遊戲內實測**。四個巨集、按法與注意事項在公開頁的[多按鍵組合](../../../../paladin-tank/index.html#multi-key)維護，改寫法只改那裡。
+
+- **選法。** 想一鍵按到底用 [YEMS](#yems-防騎一鍵輪替)。願意多按一個神聖之盾鍵，或不想裝插件，用這組。它不用 `/castsequence`，不會停在某一步。
+- **組成。** Q 是審判＋神聖打擊，Shift＋Q 放奉獻。E 是神聖之盾。R 是滑鼠指向的迅捷審判。保護祝福只給指到或選中的隊友，結尾沒有 `[]`，避免誤放自己。
+- **查證。** Wowhead 永恆列[審判](https://www.wowhead.com/forever/spell=20271)與[迅捷審判](https://www.wowhead.com/forever/spell=1310994)的公共冷卻 0 秒，[神聖打擊](https://www.wowhead.com/forever/spell=10333) 1.5 秒。迅捷審判射程 10 碼、冷卻 1 分鐘，不與審判共用冷卻。[永恆聖騎巨集](https://wow-forever.gg/guides/macros/paladin/)用到 `[mod:shift]` 與 `[@mouseover,…]`。`[nomod]` 是標準條件，沒有找到永恆專屬的實測。
+- **按鍵衝突。** 解除 YEMS 的 Q 與 Shift＋Q 的其他綁定。用數字鍵時 Shift 翻頁見[修飾鍵](#巨集裡的台服名稱)。
+- **副坦別用這個 Q。** 憤怒聖印下的審判會嘲諷首領。
 
 ### 原生快捷列換頁
 
