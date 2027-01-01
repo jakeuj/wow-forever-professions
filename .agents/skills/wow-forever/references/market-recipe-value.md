@@ -55,6 +55,7 @@
 | [主熔爐](endgame-crafting.md#聖劍代工與主熔爐) `279955`（鍛造） | 聖劍 `22383`、[長青盾牌](endgame-crafting.md#長青盾牌設計圖與鍛造專精) `279262`、殉難者腿鎧 `250600`、救贖胸甲 `250601`、魔法瑟銀頭盔 `12620` |
 | [縫紉機](auction-market.md#聯結水晶與鐵羽護腿) `279945`（製皮） | 鐵羽護腿 `252486`、生命頭冠 `252561`、移形披風 `18511` |
 | 織布機 `279959`（裁縫） | 木喉襯肩 `19050`、大法師腰帶 `18405` |
+| [秘法熔爐](https://theforeverera.com/zh-tw/camping/#station-arcane-forge) `279987`（附魔） | [堅定聖契](https://theforeverera.com/zh-tw/items/279247/) `279247`、[注能聖契](https://theforeverera.com/zh-tw/items/279248/) `279248`。2027-01-01 核對，[工錢含架爐時別重算](class-gear-stats.md#聖契選擇與代工) |
 
 移形披風、救贖胸甲與魔法瑟銀頭盔的工作台取自 2026-12-31 的 DungeonsForever 配方 `stationKey`，尚未進遊戲確認。
 

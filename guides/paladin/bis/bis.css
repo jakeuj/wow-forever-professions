@@ -292,8 +292,8 @@ a.uncommon { color: #91d68b; }
   .craft-table th:first-child { width: 31%; }
   .craft-table a { white-space: nowrap; }
   .set-totals th:first-child, .change-table th:first-child { width: auto; }
-  .change-table tr { grid-template-columns: 2.6rem 1fr 1.2fr; }
-  .change-table td:last-child a { white-space: normal; }
+  .change-table tr { grid-template-columns: 3.25rem 1fr 1fr; }
+  .change-table tr td, .change-table td a { white-space: normal; }
   .change-table img { width: 24px; height: 24px; margin-right: .35rem; }
   .set-detail { padding-inline: .55rem; }
   .ench-table th a { white-space: normal; }

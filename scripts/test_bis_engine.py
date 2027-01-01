@@ -33,6 +33,7 @@ class BisEngineTest(unittest.TestCase):
         rows = list(bis.published_enchants(guide, table))
         self.assertEqual({row[:2] for row in rows}, {(w, s) for w in ("附魔頁", "附魔技能表") for s in ("prot", "holy")})
         self.assertIn(("附魔頁", "prot", "wrist", 13931, 20.6), rows)
+        self.assertIn(("附魔頁", "holy", "hands", 13948, 8.4), rows)
         self.assertIn(("附魔技能表", "prot", "feet", 279258, 39.8), rows)
         self.assertEqual(sum(row[0] == "附魔頁" for row in rows), guide.count("data-enchant="))
         page = {row[1:4]: row[4] for row in rows if row[0] == "附魔頁"}
@@ -54,9 +55,9 @@ class BisEngineTest(unittest.TestCase):
         self.assertIn(("hands", 226982), holy)
         changes = guide.split('aria-labelledby="holy-changes"', 1)[1].split("</table>", 1)[0]
         rows = changes.split("<tbody>")[1].split("</tr>")[:-1]
-        expected = {"肩部": ("shoulder", 16695, 18720), "胸部": ("chest", 16690, 250601),
-                    "手腕": ("wrist", 16697, 13969), "手部": ("hands", 16692, 226982),
-                    "腰部": ("waist", 16696, 226978), "腳部": ("feet", 16691, 226983)}
+        expected = {"肩部": ("shoulder", 18720, 19050), "胸部": ("chest", 250601, 280027),
+                    "手腕": ("wrist", 13969, 226977), "腰部": ("waist", 226978, 18405),
+                    "戒指Ⅰ": ("finger", 13178, 16058), "飾品Ⅱ": ("trinket", 18371, 13968)}
         self.assertEqual(len(rows), len(expected))
         for row in rows:
             slot, old, new = expected.pop(re.search(r'scope="row">([^<]+)<', row)[1])
@@ -64,6 +65,13 @@ class BisEngineTest(unittest.TestCase):
             self.assertEqual(re.findall(r"<small>(\d+)</small>", row), [str(old), str(new)])
             self.assertNotIn((slot, old), holy)
             self.assertIn((slot, new), holy)
+
+    def test_raid_alternatives_do_not_require_personal_raid_progress(self):
+        guide = bis.GUIDE.read_text(encoding="utf-8")
+        for spec, expected in (("prot", {22383, 279247}), ("holy", {11832, 13968, 279262, 279248})):
+            section = guide.split(f'<section class="gear-list" id="{spec}"', 1)[1].split("</section>", 1)[0]
+            picks = [int(re.search(r'item=(\d+)"', row)[1]) for row in section.split("</li>") if "<li data-pre>" in row]
+            self.assertCountEqual(picks, expected)
 
     def test_set_check_catches_dropped_rings_and_wrong_totals_but_ignores_order(self):
         guide = bis.GUIDE.read_text(encoding="utf-8")

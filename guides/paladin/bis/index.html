@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖騎士 BiS 裝備｜防護與神聖｜黎明之劍</title>
-  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。對照 Forever Leveling BiS v1.24.0 防護與神聖的團本 T1、團本前整套，以及補騎改換的 6 件裝備與來源。整理可代工的裝備、材料和魂鑄任務四階段。比較幽坑城真幣兌換品，試算防騎 440 防禦與血量，規劃亡骨套裝、逐部位附魔、傳承 8 點配法和副本順序。">
+  <meta name="description" content="《魔獸世界：永恆》60 級聖騎士攻略。對照 Forever Leveling BiS v1.24.1 防護與神聖的團本 T1、團本前整套，說明坦補聖契、換盾與神聖手套加速。整理可代工的裝備、材料和魂鑄任務四階段。比較幽坑城真幣兌換品，試算防騎 440 防禦與血量，規劃亡骨套裝、逐部位附魔、傳承 8 點配法和副本順序。">
   <link rel="canonical" href="https://jakeuj.com/wow-forever-professions/guides/paladin/bis/">
   <link rel="stylesheet" href="../../../style.css?v=20261202-navigation">
   <link rel="stylesheet" href="../../../endgame/endgame.css">
-  <link rel="stylesheet" href="./bis.css?v=11">
+  <link rel="stylesheet" href="./bis.css?v=12">
   <script defer src="./bis.js?v=6"></script>
   <script defer src="../../../endgame/ah-copy.js?v=20261202-navigation"></script>
   <script defer src="../../../site-navigation.js?v=1"></script>
@@ -37,16 +37,17 @@
       <section class="hero" aria-labelledby="title">
         <div class="phase"><a href="../../">攻略</a>　/　<a href="../">聖騎士</a></div>
         <h1 id="title">聖騎士 <span>BiS</span> 裝備</h1>
-        <p><span>Forever Leveling BiS v1.24.0</span> <span>60 級 PvE · 部落不死族</span></p>
+        <p><span>Forever Leveling BiS v1.24.1</span> <span>60 級 PvE · 部落不死族</span></p>
         <nav aria-label="本頁導覽">
           <a href="#gear">團本 T1 清單</a>
-          <a href="#changes">改版對照 · 團本前 6 件</a>
+          <a href="#changes">改版對照 · 四套換裝</a>
           <a href="#preraid-sets">團本前整套</a>
           <a href="#preraid-craft">團本前代工</a>
           <a href="#soulforge">魂鑄任務</a>
-          <a href="#pre-raid">免打 T1 的 5 件</a>
+          <a href="#pre-raid">免打 T1 的 6 件</a>
           <a href="#budget">拍賣場過渡裝</a>
           <a href="#coin-shop">真幣換什麼</a>
+          <a href="#paladin-librams">聖契選擇與代工</a>
           <a href="#defense">防騎 440 試算</a>
           <a href="#enchants">附魔順序</a>
           <a href="#legacy">傳承點數</a>
@@ -61,7 +62,7 @@
 
       <section aria-labelledby="gear-heading" id="gear">
         <h2 id="gear-heading">團本 T1 畢業裝備</h2>
-        <p class="note">兩系各 17 件都沒變，原有勾選會保留。還沒打團？先看<a href="#holy-changes">神聖團本前換哪 6 件</a>。</p>
+        <p class="note">防護換盾和聖契，神聖換手腕、戒指、飾品和聖契。同一件裝備的勾選會保留。<a href="#changes">看四套換裝與總分</a></p>
         <form class="filters" hidden role="search" aria-label="篩選畢業裝備">
           <div class="specs" role="group" aria-label="天賦">
             <button type="button" data-spec="both" aria-pressed="true">雙天賦</button>
@@ -86,9 +87,10 @@
           <span id="save-note" hidden>勾選進度只存在此瀏覽器</span>
         </div>
         <p class="note legacy" hidden data-previous-source="製皮">舊版製皮推薦已移到<a href="#craft">代工與替代裝備</a>。神聖 T1 披風選用黑暗戰車披氅。</p>
-        <p class="note legacy" hidden data-previous-source="厄運之槌">舊版厄運之槌飾品請看<a href="#book">聖光之力任務</a>。神聖 T1 第二飾品選用龍鱗碎片。</p>
+        <p class="note legacy" hidden data-previous-source="厄運之槌">舊版厄運之槌飾品請看<a href="#book">聖光之力任務</a>。神聖 T1 第二飾品選用比斯巨獸之眼。</p>
         <p class="note legacy" hidden data-previous-source="瑪拉頓">舊版瑪拉頓的天選者印記已移到<a href="#chosen">過渡裝備</a>。防護 T1 第二飾品選用奧妮克希亞龍血護符。</p>
-        <p class="note legacy" hidden data-previous-source="黑石塔上層">舊版黑石塔上層的比斯巨獸之眼已移到<a href="#beast">過渡裝備</a>。神聖 T1 第二飾品選用龍鱗碎片。</p>
+        <p class="note legacy" hidden data-previous-source="世界掉落">防護 T1 改用堅定聖契。原本的<a href="#fervor">熱情聖契</a>仍可給懲戒用。</p>
+        <p class="note legacy" hidden data-previous-source="幽坑城真幣">兩系 T1 改用附魔製作的聖契。團本前可用<a href="#coin-shop">真幣兌換律法或經濟聖契</a>。</p>
         <div class="lists">
           <section class="gear-list" id="prot" aria-labelledby="prot-title">
             <header>
@@ -236,20 +238,20 @@
               </li>
               <li>
                 <span class="slot">副手</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidbarrowc60_d_01.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shield_1h_raidhyjalc60_d_01.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278658" title="Crystalline Rampart">結晶壁壘</a>
-                  <p><b>地深獸穴</b> · 紫晶雷克斯</p>
-                  <small>1% 命中、19 法傷與治療</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278216" title="Bulwark of Lost Seasons">失落季節壁壘</a>
+                  <p><b>海加爾山之巔</b> · 腐朽古樹</p>
+                  <small>8 防禦、13 耐力，格擋時造成傷害</small>
                 </div>
               </li>
               <li data-pre>
                 <span class="slot">聖契</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_relics_libramoftruth.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_relics_libramofgrace.jpg">
                 <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=23203" title="Libram of Fervor">熱情聖契</a>
-                  <p><b>世界掉落</b> · 裝備後綁定，可查拍賣場 <a href="#fervor">取得方式</a></p>
-                  <small>60 級 · 十字軍審判額外提高 33 點神聖傷害</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279247" title="Steadfast Libram">堅定聖契</a>
+                  <p><b>附魔</b> · 300，裝備後綁定 <a href="#paladin-librams">材料與代工</a></p>
+                  <small>神聖之盾生效時，盾牌格擋值 +30%</small>
                 </div>
               </li>
             </ul>
@@ -310,11 +312,11 @@
               </li>
               <li>
                 <span class="slot">手腕</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_18.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_04.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278321" title="Snowdrift Bindings">雪迅束腕</a>
-                  <p><b>海加爾山之巔</b> · 明德瑞</p>
-                  <small>19 智力、18 治療、0.5% 致命</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279494" title="Vambraces of Echoing Stone">回音石護臂</a>
+                  <p><b>地深獸穴</b> · 紫晶雷克斯</p>
+                  <small>1% 致命、23 法傷與治療</small>
                 </div>
               </li>
               <li>
@@ -364,11 +366,11 @@
               </li>
               <li>
                 <span class="slot">戒指Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_56.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_45.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=278519" title="Votive Ring">許願戒指</a>
-                  <p><b>海加爾山之巔</b> · 『峰頂守護者』邦達拉爾</p>
-                  <small>10 智力、11 精神、33 治療</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=280213" title="Darkened Apotheosis Signet">黑暗神化璽戒</a>
+                  <p><b>海加爾山之巔</b> · 荒野之王</p>
+                  <small>9 智力、40 治療</small>
                 </div>
               </li>
               <li data-pre>
@@ -380,13 +382,13 @@
                   <small>每 5 秒回魔 8，使用後暫時降低法力消耗</small>
                 </div>
               </li>
-              <li>
+              <li data-pre>
                 <span class="slot">飾品Ⅱ</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_monsterscales_15.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_talisman_08.jpg">
                 <div>
-                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=17064" title="Shard of the Scale">龍鱗碎片</a>
-                  <p><b>奧妮克希亞的巢穴</b> · 奧妮克希亞</p>
-                  <small>每 5 秒回魔 8</small>
+                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=13968" title="Eye of the Beast">比斯巨獸之眼</a>
+                  <p><b>黑石塔上層</b> · 雷德‧黑手 <a href="#beast">部落任務</a></p>
+                  <small>法術致命 +1%，使用後暫時提高法術命中</small>
                 </div>
               </li>
               <li>
@@ -409,103 +411,111 @@
               </li>
               <li data-pre>
                 <span class="slot">聖契</span>
-                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_11.jpg">
+                <img loading="lazy" width="40" height="40" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_13.jpg">
                 <div>
-                  <a class="item rare" href="https://www.wowhead.com/forever/tw/item=272436" title="Libram of Economy">經濟聖契</a>
-                  <p><b>幽坑城真幣</b> · 50 枚，藏寶海灣兌換 <a href="#coins">商人</a></p>
-                  <small>聖光術的法力消耗降低 5%</small>
+                  <a class="item epic" href="https://www.wowhead.com/forever/tw/item=279248" title="Libram of Infusion">注能聖契</a>
+                  <p><b>附魔</b> · 300，裝備後綁定 <a href="#paladin-librams">材料與代工</a></p>
+                  <small>神聖震擊的致命一擊機率 +6%</small>
                 </div>
               </li>
             </ul>
           </section>
         </div>
         <p class="empty" hidden>沒有符合的裝備。請調整篩選條件，或清除篩選查看全部。</p>
-        <p class="note">點裝備名稱可查看 Wowhead 永恆物品資料。紫色為史詩、藍色為精良。「免打 T1」包含可交易成品、五人本掉落和真幣兌換。</p>
+        <p class="note">點裝備名稱可查看 Wowhead 永恆物品資料。紫色為史詩、藍色為精良。「免打 T1」包含可交易成品、黑石深淵掉落和黑石塔上層任務獎勵。</p>
       </section>
 
       <section class="guide" id="changes" aria-labelledby="changes-title">
-        <h2 id="changes-title">v1.24.0 改了哪些裝備？</h2>
-        <p><strong>只有神聖團本前換掉虔誠 6 件。</strong>肩、胸、腕改用散裝，手、腰、腳湊神聖魂鑄 3 件。防護團本前仍用魂鑄 6 件。已經在收<a href="#gear">團本 T1</a>的坦補都可以照原清單走。</p>
+        <h2 id="changes-title">v1.24.1 改了哪些裝備？</h2>
+        <p>防護團本前用律法聖契，T1 換堅定聖契和失落季節壁壘。神聖團本前先拿比斯巨獸之眼，進團後繼續用，手套兩套都改附加速 +1%。</p>
         <table class="craft-table set-totals" aria-label="兩版整套總分和更換件數">
           <thead>
-            <tr><th scope="col">整套總分</th><th scope="col">v1.23.1</th><th scope="col">v1.24.0</th><th scope="col">換裝</th></tr>
+            <tr><th scope="col">整套總分</th><th scope="col">v1.24.0</th><th scope="col">v1.24.1</th><th scope="col">換裝</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">團本 T1 · 防護</th><td>3038.6</td><td data-set-total="t1/prot">3038.6</td><td>0 / 17</td></tr>
-            <tr><th scope="row">團本 T1 · 神聖</th><td>1727.2</td><td data-set-total="t1/holy">1727.2</td><td>0 / 17</td></tr>
-            <tr><th scope="row">團本前 · 防護</th><td>2521.5</td><td data-set-total="preraid/prot">2521.5</td><td>0 / 17</td></tr>
-            <tr><th scope="row">團本前 · 神聖</th><td>1405.2</td><td data-set-total="preraid/holy">1389.1</td><td><a href="#holy-changes">6 / 17</a></td></tr>
+            <tr><th scope="row">團本 T1 · 防護</th><td>3038.6</td><td data-set-total="t1/prot">3030.8</td><td>2 / 17</td></tr>
+            <tr><th scope="row">團本 T1 · 神聖</th><td>1727.2</td><td data-set-total="t1/holy">1635.9</td><td>4 / 17</td></tr>
+            <tr><th scope="row">團本前 · 防護</th><td>2521.5</td><td data-set-total="preraid/prot">2494.2</td><td>1 / 17</td></tr>
+            <tr><th scope="row">團本前 · 神聖</th><td>1389.1</td><td data-set-total="preraid/holy">1255.3</td><td>6 / 17</td></tr>
           </tbody>
         </table>
-        <p class="note">整套計入附魔、套裝效果與命中、熟練上限，不計消耗品。比對兩版共 68 格，戒指、飾品、武器、聖契、隨機詞綴與各部位的推薦附魔都沒變。</p>
+        <p class="note">新版重算 60 級評分，<strong>新舊總分不能直接比較，分數降低不代表裝備變弱。</strong>神聖同時考量全速治療和五分鐘續航，每 5 秒回魔的比重降低，致命一擊和加速更有吸引力。長戰若常缺魔，先保留回魔裝。</p>
+        <p>試算固定 60 級部落不死族、精確 3/3、預知 5/5。防護單手加盾，傷害 55%、生存 45%。神聖可用盾。兩系不限護甲，計入附魔、套裝、命中與熟練上限，排除 PvP、實穿、鎖定裝備與消耗品。</p>
+        <h3>團本 T1 換哪幾件？</h3>
+        <ul class="craft-order">
+          <li><strong>防護</strong>　結晶壁壘換失落季節壁壘（278216），熱情聖契換堅定聖契（279247）。<a href="#defense">先算換盾後的防禦</a>。</li>
+          <li><strong>神聖</strong>　雪迅束腕換回音石護臂（279494），許願戒指換黑暗神化璽戒（280213），龍鱗碎片換比斯巨獸之眼（13968），經濟聖契換注能聖契（279248）。同版比較，黑暗神化璽戒 51.0、許願戒指 50.9，已有後者可先讓裝。</li>
+        </ul>
+        <p class="note">部落都能取得。兩本新聖契可以買成品或<a href="#paladin-librams">找附魔師代工</a>。其餘四件拾取後綁定，不能代工。回音石護臂、黑暗神化璽戒與下表王冠之吼胸甲沿用插件繁中名稱，台服正式譯名待確認。</p>
 
         <h3 id="holy-changes">神聖團本前換哪 6 件？</h3>
         <table class="craft-table change-table" aria-labelledby="holy-changes">
           <thead>
-            <tr><th scope="col">部位</th><th scope="col">v1.23.1</th><th scope="col">v1.24.0</th><th scope="col">新版取得方式</th></tr>
+            <tr><th scope="col">部位</th><th scope="col">v1.24.0</th><th scope="col">v1.24.1</th><th scope="col">新版取得方式</th></tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">肩部</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16695" title="Devout Mantle"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_02.jpg">虔誠襯肩</a><small>16695</small></td>
               <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=18720" title="Shroud of the Nathrezim"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_23.jpg">納斯雷茲姆護肩</a><small>18720</small></td>
-              <td>斯坦索姆血色區，達索漢變身後的<a href="https://www.wowhead.com/forever/tw/npc=10812">巴納札爾</a></td>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=19050" title="Mantle of the Timbermaw"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_19.jpg">木喉襯肩</a><small>19050</small></td>
+              <td>裁縫 290，工匠須木喉要塞崇敬，成品裝綁</td>
             </tr>
             <tr>
               <th scope="row">胸部</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16690" title="Devout Robe"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_chest_cloth_11.jpg">虔誠長袍</a><small>16690</small></td>
               <td><a class="epic" href="https://www.wowhead.com/forever/tw/item=250601" title="Breastplate of Salvation"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_chest_plate09.jpg">救贖胸甲</a><small>250601</small></td>
-              <td><a href="https://www.wowhead.com/forever/tw/spell=1252350">鍛造 300</a>，可代工，成品裝備後綁定</td>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=280027" title="Crownroar Chestplate"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_chest_plate09.jpg">王冠之吼胸甲</a><small>280027</small></td>
+              <td>塑造者殿堂，雪爪。其他掉落來源待確認</td>
             </tr>
             <tr>
               <th scope="row">手腕</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16697" title="Devout Bracers"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_31.jpg">虔誠護腕</a><small>16697</small></td>
               <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13969" title="Loomguard Armbraces"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_16.jpg">近衛臂甲</a><small>13969</small></td>
-              <td>通靈學院，<a href="https://www.wowhead.com/forever/tw/npc=10506">傳令官基爾圖諾斯</a></td>
-            </tr>
-            <tr>
-              <th scope="row">手部</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16692" title="Devout Gloves"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_14.jpg">虔誠手套</a><small>16692</small></td>
-              <td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226982" title="Soulforge Fists"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_19.jpg">魂鑄之拳</a><small>226982</small></td>
-              <td>魂鑄任務<a href="https://www.wowhead.com/forever/tw/quest=97412">《公平的補償》</a>，選神聖版</td>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226977" title="Soulforge Bindings"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_bracer_14.jpg">魂鑄束腕</a><small>226977</small></td>
+              <td>魂鑄第 1 階段《誠摯的建議》，選神聖版</td>
             </tr>
             <tr>
               <th scope="row">腰部</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16696" title="Devout Belt"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_10.jpg">虔誠腰帶</a><small>16696</small></td>
               <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226978" title="Soulforge Cord"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_11.jpg">魂鑄之索</a><small>226978</small></td>
-              <td>同一個<a href="https://www.wowhead.com/forever/tw/quest=97412">《公平的補償》</a>，手腰一起拿</td>
+              <td><a class="epic" href="https://www.wowhead.com/forever/tw/item=18405" title="Belt of the Archmage"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_belt_31.jpg">大法師腰帶</a><small>18405</small></td>
+              <td>裁縫 295，成品裝綁</td>
             </tr>
             <tr>
-              <th scope="row">腳部</th>
-              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16691" title="Devout Sandals"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_boots_05.jpg">虔誠軟鞋</a><small>16691</small></td>
-              <td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226983" title="Soulforge Treads"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_03.jpg">魂鑄足靴</a><small>226983</small></td>
-              <td>魂鑄任務<a href="https://www.wowhead.com/forever/tw/quest=97413">《安希恩的離別感言》</a>，選神聖版</td>
+              <th scope="row">戒指Ⅰ</th>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13178" title="Rosewine Circle"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_22.jpg">紅木之環</a><small>13178</small></td>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16058" title="Fordring&#x27;s Seal"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_19.jpg">弗丁徽記之戒</a><small>16058</small></td>
+              <td>《在夢中》選戒指，與懲戒項鍊弗丁印記互斥</td>
+            </tr>
+            <tr>
+              <th scope="row">飾品Ⅱ</th>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=18371" title="Mindtap Talisman"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_battery_02.jpg">心靈之流</a><small>18371</small></td>
+              <td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13968" title="Eye of the Beast"><img loading="lazy" width="32" height="32" alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_talisman_08.jpg">比斯巨獸之眼</a><small>13968</small></td>
+              <td>部落《為部落而戰！》，和黑手飾物、暴君印記三選一</td>
             </tr>
           </tbody>
         </table>
-        <p class="note">這 6 格的附魔建議維持不變。胸部智力 +10、手腕治療 +24，手腳用神秘毛皮護甲片，肩腰不附魔。換裝後要<a href="#enchants-holy">重新附魔</a>。</p>
+        <p class="note">部落能拿齊這 6 件。肩、腰可代工，其他 4 件拾取後綁定。王冠之吼胸甲的掉落依<a href="https://www.zockify.com/forever/dungeons/shapers-terrace/">地城掉落表</a>與地城手冊，配裝插件只列小怪。</p>
         <h3>看目前進度決定先換哪件</h3>
         <ul class="craft-order">
-          <li><strong>剛滿級，先跑通靈和斯坦索姆。</strong>打近衛臂甲、納斯雷茲姆護肩。主手的新生之錘<a href="#enchant-timing">要有人帶火盆召喚</a>。血色區順打悲慘的提米拿<a href="https://www.wowhead.com/forever/tw/item=16724">光鑄護手</a>，尾王也掉<a href="https://www.wowhead.com/forever/tw/item=16725">光鑄戰靴</a>。已有心靈漩渦長袍可先穿，單件只比救贖胸甲少約 6 分。</li>
-          <li><strong>已有虔誠，先留著過渡。</strong>腕、手、腰湊 3 件仍有 18 法術能量，不必特地再刷肩、胸、腳。若剛好只穿這 3 件，換近衛臂甲扣掉拆套的 9 分，仍多約 12 分。已穿滿 6 件的補師，先看回魔需求再拆 5 件效果。</li>
-          <li><strong>坦補雙修，先選主力那一系。</strong>部落找奧格瑪的莫克瓦，先交光鑄護腕，再交腰帶和護手，下一階段要交靴、腿、肩。每次只能選一系，<a href="https://mobalytics.gg/wow-forever/guides/tier-0-5-quest-chain-all-classes">完成整條 T0.5 任務</a>後再向他買另一系。防護的魂鑄手甲、脛甲跟表中的補裝不同。</li>
-          <li><strong>快進團，優先拿能用到 T1 的裝備。</strong>上面 6 件進團後都會換掉。神聖可先打博學墜飾、換<a href="#coin-shop">經濟聖契</a>。防護繼續收正義戰甲的胸、手、腿、腳，換裝前記得<a href="#defense">重算防禦</a>。</li>
+          <li><strong>還沒湊齊魂鑄。</strong>先用近衛臂甲、傳令官之手、翠綠足墊。已有納斯雷茲姆護肩可省下月布，換木喉襯肩只多約 2.2 分。</li>
+          <li><strong>魂鑄湊腕、手、腳。</strong>三件每 5 秒回 8 法力，含套效共 155.64 分，比上述三件散裝的 150.96 多 4.68 分。腰改穿大法師腰帶。已穿魂鑄手、腰、腳，等腕和新腰帶都備好再換。</li>
+          <li><strong>坦補雙修先選主力。</strong>部落找奧格瑪的莫克瓦，先交光鑄護腕。各階段只能選一系，做完整條<a href="#soulforge">魂鑄任務</a>再買另一系。防護仍湊頭、胸、腕、手、腿、腳 6 件。</li>
+          <li><strong>快進團先拿能留的。</strong>神聖先拿博學墜飾、比斯巨獸之眼，長期手套<a href="#enchants-holy">附初級加速</a>。防護團本前只換聖契，律法（272435）要 50 枚真幣，已有熱情可等堅定。</li>
         </ul>
 
-        <h3>分數降低，代表補量下降嗎？</h3>
-        <p><a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10753649">v1.24.0</a> 把其他職業的 T0 <strong>套裝加分減半</strong>。單件照常計分，遊戲裡的套裝效果也照舊。防騎穿戰士的勇氣套同樣適用，兩套防騎 BiS 都沒靠它湊套效。</p>
-        <p>新版最佳總分比舊版低約 16 分，無法據此推算實戰補量。用 v1.24.0 重算舊版含虔誠 6 件的整套，得 <strong>1332.6</strong> 分。換上新推薦後是 <strong>1389.1</strong> 分，同版比較約多 <strong>56.6</strong> 分。</p>
-        <details class="set-detail">
-          <summary>怎麼算出 56.6 分？查看套效與試算條件</summary>
-          <p><a href="https://www.wowhead.com/forever/tw/item=16692">虔誠</a> 3 件加 18 法術能量，5 件施法有 5% 機率回 200 法力，6 件每 5 秒再回 8 法力。插件把觸發估為每 5 秒回 23.1 法力，神聖每點回魔值 4.09 分。舊版算 18 ＋（23.1 ＋ 8）× 4.09 ＝ 145.199 分，新版折半為 72.5995 分。</p>
-          <p><a href="https://www.wowhead.com/forever/tw/item=226983">魂鑄</a> 3 件每 5 秒回 8 法力，算 32.72 分。換裝後 6 件單件合計多 96.44 分，整套淨增 96.44 ＋ 32.72 − 72.5995 ≈ 56.6 分，差額用四捨五入前的數字算。單看手、腰，傳令官之手和大法師腰帶分數更高，湊齊魂鑄 3 件才反超。</p>
-          <p>對照 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10717816">v1.23.1</a> 與 v1.24.0 的整套規劃。兩版固定為 60 級部落不死族聖騎士 PvE，預設權重，精確 3/3、預知 5/5。防護單手加盾，傷害 55%、生存 45%。神聖單手加副手，可用盾牌。兩系都不限制護甲類型，不含 PvP、實穿裝或鎖定裝備。這是離線試算，實際施法頻率會影響回魔。</p>
+        <details class="set-detail"><summary>歷史對照 · v1.23.1 → v1.24.0 的虔誠套裝試算</summary>
+          <p><a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10753649">v1.24.0</a> 把其他職業的 T0 <strong>套裝加分減半</strong>。單件照常計分，遊戲裡的套裝效果也照舊。防騎穿戰士的勇氣套同樣適用，兩套防騎 BiS 都沒靠它湊套效。</p>
+          <p>新版最佳總分比舊版低約 16 分，無法據此推算實戰補量。用 v1.24.0 重算舊版含虔誠 6 件的整套，得 <strong>1332.6</strong> 分。換上新推薦後是 <strong>1389.1</strong> 分，同版比較約多 <strong>56.6</strong> 分。</p>
+          <details class="set-detail">
+            <summary>怎麼算出 56.6 分？查看套效與試算條件</summary>
+            <p><a href="https://www.wowhead.com/forever/tw/item=16692">虔誠</a> 3 件加 18 法術能量，5 件施法有 5% 機率回 200 法力，6 件每 5 秒再回 8 法力。插件把觸發估為每 5 秒回 23.1 法力，神聖每點回魔值 4.09 分。舊版算 18 ＋（23.1 ＋ 8）× 4.09 ＝ 145.199 分，新版折半為 72.5995 分。</p>
+            <p><a href="https://www.wowhead.com/forever/tw/item=226983">魂鑄</a> 3 件每 5 秒回 8 法力，算 32.72 分。換裝後 6 件單件合計多 96.44 分，整套淨增 96.44 ＋ 32.72 − 72.5995 ≈ 56.6 分，差額用四捨五入前的數字算。單看手、腰，傳令官之手和大法師腰帶分數更高，湊齊魂鑄 3 件才反超。</p>
+            <p>對照 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10717816">v1.23.1</a> 與 v1.24.0 的整套規劃。兩版固定為 60 級部落不死族聖騎士 PvE，預設權重，精確 3/3、預知 5/5。防護單手加盾，傷害 55%、生存 45%。神聖單手加副手，可用盾牌。兩系都不限制護甲類型，不含 PvP、實穿裝或鎖定裝備。這是離線試算，實際施法頻率會影響回魔。</p>
+          </details>
         </details>
 
         <h3 id="preraid-sets">團本前整套怎麼配？</h3>
-        <p>這裡排除團本掉落、團本任務和需要團本材料的製造裝。<a href="#pre-raid">免打 T1 的 5 件</a>則是 T1 清單中不必親自打團就能取得的裝備。例如長青盾牌能找人代工，插件仍把它歸在團本來源。</p>
+        <p>這裡排除團本掉落、團本任務和需要團本材料的製造裝。<a href="#pre-raid">免打 T1 的 6 件</a>則是 T1 清單中不必親自打團就能取得的裝備。例如長青盾牌能找人代工，插件仍把它歸在團本來源。</p>
         <details class="set-detail">
-          <summary>v1.24.0 防護、神聖各 17 件與來源</summary>
+          <summary>v1.24.1 防護、神聖各 17 件與來源</summary>
           <table class="craft-table" id="preraid-gear" aria-labelledby="preraid-sets">
             <thead>
               <tr><th scope="col">部位</th><th scope="col">防護</th><th scope="col">神聖</th></tr>
@@ -513,21 +523,21 @@
             <tbody>
               <tr><th scope="row">頭部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226989" title="Soulforge Faceguard">魂鑄面甲</a><small><b>任務</b> · 魂鑄第 4 階段</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=252561" title="Living Crown">生命頭冠</a><small><b>製造</b> · 製皮 300</small></td></tr>
               <tr><th scope="row">頸部</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=275736" title="Horn of Ve&#x27;han">維漢的角</a><small><b>任務</b> · 海加爾山《任務完成》</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=1443" title="Jeweled Amulet of Cainwyn">凱威恩的珠寶護符</a><small><b>拍賣</b> · 裝備後綁定</small></td></tr>
-              <tr><th scope="row">肩部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=14552" title="Stockade Pauldrons">牢獄肩甲</a><small><b>拍賣</b> · 裝備後綁定</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=18720" title="Shroud of the Nathrezim">納斯雷茲姆護肩</a><small><b>掉落</b> · 斯坦索姆血色區，巴納札爾</small></td></tr>
+              <tr><th scope="row">肩部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=14552" title="Stockade Pauldrons">牢獄肩甲</a><small><b>拍賣</b> · 裝備後綁定</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=19050" title="Mantle of the Timbermaw">木喉襯肩</a><small><b>製造</b> · 裁縫 290，木喉要塞崇敬</small></td></tr>
               <tr><th scope="row">背部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=18511" title="Shifting Cloak">移形披風</a><small><b>製造</b> · 製皮 300，元素製皮</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=18510" title="Hide of the Wild">野性之皮</a><small><b>製造</b> · 製皮 300，部族製皮</small></td></tr>
-              <tr><th scope="row">胸部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226992" title="Soulforge Chestguards">魂鑄護胸</a><small><b>任務</b> · 魂鑄第 4 階段</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=250601" title="Breastplate of Salvation">救贖胸甲</a><small><b>製造</b> · 鍛造 300</small></td></tr>
-              <tr><th scope="row">手腕</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226985" title="Soulforge Wristguards">魂鑄腕甲</a><small><b>任務</b> · 魂鑄第 1 階段</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13969" title="Loomguard Armbraces">近衛臂甲</a><small><b>掉落</b> · 通靈學院，傳令官基爾圖諾斯</small></td></tr>
+              <tr><th scope="row">胸部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226992" title="Soulforge Chestguards">魂鑄護胸</a><small><b>任務</b> · 魂鑄第 4 階段</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=280027" title="Crownroar Chestplate">王冠之吼胸甲</a><small><b>掉落</b> · 塑造者殿堂，雪爪</small></td></tr>
+              <tr><th scope="row">手腕</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226985" title="Soulforge Wristguards">魂鑄腕甲</a><small><b>任務</b> · 魂鑄第 1 階段</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226977" title="Soulforge Bindings">魂鑄束腕</a><small><b>任務</b> · 魂鑄第 1 階段</small></td></tr>
               <tr><th scope="row">手部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226990" title="Soulforge Handguards">魂鑄手甲</a><small><b>任務</b> · 魂鑄第 2 階段</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226982" title="Soulforge Fists">魂鑄之拳</a><small><b>任務</b> · 魂鑄第 2 階段</small></td></tr>
-              <tr><th scope="row">腰部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=272405" title="Redeemer&#x27;s Waistcord">救贖者腰索</a><small><b>真幣</b> · 100 枚</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226978" title="Soulforge Cord">魂鑄之索</a><small><b>任務</b> · 魂鑄第 2 階段</small></td></tr>
+              <tr><th scope="row">腰部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=272405" title="Redeemer&#x27;s Waistcord">救贖者腰索</a><small><b>真幣</b> · 100 枚</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=18405" title="Belt of the Archmage">大法師腰帶</a><small><b>製造</b> · 裁縫 295</small></td></tr>
               <tr><th scope="row">腿部</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=226988" title="Soulforge Legguards">魂鑄腿甲</a><small><b>任務</b> · 魂鑄第 3 階段</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=250600" title="Martyr&#x27;s Legplates">殉難者腿鎧</a><small><b>製造</b> · 鍛造 300</small></td></tr>
               <tr><th scope="row">腳部</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226991" title="Soulforge Sabatons">魂鑄脛甲</a><small><b>任務</b> · 魂鑄第 3 階段</small></td><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=226983" title="Soulforge Treads">魂鑄足靴</a><small><b>任務</b> · 魂鑄第 3 階段</small></td></tr>
-              <tr><th scope="row">戒指Ⅰ</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272408" title="Cutthroat&#x27;s Signet">切喉者璽戒</a><small><b>真幣</b> · 75 枚</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13178" title="Rosewine Circle">紅木之環</a><small><b>掉落</b> · 黑石塔下層，烏洛克</small></td></tr>
+              <tr><th scope="row">戒指Ⅰ</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272408" title="Cutthroat&#x27;s Signet">切喉者璽戒</a><small><b>真幣</b> · 75 枚</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=16058" title="Fordring&#x27;s Seal">弗丁徽記之戒</a><small><b>任務</b> · 瘟疫之地《在夢中》</small></td></tr>
               <tr><th scope="row">戒指Ⅱ</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=2246" title="Myrmidon&#x27;s Signet">侍從的徽記</a><small><b>拍賣</b> · 裝備後綁定</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=22334" title="Band of Mending">治療指環</a><small><b>掉落</b> · 斯坦索姆血色區，索索斯和賈林（要召喚）</small></td></tr>
               <tr><th scope="row">飾品Ⅰ</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272440" title="Defender&#x27;s Grip Stabilizer">防衛者抓握穩定器</a><small><b>真幣</b> · 125 枚</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=11832" title="Burst of Knowledge">博學墜飾</a><small><b>掉落</b> · 黑石深淵，弗萊拉斯大使</small></td></tr>
-              <tr><th scope="row">飾品Ⅱ</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=11810" title="Force of Will">意志之力</a><small><b>掉落</b> · 黑石深淵，安格弗將軍</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=18371" title="Mindtap Talisman">心靈之流</a><small><b>掉落</b> · 厄運之槌西區，卡雷迪斯鎮長</small></td></tr>
+              <tr><th scope="row">飾品Ⅱ</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=11810" title="Force of Will">意志之力</a><small><b>掉落</b> · 黑石深淵，安格弗將軍</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=13968" title="Eye of the Beast">比斯巨獸之眼</a><small><b>任務</b> · 黑石塔上層《為部落而戰！》</small></td></tr>
               <tr><th scope="row">主手</th><td><a class="epic" href="https://www.wowhead.com/forever/tw/item=22383" title="Sageblade">聖劍</a><small><b>製造</b> · 鑄劍大師</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=22315" title="Hammer of Revitalization">新生之錘</a><small><b>掉落</b> · 厄運之槌東區，依薩利恩（要召喚）</small></td></tr>
               <tr><th scope="row">副手</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=12602" title="Draconian Deflector">龍人之盾</a><small><b>掉落</b> · 黑石塔上層，達基薩斯將軍</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=17718" title="Gizlock&#x27;s Hypertech Buckler">吉茲洛克的高科技圓盾</a><small><b>掉落</b> · 瑪拉頓，工匠吉茲洛克</small></td></tr>
-              <tr><th scope="row">聖契</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=23203" title="Libram of Fervor">熱情聖契</a><small><b>拍賣</b> · 裝備後綁定</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272436" title="Libram of Economy">經濟聖契</a><small><b>真幣</b> · 50 枚</small></td></tr>
+              <tr><th scope="row">聖契</th><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272435" title="Libram of Law">律法聖契</a><small><b>真幣</b> · 50 枚</small></td><td><a class="rare" href="https://www.wowhead.com/forever/tw/item=272436" title="Libram of Economy">經濟聖契</a><small><b>真幣</b> · 50 枚</small></td></tr>
             </tbody>
           </table>
         </details>
@@ -545,13 +555,23 @@
             <tr><th scope="rowgroup" colspan="3">值得做</th></tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=252561">生命頭冠</a><small>神聖 · 頭 · 製皮 300</small></th>
-              <td>111.9</td>
-              <td><div class="mats"><span><span data-ah="硬甲皮">硬甲皮</span>&nbsp;×20</span> <span><span data-ah="生命精華">生命精華</span>&nbsp;×20</span> <span><span data-ah="水之精華">水之精華</span>&nbsp;×20</span> <span><span data-ah="完好的鱗片">完好的鱗片</span>&nbsp;×10</span> <span><span data-ah="熟化毛皮">熟化毛皮</span>&nbsp;×4</span> <span><span data-ah="符文線">符文線</span>&nbsp;×10</span> <span><span data-ah="魔化皮革">魔化皮革</span>&nbsp;×20</span></div><small>比次選魂鑄之冠高 16.2 分。</small><small><a href="../../../market/gear/?item=252561">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E7%94%9F%E5%91%BD%E9%A0%AD%E5%86%A0">會內誰會</a></small></td>
+              <td>102.2</td>
+              <td><div class="mats"><span><span data-ah="硬甲皮">硬甲皮</span>&nbsp;×20</span> <span><span data-ah="生命精華">生命精華</span>&nbsp;×20</span> <span><span data-ah="水之精華">水之精華</span>&nbsp;×20</span> <span><span data-ah="完好的鱗片">完好的鱗片</span>&nbsp;×10</span> <span><span data-ah="熟化毛皮">熟化毛皮</span>&nbsp;×4</span> <span><span data-ah="符文線">符文線</span>&nbsp;×10</span> <span><span data-ah="魔化皮革">魔化皮革</span>&nbsp;×20</span></div><small>比次選魂鑄之冠高 15.3 分。</small><small><a href="../../../market/gear/?item=252561">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E7%94%9F%E5%91%BD%E9%A0%AD%E5%86%A0">會內誰會</a></small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=250600">殉難者腿鎧</a><small>神聖 · 腿 · 鍛造 300</small></th>
-              <td>108.7</td>
-              <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×12</span> <span><span data-ah="沉重瑟銀錠">沉重瑟銀錠</span>&nbsp;×20</span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×10</span> <span><span data-ah="智慧精煉藥水">智慧精煉藥水</span>&nbsp;×2</span></div><small>先比<a href="https://www.wowhead.com/forever/tw/item=18386">教士長褲</a> 96.8，厄運之槌西區掉落。急著補團或掉不到再做。</small><small><a href="../../../market/gear/?item=250600">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E6%AE%89%E9%9B%A3%E8%80%85%E8%85%BF%E9%8E%A7">會內誰會</a></small></td>
+              <td>99.4</td>
+              <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×12</span> <span><span data-ah="沉重瑟銀錠">沉重瑟銀錠</span>&nbsp;×20</span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×10</span> <span><span data-ah="智慧精煉藥水">智慧精煉藥水</span>&nbsp;×2</span></div><small>先比鐵羽護腿 84.8 和<a href="https://www.wowhead.com/forever/tw/item=18386">教士長褲</a> 80.9，厄運之槌西區掉落。急著補團或掉不到再做。</small><small><a href="../../../market/gear/?item=250600">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E6%AE%89%E9%9B%A3%E8%80%85%E8%85%BF%E9%8E%A7">會內誰會</a></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=18405">大法師腰帶</a><small>神聖 · 腰 · 裁縫 295</small></th>
+              <td>64.4</td>
+              <td><div class="mats"><span><span data-ah="符文布卷">符文布卷</span>&nbsp;×16</span> <span><span data-ah="幻象染料">幻象染料</span>&nbsp;×8</span> <span><span data-ah="月布">月布</span>&nbsp;×8</span> <span><span data-ah="水之精華">水之精華</span>&nbsp;×10</span> <span><span data-ah="火焰精華">火焰精華</span>&nbsp;×10</span> <span><span data-ah="大塊魔光碎片">大塊魔光碎片</span>&nbsp;×4</span> <span><span data-ah="符文線">符文線</span>&nbsp;×6</span> <span><span data-ah="翠綠染料">翠綠染料</span>&nbsp;×10</span></div><small>先湊魂鑄腕、手、腳。還靠魂鑄腰湊 3 件就先別換。圖樣 18414。</small><small><a href="../../../market/gear/?item=18405">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E5%A4%A7%E6%B3%95%E5%B8%AB%E8%85%B0%E5%B8%B6">會內誰會</a></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=19050">木喉襯肩</a><small>神聖 · 肩 · 裁縫 290</small></th>
+              <td>57.7</td>
+              <td><div class="mats"><span><span data-ah="月布">月布</span>&nbsp;×5</span> <span><span data-ah="大地精華">大地精華</span>&nbsp;×5</span> <span><span data-ah="生命精華">生命精華</span>&nbsp;×5</span> <span><span data-ah="鐵網蛛絲">鐵網蛛絲</span>&nbsp;×2</span></div><small>圖樣 19218 拾取後綁定，裁縫要木喉要塞崇敬。已有納斯雷茲姆護肩可省下這筆。</small><small><a href="../../../market/gear/?item=19050">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E6%9C%A8%E5%96%89%E8%A5%AF%E8%82%A9">會內誰會</a></small></td>
             </tr>
           </tbody>
           <tbody class="coin-maybe">
@@ -571,16 +591,16 @@
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=250601">救贖胸甲</a><small>神聖 · 胸 · 鍛造 300</small></th>
-              <td>87.2</td>
-              <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×12</span> <span><span data-ah="瑟銀錠">瑟銀錠</span>&nbsp;×80</span> <span><span data-ah="藍寶石">藍寶石</span>&nbsp;×10</span> <span><span data-ah="艾澤拉斯鑽石">艾澤拉斯鑽石</span>&nbsp;×4</span></div><small><strong>工匠自備<a href="https://www.wowhead.com/forever/tw/item=12662">惡魔符文</a> ×20</strong>，拾取後綁定。60 級只比<a href="https://www.wowhead.com/forever/tw/item=18532">心靈漩渦長袍</a>高 6.0 分，軍團鋼錠又貴。</small><small><a href="../../../market/gear/?item=250601">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E6%95%91%E8%B4%96%E8%83%B8%E7%94%B2">會內誰會</a></small></td>
+              <td>74.2</td>
+              <td><div class="mats"><span><span data-ah="軍團鋼錠">軍團鋼錠</span>&nbsp;×12</span> <span><span data-ah="瑟銀錠">瑟銀錠</span>&nbsp;×80</span> <span><span data-ah="藍寶石">藍寶石</span>&nbsp;×10</span> <span><span data-ah="艾澤拉斯鑽石">艾澤拉斯鑽石</span>&nbsp;×4</span></div><small><strong>工匠自備<a href="https://www.wowhead.com/forever/tw/item=12662">惡魔符文</a> ×20</strong>，拾取後綁定。滿級低於王冠之吼胸甲 75.8，能打塑造者殿堂可省下代工費。</small><small><a href="../../../market/gear/?item=250601">材料費與現價</a> · <a href="../../../professions/artisans/?q=%E6%95%91%E8%B4%96%E8%83%B8%E7%94%B2">會內誰會</a></small></td>
             </tr>
           </tbody>
         </table>
         <ul class="craft-order">
           <li><strong>拾取綁定的材料不能寄。</strong>暗影之皮和惡魔符文都要工匠身上有。先談好人選和總價，再買其他材料。</li>
-          <li><strong>先問專精和工作台。</strong>移形披風、魔法瑟銀頭盔要對應專精才學得到。製皮用縫紉機，鍛造用主熔爐，問清楚由誰架設。</li>
+          <li><strong>先問專精和工作台。</strong>移形披風、魔法瑟銀頭盔要對應專精才學得到。裁縫用織布機，製皮用縫紉機，鍛造用主熔爐，問清楚由誰架設。</li>
         </ul>
-        <p class="note">分數是插件的 60 級單件預設權重。材料取自戰網配方，綁定與專精取自 Wowhead 永恆提示框，工作台取自 DungeonsForever 插件資料。做不做是依分數、防禦和替代品的取捨，價格會變，下單前重查。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
+        <p class="note">分數是插件的 60 級單件預設權重。材料取自戰網配方，綁定與專精取自 Wowhead 永恆提示框，工作台取自 DungeonsForever 插件資料。做不做是依分數、防禦和替代品的取捨，價格會變，下單前重查。<time datetime="2027-01-01">2027/1/1</time> 重算分數，裁縫材料另對照圖樣提示框。</p>
 
         <h3 id="soulforge">魂鑄怎麼拿？</h3>
         <p><strong>魂鑄是 T0.5 任務獎勵，拾取後綁定，不能買也不能代工。</strong>部落 58 級起找奧格瑪的莫克瓦，用光鑄套分四階段換。能買的只有部分材料，以及<a href="../../../market/gear/?items=16722.16723.16724">光鑄護腕、腰帶、護手</a>。</p>
@@ -597,6 +617,7 @@
         </table>
         <ul class="craft-order">
           <li><strong>每階段只能選防護或神聖。</strong>第 2 階段的手和腰是同一份獎勵，不能各拿一系。先選主力，<a href="#holy-changes">另一系等全部做完再買</a>。</li>
+          <li><strong>神聖用腕、手、腳。</strong>第 1 階段選魂鑄束腕，第 2 階段拿魂鑄之拳，腰可留著過渡。第 3 階段選魂鑄足靴，湊出回魔後換大法師腰帶。</li>
           <li><strong>湊滿 6 件不會更接近 441。</strong>防護清單那 6 件合計只有 29 防禦：頭 4、胸 5、腕 3、手 5、腿 9、腳 3。單看胸甲，<a href="https://www.wowhead.com/forever/tw/item=14624">亡骨胸甲</a>有 17，比魂鑄護胸多 12。握石護手也比魂鑄手甲多 5。缺防禦先走<a href="#defense-route">亡骨路線</a>，魂鑄主要補耐力和法傷。</li>
           <li><strong>魔化皮可以自己備料。</strong>每張用硬甲皮 ×1、次級不滅精華 ×1，請<a href="../../../professions/artisans/?profession=333&amp;q=魔化皮">附魔師</a>做，先和成品比價。</li>
           <li><strong>後五件光鑄要自己打。</strong>腿鎧在瑞文戴爾男爵，戰靴在達索漢，肩鎧在比斯巨獸，頭盔在黑暗院長加丁，胸甲在達基薩斯將軍。</li>
@@ -615,13 +636,15 @@
       </section>
 
       <section class="guide" id="pre-raid">
-        <h2>不用打 T1 就能先拿的 5 件</h2>
-        <p>防護 2 件、神聖 3 件都能在進海加爾山之巔、地深獸穴或奧妮克希亞的巢穴之前取得。<a href="?pre=1#gear">只看這 5 件</a></p>
+        <h2>不用打 T1 就能先拿的 6 件</h2>
+        <p>防護 2 件、神聖 4 件都能在進海加爾山之巔、地深獸穴或奧妮克希亞的巢穴之前取得。<a href="?pre=1#gear">只看這 6 件</a></p>
         <dl>
           <dt>拍賣場與代工</dt>
-          <dd>防護用<a href="../../../market/gear/?item=22383">聖劍</a>和<a href="../../../market/gear/?item=23203">熱情聖契</a>，神聖用<a href="../../../market/gear/?item=279262">長青盾牌</a>。三件成品都能交易。想自己學做盾牌才需要進團本拿<a href="#evergreen-shield">設計圖</a>，只想裝備可以買成品或找人代工。</dd>
+          <dd>防護用<a href="../../../market/gear/?item=22383">聖劍</a>、堅定聖契，神聖用<a href="../../../market/gear/?item=279262">長青盾牌</a>、注能聖契。四件成品都能交易，也不占製造版 T1 的名額。買家不必自己學配方。<a href="#paladin-librams">先問附魔師聖契的代工費</a>。</dd>
           <dt>黑石深淵 · 神聖</dt>
-          <dd>打<a href="https://www.wowhead.com/forever/tw/npc=9156">弗萊拉斯大使</a>拿<strong>博學墜飾</strong>。刷高等地城首領時一併累積 50 枚<a href="#coins">幽坑城真幣</a>，到藏寶海灣換<strong>經濟聖契</strong>。</dd>
+          <dd>打<a href="https://www.wowhead.com/forever/tw/npc=9156">弗萊拉斯大使</a>拿博學墜飾。</dd>
+          <dt>黑石塔上層 · 神聖</dt>
+          <dd>組團解<a href="#beast">《為部落而戰！》</a>選比斯巨獸之眼。黑上通常組 10 人，這件不必進 T1 團本。</dd>
         </dl>
         <h3>58 級起的過渡裝備</h3>
         <p>坦補雙修可先拿維漢的角和弗丁徽記之戒。刷副本時，黑石塔可順解<a href="../#horde-50-60">部落黑龍門任</a>，斯坦索姆可一起取弗丁的畫。</p>
@@ -637,7 +660,7 @@
           <dt>黑石塔</dt>
           <dd>黑下打維姆薩拉克拿<a href="https://www.wowhead.com/forever/tw/item=22321">維姆薩拉克之心</a>。黑上打達基薩斯將軍拿<a href="https://www.wowhead.com/forever/tw/item=12602">龍人之盾</a>補 10 防禦，遇到稀有首領傑德可順收坦補共用的<a href="https://www.wowhead.com/forever/tw/item=12930">石楠之環</a>。</dd>
           <dt id="beast">黑石塔 · 神聖飾品</dt>
-          <dd>部落 55 級起先解黑下<a href="https://www.wowhead.com/forever/tw/quest=4903">《高圖斯的命令》</a>，回奧格瑪找伊崔格與索爾，接<a href="https://www.wowhead.com/forever/tw/quest=4974">《為部落而戰！》</a>。黑上通常組 10 人，打雷德‧黑手取頭顱，回報選<a href="https://www.wowhead.com/forever/tw/item=13968">比斯巨獸之眼</a>，打到龍鱗碎片前先當第二飾品。和暴君印記、黑手飾物三選一。</dd>
+          <dd>部落 55 級起先解黑下<a href="https://www.wowhead.com/forever/tw/quest=4903">《高圖斯的命令》</a>，回奧格瑪找伊崔格與索爾，接<a href="https://www.wowhead.com/forever/tw/quest=4974">《為部落而戰！》</a>。黑上通常組 10 人，打雷德‧黑手取頭顱，回報選<a href="https://www.wowhead.com/forever/tw/item=13968">比斯巨獸之眼</a>，從團本前一路用到 T1。和暴君印記、黑手飾物三選一。</dd>
           <dt>通靈學院</dt>
           <dd>院長前六個房間的首領有機會掉亡骨套裝。先拿<a href="https://www.wowhead.com/forever/tw/item=14624">亡骨胸甲</a>的 17 防禦，再收手、腰、腿、腳。補師可解<a href="https://www.wowhead.com/forever/tw/quest=5384">《傳令官基爾圖諾斯》</a>選副手<a href="https://www.wowhead.com/forever/tw/item=15805">波尼的玫瑰</a>。</dd>
           <dt>斯坦索姆</dt>
@@ -646,7 +669,7 @@
           <dd>鍛造角色可自製拾取綁定的<a href="https://www.wowhead.com/forever/tw/item=250597">充盈瑟銀頭盔</a>和<a href="https://www.wowhead.com/forever/tw/item=250583">護衛腕甲</a>，各有 8 防禦。神聖可找鐵匠代工<a href="https://www.wowhead.com/forever/tw/item=250600">殉難者腿鎧</a>拿 73 治療。</dd>
         </dl>
         <h3 id="budget">拍賣場買得到的過渡裝</h3>
-        <p>這些裝備 58 級前後就能穿，裝備後綁定。分數採 Forever Leveling BiS v1.24.0 預設權重，只計單件，不含套裝與附魔。58 級和 60 級的權重不同，請只在同一欄裡和自己那件比。</p>
+        <p>這些裝備 58 級前後就能穿，裝備後綁定。分數採 Forever Leveling BiS v1.24.1 預設權重，只計單件，不含套裝與附魔。58 級和 60 級的權重不同，請只在同一欄裡和自己那件比。</p>
         <table class="craft-table budget-table" aria-labelledby="budget" data-ah-list="聖騎BiS-過渡裝">
           <thead>
             <tr><th scope="col">裝備</th><th scope="col">58 級</th><th scope="col">60 級</th><th scope="col">五人本或任務（60 級分數）</th></tr>
@@ -696,67 +719,67 @@
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=1443">凱威恩的珠寶護符</a> <span class="copy-name" data-ah="凱威恩的珠寶護符"><span class="visually-hidden">凱威恩的珠寶護符</span></span><small>神聖 · 頸部</small></th>
-              <td>59.4</td>
-              <td>53.8</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=18317">暴雨護符</a> 44.9<small>厄運之槌海多斯博恩</small></td>
+              <td>61.3</td>
+              <td>45.2</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=18317">暴雨護符</a> 42.3<small>厄運之槌海多斯博恩</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=15067">鐵羽護肩</a> <span class="copy-name" data-ah="鐵羽護肩"><span class="visually-hidden">鐵羽護肩</span></span><small>神聖 · 肩部</small></th>
-              <td>54.6</td>
-              <td>52.4</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=18720">納斯雷茲姆護肩</a> 62.0<small>斯坦索姆血色區巴納札爾</small></td>
+              <td>56.2</td>
+              <td>43.6</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=18720">納斯雷茲姆護肩</a> 55.6<small>斯坦索姆血色區巴納札爾</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=15066">鐵羽胸甲</a> <span class="copy-name" data-ah="鐵羽胸甲"><span class="visually-hidden">鐵羽胸甲</span></span><small>神聖 · 胸部</small></th>
-              <td>91.9</td>
-              <td>61.3</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=18532">心靈漩渦長袍</a> 81.2<small>厄運之槌北區貢品</small></td>
+              <td>97.2</td>
+              <td>50.2</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=18532">心靈漩渦長袍</a> 63.8<small>厄運之槌北區貢品</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=940">洞察法袍</a> <span class="copy-name" data-ah="洞察法袍"><span class="visually-hidden">洞察法袍</span></span><small>神聖 · 胸部</small></th>
-              <td>78.9</td>
-              <td>81.7</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=18532">心靈漩渦長袍</a> 81.2<small>厄運之槌北區貢品</small></td>
+              <td>80.1</td>
+              <td>69.8</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=18532">心靈漩渦長袍</a> 63.8<small>厄運之槌北區貢品</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=16692">虔誠手套</a> <span class="copy-name" data-ah="虔誠手套"><span class="visually-hidden">虔誠手套</span></span><small>神聖 · 手部</small></th>
-              <td>62.4</td>
-              <td>43.7</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=12554">傳令官之手</a> 60.5<small>黑石深淵小怪</small></td>
+              <td>65.9</td>
+              <td>36.0</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=12554">傳令官之手</a> 53.1<small>黑石深淵小怪</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=16696">虔誠腰帶</a> <span class="copy-name" data-ah="虔誠腰帶"><span class="visually-hidden">虔誠腰帶</span></span><small>神聖 · 腰部</small></th>
-              <td>53.3</td>
-              <td>49.1</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=18327">刺藤腰帶</a> 67.6<small>厄運之槌奧茲恩</small></td>
+              <td>55.1</td>
+              <td>40.1</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=18327">刺藤腰帶</a> 56.7<small>厄運之槌奧茲恩</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=10270">預言者之烏賊之靴</a> <span class="copy-name" data-ah="烏賊之靴" data-ah-prefix><span class="visually-hidden">烏賊之靴</span></span><small>神聖 · 腳部</small></th>
-              <td>50.8</td>
-              <td>45.3</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=13954">翠綠足墊</a> 58.5<small>斯坦索姆亡靈區稀有首領石脊</small></td>
+              <td>52.5</td>
+              <td>38.0</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=13954">翠綠足墊</a> 52.0<small>斯坦索姆亡靈區稀有首領石脊</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=11978">預言者之碧玉戒指</a> <span class="copy-name" data-ah="碧玉戒指" data-ah-prefix><span class="visually-hidden">碧玉戒指</span></span><small>神聖 · 戒指</small></th>
-              <td>33.9</td>
-              <td>30.2</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=16058">弗丁徽記之戒</a> 46.4<small>任務《在夢中》</small></td>
+              <td>35.0</td>
+              <td>25.3</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=16058">弗丁徽記之戒</a> 44.3<small>任務《在夢中》</small></td>
             </tr>
           </tbody>
         </table>
         <ul class="craft-order">
           <li><strong>防護別急著換。</strong>勇氣護腕、勇氣腰帶、防衛者之海蛇腿鎧在 58 級輸給光鑄護腕、光鑄腰帶和殉難者腿鎧，便宜時先買，60 級再穿。</li>
-          <li><strong>神聖胸甲先打貢品。</strong>心靈漩渦長袍 58 級有 101.5 分，比兩件拍賣貨都高，滿級也只輸洞察法袍 0.5 分。沒拿到再買鐵羽胸甲，和鐵羽護肩湊 2 件另加 20 法術能量，表中分數沒算進去。找鐵匠代工<a href="https://www.wowhead.com/forever/tw/item=250601">救贖胸甲</a>分數最高，58 級 123.4、60 級 87.2。60 級差距小，<a href="#preraid-craft">先看值不值得做</a>。</li>
-          <li><strong>虔誠手套和腰帶可先過渡。</strong>有護腕可湊 3 件，不必追滿 6 件。看<a href="#holy-changes">神聖團本前的 6 格變動</a>，決定何時換成魂鑄手、腰、腳。</li>
+          <li><strong>神聖胸甲先比等級。</strong>心靈漩渦長袍在 58 級有 108.5 分，勝過表中兩件拍賣貨，升到 60 級是 63.8，低於洞察法袍 69.8。救贖胸甲 58 級 129.6、60 級 74.2。已有過渡裝可等王冠之吼胸甲 75.8，<a href="#preraid-craft">省下鍛造材料</a>。穿鐵羽胸肩另加 20 法術能量，表中未計套效。</li>
+          <li><strong>虔誠有現成的再湊。</strong>腕、手、腰 3 件還有 18 法術能量，插件只計一半套裝分。已有 5、6 件且長戰缺魔，先看拆套後能否撐完。缺件時不用為分數追滿套，改備<a href="#holy-changes">魂鑄腕、手、腳</a>。</li>
           <li><strong>隨機詞綴要看全名。</strong>海蛇腿鎧只買「防衛者之」，烏賊之靴和碧玉戒指只買「預言者之」。</li>
-          <li><strong>先看<a href="../../../market/">部落現價</a>。</strong>貴的先比右欄，準備打那座副本就不必急著買。</li>
+          <li><strong>先比可用多久和換裝成本。</strong>英雄榜上的裝備或較高的單件分數，都不能替你判斷值不值得買。先算拆套、防禦、重附魔和工匠級別名額，再比<a href="../../../market/">成品現價</a>與材料、工錢、工作台總價。近期能解任務或打到同部位就先等。</li>
         </ul>
         <p class="eg-copy-hint" data-ah-hint hidden>按 ⧉ 可複製拍賣場搜尋名稱。</p>
       </section>
 
       <section class="guide" id="coin-shop" aria-labelledby="coin-title">
         <h2 id="coin-title">幽坑城真幣換什麼？</h2>
-        <p><strong>補師先換經濟聖契，坦克先換防衛者抓握穩定器。</strong>兩件共 175 枚。其他裝備多半有地城、任務或拍賣場的替代品。真幣最多持有 165 枚，快滿時先花掉。</p>
+        <p>防護缺防禦，先留 125 枚換防衛者抓握穩定器。神聖常用聖光術、短期不做注能時，先花 50 枚換經濟聖契。兩件合計 175 枚，超過持有上限 165 枚，要分次換。</p>
         <table class="craft-table budget-table coin-table" aria-labelledby="coin-title">
           <thead>
             <tr><th scope="col">兌換品</th><th scope="col">防護</th><th scope="col">神聖</th><th scope="col">理由與替代品（60 級分數）</th></tr>
@@ -766,8 +789,8 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272436">經濟聖契</a><small>聖契 · 50 枚</small></th>
               <td>0.0</td>
-              <td>21.0</td>
-              <td>聖光術耗魔 −5%。神聖團本前和團本 T1 都用它</td>
+              <td>14.8</td>
+              <td>聖光術耗魔 −5%。神聖團本前首選。常用神聖震擊且已能買注能，可先省下真幣</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272440">防衛者抓握穩定器</a><small>飾品 · 125 枚</small></th>
@@ -787,8 +810,8 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272405">救贖者腰索</a><small>腰帶 · 100 枚</small></th>
               <td>129.6</td>
-              <td>46.9</td>
-              <td>沒有防禦，換下<a href="https://www.wowhead.com/forever/tw/item=16736">勇氣腰帶</a> 108.1 會少 6 點。鐵匠先看<a href="#warder-belt">護衛護腰</a> 119.7。神聖不如<a href="https://www.wowhead.com/forever/tw/item=16696">虔誠腰帶</a> 49.1</td>
+              <td>47.9</td>
+              <td>沒有防禦，換下<a href="https://www.wowhead.com/forever/tw/item=16736">勇氣腰帶</a> 108.1 會少 6 點。鐵匠先看<a href="#warder-belt">護衛護腰</a> 119.7。神聖高於<a href="https://www.wowhead.com/forever/tw/item=16696">虔誠腰帶</a> 40.1，但低於大法師腰帶 64.4</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272408">切喉者璽戒</a><small>戒指 · 75 枚</small></th>
@@ -801,6 +824,12 @@
               <td>58.5</td>
               <td>0.0</td>
               <td><strong>+9 防禦</strong>。通靈學院的<a href="https://www.wowhead.com/forever/tw/item=22331">堅定英雄指環</a> 57.7，有 7 防禦</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272435">律法聖契</a><small>聖契 · 50 枚</small></th>
+              <td>8.7</td>
+              <td>0.0</td>
+              <td>防護團本前首選，審判傷害 +4%。已有<a href="https://www.wowhead.com/forever/tw/item=23203">熱情聖契</a> 8.3 只差 0.4 分，留真幣等堅定即可</td>
             </tr>
           </tbody>
           <tbody class="coin-no">
@@ -820,26 +849,26 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272439">平靜力場</a><small>飾品 · 125 枚</small></th>
               <td>7.6</td>
-              <td>23.3</td>
-              <td>黑石深淵的<a href="https://www.wowhead.com/forever/tw/item=11832">博學墜飾</a> 48.0，厄運之槌西區的<a href="https://www.wowhead.com/forever/tw/item=18371">心靈之流</a> 24.5</td>
+              <td>22.6</td>
+              <td>優先拿黑石深淵的<a href="https://www.wowhead.com/forever/tw/item=11832">守護者雷姆洛斯</a> 32.5 與黑上任務的<a href="https://www.wowhead.com/forever/tw/item=13968">比斯巨獸之眼</a> 24.9</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272407">祝福聖光指環</a><small>戒指 · 75 枚</small></th>
               <td>38.9</td>
-              <td>37.2</td>
-              <td><a href="https://www.wowhead.com/forever/tw/item=16058">弗丁徽記之戒</a> 46.4，黑石塔下層的<a href="https://www.wowhead.com/forever/tw/item=13178">紅木之環</a> 48.5</td>
+              <td>35.2</td>
+              <td><a href="https://www.wowhead.com/forever/tw/item=16058">弗丁徽記之戒</a> 44.3 與<a href="https://www.wowhead.com/forever/tw/item=22334">治療指環</a> 42.7 都更高。若任務已選其他獎勵，可打<a href="https://www.wowhead.com/forever/tw/item=13178">紅木之環</a> 40.7</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272406">導魔師戒指</a><small>戒指 · 75 枚</small></th>
               <td>30.4</td>
-              <td>30.8</td>
-              <td>兩系都低於上面的地城戒指</td>
+              <td>26.1</td>
+              <td>兩系都低於可取得的地城或任務戒指</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272413">復元披氅</a><small>披風 · 75 枚</small></th>
               <td>38.6</td>
-              <td>47.4</td>
-              <td>可交易的<a href="https://www.wowhead.com/forever/tw/item=18510">野性之皮</a> 57.6。買不起野性之皮時才考慮，仍高於<a href="https://www.wowhead.com/forever/tw/item=18743">高尚斗篷</a> 42.5</td>
+              <td>42.2</td>
+              <td>可交易的<a href="https://www.wowhead.com/forever/tw/item=18510">野性之皮</a> 54.2。買不起野性之皮時才考慮，仍高於<a href="https://www.wowhead.com/forever/tw/item=18743">高尚斗篷</a> 32.3</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272414">嗥叫者毛皮</a><small>披風 · 75 枚</small></th>
@@ -850,7 +879,7 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272411">奧紋披風</a><small>披風 · 75 枚</small></th>
               <td>42.3</td>
-              <td>28.5</td>
+              <td>25.8</td>
               <td>兩系都有更好的披風</td>
             </tr>
             <tr>
@@ -860,32 +889,27 @@
               <td>懲戒用</td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272435">律法聖契</a><small>聖契 · 50 枚</small></th>
-              <td>8.7</td>
-              <td>0.0</td>
-              <td>審判傷害 +4%。<a href="https://www.wowhead.com/forever/tw/item=23203">熱情聖契</a> 36.0。少用十字軍審判的五人本才考慮</td>
-            </tr>
-            <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=272434">哨兵聖契</a><small>聖契 · 50 枚</small></th>
               <td>7.3</td>
               <td>0.0</td>
-              <td>迅捷審判冷卻 −10 秒。熱情聖契 36.0</td>
+              <td>迅捷審判冷卻 −10 秒。熱情聖契 8.3</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=228175">神聖矯捷聖契</a><small>聖契 · 15 枚 · 55 級</small></th>
               <td>0.0</td>
-              <td>0.0</td>
-              <td>神聖震擊後，下一個聖光術快 0.2 秒。插件沒有替這個特效計分，也和經濟聖契搶同一格</td>
+              <td>3.4</td>
+              <td>神聖震擊後，下一個聖光術快 0.2 秒。55 級可過渡，滿級優先經濟或注能</td>
             </tr>
           </tbody>
         </table>
-        <p class="note">分數取自 Forever Leveling BiS v1.24.0 的 60 級預設權重，不含套裝與附魔，只能在同一系、同一部位之間比較。除神聖矯捷聖契外都要 60 級，全部拾取後綁定。其他職業的腰帶、塑像和圖騰，聖騎士不能用。</p>
+        <p class="note">分數取自 Forever Leveling BiS v1.24.1 的 60 級預設權重，不含套裝與附魔，只能在同一系、同一部位之間比較。除神聖矯捷聖契外都要 60 級，全部拾取後綁定。其他職業的腰帶、塑像和圖騰，聖騎士不能用。</p>
         <h3>兌換順序</h3>
         <ol class="craft-order">
-          <li><strong>經濟聖契，50 枚。</strong>要打神聖就先換。只玩防護可以跳過。</li>
+          <li><strong>經濟聖契，50 枚。</strong>補師用聖光術時省魔，已用注能而且不缺魔可跳過。</li>
           <li><strong>防衛者抓握穩定器，125 枚。</strong>一件補 13 防禦，<a href="#defense-route">只用一件亡骨湊到 441</a>的路線就靠它。還沒換到也能先開荒。</li>
+          <li><strong>律法聖契，50 枚。</strong>防護還沒有好用的聖契、短期也不做堅定才換。律法不加防禦，別挪用穩定器的預算。</li>
           <li><strong>堅實披風，75 枚。</strong>刷不到壁壘披風、也沒有<a href="https://www.wowhead.com/forever/tw/item=18511">移形披風</a> 75.6 再換。進團後很快會被奧妮克希亞的<a href="https://www.wowhead.com/forever/tw/item=278550">攝政王帷幕</a> 100.2 取代。</li>
-          <li><strong>救贖者腰索，100 枚。</strong>不能自製護衛護腰、也還沒有團本腰帶時再換。前四件共 350 枚。</li>
+          <li><strong>救贖者腰索，100 枚。</strong>不能自製護衛護腰、也還沒有團本腰帶時再換。</li>
         </ol>
         <p>兩枚戒指排最後。<a href="https://www.wowhead.com/forever/tw/item=275984">看守者戒備璽戒</a> 107.5 分，打地深獸穴累積聲望就能換。</p>
         <h3>真幣怎麼拿、去哪換</h3>
@@ -898,6 +922,7 @@
       <section class="guide" id="defense" aria-labelledby="defense-title">
         <h2 id="defense-title">防騎怎麼湊到 440 防禦？</h2>
         <p><strong>440 是免致命一擊，不是免碾壓，也不是入團門檻。</strong>客戶端的防禦提示寫明，440 防禦時副本首領無法對你造成致命一擊。看角色面板的「防禦」，別用護甲值或插件評分代替。</p>
+        <p><strong>換盾先算差額。</strong>失落季節壁壘有 8 防禦，從結晶壁壘或長青盾牌換過來多 8，從龍人之盾換過來少 2。換成堅定、律法或熱情聖契都不改面板防禦。堅定只在神聖之盾生效時提高格擋值。<a href="#builds">看 T1 整套試算</a>。</p>
         <h3>打哪裡要多少防禦？</h3>
         <table class="craft-table goal-table" aria-label="各場合的防禦目標">
           <thead><tr><th scope="col">場合</th><th scope="col">防禦</th><th scope="col">做法</th></tr></thead>
@@ -1001,7 +1026,7 @@
         </form>
         <p><strong>做到哪就能打到哪。</strong>護腕、手套和腿甲做完是 396，加壁壘披風是 403，已經可以開荒。再換穩定器是 416，換上亡骨胸甲並貼好胸、鞋的護甲片就是 441。</p>
         <p><strong>真幣還不夠，改刷亡骨。</strong>取消穩定器，勾選亡骨腿甲和馬靴，連同 2 件套是 442。穩定器仍是坦克<a href="#coin-shop">換真幣的首選</a>，存到 125 枚就能少刷兩件。</p>
-        <p><strong>這條路線不會變脆，代價是仇恨。</strong>從 381 起算，441 路線多 645 血，常駐法傷少 37，分別是胸 15、披風 14、飾品 8。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。</p>
+        <p><strong>這條路線提高血量，代價是仇恨。</strong>從 381 起算，441 路線多 645 血，常駐法傷少 37，分別是胸 15、披風 14、飾品 8。留著原裝應付需要仇恨的場合，野性之皮還能給神聖用。</p>
         <p><strong>先查庫存再買料。</strong>護腕偏斜用次級虛空精華 ×2、夢境之塵 ×1，可找<a href="../../../professions/artisans/?profession=333&amp;q=附魔護腕%20-%20偏斜">會內附魔師</a>。全路線要 4 片<a href="../../../market/bulk/?item=279258">蠻皮護甲片</a>，先買手套那片，其餘等裝備確定再買。每片加 4 防禦和 10 耐力，限物品等級 45 以上，會蓋掉同部位原有附魔。</p>
         <p class="note">血量依 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">12 月 1 日官方熱修</a>，以每點耐力 15 點計（總耐力 20 點以上的部分），護甲是裝備面板值，沒有乘上堅韌天賦，都不含團隊增益。骯髒的金屬靴換成翡翠馬靴另加 6 耐力，但少 185 護甲、17 力量和 1% 閃躲。移形披風和踏雲腿甲沒有防禦技能，用踏雲換掉海蛇腿鎧反而少 7 點。試算只計亡骨 2 件效果，若拆掉正義戰甲 2 件還要扣 7 防禦。<time datetime="2026-12-31">2026/12/31</time> 核對。</p>
       </section>
@@ -1010,12 +1035,12 @@
         <h2 id="enchants-title">附魔先附哪些？</h2>
         <p><strong>便宜又立刻有感的先附。蠻皮護甲片和揭露這類貴的，留給會穿很久的裝備。</strong>一件裝備只能留一種永久附魔，護甲片、盾刺、馬刺和秘藥都算，新的會蓋掉舊的。</p>
         <ul class="craft-order">
-          <li><strong>快換的裝備只用便宜附魔。</strong>各表上半部的單項材料，<time datetime="2026-12-31">2026/12/31</time> 依部落掛價試算都在 3 金以內，不含工錢。買之前看<a href="../../../market/">部落現價</a>或用<a href="../../../market/bulk/">批量採購試算</a>。</li>
+          <li><strong>快換的裝備只用便宜附魔。</strong>材料與工錢分開比。買之前看<a href="../../../market/">部落現價</a>或用<a href="../../../market/bulk/">批量採購試算</a>。</li>
           <li><strong>防禦還不夠，先看<a href="#defense">防騎 440 試算</a>。</strong>護腕選偏斜，蠻皮從手套貼起。只靠附魔通常補不滿，還要換裝。這裡的附魔都不加命中。</li>
           <li><strong>盾刺和馬刺先想清楚再蓋。</strong>坦王時盾牌的耐力分數比盾刺高。兩樣都要會鍛造才裝得上，蓋掉後不能自己補回。趕路用的馬刺靴子另外留一雙，別拿去附戰鬥附魔。</li>
           <li><strong>坦補共用的武器和盾只能選一邊。</strong><a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>兩系都能用，先附你最常打的專精。</li>
         </ul>
-        <p>分數取自 Forever Leveling BiS v1.24.0 的 60 級預設權重，越高越好。防護和神聖的分數不能互比。</p>
+        <p>分數取自 Forever Leveling BiS v1.24.1 的 60 級預設權重，越高越好。防護和神聖的分數不能互比。</p>
         <h3 id="enchants-prot">防護附魔</h3>
         <table class="craft-table budget-table coin-table ench-table" aria-label="防護聖騎士各部位附魔" data-ah-list="聖騎BiS-防護附魔">
           <thead>
@@ -1095,6 +1120,7 @@
         </table>
         <p><strong>冰寒先別急著附。</strong>插件給 <a href="https://www.wowhead.com/forever/tw/spell=20029">附魔武器 - 冰寒</a> <span data-enchant="prot/mainhand/20029">41.8</span> 分，是主手最高，但 57 到 59 級只把它當成 102 點護甲，兩種估法差很多。它靠減慢敵人攻速減傷，團本首領吃不吃這個效果還沒查到。</p>
         <h3 id="enchants-holy">神聖附魔</h3>
+        <p>過渡先附護腕治療 +16、胸甲智力 +8，手套改附<strong>初級加速 +1%</strong>。裝備穩定後再補揭露、盾牌致命、護腕治療 +24 和胸甲智力 +10，鞋子留神秘毛皮護甲片。</p>
         <table class="craft-table budget-table coin-table ench-table" aria-label="神聖聖騎士各部位附魔" data-ah-list="聖騎BiS-神聖附魔">
           <thead>
             <tr><th scope="col">附魔</th><th scope="col">分數</th><th scope="col">材料與提醒</th></tr>
@@ -1108,15 +1134,20 @@
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13917">附魔胸甲 - 超強智力</a><small>胸 · 智力 +8</small></th>
-              <td data-enchant="holy/chest/13917">12.5</td>
+              <td data-enchant="holy/chest/13917">9.8</td>
               <td><div class="mats"><span><span data-ah="強效虛空精華">強效虛空精華</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E8%83%B8%E7%94%B2%20-%20%E8%B6%85%E5%BC%B7%E6%99%BA%E5%8A%9B">會內誰會</a></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=13948">附魔手套 - 初級加速</a><small>手 · 攻擊和施法速度 +1%</small></th>
+              <td data-enchant="holy/hands/13948">8.4</td>
+              <td><div class="mats"><span><span data-ah="大塊強光碎片">大塊強光碎片</span>&nbsp;×1</span> <span><span data-ah="野葡萄藤">野葡萄藤</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%89%8B%E5%A5%97%20-%20%E5%88%9D%E7%B4%9A%E5%8A%A0%E9%80%9F">會內誰會</a></small></td>
             </tr>
           </tbody>
           <tbody class="coin-maybe">
             <tr><th scope="rowgroup" colspan="3">長期裝備再附</th></tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1248805">附魔武器 - 揭露</a><small>主手 · 法術沒致命時，有機率讓下一個法術致命一擊率 +100%</small></th>
-              <td data-enchant="holy/mainhand/1248805">148.2</td>
+              <td data-enchant="holy/mainhand/1248805">154.2</td>
               <td><div class="mats"><span><span data-ah="靈魂之塵">靈魂之塵</span>&nbsp;×8</span> <span><span data-ah="大塊微光碎片">大塊微光碎片</span>&nbsp;×6</span> <span><span data-ah="強效星界精華">強效星界精華</span>&nbsp;×2</span> <span><span data-ah="天藍染料">天藍染料</span>&nbsp;×2</span> <span><span data-ah="硫酸">硫酸</span>&nbsp;×4</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E6%AD%A6%E5%99%A8%20-%20%E6%8F%AD%E9%9C%B2">會內誰會</a></small><small>模擬估值，見下方說明</small></td>
             </tr>
             <tr>
@@ -1131,12 +1162,12 @@
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=1220623">附魔盾牌 - 致命一擊</a><small>盾 · 致命一擊 +1%</small></th>
-              <td data-enchant="holy/offhand/1220623">23.9</td>
+              <td data-enchant="holy/offhand/1220623">24.9</td>
               <td><div class="mats"><span><span data-ah="大塊魔光碎片">大塊魔光碎片</span>&nbsp;×5</span> <span><span data-ah="幻影之塵">幻影之塵</span>&nbsp;×15</span> <span><span data-ah="英雄之血">英雄之血</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E7%9B%BE%E7%89%8C%20-%20%E8%87%B4%E5%91%BD%E4%B8%80%E6%93%8A">會內誰會</a></small><small>英雄之血拾取後綁定。防護也有 <span data-enchant="prot/offhand/1220623">11.3</span> 分</small></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/spell=20028">附魔胸甲 - 極效智力</a><small>胸 · 智力 +10</small></th>
-              <td data-enchant="holy/chest/20028">15.6</td>
+              <td data-enchant="holy/chest/20028">12.2</td>
               <td><div class="mats"><span><span data-ah="強效不滅精華">強效不滅精華</span>&nbsp;×3</span> <span><span data-ah="小塊魔光碎片">小塊魔光碎片</span>&nbsp;×1</span></div><small><a href="../../../professions/artisans/?profession=333&amp;q=%E9%99%84%E9%AD%94%E8%83%B8%E7%94%B2%20-%20%E6%A5%B5%E6%95%88%E6%99%BA%E5%8A%9B">會內誰會</a></small></td>
             </tr>
             <tr>
@@ -1147,20 +1178,20 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=252487">神秘毛皮護甲片</a> <span class="copy-name" data-ah="神秘毛皮護甲片"><span class="visually-hidden">神秘毛皮護甲片</span></span><small>腿、手、腳 · 法術能量 +6、護甲 +40</small></th>
               <td data-enchant="holy/legs/252487">6.0</td>
-              <td>買成品<small>50 級可用。只有 6 分，便宜時再買</small></td>
+              <td>買成品<small>50 級可用。腳用這片，腿可省錢用，手改附初級加速</small></td>
             </tr>
           </tbody>
         </table>
-        <p><strong>揭露的 148.2 分是模擬換算，不是固定屬性。</strong>插件把它當成致命一擊 +6.2%。<a href="https://github.com/wowsims/forever/blob/master/docs/evidence/EV-0149-revelation-which-hits-roll-the-chance-and-the-charge.md">wowsims 的戰鬥紀錄</a>統計，聖騎士每次沒致命的直接法術約有 7% 機率觸發，致命一擊越高越少觸發。聖光術和聖光閃現吃得到，神聖震擊的治療會用掉效果卻不保證致命。</p>
+        <p><strong>揭露的 154.2 分是模擬換算，不是固定屬性。</strong>插件把它當成致命一擊 +6.2%。<a href="https://github.com/wowsims/forever/blob/master/docs/evidence/EV-0149-revelation-which-hits-roll-the-chance-and-the-charge.md">wowsims 的戰鬥紀錄</a>統計，聖騎士每次沒致命的直接法術約有 7% 機率觸發，致命一擊越高越少觸發。聖光術和聖光閃現吃得到，神聖震擊的治療會用掉效果卻不保證致命。</p>
         <h4 id="enchant-timing">揭露和治療能力附在哪件？</h4>
         <ul class="craft-order">
-          <li><strong>揭露，有召喚團就等新生之錘。</strong><a href="https://www.wowhead.com/forever/tw/item=22315">新生之錘</a> 151.4 分，由厄運之槌東區的依薩利恩掉落。牠要靠<a href="https://www.wowhead.com/forever/tw/quest=8967">魂鑄任務的召喚火盆</a>叫出來，隊上得有人在第 4 階段接到召喚牠的那份任務，或已完成並拿到祈願火盆。短期湊不到，就附在會用到進團的單手武器，例如斯坦索姆紅衣鑄錘師的<a href="https://www.wowhead.com/forever/tw/item=276404">精工赤紅之錘</a> 134.7，或七賢之箱的<a href="https://www.wowhead.com/forever/tw/item=11923">恩賜之錘</a> 124.0。</li>
-          <li><strong>治療能力，等近衛臂甲。</strong><a href="https://www.wowhead.com/forever/tw/item=13969">近衛臂甲</a> 52.2 分，比虔誠護腕高 21.0，拆掉虔誠 3 件仍划算，舊護腕很快會換下。等待時先附便宜的次級治療能量，只差 8 分。</li>
-          <li><strong>已經固定打團，直接留給 T1。</strong>神聖的手腕和主手會換成<a href="#holy">雪迅束腕和魔化之鋒</a>。</li>
+          <li><strong>揭露，有召喚團就等新生之錘。</strong><a href="https://www.wowhead.com/forever/tw/item=22315">新生之錘</a> 145.0 分，由厄運之槌東區的依薩利恩掉落。牠要靠<a href="https://www.wowhead.com/forever/tw/quest=8967">魂鑄任務的召喚火盆</a>叫出來，隊上得有人在第 4 階段接到召喚牠的那份任務，或已完成並拿到祈願火盆。短期湊不到，就附在會用到進團的單手武器，例如斯坦索姆紅衣鑄錘師的<a href="https://www.wowhead.com/forever/tw/item=276404">精工赤紅之錘</a> 132.2，或七賢之箱的<a href="https://www.wowhead.com/forever/tw/item=11923">恩賜之錘</a> 124.0。</li>
+          <li><strong>治療能力，等手腕定下來。</strong>還沒湊套可先穿近衛臂甲 45.9，用次級治療能量過渡。魂鑄腕、手、腳一起穿時，再給魂鑄束腕附治療 +24。</li>
+          <li><strong>已經固定打團，直接留給 T1。</strong>神聖的手腕和主手會換成<a href="#holy">回音石護臂和魔化之鋒</a>。</li>
         </ul>
         <p>披風沒有加神聖分數的附魔。兩系的肩、腰、戒指、飾品和聖契，插件都沒有列出可用的附魔。</p>
         <h3 id="enchants-head">頭部與腿部秘藥</h3>
-        <p>秘藥可以附在頭或腿。<strong>腿通常用上面的護甲片，秘藥留給頭</strong>，花費最省。頭盔還會換就先等。</p>
+        <p>秘藥可以附在頭或腿。<strong>省錢時腿用上面的護甲片，秘藥留給頭</strong>，花費最省。頭盔還會換就先等。</p>
         <table class="craft-table budget-table" aria-label="聖騎士頭部與腿部秘藥的分數與材料" data-ah-list="聖騎BiS-頭腿附魔">
           <thead>
             <tr><th scope="col">秘藥</th><th scope="col">防護</th><th scope="col">神聖</th><th scope="col">材料</th></tr>
@@ -1175,7 +1206,7 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=18329">急速秘藥</a><small>頭或腿 · 加速 +1%</small></th>
               <td data-enchant="prot/head/18329">11.0</td>
-              <td data-enchant="holy/head/18329">4.7</td>
+              <td data-enchant="holy/head/18329">8.4</td>
               <td><div class="mats"><span><span data-ah="急速聖典">急速聖典</span></span> <span><span data-ah="原始黑鑽石">原始黑鑽石</span>&nbsp;×1</span> <span><span data-ah="大塊魔光碎片">大塊魔光碎片</span>&nbsp;×2</span></div><small>英雄之血&nbsp;×2，在東、西瘟疫之地地面採集，會引出 60 級精英</small></td>
             </tr>
             <tr>
@@ -1193,20 +1224,20 @@
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=11648">次級貪婪秘藥</a><small>頭或腿 · 智力 +8 或耐力 +8</small></th>
               <td data-enchant="prot/head/11646">22.4<small>耐力</small></td>
-              <td data-enchant="holy/head/11648">12.5<small>智力</small></td>
+              <td data-enchant="holy/head/11648">9.8<small>智力</small></td>
               <td><div class="mats"><span><span data-ah="貪婪聖契">貪婪聖契</span></span> <span><span data-ah="黑鑽石">黑鑽石</span>&nbsp;×1</span> <span>30&nbsp;金</span></div><small>鞭根塊莖&nbsp;×4，在費伍德森林採集；精神水晶&nbsp;×4，用安戈洛環形山的能量水晶換</small></td>
             </tr>
           </tbody>
         </table>
         <ul class="craft-order">
-          <li><strong>神聖頭部選專注。</strong>v1.23.1 調低神聖的加速分數，急速只剩 4.7。急速補得快，耗魔也快，不缺魔再考慮。貪婪的智力分數最高，要付 30 金。</li>
+          <li><strong>神聖頭、腿選次級貪婪秘藥。</strong>智力 +8 得 9.8 分，每次要付 30 金。已有材料可用急速 8.4 或專注 8.0。常缺魔時別只為了施法更快換掉智力。</li>
           <li><strong>防護頭部選體質或防護。</strong>體質分數高，要付 30 金。防護要一顆原始黑鑽石，先比當天價格。</li>
           <li><strong>防護、急速、專注在厄運之槌交。</strong>54 級先解完<a href="https://www.wowhead.com/forever/tw/quest=7481">《精靈的傳說》</a>，再到圖書館找博學者萊德羅斯，<a href="#librams">走法與材料</a>見下方。體質和貪婪在燃燒平原交，50 級可接。</li>
           <li><strong>兩種黑鑽石別買錯。</strong>厄運之槌收「原始黑鑽石」，燃燒平原收「黑鑽石」。</li>
           <li><strong>急速秘藥現在也會加快施法。</strong>這是<a href="https://maxdps.com/forever/patch-notes/2026-12-22">12/22 的改動</a>，暴雪沒有公告。Forever Leveling BiS v1.23.0 起照新效果計分。若遊戲裡的神聖分數顯示 0，請先更新插件。</li>
         </ul>
         <p>秘藥的小字材料是拾取後綁定，要由使用的角色自己取得。匯入購物清單請用<a href="#budget">過渡裝表</a>下方的按鈕，匯入後刪掉不附的項目。</p>
-        <p class="note"><time datetime="2026-12-31">2026/12/31</time> 核對。分數、效果與插件 v1.24.0 比對，材料取自戰網配方資料。灼熱武器、冰寒和揭露的分數來自 <a href="https://github.com/wowsims/forever">wowsims</a> 模擬，實戰會有出入。耐力在 20 點以上，每點是 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">15 點血量</a>。</p>
+        <p class="note"><time datetime="2027-01-01">2027/1/1</time> 核對。分數、效果與插件 v1.24.1 比對，材料取自戰網配方資料。灼熱武器、冰寒和揭露的分數來自 <a href="https://github.com/wowsims/forever">wowsims</a> 模擬，實戰會有出入。耐力在 20 點以上，每點是 <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">15 點血量</a>。</p>
         <h3 id="librams">厄運之槌三本聖典怎麼交</h3>
         <ol class="craft-order">
           <li><strong>先解前置。</strong>54 級完成《精靈的傳說》，博學者萊德羅斯才會收書。</li>
@@ -1283,7 +1314,7 @@
           <li><strong>材料經濟能不能省王者印記。</strong>印記在商人那裡買得到，推測強效祝福可以省，還沒在遊戲內實測。</li>
           <li><strong>持久讓營地增益延長多少。</strong><a href="https://www.wowhead.com/forever/tw/spell=1225502">Wowhead 台服說明</a>寫 50%，All Things How 寫 100%。客戶端資料是 1 級 50%、2 級 100%，所以 50% 應該是 1 級的數值，仍待遊戲內確認。</li>
         </ul>
-        <p class="note"><time datetime="2026-12-31">2026/12/31</time> 核對。效果與門檻取自<a href="https://wago.tools/db2/TraitNode?build=1.60.1.71139&amp;locale=zhTW">台服客戶端 1.60.1.71139</a>，共用與上限依<a href="https://news.blizzard.com/en-us/article/24307383/get-to-know-the-world-of-warcraft-forever-legacy-system">暴雪的傳承系統說明</a>。8 點的順序是依門檻推導，沒有找到現成的 8 點攻略。</p>
+        <p class="note"><time datetime="2027-01-01">2027/1/1</time> 重查傳承天賦前置與點數，配裝評分變動不影響此順序。效果與門檻取自<a href="https://wago.tools/db2/TraitNode?build=1.60.1.71139&amp;locale=zhTW">台服客戶端 1.60.1.71139</a>，共用與上限依<a href="https://news.blizzard.com/en-us/article/24307383/get-to-know-the-world-of-warcraft-forever-legacy-system">暴雪的傳承系統說明</a>。8 點的順序是依門檻推導，沒有找到現成的 8 點攻略。</p>
       </section>
 
       <section class="guide" id="tier-crafting" aria-labelledby="crafting-title">
@@ -1296,41 +1327,43 @@
         <h3>坦補雙修，先做哪件？</h3>
         <ol class="craft-order">
           <li><strong>58～60 級先刷五人本。</strong>若主手需要升級，59 級可先做坦補共用的聖劍。<a href="#craft">聖劍</a>和<a href="#evergreen-shield">長青盾牌</a>都不占工匠級別名額。</li>
+          <li><strong>兩本新聖契都不占名額。</strong>先看<a href="#paladin-librams">自己的常用技能</a>。有團本替代品快入手時，可把延展自然精華留給聖契。若只差一件就能湊出正義戰甲 2 或 4 件，先評估補那一格。</li>
           <li><strong>滿級後先打團、衝聲望。</strong>裝備夠用的話，建議先打 1～2 週，在<a href="#gear">清單</a>勾選已拿到的團本版。若只差一件就能湊出關鍵效果，可以提早找<a href="../../../professions/artisans/">鐵匠代工</a>。</li>
           <li><strong>防護先湊正義戰甲。</strong>這套選胸、手、腿、腳。2 件加 7 防禦，4 件讓近戰被閃躲或招架的機率降低 1.2%。已有胸、手、腿就補腳，缺胸則要等荒野之王掉部件。</li>
           <li><strong>神聖只用正義足靴。</strong>防護和神聖的腳部共用<a href="#tier-feet">同一個部件任務</a>，一次只能選一件。防護只差腳部就能湊滿 4 件時，可先換正義脛甲，再評估是否做神聖的足靴。</li>
-          <li><strong>別買成正義護脛。</strong>拍賣場的<a href="https://www.wowhead.com/forever/tw/item=273911">正義護脛</a>是懲戒版，帶 14 力量。插件的「推薦購買」也會把它列給神聖。</li>
+          <li><strong>別買成正義護脛。</strong>拍賣場的<a href="https://www.wowhead.com/forever/tw/item=273911">正義護脛</a>是懲戒版，帶 14 力量。即使「推薦購買」列出它，也要核對套名與物品 ID。</li>
         </ol>
         <h3 id="craft-comparison">防護與神聖補裝對照</h3>
         <p>下表只列主要屬性差異。拿到團本版後再勾選上方的 <a href="#gear">BiS 清單</a>，對照表就會標示「已取得」。</p>
         <table class="craft-table" aria-labelledby="craft-comparison">
           <thead>
-            <tr><th scope="col">製造版</th><th scope="col">比團本版少</th><th scope="col">團本版</th></tr>
+            <tr><th scope="col">製造版</th><th scope="col">製造版 → 團本版</th><th scope="col">團本版</th></tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273917">正義手甲</a><span>防護</span></th>
-              <td>1 防禦、3 法傷</td>
-              <td><a href="#tier-hands">手部任務</a><span data-raid-id="280938" hidden>已取得</span></td>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273917">正義手甲</a><span>防護 · 273917</span></th>
+              <td>防禦 5 → 6、耐力 18 → 20、法傷 18 → 21</td>
+              <td><a href="#tier-hands">手部任務 · 280938</a><span data-raid-id="280938" hidden>已取得</span></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273916">正義腿甲</a><span>防護</span></th>
-              <td>1 防禦、0.2% 命中</td>
+              <td>少 1 防禦、0.2% 命中</td>
               <td><a href="#tier-legs">腿部任務</a><span data-raid-id="280940" hidden>已取得</span></td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273919">正義脛甲</a><span>防護</span></th>
-              <td>3 耐力，防禦相同</td>
-              <td><a href="#tier-feet">腳部任務</a><span data-raid-id="280939" hidden>已取得</span></td>
+              <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273919">正義脛甲</a><span>防護 · 273919</span></th>
+              <td>防禦同為 5，耐力 19 → 22、熟練 0.7% → 0.8%、法傷 11 → 12</td>
+              <td><a href="#tier-feet">腳部任務 · 280939</a><span data-raid-id="280939" hidden>已取得</span></td>
             </tr>
             <tr>
               <th scope="row"><a href="https://www.wowhead.com/forever/tw/item=273915">正義足靴</a><span>神聖</span></th>
-              <td>11 治療、2 智力</td>
+              <td>少 11 治療、2 智力</td>
               <td><a href="#tier-feet">腳部任務</a><span data-raid-id="280932" hidden>已取得</span></td>
             </tr>
           </tbody>
         </table>
-        <p>若面板剛好是 <strong>440 防禦</strong>，其餘裝備和附魔不變，單換製造版手甲或腿甲就會降到 439。換裝後請再<a href="#builds">核對防禦與命中</a>。</p>
+        <p><strong>先算套效再決定。</strong>若面板剛好 440，團本手甲換製造版且附魔不變會降到 439，脛甲則不變。握石護手、亡骨護手和亡骨馬靴各有 10 防禦，換成同部位的製造版會少 5。若剛好湊到正義 2 件可加回 7，拆掉亡骨 2 件還要扣 3。防禦不夠就保留舊裝，再用<a href="#defense">試算表</a>核對。</p>
+        <p>製造手、腳要找學過對應圖紙的鍛造 300 工匠。<a href="https://www.wowhead.com/forever/tw/item=273985">手甲</a>與<a href="https://www.wowhead.com/forever/tw/item=273987">脛甲</a>圖紙拾取後綁定，購買有海加爾守護者聲望與部位專精要求。團本任務獎勵拾取後綁定。<a href="../../../professions/artisans/?q=正義手甲">查手甲代工</a> · <a href="../../../professions/artisans/?q=正義脛甲">查脛甲代工</a></p>
       </section>
 
       <section class="guide" id="tier">
@@ -1356,9 +1389,19 @@
         <h2>兌換、製作與特殊任務</h2>
         <dl>
           <dt id="coins">真幣兌換</dt>
-          <dd>打高等地城首領收集<a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">黯淡的幽坑城真幣</a>，到荊棘谷藏寶海灣拍賣場旁找皮克斯‧希吉克斯（28.4，75.8）。本清單只需為神聖的<strong>經濟聖契</strong>準備 50 枚。防護的熱情聖契可交易。其他兌換品值不值得，看<a href="#coin-shop">真幣換什麼</a>。</dd>
+          <dd>打高等地城首領收集<a href="https://www.wowhead.com/forever/guide/currency/tarnished-undermine-real-overview">黯淡的幽坑城真幣</a>，到荊棘谷藏寶海灣拍賣場旁找皮克斯‧希吉克斯（28.4，75.8）。團本前防護換律法、神聖換經濟，各 50 枚，拾取後綁定。T1 兩本都不花真幣。其他兌換品值不值得，看<a href="#coin-shop">真幣換什麼</a>。</dd>
+          <dt id="paladin-librams">防護怎麼選聖契？</dt>
+          <dd>堅定聖契（279247）只在神聖之盾生效時讓盾牌格擋值提高 30%，格擋機率不變。常扛近戰首領時優先。靠審判補傷害可用律法，負責十字軍審判想拉仇恨可保留熱情。</dd>
+          <dt>神聖怎麼選聖契？</dt>
+          <dd>注能聖契（279248）只讓神聖震擊的致命一擊機率增加 6 個百分點。主力是聖光術、長戰缺魔就留經濟，省 5% 聖光術耗魔。兩本都不強化聖光閃現。</dd>
+          <dt>T1 聖契代工</dt>
+          <dd>兩本都是 60 級裝備後綁定，部落可買成品，不占工匠級別。找附魔 300 且已學對應公式的工匠，公式拾取後綁定。<a href="https://www.wowhead.com/forever/tw/item=279296">堅定公式 279296</a> · <a href="https://www.wowhead.com/forever/tw/item=279297">注能公式 279297</a></dd>
+          <dt>每本的材料</dt>
+          <dd>每本用延展自然精華 ×1、聯結水晶 ×1、強效不滅精華 ×2、幻影之塵 ×12，需<a href="https://theforeverera.com/zh-tw/camping/#station-arcane-forge">秘法熔爐</a>。先問工錢含不含架爐、兩本能否共用一座，已包含就別重算。<a href="https://theforeverera.com/zh-tw/items/279247/">堅定配方</a> · <a href="https://theforeverera.com/zh-tw/items/279248/">注能配方</a></dd>
+          <dt>查價與代工</dt>
+          <dd><a href="../../../market/bulk/">材料比價</a> · <a href="../../../professions/artisans/?profession=333&amp;q=堅定聖契">查堅定聖契代工</a> · <a href="../../../professions/artisans/?profession=333&amp;q=注能聖契">查注能聖契代工</a></dd>
           <dt id="fervor">熱情聖契</dt>
-          <dd>60 級可用，裝備後綁定。通靈學院的<a href="https://foreverdb.net/item/23203-libram-of-fervor">復活的戰士</a>有掉落紀錄，機率不明。想省時間可先查<a href="../../../market/gear/?item=23203">拍賣行情</a>。</dd>
+          <dd>懲戒兩套仍選熱情。防護若不維持十字軍審判，不必特地買。60 級可用，裝備後綁定。通靈學院的<a href="https://foreverdb.net/item/23203-libram-of-fervor">復活的戰士</a>有掉落紀錄，機率不明。想省時間可先查<a href="../../../market/gear/?item=23203">拍賣行情</a>。</dd>
           <dt id="craft">製作與代工</dt>
           <dd>找<a href="../../../professions/artisans/">公會工匠</a>或買成品。點裝備名稱可比較材料費、工錢與成品掛價。
             <p><a href="../../../market/gear/?item=22383">聖劍</a>需要<a href="https://www.wowhead.com/forever/tw/spell=27832">鑄劍大師</a>。準備奧金錠 12、聯結水晶 2、超級能量精煉藥水 2、魔化皮 4。</p>
@@ -1392,14 +1435,14 @@
       <section class="guide" id="builds">
         <h2>這套裝備適合怎麼用？</h2>
         <h3>防護｜正義戰甲 4 件，確認 440 防禦</h3>
-        <p>這份清單採插件的防護 55% 傷害比重，胸、手、腿、腳組成正義戰甲。範例近戰命中為裝備 5.3% 加天賦 3%，合計 <strong>8.3%</strong>，熟練 6.5%。熱情聖契適合負責十字軍審判的聖騎士。</p>
-        <p>對 63 級首領的近戰免爆目標是 <a href="#defense">440 防禦</a>。這套 T1 的裝備、套效與附魔共加 129 點。以基礎 300 計算，沒點預知是 429。若其餘條件相同，<a href="https://www.wowhead.com/forever/tw/spell=20096">預知</a>點 3 點加 12 就到 441，點滿加 20 是 449。面板已含天賦時請勿重複加計。</p>
+        <p>防護傷害比重 55%，胸、手、腿、腳組成正義戰甲。結晶壁壘換失落季節壁壘少 1% 命中。裝備 4.3% 加精確 3%，近戰命中 7.3%，距離 8% 差 0.7 個百分點。熟練含 4 件效果共 6.5%。</p>
+        <p>團本 T1 的防禦為基礎 300 ＋ 裝備 100 ＋ 正義 2 件 7 ＋ 附魔 30（蠻皮 4 片共 16、腕 9、頸 5）＝ <strong>437</strong>。預知 1/5 到 441，5/5 到 457。團本前整套是 300 ＋ 裝備 71 ＋ 附魔 30 ＋ 預知 20 ＝ 421。這兩套和上方從 381 出發的過渡範例不同，面板已含天賦就別重複加。</p>
         <h3 id="healing">神聖｜散裝搭配正義足靴</h3>
-        <p>這套混穿布、皮、鎖、板，腳部選正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手前可先跟防護共用聖劍。已經有妖翼披肩或黑暗神化璽戒的話不必急著換，單件只比首選低 7.1 和 3.1 分。經濟聖契只降低聖光術消耗，博學墜飾可留給需要連續施法的時段。</p>
+        <p>神聖混穿布、皮、鎖、板，腳用正義護甲的正義足靴。魔化之鋒搭長青盾牌，還沒打到主手可先跟防護共用聖劍。博學墜飾留給連續施法時段。比斯巨獸之眼常駐法術致命 +1%，主動效果只加法術命中。若任務已選其他獎勵，保留龍鱗碎片或用復甦之風。</p>
       </section>
 
       <aside class="references" aria-label="查證依據">
-        <p>台服永恆 · <time datetime="2026-12-31">2026/12/31</time> 核對。依 Forever Leveling BiS <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10717816">v1.23.1</a> 與 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10753649">v1.24.0</a> 離線核對 60 級「團本 T1」與「團本前」兩種 PvE 配裝。插件會依天賦、權重、附魔與篩選條件調整推薦。過渡裝只計單件，不含套裝與附魔。</p>
+        <p>台服永恆 · <time datetime="2027-01-01">2027/1/1</time> 核對。依 Forever Leveling BiS <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10753649">v1.24.0</a> 與 <a href="https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10789627">v1.24.1</a> 離線核對 60 級「團本 T1」與「團本前」兩種 PvE 配裝。插件會依天賦、權重、附魔與篩選條件調整推薦。過渡裝只計單件，不含套裝與附魔。</p>
         <p><a href="https://www.wowhead.com/forever/news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297">T1 兌換</a> · <a href="https://wowfdb.com/zones/hyjal-summit/loot/">海加爾山之巔掉落</a> · <a href="https://wowfdb.com/zones/barrow-deeps/loot/">地深獸穴掉落</a> · <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/stat-priority-pve-tank">防護屬性</a></p>
       </aside>
       <nav class="site-related" aria-label="延伸攻略">
